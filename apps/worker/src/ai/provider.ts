@@ -22,6 +22,10 @@ export type QuestionGenerationResult = {
   estimatedCostMicros: number;
 };
 
+function normalizeQuestionLanguage(language?: string) {
+  return language?.toLowerCase().startsWith('vi') ? 'vi' : 'en';
+}
+
 function extractTopics(context: string): string[] {
   const stopWords = new Set([
     'with', 'from', 'that', 'this', 'have', 'your', 'will', 'about', 'using',
@@ -91,16 +95,17 @@ function buildLocalQuestions(context: string, count: number, mode: PracticeMode,
 }
 
 export async function generateQuestions(context: string, count: number, mode: PracticeMode = PracticeMode.INTERVIEW, language = 'en'): Promise<QuestionGenerationResult> {
+  const normalizedLanguage = normalizeQuestionLanguage(language);
   const provider = process.env.AI_PROVIDER ?? 'local-v1';
   if (provider === 'json-http') {
-    const remote = await callJsonAi('question-generation', { context: context.slice(0, 12000), count, mode, language });
+    const remote = await callJsonAi('question-generation', { context: context.slice(0, 12000), count, mode, language: normalizedLanguage });
     const questions = generatedQuestionsSchema.parse(remote.result.questions);
-    return { questions, provider, model: remote.model, promptVersion: 'question-generation.v1', inputTokens: remote.inputTokens, outputTokens: remote.outputTokens, estimatedCostMicros: remote.estimatedCostMicros };
+    return { questions, provider, model: remote.model, promptVersion: `${mode === PracticeMode.PRESENTATION ? 'presentation' : 'question'}-generation.v2.${normalizedLanguage}`, inputTokens: remote.inputTokens, outputTokens: remote.outputTokens, estimatedCostMicros: remote.estimatedCostMicros };
   }
   if (provider !== 'local-v1' && provider !== 'stub-for-contract-tests') throw new Error(`AI_PROVIDER_NOT_CONFIGURED:${provider}`);
   if (provider === 'local-v1') {
-    const questions = buildLocalQuestions(context, count, mode, language);
-    return { questions, provider, model: 'local-question-coach.v1', promptVersion: mode === PracticeMode.PRESENTATION ? `presentation-generation.v2.${language}` : `question-generation.v2.${language}`, inputTokens: Math.ceil(context.length / 4), outputTokens: questions.reduce((total, question) => total + Math.ceil(question.prompt.length / 4), 0), estimatedCostMicros: 0 };
+    const questions = buildLocalQuestions(context, count, mode, normalizedLanguage);
+    return { questions, provider, model: 'local-question-coach.v1', promptVersion: mode === PracticeMode.PRESENTATION ? `presentation-generation.v2.${normalizedLanguage}` : `question-generation.v2.${normalizedLanguage}`, inputTokens: Math.ceil(context.length / 4), outputTokens: questions.reduce((total, question) => total + Math.ceil(question.prompt.length / 4), 0), estimatedCostMicros: 0 };
   }
 
   const excerpt = context.replace(/\s+/g, ' ').trim().slice(0, 180);

@@ -23,3 +23,12 @@ test('specific, structured evidence scores higher than an empty answer', () => {
   assert.equal(result.breakdown.length, 5);
   assert.ok(result.strengths.length > 0);
 });
+
+test('Vietnamese evaluation localizes rubric labels and feedback', () => {
+  const result = buildDeterministicEvaluation([
+    { prompt: 'Hãy kể về một dự án.', response: 'Bối cảnh là API chậm. Tôi đã triển khai cache và giảm 35% độ trễ.' },
+  ], 'vi');
+  assert.equal(result.breakdown[0].label, 'Mức độ trả lời');
+  assert.match(result.summary, /Bạn đã trả lời|Hãy trả lời/);
+  assert.ok(result.improvements.every((item) => !item.includes('Improve')));
+});

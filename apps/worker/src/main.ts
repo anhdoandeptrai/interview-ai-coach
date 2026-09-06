@@ -43,15 +43,16 @@ const worker = new Worker<DocumentExtractionJob>(queueName, async (job: Job<Docu
     const data = job.data as unknown as SessionEvaluationJob;
     await prisma.aiRun.update({ where: { id: data.aiRunId }, data: { status: AiRunStatus.RUNNING, startedAt: new Date(), errorCode: null } });
     await prisma.practiceEvaluation.update({ where: { id: data.evaluationId }, data: { status: 'RUNNING', errorCode: null } });
-    const session = await prisma.practiceSession.findFirst({ where: { id: data.sessionId, ownerId: data.ownerId }, include: { answers: { include: { question: true }, orderBy: { updatedAt: 'asc' } } } });
+    const session = await prisma.practiceSession.findFirst({ where: { id: data.sessionId, ownerId: data.ownerId }, include: { questionSet: { select: { language: true } }, answers: { include: { question: true }, orderBy: { updatedAt: 'asc' } } } });
     if (!session) throw new Error('Practice session is unavailable for evaluation');
     const started = Date.now();
-    const result = await evaluateAnswers(session.answers.map((answer) => ({ prompt: answer.question.prompt, response: answer.response })));
+    const result = await evaluateAnswers(session.answers.map((answer) => ({ prompt: answer.question.prompt, response: answer.response })), session.questionSet.language);
     await prisma.$transaction(async (tx) => {
       await tx.practiceEvaluation.update({ where: { id: data.evaluationId }, data: { status: 'SUCCEEDED', score: result.score, feedback: { provider: result.provider, modelVersion: result.model, scoreVersion: result.scoreVersion, breakdown: result.breakdown, summary: result.summary, strengths: result.strengths, improvements: result.improvements }, completedAt: new Date() } });
       await tx.aiRun.update({ where: { id: data.aiRunId }, data: { status: AiRunStatus.SUCCEEDED, provider: result.provider, model: result.model, promptVersion: result.promptVersion, inputTokens: result.inputTokens, outputTokens: result.outputTokens, estimatedCostMicros: result.estimatedCostMicros, latencyMs: Date.now() - started, completedAt: new Date() } });
     });
-    await prisma.notification.create({ data: { userId: data.ownerId, type: NotificationType.SYSTEM, title: 'Your practice score is ready', body: `Your AI evaluation finished with a score of ${result.score}/100.`, data: { sessionId: data.sessionId, evaluationId: data.evaluationId, score: result.score } } });
+    const isVietnamese = session.questionSet.language.toLowerCase().startsWith('vi');
+    await prisma.notification.create({ data: { userId: data.ownerId, type: NotificationType.SYSTEM, title: isVietnamese ? 'Đã có điểm luyện tập' : 'Your practice score is ready', body: isVietnamese ? `AI đã hoàn tất đánh giá với điểm ${result.score}/100.` : `Your AI evaluation finished with a score of ${result.score}/100.`, data: { sessionId: data.sessionId, evaluationId: data.evaluationId, score: result.score, language: isVietnamese ? 'vi' : 'en' } } });
     await prisma.auditLog.create({ data: { actorId: data.ownerId, action: 'ai.evaluation.completed', target: data.sessionId, result: 'SUCCESS', metadata: { evaluationId: data.evaluationId, score: result.score, scoreVersion: result.scoreVersion } } });
     console.log(JSON.stringify({ event: 'session.evaluated', sessionId: data.sessionId, score: result.score }));
     return;
@@ -102,7 +103,8 @@ const worker = new Worker<DocumentExtractionJob>(queueName, async (job: Job<Docu
       });
       await tx.aiRun.update({ where: { id: data.aiRunId }, data: { status: AiRunStatus.SUCCEEDED, provider: result.provider, model: result.model, promptVersion: result.promptVersion, inputTokens: result.inputTokens, outputTokens: result.outputTokens, estimatedCostMicros: result.estimatedCostMicros, latencyMs: Date.now() - started, completedAt: new Date() } });
     });
-    await prisma.notification.create({ data: { userId: data.ownerId, type: NotificationType.PRACTICE_READY, title: 'Practice room ready', body: 'Your AI coach has prepared a new practice room.', data: { questionSetId: data.questionSetId, mode: data.mode, questionCount: questions.length } } });
+    const isVietnamese = data.language.toLowerCase().startsWith('vi');
+    await prisma.notification.create({ data: { userId: data.ownerId, type: NotificationType.PRACTICE_READY, title: isVietnamese ? 'Phòng luyện tập đã sẵn sàng' : 'Practice room ready', body: isVietnamese ? 'AI coach đã chuẩn bị xong phòng luyện tập mới cho bạn.' : 'Your AI coach has prepared a new practice room.', data: { questionSetId: data.questionSetId, mode: data.mode, questionCount: questions.length, language: isVietnamese ? 'vi' : 'en' } } });
     await prisma.auditLog.create({ data: { actorId: data.ownerId, action: 'ai.question_set.completed', target: data.questionSetId, result: 'SUCCESS', metadata: { mode: data.mode, language: data.language, questionCount: questions.length, promptVersion: result.promptVersion } } });
     console.log(JSON.stringify({ event: 'question-set.generated', questionSetId: data.questionSetId, questions: questions.length }));
     return;

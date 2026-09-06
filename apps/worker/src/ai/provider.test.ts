@@ -17,3 +17,16 @@ test('local question provider adapts prompts to extracted CV context', async () 
     else process.env.AI_PROVIDER = previous;
   }
 });
+
+test('Vietnamese question generation preserves language in prompts and metadata', async () => {
+  const previous = process.env.AI_PROVIDER;
+  process.env.AI_PROVIDER = 'local-v1';
+  try {
+    const result = await generateQuestions('Flutter PostgreSQL', 3, PracticeMode.INTERVIEW, 'vi-VN');
+    assert.equal(result.promptVersion, 'question-generation.v2.vi');
+    assert.match(result.questions[0].prompt, /Dựa trên|Hãy/);
+  } finally {
+    if (previous === undefined) delete process.env.AI_PROVIDER;
+    else process.env.AI_PROVIDER = previous;
+  }
+});

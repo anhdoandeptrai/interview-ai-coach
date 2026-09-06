@@ -17,15 +17,15 @@ export type ScoringOutput = {
 export interface ScoringProvider {
   readonly name: string;
   readonly version: string;
-  score(answers: ScoringAnswer[]): ScoringOutput;
+  score(answers: ScoringAnswer[], language?: string): ScoringOutput;
 }
 
 export class RubricScoringProvider implements ScoringProvider {
   readonly name = 'rubric';
   readonly version = SCORE_VERSION;
 
-  score(answers: ScoringAnswer[]) {
-    return buildDeterministicEvaluation(answers);
+  score(answers: ScoringAnswer[], language = 'en') {
+    return buildDeterministicEvaluation(answers, language);
   }
 }
 

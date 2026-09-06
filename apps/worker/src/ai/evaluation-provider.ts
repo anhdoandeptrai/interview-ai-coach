@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { readFile } from 'node:fs/promises';
 import { callJsonAi } from './http-provider';
 import { rubricScoringProvider } from './scoring-provider';
-import { SCORE_VERSION } from './score-engine';
+import { normalizeScoreLanguage, SCORE_VERSION } from './score-engine';
 
 const evaluationSchema = z.object({
   score: z.number().int().min(0).max(100),
@@ -38,7 +38,7 @@ function learnedFeatures(text: string) {
   };
 }
 
-async function evaluateWithLearnedFile(answers: EvaluationInput): Promise<EvaluationResult> {
+async function evaluateWithLearnedFile(answers: EvaluationInput, language = 'en'): Promise<EvaluationResult> {
   const modelPath = process.env.SCORING_MODEL_PATH;
   if (!modelPath) throw new Error('SCORING_MODEL_PATH_NOT_CONFIGURED');
   const model = learnedModelSchema.parse(JSON.parse(await readFile(modelPath, 'utf8')));
@@ -47,30 +47,31 @@ async function evaluateWithLearnedFile(answers: EvaluationInput): Promise<Evalua
     return Math.max(0, Math.min(100, model.weights.intercept + model.weights.responseLength * features.responseLength + model.weights.evidence * features.evidence + model.weights.structure * features.structure + model.weights.specificity * features.specificity));
   });
   const score = Math.round((predictions.reduce((sum, value) => sum + value, 0) / Math.max(predictions.length, 1)) * 100) / 100;
+  const isVietnamese = normalizeScoreLanguage(language) === 'vi';
   const validated = evaluationSchema.parse({
     score: Math.round(score),
     scoreVersion: model.modelVersion,
-    breakdown: [{ key: 'learned-content', label: 'Learned content model', score: Math.round(score), weight: 100, evidence: `Predicted by ${model.modelVersion}; validate against rubric.v1 before certification.` }],
-    summary: `Candidate model ${model.modelVersion} produced a content score of ${Math.round(score)}/100.`,
-    strengths: score >= 70 ? ['The learned content model detected useful answer signals.'] : [],
-    improvements: score < 70 ? ['Add specific evidence, structure and measurable outcomes.'] : [],
+    breakdown: [{ key: 'learned-content', label: isVietnamese ? 'Mô hình nội dung đã học' : 'Learned content model', score: Math.round(score), weight: 100, evidence: isVietnamese ? `Dự đoán bởi ${model.modelVersion}; cần đối chiếu với rubric.v1 trước khi chứng nhận.` : `Predicted by ${model.modelVersion}; validate against rubric.v1 before certification.` }],
+    summary: isVietnamese ? `Mô hình ${model.modelVersion} tạo điểm nội dung ${Math.round(score)}/100.` : `Candidate model ${model.modelVersion} produced a content score of ${Math.round(score)}/100.`,
+    strengths: score >= 70 ? [isVietnamese ? 'Mô hình đã nhận diện được các tín hiệu hữu ích trong câu trả lời.' : 'The learned content model detected useful answer signals.'] : [],
+    improvements: score < 70 ? [isVietnamese ? 'Bổ sung bằng chứng cụ thể, cấu trúc và kết quả có thể đo lường.' : 'Add specific evidence, structure and measurable outcomes.'] : [],
   });
   const inputTokens = Math.ceil(answers.reduce((total, answer) => total + answer.prompt.length + answer.response.length, 0) / 4);
-  return { ...validated, provider: 'learned-file', model: model.modelVersion, promptVersion: 'answer-evaluation.v1', inputTokens, outputTokens: Math.ceil(JSON.stringify(validated).length / 4), estimatedCostMicros: 0 };
+  return { ...validated, provider: 'learned-file', model: model.modelVersion, promptVersion: `answer-evaluation.v1.${normalizeScoreLanguage(language)}`, inputTokens, outputTokens: Math.ceil(JSON.stringify(validated).length / 4), estimatedCostMicros: 0 };
 }
 
-export async function evaluateAnswers(answers: EvaluationInput): Promise<EvaluationResult> {
+export async function evaluateAnswers(answers: EvaluationInput, language = 'en'): Promise<EvaluationResult> {
   const provider = process.env.SCORING_PROVIDER ?? (process.env.AI_PROVIDER === 'json-http' ? 'json-http' : 'rubric.v1');
-  if (provider === 'learned-file') return evaluateWithLearnedFile(answers);
+  if (provider === 'learned-file') return evaluateWithLearnedFile(answers, language);
   if (provider === 'json-http' || provider === 'learned-json-http') {
-    const remote = await callJsonAi('answer-evaluation', { answers: answers.map((answer) => ({ prompt: answer.prompt.slice(0, 2000), response: answer.response.slice(0, 6000) })) }, provider === 'learned-json-http'
+    const remote = await callJsonAi('answer-evaluation', { language: normalizeScoreLanguage(language), answers: answers.map((answer) => ({ prompt: answer.prompt.slice(0, 2000), response: answer.response.slice(0, 6000) })) }, provider === 'learned-json-http'
       ? { endpoint: process.env.SCORING_API_URL, apiKey: process.env.SCORING_API_KEY, model: process.env.SCORING_MODEL ?? 'interview-coach-learned-v1' }
       : undefined);
     const validated = evaluationSchema.parse(remote.result);
-    return { ...validated, provider, model: remote.model, promptVersion: 'answer-evaluation.v1', inputTokens: remote.inputTokens, outputTokens: remote.outputTokens, estimatedCostMicros: remote.estimatedCostMicros };
+    return { ...validated, provider, model: remote.model, promptVersion: `answer-evaluation.v1.${normalizeScoreLanguage(language)}`, inputTokens: remote.inputTokens, outputTokens: remote.outputTokens, estimatedCostMicros: remote.estimatedCostMicros };
   }
   if (provider !== 'rubric.v1' && provider !== 'stub-for-contract-tests') throw new Error(`SCORING_PROVIDER_NOT_CONFIGURED:${provider}`);
-  const validated = evaluationSchema.parse(rubricScoringProvider.score(answers));
+  const validated = evaluationSchema.parse(rubricScoringProvider.score(answers, language));
   const inputTokens = Math.ceil(answers.reduce((total, answer) => total + answer.prompt.length + answer.response.length, 0) / 4);
-  return { ...validated, provider: 'rubric.v1', model: 'rubric.v1', promptVersion: 'answer-evaluation.v1', inputTokens, outputTokens: Math.ceil(JSON.stringify(validated).length / 4), estimatedCostMicros: 0 };
+  return { ...validated, provider: 'rubric.v1', model: 'rubric.v1', promptVersion: `answer-evaluation.v1.${normalizeScoreLanguage(language)}`, inputTokens, outputTokens: Math.ceil(JSON.stringify(validated).length / 4), estimatedCostMicros: 0 };
 }

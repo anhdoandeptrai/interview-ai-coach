@@ -9,11 +9,12 @@ enum PracticeMode { interview, presentation }
 extension PracticeModeCopy on PracticeMode {
   String get apiValue =>
       this == PracticeMode.presentation ? 'PRESENTATION' : 'INTERVIEW';
-  String get title =>
-      this == PracticeMode.presentation ? 'Presentation' : 'Interview';
-  String get description => this == PracticeMode.presentation
-      ? 'Present your project clearly, confidently and within time.'
-      : 'Practice focused answers with a realistic recruiter flow.';
+  String titleKey() => this == PracticeMode.presentation
+      ? 'practice-presentation-studio'
+      : 'practice-interview-camera';
+  String descriptionKey() => this == PracticeMode.presentation
+      ? 'practice-presentation-description'
+      : 'practice-interview-description';
   IconData get icon => this == PracticeMode.presentation
       ? Icons.slideshow_outlined
       : Icons.forum_outlined;

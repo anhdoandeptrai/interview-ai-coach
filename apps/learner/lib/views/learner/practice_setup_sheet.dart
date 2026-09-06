@@ -106,7 +106,7 @@ class _PracticeSetupSheetState extends State<PracticeSetupSheet> {
                 spacing: 8,
                 children: [5, 10, 15, 20]
                     .map((minutes) => ChoiceChip(
-                          label: Text('$minutes min'),
+                          label: Text(context.tr('practice-duration-minutes', {'minutes': minutes})),
                           selected: _durationSeconds == minutes * 60,
                           onSelected: (_) =>
                               setState(() => _durationSeconds = minutes * 60),
@@ -167,13 +167,13 @@ class _ModeTile extends StatelessWidget {
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                  Text(mode.title,
+                  Text(context.tr(mode.titleKey()),
                       style: Theme.of(context)
                           .textTheme
                           .titleSmall
                           ?.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  Text(mode.description,
+                  Text(context.tr(mode.descriptionKey()),
                       style: Theme.of(context)
                           .textTheme
                           .bodySmall
