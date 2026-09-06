@@ -3,6 +3,17 @@ import { spawn } from 'node:child_process';
 const children = [];
 let shuttingDown = false;
 
+function runOnce(command, args) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { env: process.env, stdio: 'inherit' });
+    child.once('error', reject);
+    child.once('exit', (code, signal) => {
+      if (code === 0) return resolve();
+      reject(new Error(`${command} ${args.join(' ')} exited with ${signal ?? code}`));
+    });
+  });
+}
+
 function start(command, args) {
   const child = spawn(command, args, { env: process.env, stdio: 'inherit' });
   children.push(child);
@@ -15,8 +26,24 @@ function start(command, args) {
   return child;
 }
 
-if (process.env.RUN_EMBEDDED_WORKER !== 'false') start('node', ['apps/worker/dist/main.js']);
-start('node', ['apps/api/dist/src/main.js']);
+async function bootstrap() {
+  // Render Free has no one-off jobs. Apply committed migrations before the
+  // API opens its readiness endpoint so a fresh database is deployable by
+  // itself. This command is idempotent through Prisma's migration table.
+  await runOnce('pnpm', ['--filter', '@interview/api', 'prisma:deploy']);
+
+  if (process.env.RUN_DB_SEED === 'true') {
+    await runOnce('pnpm', ['--filter', '@interview/api', 'db:seed']);
+  }
+
+  if (process.env.RUN_EMBEDDED_WORKER !== 'false') start('node', ['apps/worker/dist/main.js']);
+  start('node', ['apps/api/dist/src/main.js']);
+}
+
+bootstrap().catch((error) => {
+  console.error(JSON.stringify({ event: 'startup-check-failed', message: error.message }));
+  process.exit(1);
+});
 
 async function shutdown(signal) {
   if (shuttingDown) return;
