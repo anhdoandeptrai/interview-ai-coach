@@ -59,6 +59,8 @@ def read_rows(path: Path) -> list[dict[str, Any]]:
     for row in parsed[1:]:
         if row.get("type") == "media_label":
             row.setdefault("datasetVersion", manifest_version)
+        if row.get("type") == "media_label":
+            row.setdefault("datasetVersion", manifest_version)
             rows.append(row)
     return rows
 
