@@ -34,12 +34,22 @@ class _InterviewAppState extends State<InterviewApp> {
       title: 'Interview AI Coach',
       debugShowCheckedModeBanner: false,
       locale: _locale,
-      supportedLocales: const [Locale('en'), Locale('vi'), Locale('ja'), Locale('ko'), Locale('zh')],
-      localizationsDelegates: [AppLocalizationsDelegate(_api), ...GlobalMaterialLocalizations.delegates],
+      supportedLocales: const [
+        Locale('en'),
+        Locale('vi'),
+        Locale('ja'),
+        Locale('ko'),
+        Locale('zh')
+      ],
+      localizationsDelegates: [
+        AppLocalizationsDelegate(_api),
+        ...GlobalMaterialLocalizations.delegates
+      ],
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-          home: AuthGate(api: _api, store: const TokenStore(), onLocaleChanged: setLocale),
+      home: AuthGate(
+          api: _api, store: const TokenStore(), onLocaleChanged: setLocale),
     );
   }
 
