@@ -9,6 +9,22 @@ const sessionInclude = {
   questionSet: { include: { questions: { orderBy: { order: 'asc' as const } } } },
   answers: { orderBy: { updatedAt: 'asc' as const } },
   evaluation: true,
+  aiRuns: {
+    orderBy: { createdAt: 'desc' as const },
+    take: 10,
+    select: {
+      id: true,
+      jobName: true,
+      status: true,
+      provider: true,
+      model: true,
+      promptVersion: true,
+      errorCode: true,
+      latencyMs: true,
+      createdAt: true,
+      completedAt: true,
+    },
+  },
 } as const;
 
 @Injectable()

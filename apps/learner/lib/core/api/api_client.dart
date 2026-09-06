@@ -215,6 +215,47 @@ class PracticeEvaluation {
   }
 }
 
+class PracticeAiRun {
+  PracticeAiRun({
+    required this.id,
+    required this.jobName,
+    required this.status,
+    required this.provider,
+    this.model,
+    this.promptVersion,
+    this.errorCode,
+    this.latencyMs,
+    required this.createdAt,
+    this.completedAt,
+  });
+
+  final String id;
+  final String jobName;
+  final String status;
+  final String? provider;
+  final String? model;
+  final String? promptVersion;
+  final String? errorCode;
+  final int? latencyMs;
+  final DateTime createdAt;
+  final DateTime? completedAt;
+
+  factory PracticeAiRun.fromJson(Map<String, dynamic> json) => PracticeAiRun(
+        id: json['id'] as String,
+        jobName: json['jobName'] as String,
+        status: json['status'] as String,
+        provider: json['provider'] as String?,
+        model: json['model'] as String?,
+        promptVersion: json['promptVersion'] as String?,
+        errorCode: json['errorCode'] as String?,
+        latencyMs: json['latencyMs'] as int?,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        completedAt: json['completedAt'] == null
+            ? null
+            : DateTime.tryParse(json['completedAt'] as String),
+      );
+}
+
 class ScoreDimension {
   ScoreDimension(
       {required this.label,
@@ -654,23 +695,27 @@ class PracticeSession {
       required this.status,
       required this.currentQuestionOrder,
       required this.questionSet,
-      this.evaluation});
+      this.evaluation,
+      this.aiRuns = const []});
   final String id;
   final String status;
   final int currentQuestionOrder;
   final QuestionSet questionSet;
   final PracticeEvaluation? evaluation;
+  final List<PracticeAiRun> aiRuns;
   PracticeSession copyWith(
           {int? currentQuestionOrder,
           String? status,
-          PracticeEvaluation? evaluation}) =>
+          PracticeEvaluation? evaluation,
+          List<PracticeAiRun>? aiRuns}) =>
       PracticeSession(
           id: id,
           status: status ?? this.status,
           currentQuestionOrder:
               currentQuestionOrder ?? this.currentQuestionOrder,
           questionSet: questionSet,
-          evaluation: evaluation ?? this.evaluation);
+          evaluation: evaluation ?? this.evaluation,
+          aiRuns: aiRuns ?? this.aiRuns);
   factory PracticeSession.fromJson(Map<String, dynamic> json) =>
       PracticeSession(
           id: json['id'] as String,
@@ -681,7 +726,12 @@ class PracticeSession {
           evaluation: json['evaluation'] is Map
               ? PracticeEvaluation.fromJson(
                   Map<String, dynamic>.from(json['evaluation'] as Map))
-              : null);
+              : null,
+          aiRuns: (json['aiRuns'] as List? ?? const [])
+              .whereType<Map>()
+              .map((item) =>
+                  PracticeAiRun.fromJson(Map<String, dynamic>.from(item)))
+              .toList());
 }
 
 class AnswerSave {

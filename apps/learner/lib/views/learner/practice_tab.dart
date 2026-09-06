@@ -103,6 +103,12 @@ class _EvaluationStatusCard extends StatelessWidget {
     final ready = status == 'SUCCEEDED';
     final failed = status == 'FAILED';
     final scheme = Theme.of(context).colorScheme;
+    final evaluationRuns = session.aiRuns
+        .where((run) => run.jobName == 'session.evaluate')
+        .toList();
+    final latestRun = evaluationRuns.isNotEmpty
+        ? evaluationRuns.first
+        : (session.aiRuns.isNotEmpty ? session.aiRuns.first : null);
     final color = ready
         ? scheme.primary
         : failed
@@ -148,6 +154,23 @@ class _EvaluationStatusCard extends StatelessWidget {
                   .textTheme
                   .bodyMedium
                   ?.copyWith(color: scheme.onSurfaceVariant)),
+          if (latestRun != null) ...[
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              Chip(
+                  avatar: const Icon(Icons.sync_alt_rounded, size: 16),
+                  label: Text(context.tr('practice-result-run-status',
+                      {'status': latestRun.status}))),
+              if (latestRun.provider != null)
+                Chip(
+                    label: Text(context.tr('practice-result-provider',
+                        {'provider': latestRun.provider!}))),
+              if (latestRun.model != null)
+                Chip(
+                    label: Text(context.tr(
+                        'practice-result-model', {'model': latestRun.model!}))),
+            ]),
+          ],
           if (ready && evaluation?.summary != null) ...[
             const SizedBox(height: 12),
             Text(evaluation!.summary!,
