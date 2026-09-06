@@ -21,6 +21,14 @@ from pydantic import BaseModel, Field
 app = FastAPI(title="Interview AI Coach model service", version="1.0.0")
 MODEL_DIR = Path(os.getenv("MODEL_DIR", "/models"))
 API_KEY = os.getenv("MODEL_SERVICE_API_KEY", "")
+MEDIA_TARGETS = {
+    "speakingRateWpm",
+    "pauseRatio",
+    "fillerRate",
+    "eyeContactRatio",
+    "headPoseStability",
+    "expressionRange",
+}
 
 
 class AiRequest(BaseModel):
@@ -34,14 +42,27 @@ def authorize(authorization: str | None) -> None:
         raise HTTPException(status_code=401, detail="Invalid model service key")
 
 
-def load_artifact(name: str) -> dict[str, Any] | None:
+def artifact_state(name: str, required_targets: set[str] | None = None) -> dict[str, Any]:
     path = MODEL_DIR / name
     if not path.exists():
-        return None
-    artifact = joblib.load(path)
-    if not isinstance(artifact, dict) or artifact.get("status") != "PUBLISHED":
-        return None
-    return artifact
+        return {"status": "PENDING", "reason": "ARTIFACT_MISSING"}
+    try:
+        artifact = joblib.load(path)
+    except Exception:
+        return {"status": "PENDING", "reason": "ARTIFACT_UNREADABLE"}
+    if not isinstance(artifact, dict):
+        return {"status": "PENDING", "reason": "ARTIFACT_INVALID"}
+    status = str(artifact.get("status", "PENDING"))
+    if status != "PUBLISHED":
+        return {"status": status, "reason": "ARTIFACT_NOT_PUBLISHED", "artifact": artifact}
+    if required_targets and not required_targets.issubset(set(artifact.get("targetNames", []))):
+        return {"status": "PENDING", "reason": "ARTIFACT_TARGET_SCHEMA_INVALID", "artifact": artifact}
+    return {"status": "PUBLISHED", "reason": "ARTIFACT_READY", "artifact": artifact}
+
+
+def load_artifact(name: str, required_targets: set[str] | None = None) -> dict[str, Any] | None:
+    state = artifact_state(name, required_targets)
+    return state.get("artifact") if state.get("status") == "PUBLISHED" else None
 
 
 def text_features(text: str) -> np.ndarray:
@@ -224,11 +245,13 @@ def classify_emotion(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def analyze_media(payload: dict[str, Any]) -> dict[str, Any]:
-    artifact = load_artifact("media.joblib")
+    state = artifact_state("media.joblib", MEDIA_TARGETS)
+    artifact = state.get("artifact") if state.get("status") == "PUBLISHED" else None
     if not artifact:
         return {
             "status": "INSUFFICIENT_DATA",
-            "reason": "PUBLISHED_MEDIA_MODEL_NOT_CONFIGURED",
+            "reason": state["reason"],
+            "modelStatus": state["status"],
             "featureSetVersion": "media-features.v1",
             "confidence": 0,
             "voice": None,
@@ -251,7 +274,20 @@ def analyze_media(payload: dict[str, Any]) -> dict[str, Any]:
 
 @app.get("/health")
 def health() -> dict[str, Any]:
-    return {"status": "ok", "contentModel": bool(load_artifact("content.joblib")), "mediaModel": bool(load_artifact("media.joblib")), "ravdessEmotionModel": bool(load_artifact("ravdess-emotion.joblib"))}
+    content = artifact_state("content.joblib")
+    media = artifact_state("media.joblib", MEDIA_TARGETS)
+    ravdess = artifact_state("ravdess-emotion.joblib")
+    return {
+        "status": "ok",
+        "contentModel": content["status"] == "PUBLISHED",
+        "mediaModel": media["status"] == "PUBLISHED",
+        "ravdessEmotionModel": ravdess["status"] == "PUBLISHED",
+        "releases": {
+            "content": {key: value for key, value in content.items() if key != "artifact"},
+            "media": {key: value for key, value in media.items() if key != "artifact"},
+            "ravdessEmotion": {key: value for key, value in ravdess.items() if key != "artifact"},
+        },
+    }
 
 
 @app.post("/ai")

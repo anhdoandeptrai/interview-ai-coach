@@ -51,6 +51,8 @@ node scripts/ai/validate-labeled-dataset.mjs \
 
 Script kiểm tra manifest, duplicate example, kiểu label, range và thống kê số learner group. Không dùng cùng một learner vào train và validation.
 
+RAVDESS không chạy qua media trainer này: file của RAVDESS có `audio_label` với nhãn cảm xúc diễn xuất. Đây là dữ liệu pretraining nghiên cứu riêng, không phải nhãn `media_label` cho tốc độ nói, khoảng dừng, filler, ánh mắt, độ ổn định đầu và biểu cảm trong phỏng vấn.
+
 ## 4. Train candidate
 
 Content model:
@@ -69,12 +71,14 @@ python services/ai-model/train_media.py \
   --output=models/media.joblib
 ```
 
-Artifact mặc định ở trạng thái `CANDIDATE`. Chỉ dùng `--publish` sau khi đã xem MAE/RMSE, kiểm tra subgroup và xác nhận hai rater không lệch quá lớn:
+Trainer media chỉ đọc `media_label`, bắt buộc đủ sáu target, `learnerRef`, `exampleId`, `raterId` và feature số hợp lệ. Các rater của cùng một example được gộp trước khi train. Validation được tách theo learner group để tránh rò rỉ cùng một người sang cả train và validation. Artifact mặc định ở trạng thái `CANDIDATE`. Chỉ dùng `--publish` sau khi đã xem MAE theo từng target, kiểm tra subgroup và xác nhận tối thiểu 80% example có ít nhất hai rater:
 
 ```bash
 python services/ai-model/train_content.py --input=research-labeled.ndjson --output=models/content.joblib --publish
 python services/ai-model/train_media.py --input=media-labeled.ndjson --output=models/media.joblib --publish
 ```
+
+Mặc định publish bị chặn nếu chưa có tối thiểu 30 example duy nhất, 5 learner group, 2 rater, coverage hai rater dưới 80% hoặc normalized MAE vượt 0.2. Có thể tăng các ngưỡng, không nên hạ để “đẩy” model lên production.
 
 ## 5. Chạy model service
 
@@ -114,9 +118,16 @@ Worker gửi signed URL hết hạn 15 phút cho media service; không gửi obj
 - Có `modelVersion`, `datasetVersion`, `featureSetVersion`, MAE/RMSE và rollback artifact.
 - Không dùng raw media cho mục đích khác với consent ban đầu.
 
-## Trạng thái sau thay đổi
+## Trạng thái hiện tại
+
+- `models/media.joblib` chưa tồn tại trong repository; API/model service vì vậy trả `INSUFFICIENT_DATA` với `modelStatus=PENDING`.
+- Dataset hiện có không đáp ứng yêu cầu voice/vision production: RAVDESS là `audio_label` cảm xúc diễn xuất; PSCR-Plus là rubric public-speaking rất nhỏ, không có feature media sáu target.
+- Không được tạo `media.joblib` từ dữ liệu tổng hợp, nhãn giả hoặc RAVDESS. Chỉ chuyển sang `PUBLISHED` sau khi có media thật đã consent, được ít nhất hai rater gán nhãn và đạt release gate.
+- `/health` của model service hiện trả trạng thái release chi tiết cho `content`, `media` và RAVDESS để phân biệt service đang sống với model production đã sẵn sàng.
+
+## Trạng thái nền tảng đã hoàn thiện
 
 - Đã có model service contract chạy được bằng Docker.
-- Đã có trainer content và media dùng artifact thật.
+- Đã có trainer content và media dùng artifact thật; trainer media có group split, kiểm tra schema/range/rater và publish gate.
 - Đã nối worker để gửi signed media URL đến model service.
 - Production free hiện vẫn giữ local provider/rubric làm mặc định cho an toàn. Chỉ bật model service sau khi có dataset đã gán nhãn và artifact `PUBLISHED`.
