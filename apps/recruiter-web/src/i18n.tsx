@@ -1,7 +1,6 @@
 import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from 'react';
 import { translate, type TranslationEntries } from '@interview/i18n';
-
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1';
+import { API_URL } from './infrastructure/apiClient';
 const LOCALE_STORAGE_KEY = 'interview.locale';
 type I18nContextValue = { locale: string; loading: boolean; setLocale: (locale: string) => void; t: (key: string, values?: Record<string, string | number>) => string };
 const I18nContext = createContext<I18nContextValue>({ locale: 'en', loading: false, setLocale: () => undefined, t: (key) => key });
@@ -13,7 +12,9 @@ export function I18nProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    fetch(`${API_URL}/i18n/catalog?locale=${encodeURIComponent(locale)}`)
+    const catalogUrl = API_URL ? `${API_URL}/i18n/catalog?locale=${encodeURIComponent(locale)}` : null;
+    if (!catalogUrl) { setEntries({}); setLoading(false); return () => { cancelled = true; }; }
+    fetch(catalogUrl)
       .then((response) => response.ok ? response.json() as Promise<{ entries: TranslationEntries }> : Promise.reject(new Error('Could not load language catalog')))
       .then((catalog) => { if (!cancelled) setEntries(catalog.entries); })
       .catch(() => { if (!cancelled) setEntries({}); })

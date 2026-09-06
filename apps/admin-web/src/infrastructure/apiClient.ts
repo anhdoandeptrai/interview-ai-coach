@@ -3,7 +3,7 @@ import type { AdminLearner, AnalyticsOverview, AuditLog, CoachingInsight, Docume
 export type AdminOrganization = Organization & { _count: { members: number; opportunities: number } };
 export type AdminTranslationCatalog = TranslationCatalog & { keyCount: number; isActive: boolean };
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1';
+const API_URL = import.meta.env.VITE_API_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:3000/api/v1' : '');
 
 export class ApiError extends Error {
   constructor(public readonly status: number, message: string) {
@@ -61,6 +61,7 @@ async function recoverAccessToken(accessToken: string): Promise<string | null> {
 }
 
 async function request<T>(path: string, init: RequestInit = {}, accessToken?: string, retryOnUnauthorized = true): Promise<T> {
+  if (!API_URL) throw new Error('VITE_API_URL is required for production');
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
@@ -83,6 +84,7 @@ async function request<T>(path: string, init: RequestInit = {}, accessToken?: st
 }
 
 async function requestBlob(path: string, accessToken: string, retryOnUnauthorized = true): Promise<Blob> {
+  if (!API_URL) throw new Error('VITE_API_URL is required for production');
   const response = await fetch(`${API_URL}${path}`, { headers: { Authorization: `Bearer ${accessToken}` } });
 
   if (response.status === 401 && retryOnUnauthorized) {

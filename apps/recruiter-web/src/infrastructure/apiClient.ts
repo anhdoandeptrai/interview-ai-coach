@@ -1,12 +1,13 @@
 import type { Conversation, Message, Notification, Opportunity, Organization, PublicLearnerProfile, PublicLeaderboardEntry, RecruiterApplication, Session, UpdateOpportunityInput, UserProfile } from '@interview/contracts';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1';
+const API_URL = import.meta.env.VITE_API_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:3000/api/v1' : '');
 
 class ApiError extends Error {
   constructor(public readonly status: number, message: string) { super(message); }
 }
 
 async function request<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
+  if (!API_URL) throw new Error('VITE_API_URL is required for production');
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
@@ -56,4 +57,4 @@ export const sessionStore = {
   clear: () => sessionStorage.removeItem('interview.recruiter.session'),
 };
 
-export { ApiError };
+export { ApiError, API_URL };
