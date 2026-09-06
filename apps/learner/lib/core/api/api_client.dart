@@ -13,15 +13,18 @@ class ApiException implements Exception {
 }
 
 class TranslationCatalog {
-  TranslationCatalog({required this.locale, required this.version, required this.entries});
+  TranslationCatalog(
+      {required this.locale, required this.version, required this.entries});
   final String locale;
   final int version;
   final Map<String, String> entries;
 
-  factory TranslationCatalog.fromJson(Map<String, dynamic> json) => TranslationCatalog(
+  factory TranslationCatalog.fromJson(Map<String, dynamic> json) =>
+      TranslationCatalog(
         locale: json['locale'] as String? ?? 'en',
         version: json['version'] as int? ?? 0,
-        entries: (json['entries'] as Map? ?? const {}).map((key, value) => MapEntry(key.toString(), value.toString())),
+        entries: (json['entries'] as Map? ?? const {})
+            .map((key, value) => MapEntry(key.toString(), value.toString())),
       );
 }
 
@@ -96,7 +99,9 @@ class UserSettings {
       allowRecruiterMessages: json['allowRecruiterMessages'] as bool? ?? true,
       researchDataConsent: json['researchDataConsent'] as bool? ?? false,
       researchConsentVersion: json['researchConsentVersion'] as String?,
-      researchConsentedAt: json['researchConsentedAt'] == null ? null : DateTime.tryParse(json['researchConsentedAt'] as String));
+      researchConsentedAt: json['researchConsentedAt'] == null
+          ? null
+          : DateTime.tryParse(json['researchConsentedAt'] as String));
 }
 
 class DocumentUpload {
@@ -323,7 +328,8 @@ class PublicLearnerProfile {
   final int completedSessions;
   final PublicCv? cv;
 
-  factory PublicLearnerProfile.fromJson(Map<String, dynamic> json) => PublicLearnerProfile(
+  factory PublicLearnerProfile.fromJson(Map<String, dynamic> json) =>
+      PublicLearnerProfile(
         id: json['id'] as String,
         displayName: json['displayName'] as String,
         email: json['email'] as String?,
@@ -331,12 +337,17 @@ class PublicLearnerProfile {
         rank: json['rank'] as int?,
         averageScore: (json['averageScore'] as num?)?.toDouble(),
         completedSessions: json['completedSessions'] as int? ?? 0,
-        cv: json['cv'] == null ? null : PublicCv.fromJson(Map<String, dynamic>.from(json['cv'] as Map)),
+        cv: json['cv'] == null
+            ? null
+            : PublicCv.fromJson(Map<String, dynamic>.from(json['cv'] as Map)),
       );
 }
 
 class PublicCv {
-  PublicCv({required this.filename, required this.extractedText, required this.updatedAt});
+  PublicCv(
+      {required this.filename,
+      required this.extractedText,
+      required this.updatedAt});
   final String filename;
   final String? extractedText;
   final DateTime updatedAt;
@@ -394,7 +405,14 @@ class Opportunity {
 }
 
 class LearnerApplication {
-  LearnerApplication({required this.id, required this.opportunityId, required this.status, required this.createdAt, required this.updatedAt, required this.title, required this.organizationName});
+  LearnerApplication(
+      {required this.id,
+      required this.opportunityId,
+      required this.status,
+      required this.createdAt,
+      required this.updatedAt,
+      required this.title,
+      required this.organizationName});
   final String id;
   final String opportunityId;
   final String status;
@@ -405,7 +423,8 @@ class LearnerApplication {
 
   factory LearnerApplication.fromJson(Map<String, dynamic> json) {
     final opportunity = Map<String, dynamic>.from(json['opportunity'] as Map);
-    final organization = Map<String, dynamic>.from(opportunity['organization'] as Map);
+    final organization =
+        Map<String, dynamic>.from(opportunity['organization'] as Map);
     return LearnerApplication(
       id: json['id'] as String,
       opportunityId: json['opportunityId'] as String,
@@ -419,7 +438,17 @@ class LearnerApplication {
 }
 
 class CvMatchResult {
-  CvMatchResult({required this.document, required this.score, required this.threshold, required this.eligibleForInterview, required this.matchedRequiredSkills, required this.missingRequiredSkills, required this.matchedPreferredSkills, required this.scoreBreakdown, required this.weights, required this.methodology});
+  CvMatchResult(
+      {required this.document,
+      required this.score,
+      required this.threshold,
+      required this.eligibleForInterview,
+      required this.matchedRequiredSkills,
+      required this.missingRequiredSkills,
+      required this.matchedPreferredSkills,
+      required this.scoreBreakdown,
+      required this.weights,
+      required this.methodology});
   final DocumentStatus document;
   final double score;
   final double threshold;
@@ -437,24 +466,36 @@ class CvMatchResult {
     final rawWeights = rawBreakdown['weights'] is Map
         ? Map<String, dynamic>.from(rawBreakdown['weights'] as Map)
         : <String, dynamic>{};
-    final scores = rawBreakdown.map((key, value) => MapEntry(key, value is num ? value.toDouble() : 0.0));
+    final scores = rawBreakdown.map(
+        (key, value) => MapEntry(key, value is num ? value.toDouble() : 0.0));
     return CvMatchResult(
-      document: DocumentStatus.fromJson(Map<String, dynamic>.from(json['document'] as Map)),
+      document: DocumentStatus.fromJson(
+          Map<String, dynamic>.from(json['document'] as Map)),
       score: (json['score'] as num).toDouble(),
       threshold: (json['threshold'] as num).toDouble(),
       eligibleForInterview: json['eligibleForInterview'] as bool,
-      matchedRequiredSkills: List<String>.from(json['matchedRequiredSkills'] as List? ?? const []),
-      missingRequiredSkills: List<String>.from(json['missingRequiredSkills'] as List? ?? const []),
-      matchedPreferredSkills: List<String>.from(json['matchedPreferredSkills'] as List? ?? const []),
+      matchedRequiredSkills:
+          List<String>.from(json['matchedRequiredSkills'] as List? ?? const []),
+      missingRequiredSkills:
+          List<String>.from(json['missingRequiredSkills'] as List? ?? const []),
+      matchedPreferredSkills: List<String>.from(
+          json['matchedPreferredSkills'] as List? ?? const []),
       scoreBreakdown: scores,
-      weights: rawWeights.map((key, value) => MapEntry(key, value is num ? value.toDouble() : 0.0)),
+      weights: rawWeights.map(
+          (key, value) => MapEntry(key, value is num ? value.toDouble() : 0.0)),
       methodology: json['methodology'] as String,
     );
   }
 }
 
 class Conversation {
-  Conversation({required this.id, required this.type, required this.applicationId, required this.participants, required this.preview, this.opportunityTitle});
+  Conversation(
+      {required this.id,
+      required this.type,
+      required this.applicationId,
+      required this.participants,
+      required this.preview,
+      this.opportunityTitle});
   final String id;
   final String type;
   final String? applicationId;
@@ -463,14 +504,24 @@ class Conversation {
   final String? opportunityTitle;
 
   factory Conversation.fromJson(Map<String, dynamic> json) {
-    final application = json['application'] is Map ? Map<String, dynamic>.from(json['application'] as Map) : null;
-    final opportunity = application?['opportunity'] is Map ? Map<String, dynamic>.from(application!['opportunity'] as Map) : null;
+    final application = json['application'] is Map
+        ? Map<String, dynamic>.from(json['application'] as Map)
+        : null;
+    final opportunity = application?['opportunity'] is Map
+        ? Map<String, dynamic>.from(application!['opportunity'] as Map)
+        : null;
     return Conversation(
       id: json['id'] as String,
       type: json['type'] as String? ?? 'DIRECT',
       applicationId: json['applicationId'] as String?,
-      participants: (json['participants'] as List? ?? const []).map((item) => ConversationParticipant.fromJson(Map<String, dynamic>.from(item as Map))).toList(),
-      preview: (json['messages'] as List? ?? const []).isEmpty ? null : MessagePreview.fromJson(Map<String, dynamic>.from((json['messages'] as List).first as Map)),
+      participants: (json['participants'] as List? ?? const [])
+          .map((item) => ConversationParticipant.fromJson(
+              Map<String, dynamic>.from(item as Map)))
+          .toList(),
+      preview: (json['messages'] as List? ?? const []).isEmpty
+          ? null
+          : MessagePreview.fromJson(Map<String, dynamic>.from(
+              (json['messages'] as List).first as Map)),
       opportunityTitle: opportunity?['title'] as String?,
     );
   }
@@ -482,20 +533,31 @@ class ConversationParticipant {
   final String displayName;
   factory ConversationParticipant.fromJson(Map<String, dynamic> json) {
     final user = Map<String, dynamic>.from(json['user'] as Map);
-    return ConversationParticipant(userId: json['userId'] as String, displayName: user['displayName'] as String);
+    return ConversationParticipant(
+        userId: json['userId'] as String,
+        displayName: user['displayName'] as String);
   }
 }
 
 class MessagePreview {
-  MessagePreview({required this.senderId, required this.body, required this.createdAt});
+  MessagePreview(
+      {required this.senderId, required this.body, required this.createdAt});
   final String senderId;
   final String body;
   final DateTime createdAt;
-  factory MessagePreview.fromJson(Map<String, dynamic> json) => MessagePreview(senderId: json['senderId'] as String, body: json['body'] as String, createdAt: DateTime.parse(json['createdAt'] as String));
+  factory MessagePreview.fromJson(Map<String, dynamic> json) => MessagePreview(
+      senderId: json['senderId'] as String,
+      body: json['body'] as String,
+      createdAt: DateTime.parse(json['createdAt'] as String));
 }
 
 class ConversationMessage {
-  ConversationMessage({required this.id, required this.senderId, required this.senderName, required this.body, required this.createdAt});
+  ConversationMessage(
+      {required this.id,
+      required this.senderId,
+      required this.senderName,
+      required this.body,
+      required this.createdAt});
   final String id;
   final String senderId;
   final String senderName;
@@ -503,12 +565,24 @@ class ConversationMessage {
   final DateTime createdAt;
   factory ConversationMessage.fromJson(Map<String, dynamic> json) {
     final sender = Map<String, dynamic>.from(json['sender'] as Map);
-    return ConversationMessage(id: json['id'] as String, senderId: json['senderId'] as String, senderName: sender['displayName'] as String, body: json['body'] as String, createdAt: DateTime.parse(json['createdAt'] as String));
+    return ConversationMessage(
+        id: json['id'] as String,
+        senderId: json['senderId'] as String,
+        senderName: sender['displayName'] as String,
+        body: json['body'] as String,
+        createdAt: DateTime.parse(json['createdAt'] as String));
   }
 }
 
 class AppNotification {
-  AppNotification({required this.id, required this.type, required this.title, required this.body, required this.readAt, required this.createdAt, this.data});
+  AppNotification(
+      {required this.id,
+      required this.type,
+      required this.title,
+      required this.body,
+      required this.readAt,
+      required this.createdAt,
+      this.data});
   final String id;
   final String type;
   final String title;
@@ -517,14 +591,19 @@ class AppNotification {
   final DateTime createdAt;
   final Map<String, dynamic>? data;
 
-  factory AppNotification.fromJson(Map<String, dynamic> json) => AppNotification(
+  factory AppNotification.fromJson(Map<String, dynamic> json) =>
+      AppNotification(
         id: json['id'] as String,
         type: json['type'] as String,
         title: json['title'] as String,
         body: json['body'] as String,
-        readAt: json['readAt'] == null ? null : DateTime.tryParse(json['readAt'] as String),
+        readAt: json['readAt'] == null
+            ? null
+            : DateTime.tryParse(json['readAt'] as String),
         createdAt: DateTime.parse(json['createdAt'] as String),
-        data: json['data'] is Map ? Map<String, dynamic>.from(json['data'] as Map) : null,
+        data: json['data'] is Map
+            ? Map<String, dynamic>.from(json['data'] as Map)
+            : null,
       );
 }
 
@@ -626,11 +705,15 @@ class ApiClient {
       }
       return configured;
     }
+    // A physical Android device cannot resolve localhost or the emulator-only
+    // 10.0.2.2 alias. Use the public HTTPS backend by default so `flutter run
+    // -d <physical-device>` works immediately. Local API development remains
+    // opt-in through --dart-define=API_BASE_URL=http://<host-lan-ip>:3000/api/v1.
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:3000/api/v1';
+      return 'https://interview-ai-coach-api.onrender.com/api/v1';
     }
-    // Keep local development convenient while ensuring a release build can
-    // still reach the public backend when no dart-define was supplied.
+    // Keep local development convenient on macOS/iOS while ensuring release
+    // builds can still reach the public backend when no dart-define was supplied.
     if (kReleaseMode) {
       return 'https://interview-ai-coach-api.onrender.com/api/v1';
     }
@@ -671,7 +754,9 @@ class ApiClient {
           method: 'POST', body: {'email': email, 'password': password}));
 
   Future<TranslationCatalog> translationCatalog(String locale) async =>
-      TranslationCatalog.fromJson(Map<String, dynamic>.from(await _request('/i18n/catalog?locale=${Uri.encodeComponent(locale)}') as Map));
+      TranslationCatalog.fromJson(Map<String, dynamic>.from(
+          await _request('/i18n/catalog?locale=${Uri.encodeComponent(locale)}')
+              as Map));
   Future<void> register({
     required String email,
     required String password,
@@ -688,13 +773,21 @@ class ApiClient {
       UserProfile.fromJson(await _request('/me', token: token));
   Future<UserSettings> settings(String token) async =>
       UserSettings.fromJson(await _request('/me/settings', token: token));
-  Future<UserSettings> updateSettings(String token, {bool? publicEmail, bool? publicBio, bool? publicCv, bool? allowRecruiterMessages, bool? researchDataConsent}) async =>
-      UserSettings.fromJson(await _request('/me/settings', token: token, method: 'PATCH', body: {
+  Future<UserSettings> updateSettings(String token,
+          {bool? publicEmail,
+          bool? publicBio,
+          bool? publicCv,
+          bool? allowRecruiterMessages,
+          bool? researchDataConsent}) async =>
+      UserSettings.fromJson(
+          await _request('/me/settings', token: token, method: 'PATCH', body: {
         if (publicEmail != null) 'publicEmail': publicEmail,
         if (publicBio != null) 'publicBio': publicBio,
         if (publicCv != null) 'publicCv': publicCv,
-        if (allowRecruiterMessages != null) 'allowRecruiterMessages': allowRecruiterMessages,
-        if (researchDataConsent != null) 'researchDataConsent': researchDataConsent,
+        if (allowRecruiterMessages != null)
+          'allowRecruiterMessages': allowRecruiterMessages,
+        if (researchDataConsent != null)
+          'researchDataConsent': researchDataConsent,
       }));
   Future<DocumentUpload> createUpload(String token,
           {required String filename, required int size}) async =>
@@ -709,8 +802,8 @@ class ApiClient {
           }));
   Future<List<DocumentStatus>> documents(String token) async =>
       (await _request('/documents', token: token) as List<dynamic>)
-          .map((item) => DocumentStatus.fromJson(
-              Map<String, dynamic>.from(item as Map)))
+          .map((item) =>
+              DocumentStatus.fromJson(Map<String, dynamic>.from(item as Map)))
           .toList();
   Future<void> uploadBytes(DocumentUpload upload, List<int> bytes) async {
     final response = await _http.put(Uri.parse(upload.uploadUrl),
@@ -835,8 +928,10 @@ class ApiClient {
         .toList();
   }
 
-  Future<PublicLearnerProfile> publicLearnerProfile(String token, String id) async =>
-      PublicLearnerProfile.fromJson(Map<String, dynamic>.from(await _request('/leaderboard/$id', token: token) as Map));
+  Future<PublicLearnerProfile> publicLearnerProfile(
+          String token, String id) async =>
+      PublicLearnerProfile.fromJson(Map<String, dynamic>.from(
+          await _request('/leaderboard/$id', token: token) as Map));
 
   Future<List<Opportunity>> opportunities(String token) async {
     final json = await _request('/opportunities?limit=50', token: token);
@@ -847,8 +942,12 @@ class ApiClient {
   }
 
   Future<List<LearnerApplication>> myApplications(String token) async {
-    final json = await _request('/opportunities/applications/mine', token: token);
-    return (json as List).map((item) => LearnerApplication.fromJson(Map<String, dynamic>.from(item as Map))).toList();
+    final json =
+        await _request('/opportunities/applications/mine', token: token);
+    return (json as List)
+        .map((item) =>
+            LearnerApplication.fromJson(Map<String, dynamic>.from(item as Map)))
+        .toList();
   }
 
   Future<void> applyToOpportunity(String token, String opportunityId) async {
@@ -856,25 +955,52 @@ class ApiClient {
         token: token, method: 'POST', body: {});
   }
 
-  Future<CvMatchResult> matchOpportunityCv(String token, String opportunityId, String documentId) async => CvMatchResult.fromJson(Map<String, dynamic>.from(await _request('/opportunities/$opportunityId/match-cv', token: token, method: 'POST', body: {'documentId': documentId}) as Map));
+  Future<CvMatchResult> matchOpportunityCv(
+          String token, String opportunityId, String documentId) async =>
+      CvMatchResult.fromJson(Map<String, dynamic>.from(await _request(
+          '/opportunities/$opportunityId/match-cv',
+          token: token,
+          method: 'POST',
+          body: {'documentId': documentId}) as Map));
 
   Future<List<Conversation>> conversations(String token) async {
     final json = await _request('/conversations', token: token);
-    return (json as List).map((item) => Conversation.fromJson(Map<String, dynamic>.from(item as Map))).toList();
+    return (json as List)
+        .map((item) =>
+            Conversation.fromJson(Map<String, dynamic>.from(item as Map)))
+        .toList();
   }
 
-  Future<List<ConversationMessage>> messages(String token, String conversationId, {DateTime? since}) async {
-    final query = since == null ? '' : '?since=${Uri.encodeQueryComponent(since.toUtc().toIso8601String())}';
-    final json = await _request('/conversations/$conversationId/messages$query', token: token);
-    return (json as List).map((item) => ConversationMessage.fromJson(Map<String, dynamic>.from(item as Map))).toList();
+  Future<List<ConversationMessage>> messages(
+      String token, String conversationId,
+      {DateTime? since}) async {
+    final query = since == null
+        ? ''
+        : '?since=${Uri.encodeQueryComponent(since.toUtc().toIso8601String())}';
+    final json = await _request('/conversations/$conversationId/messages$query',
+        token: token);
+    return (json as List)
+        .map((item) => ConversationMessage.fromJson(
+            Map<String, dynamic>.from(item as Map)))
+        .toList();
   }
 
-  Future<ConversationMessage> sendMessage(String token, String conversationId, String body) async => ConversationMessage.fromJson(Map<String, dynamic>.from(await _request('/conversations/$conversationId/messages', token: token, method: 'POST', body: {'body': body}) as Map));
+  Future<ConversationMessage> sendMessage(
+          String token, String conversationId, String body) async =>
+      ConversationMessage.fromJson(Map<String, dynamic>.from(await _request(
+          '/conversations/$conversationId/messages',
+          token: token,
+          method: 'POST',
+          body: {'body': body}) as Map));
 
   Future<NotificationFeed> notifications(String token) async {
-    final json = Map<String, dynamic>.from(await _request('/notifications', token: token) as Map);
+    final json = Map<String, dynamic>.from(
+        await _request('/notifications', token: token) as Map);
     return NotificationFeed(
-      items: (json['items'] as List? ?? const []).map((item) => AppNotification.fromJson(Map<String, dynamic>.from(item as Map))).toList(),
+      items: (json['items'] as List? ?? const [])
+          .map((item) =>
+              AppNotification.fromJson(Map<String, dynamic>.from(item as Map)))
+          .toList(),
       unreadCount: json['unreadCount'] as int? ?? 0,
     );
   }
