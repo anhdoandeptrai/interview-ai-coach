@@ -16,7 +16,7 @@ import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
 import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded';
 import InboxRoundedIcon from '@mui/icons-material/InboxRounded';
 import type { Conversation, Message, Notification, Opportunity, Organization, PublicLearnerProfile, PublicLeaderboardEntry, RecruiterApplication, Session, UserProfile } from '@interview/contracts';
-import { LoadingState, PageHeader, StatCard, StatusChip, WebAuthShell, WebSidebar } from '@interview/design-system';
+import { LoadingState, PageHeader, StatCard, StatusChip, WebAuthShell, WebWorkspaceShell, type WebNavItem } from '@interview/design-system';
 import { api, sessionStore } from './infrastructure/apiClient';
 import { useTranslation } from './i18n';
 
@@ -24,14 +24,13 @@ type DialogKind = 'organization' | 'opportunity' | null;
 type RecruiterView = 'dashboard' | 'opportunities' | 'talent' | 'inbox';
 type InboxTarget = { kind: 'application'; applicationId: string } | { kind: 'direct'; participantId: string };
 
-function RecruiterNav({ view, onView, onInbox }: { view: RecruiterView; onView: (view: RecruiterView) => void; onInbox: () => void }) {
-  const { t } = useTranslation();
-  return <WebSidebar items={[
-    { id: 'dashboard', label: t('nav-dashboard'), active: view === 'dashboard', onClick: () => onView('dashboard'), icon: <DashboardRoundedIcon color={view === 'dashboard' ? 'primary' : undefined} /> },
-    { id: 'opportunities', label: t('nav-opportunities'), active: view === 'opportunities', onClick: () => onView('opportunities'), icon: <WorkOutlineRoundedIcon color={view === 'opportunities' ? 'primary' : undefined} /> },
-    { id: 'talent', label: t('nav-talent'), active: view === 'talent', onClick: () => onView('talent'), icon: <PeopleAltRoundedIcon color={view === 'talent' ? 'primary' : undefined} /> },
-    { id: 'inbox', label: t('nav-inbox'), active: view === 'inbox', onClick: onInbox, icon: <InboxRoundedIcon color={view === 'inbox' ? 'primary' : undefined} /> },
-  ]} brandSrc="/brand/logo-icon.png" brandLabel={t('common-app-name')} />;
+function recruiterNavigationItems(view: RecruiterView, onView: (view: RecruiterView) => void, t: (key: string) => string): WebNavItem[] {
+  return [
+  { id: 'dashboard', label: t('nav-dashboard'), active: view === 'dashboard', onClick: () => onView('dashboard'), icon: <DashboardRoundedIcon /> },
+  { id: 'opportunities', label: t('nav-opportunities'), active: view === 'opportunities', onClick: () => onView('opportunities'), icon: <WorkOutlineRoundedIcon /> },
+  { id: 'talent', label: t('nav-talent'), active: view === 'talent', onClick: () => onView('talent'), icon: <PeopleAltRoundedIcon /> },
+  { id: 'inbox', label: t('nav-inbox'), active: view === 'inbox', onClick: () => onView('inbox'), icon: <InboxRoundedIcon /> },
+  ];
 }
 
 function LoginPage({ onLogin }: { onLogin: (session: Session) => void }) {
@@ -369,52 +368,13 @@ export default function App() {
   function openInbox(target?: InboxTarget) { setInboxTarget(target ?? null); setView('inbox'); }
   async function logout() { try { await api.logout(currentSession.refreshToken); } catch { /* local sign-out still succeeds */ } sessionStore.clear(); setSession(null); }
   async function markAllNotificationsRead() { try { await api.markAllNotificationsRead(currentSession.accessToken); setUnreadNotifications(0); setNotifications((items) => items.map((item) => ({ ...item, readAt: item.readAt ?? new Date().toISOString() }))); } catch (cause) { setError(cause instanceof Error ? cause.message : t('errors-update-notifications')); } }
-  return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
-      <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Toolbar sx={{ gap: 2 }}>
-          <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 800 }}>
-            {view === 'dashboard' ? t('nav-dashboard') : view === 'opportunities' ? t('nav-opportunities') : view === 'talent' ? t('nav-talent') : t('nav-inbox')}
-          </Typography>
-          <Select variant="standard" value={locale} onChange={(event) => setLocale(event.target.value)} inputProps={{ 'aria-label': t('language-title') }} sx={{ minWidth: 54, fontSize: 13 }}><MenuItem value="en">EN</MenuItem><MenuItem value="vi">VI</MenuItem><MenuItem value="ja">JA</MenuItem><MenuItem value="ko">KO</MenuItem><MenuItem value="zh">ZH</MenuItem></Select>
-          <Chip size="small" label={t('recruiter-workspace')} color="primary" variant="outlined" />
-          <Tooltip title={t('nav-inbox')}><IconButton aria-label={t('nav-inbox')} onClick={() => setView('inbox')}><Badge badgeContent={unreadNotifications} color="error"><MailOutlineRoundedIcon /></Badge></IconButton></Tooltip>
-          <Tooltip title={t('common-notifications')}><IconButton aria-label={t('common-notifications')} onClick={(event) => setNotificationAnchor(event.currentTarget)}><Badge badgeContent={unreadNotifications} color="error"><NotificationsNoneRoundedIcon /></Badge></IconButton></Tooltip>
-          <Chip size="small" label={profile.displayName} sx={{ mr: 1, display: { xs: 'none', sm: 'inline-flex' } }} />
-          <Tooltip title={t('common-account-actions')}><IconButton aria-label={t('common-account-actions')} onClick={(event) => setAnchor(event.currentTarget)}><ExpandMoreRoundedIcon /></IconButton></Tooltip>
-          <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}><MenuItem onClick={logout}><LogoutRoundedIcon fontSize="small" sx={{ mr: 1 }} /> {t('auth-sign-out')}</MenuItem></Menu>
-          <Popover open={Boolean(notificationAnchor)} anchorEl={notificationAnchor} onClose={() => setNotificationAnchor(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
-            <Box sx={{ width: { xs: 320, sm: 390 }, maxWidth: 'calc(100vw - 32px)', p: 2 }}>
-              <Stack direction="row" justifyContent="space-between" alignItems="center"><Typography variant="h6">{t('common-notifications')}</Typography><Button size="small" onClick={markAllNotificationsRead} disabled={!unreadNotifications}>{t('notifications-mark-all-read')}</Button></Stack>
-              <Divider sx={{ my: 1 }} />
-              {notifications.length ? <List dense disablePadding>{notifications.slice(0, 8).map((item) => <ListItem key={item.id} disableGutters sx={{ alignItems: 'flex-start', bgcolor: item.readAt ? 'transparent' : 'action.hover', borderRadius: 1, px: 1, mb: .5 }}><ListItemText primary={item.title} secondary={`${item.body} · ${new Date(item.createdAt).toLocaleString()}`} primaryTypographyProps={{ fontWeight: item.readAt ? 500 : 750 }} /></ListItem>)}</List> : <Typography color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>{t('notifications-none')}</Typography>}
-            </Box>
-          </Popover>
-        </Toolbar>
-      </AppBar>
-      <Box sx={{ display: 'flex', alignItems: 'stretch' }}>
-        <RecruiterNav view={view} onView={setView} onInbox={() => setView('inbox')} />
-        <Container maxWidth="xl" sx={{ py: { xs: 3, md: 5 }, flex: 1, minWidth: 0 }}>
-          {error && <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
-          {view === 'inbox' ? <InboxView token={session.accessToken} currentUserId={session.user.id} initialTarget={inboxTarget} onTargetConsumed={consumeInboxTarget} /> : view === 'talent' ? <TalentView token={session.accessToken} onOpenInbox={openInbox} /> : view === 'dashboard' ? <>
-            <PageHeader title={t('recruiter-greeting', { name: profile.displayName.split(' ')[0] })} description={t('recruiter-dashboard-description')} />
-            <Stack direction="row" flexWrap="wrap" spacing={2}>
-              <Box sx={{ flex: '1 1 180px' }}><StatCard label={t('recruiter-organizations')} value={organizations.length} caption={t('recruiter-owned')} /></Box>
-              <Box sx={{ flex: '1 1 180px' }}><StatCard label={t('recruiter-opportunities')} value={opportunities.length} caption={t('recruiter-published-count', { count: published })} color="success" /></Box>
-              <Box sx={{ flex: '1 1 180px' }}><StatCard label={t('recruiter-published')} value={published} caption={t('recruiter-transparent-scores')} color="primary" /></Box>
-              <Box sx={{ flex: '1 1 180px' }}><StatCard label={t('common-notifications')} value={notifications.length} caption={t('recruiter-candidate-signal')} /></Box>
-            </Stack>
-            <RecruiterDashboardPanels opportunities={opportunities} notifications={notifications} />
-            <Card sx={{ mt: 2 }}><CardContent><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} gap={2}><Box><Typography variant="h6" fontWeight={700}>{t('recruiter-next-action')}</Typography><Typography color="text.secondary">{t('recruiter-next-action-description')}</Typography></Box><Button variant="contained" startIcon={<WorkOutlineRoundedIcon />} onClick={() => setView('opportunities')}>{t('recruiter-open-opportunities')}</Button></Stack></CardContent></Card>
-          </> : <>
-            <PageHeader title={t('recruiter-talent-pipeline')} description={t('recruiter-pipeline-description')} actions={<><Button variant="outlined" startIcon={<AddBusinessRoundedIcon />} onClick={() => setDialog('organization')}>{t('recruiter-organization')}</Button><Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => setDialog('opportunity')} disabled={!organizations.length}>{t('recruiter-opportunity')}</Button></>} />
-            {!organizations.length && <Alert severity="info" sx={{ mb: 2 }}>{t('recruiter-create-organization-first')}</Alert>}
-            <Stack spacing={2}>{opportunities.length ? opportunities.map((opportunity) => <OpportunityCard key={opportunity.id} opportunity={opportunity} token={session.accessToken} onPublished={updateOpportunity} onEdit={(item) => { setEditingOpportunity(item); setDialog('opportunity'); }} onClosed={updateOpportunity} onOpenInbox={openInbox} />) : <Card><CardContent sx={{ py: 8, textAlign: 'center' }}><PeopleAltRoundedIcon color="disabled" sx={{ fontSize: 48 }} /><Typography variant="h6" sx={{ mt: 1 }}>{t('recruiter-pipeline-empty-title')}</Typography><Typography color="text.secondary">{t('recruiter-pipeline-empty-description')}</Typography></CardContent></Card>}</Stack>
-          </>}
-        </Container>
-      </Box>
-      <OrganizationDialog open={dialog === 'organization'} onClose={() => setDialog(null)} onCreated={addOrganization} token={session.accessToken} />
-      <OpportunityDialog open={dialog === 'opportunity'} onClose={() => { setDialog(null); setEditingOpportunity(null); }} onSaved={(item) => { updateOpportunity(item); if (!editingOpportunity) addOpportunity(item); }} token={session.accessToken} organizations={organizations} initialOpportunity={editingOpportunity} />
-    </Box>
-  );
+  const pageTitle = view === 'dashboard' ? t('nav-dashboard') : view === 'opportunities' ? t('nav-opportunities') : view === 'talent' ? t('nav-talent') : t('nav-inbox');
+  const page = view === 'inbox'
+    ? <InboxView token={session.accessToken} currentUserId={session.user.id} initialTarget={inboxTarget} onTargetConsumed={consumeInboxTarget} />
+    : view === 'talent' ? <TalentView token={session.accessToken} onOpenInbox={openInbox} />
+      : view === 'dashboard' ? <Stack spacing={2}><Typography variant="h5" fontWeight={850}>{t('recruiter-greeting', { name: profile.displayName.split(' ')[0] })}</Typography><Typography color="text.secondary" sx={{ mt: -1 }}>{t('recruiter-dashboard-description')}</Typography><Stack direction="row" flexWrap="wrap" spacing={2}><Box sx={{ flex: '1 1 180px' }}><StatCard label={t('recruiter-organizations')} value={organizations.length} caption={t('recruiter-owned')} /></Box><Box sx={{ flex: '1 1 180px' }}><StatCard label={t('recruiter-opportunities')} value={opportunities.length} caption={t('recruiter-published-count', { count: published })} color="success" /></Box><Box sx={{ flex: '1 1 180px' }}><StatCard label={t('recruiter-published')} value={published} caption={t('recruiter-transparent-scores')} color="primary" /></Box><Box sx={{ flex: '1 1 180px' }}><StatCard label={t('common-notifications')} value={notifications.length} caption={t('recruiter-candidate-signal')} /></Box></Stack><RecruiterDashboardPanels opportunities={opportunities} notifications={notifications} /><Card><CardContent><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} gap={2}><Box><Typography variant="h6" fontWeight={700}>{t('recruiter-next-action')}</Typography><Typography color="text.secondary">{t('recruiter-next-action-description')}</Typography></Box><Button variant="contained" startIcon={<WorkOutlineRoundedIcon />} onClick={() => setView('opportunities')}>{t('recruiter-open-opportunities')}</Button></Stack></CardContent></Card></Stack>
+        : <Stack spacing={2}><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} gap={2}><Box><Typography variant="h5" fontWeight={850}>{t('recruiter-talent-pipeline')}</Typography><Typography color="text.secondary">{t('recruiter-pipeline-description')}</Typography></Box><Stack direction="row" spacing={1}><Button variant="outlined" startIcon={<AddBusinessRoundedIcon />} onClick={() => setDialog('organization')}>{t('recruiter-organization')}</Button><Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => setDialog('opportunity')} disabled={!organizations.length}>{t('recruiter-opportunity')}</Button></Stack></Stack>{!organizations.length && <Alert severity="info">{t('recruiter-create-organization-first')}</Alert>}<Stack spacing={2}>{opportunities.length ? opportunities.map((opportunity) => <OpportunityCard key={opportunity.id} opportunity={opportunity} token={session.accessToken} onPublished={updateOpportunity} onEdit={(item) => { setEditingOpportunity(item); setDialog('opportunity'); }} onClosed={updateOpportunity} onOpenInbox={openInbox} />) : <Card><CardContent sx={{ py: 8, textAlign: 'center' }}><PeopleAltRoundedIcon color="disabled" sx={{ fontSize: 48 }} /><Typography variant="h6" sx={{ mt: 1 }}>{t('recruiter-pipeline-empty-title')}</Typography><Typography color="text.secondary">{t('recruiter-pipeline-empty-description')}</Typography></CardContent></Card>}</Stack></Stack>;
+  return <><WebWorkspaceShell title={pageTitle} navigation={recruiterNavigationItems(view, setView, t)} toolbar={<><Select variant="standard" value={locale} onChange={(event) => setLocale(event.target.value)} inputProps={{ 'aria-label': t('language-title') }} sx={{ minWidth: 54, fontSize: 13 }}><MenuItem value="en">EN</MenuItem><MenuItem value="vi">VI</MenuItem><MenuItem value="ja">JA</MenuItem><MenuItem value="ko">KO</MenuItem><MenuItem value="zh">ZH</MenuItem></Select><Chip size="small" label={t('recruiter-workspace')} color="primary" variant="outlined" /><Tooltip title={t('nav-inbox')}><IconButton aria-label={t('nav-inbox')} onClick={() => setView('inbox')}><Badge badgeContent={unreadNotifications} color="error"><MailOutlineRoundedIcon /></Badge></IconButton></Tooltip><Tooltip title={t('common-notifications')}><IconButton aria-label={t('common-notifications')} onClick={(event) => setNotificationAnchor(event.currentTarget)}><Badge badgeContent={unreadNotifications} color="error"><NotificationsNoneRoundedIcon /></Badge></IconButton></Tooltip><Chip size="small" label={profile.displayName} sx={{ display: { xs: 'none', sm: 'inline-flex' } }} /><Tooltip title={t('common-account-actions')}><IconButton aria-label={t('common-account-actions')} onClick={(event) => setAnchor(event.currentTarget)}><ExpandMoreRoundedIcon /></IconButton></Tooltip><Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}><MenuItem onClick={logout}><LogoutRoundedIcon fontSize="small" sx={{ mr: 1 }} /> {t('auth-sign-out')}</MenuItem></Menu></>}>
+    {error && <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}{page}
+  </WebWorkspaceShell><OrganizationDialog open={dialog === 'organization'} onClose={() => setDialog(null)} onCreated={addOrganization} token={session.accessToken} /><OpportunityDialog open={dialog === 'opportunity'} onClose={() => { setDialog(null); setEditingOpportunity(null); }} onSaved={(item) => { updateOpportunity(item); if (!editingOpportunity) addOpportunity(item); }} token={session.accessToken} organizations={organizations} initialOpportunity={editingOpportunity} /></>;
 }
