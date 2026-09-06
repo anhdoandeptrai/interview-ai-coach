@@ -629,6 +629,11 @@ class ApiClient {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:3000/api/v1';
     }
+    // Keep local development convenient while ensuring a release build can
+    // still reach the public backend when no dart-define was supplied.
+    if (kReleaseMode) {
+      return 'https://interview-ai-coach-api.onrender.com/api/v1';
+    }
     return 'http://localhost:3000/api/v1';
   }
 
