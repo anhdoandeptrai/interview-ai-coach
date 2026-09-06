@@ -205,14 +205,31 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
     return Scaffold(
       backgroundColor: scheme.surface,
       appBar: AppBar(
-        title: Text(context.tr('live-camera-title')),
+        leading: IconButton(
+            tooltip: context.tr('common-close'),
+            onPressed: _finishing ? null : () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close_rounded)),
+        titleSpacing: 0,
+        title: Row(children: [
+          Flexible(
+              child: Text(
+                  context.tr(widget.session.questionSet.language == 'en'
+                      ? 'practice-language-en'
+                      : 'practice-language-vi'),
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge)),
+          const SizedBox(width: 10),
+          Icon(Icons.timer_outlined, size: 17, color: scheme.primary),
+          const SizedBox(width: 4),
+          Text(_formatTime(_remainingSeconds),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: scheme.primary, fontWeight: FontWeight.w800)),
+        ]),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Chip(
-                avatar: const Icon(Icons.timer_outlined, size: 16),
-                label: Text(_formatTime(_remainingSeconds))),
-          ),
+              padding: const EdgeInsets.only(right: 16),
+              child: Text('${_questionIndex + 1}/${_questions.length}',
+                  style: Theme.of(context).textTheme.labelLarge)),
         ],
       ),
       body: SafeArea(

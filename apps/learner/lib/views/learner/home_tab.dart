@@ -37,7 +37,6 @@ class HomeTab extends StatelessWidget {
     final firstName = profile.displayName.split(' ').first;
     final completed =
         viewModel.history.where((item) => item.status == 'COMPLETED').length;
-    final latest = viewModel.history.take(2).toList();
     final top = viewModel.publicLeaderboard.take(3).toList();
     return SafeArea(
       child: RefreshIndicator(
@@ -117,27 +116,7 @@ class HomeTab extends StatelessWidget {
                             onTap: onStartPresentation)),
                   ]),
             ),
-            const SizedBox(height: 16),
-            Row(children: [
-              Expanded(
-                  child: _Metric(
-                      label: context.tr('home-completed'),
-                      value: '$completed',
-                      icon: Icons.task_alt_outlined)),
-              const SizedBox(width: 10),
-              Expanded(
-                  child: _Metric(
-                      label: context.tr('nav-inbox'),
-                      value: '${viewModel.conversations.length}',
-                      icon: Icons.forum_outlined)),
-              const SizedBox(width: 10),
-              Expanded(
-                  child: _Metric(
-                      label: context.tr('home-cvs'),
-                      value: '${viewModel.cvDocuments.length}',
-                      icon: Icons.description_outlined)),
-            ]),
-            const SizedBox(height: 24),
+            const SizedBox(height: 18),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -177,32 +156,6 @@ class HomeTab extends StatelessWidget {
                         color: scheme.primary, fontWeight: FontWeight.w800)),
               ]),
             ),
-            const SizedBox(height: 24),
-            _SectionHeading(
-                title: context.tr('home-your-progress'),
-                action: context.tr('home-view-practice'),
-                onTap: onOpenPractice),
-            const SizedBox(height: 10),
-            if (latest.isEmpty)
-              AppEmptyState(
-                  icon: Icons.insights_outlined,
-                  title: context.tr('home-first-win'),
-                  message: context.tr('home-first-win-hint'))
-            else
-              ...latest.map((session) => Card.outlined(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      leading: CircleAvatar(
-                          child: Text(
-                              session.evaluation?.score?.toString() ?? '—')),
-                      title: Text(session.questionSet.title,
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                      subtitle: Text(session.evaluation?.summary ??
-                          context.tr('home-session-status',
-                              {'status': session.status.toLowerCase()})),
-                    ),
-                  )),
-            const SizedBox(height: 14),
             _SectionHeading(
                 title: context.tr('home-public-ranking'),
                 action: context.tr('common-see-all'),
@@ -493,28 +446,6 @@ class _PracticeModeCard extends StatelessWidget {
           ),
         ),
       );
-}
-
-class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value, required this.icon});
-  final String label;
-  final String value;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => Card.outlined(
-      child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-          child: Column(children: [
-            Icon(icon, size: 20),
-            const SizedBox(height: 6),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-            Text(label,
-                style: Theme.of(context).textTheme.labelSmall,
-                overflow: TextOverflow.ellipsis)
-          ])));
 }
 
 class _SectionHeading extends StatelessWidget {

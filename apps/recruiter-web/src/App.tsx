@@ -376,9 +376,8 @@ export default function App() {
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Toolbar sx={{ gap: 2 }}>
-          <Box component="img" src="/brand/logo-icon.png" alt={t('common-app-name')} sx={{ width: 34, height: 34, objectFit: 'contain' }} />
-          <Typography variant="h6" sx={{ flexGrow: 1, color: 'primary.main', fontWeight: 800 }}>
-            {t('common-app-name')} <Box component="span" sx={{ color: 'text.secondary', fontWeight: 500 }}>{t('auth-recruiter-label')}</Box>
+          <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 800 }}>
+            {view === 'dashboard' ? t('nav-dashboard') : view === 'opportunities' ? t('nav-opportunities') : view === 'talent' ? t('nav-talent') : t('nav-inbox')}
           </Typography>
           <Select variant="standard" value={locale} onChange={(event) => setLocale(event.target.value)} inputProps={{ 'aria-label': t('language-title') }} sx={{ minWidth: 54, fontSize: 13 }}><MenuItem value="en">EN</MenuItem><MenuItem value="vi">VI</MenuItem><MenuItem value="ja">JA</MenuItem><MenuItem value="ko">KO</MenuItem><MenuItem value="zh">ZH</MenuItem></Select>
           <Chip size="small" label={t('recruiter-workspace')} color="primary" variant="outlined" />
