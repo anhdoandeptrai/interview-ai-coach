@@ -1,0 +1,142 @@
+# Production deployment
+
+This workspace is ready for a split deployment:
+
+- Vercel: `apps/admin-web` and `apps/recruiter-web`.
+- Railway, Render or a Docker host: API and worker as separate long-running services.
+- Managed PostgreSQL and Redis.
+- Cloudflare R2 or another S3-compatible private bucket for CV and media files.
+
+Vercel should only host the two Vite frontends. The API owns authentication,
+signed uploads and REST contracts; the worker owns BullMQ jobs, PDF extraction
+and AI evaluation. Do not run the API/worker as Vercel serverless functions.
+
+## 1. Provision infrastructure
+
+Create these production resources before deploying application services:
+
+1. PostgreSQL with automated backups and SSL.
+2. Redis with TLS and persistence suitable for BullMQ.
+3. A private S3-compatible bucket for documents and media.
+4. Two HTTPS frontend domains and one HTTPS API domain:
+
+```text
+https://admin.<your-domain>
+https://recruiter.<your-domain>
+https://api.<your-domain>
+```
+
+## 2. API environment
+
+Copy `.env.production.example` into the platform's secret manager. Never
+commit the filled file. Required values are validated at process startup when
+`NODE_ENV=production`; weak JWT secrets and the local seed password are
+rejected.
+
+The API must receive:
+
+- `DATABASE_URL`, `REDIS_URL`
+- `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`
+- `JWT_ACCESS_SECRET` (the refresh token is random, stored hashed and rotated in PostgreSQL)
+- `ADMIN_WEB_URL`, `RECRUITER_WEB_URL`, `CORS_ORIGINS`
+- AI provider variables when the external AI gateway is enabled
+
+## 3. Deploy API and worker
+
+Build from the repository root:
+
+```bash
+docker build -f infra/Dockerfile.api -t interview-api .
+docker build -f infra/Dockerfile.worker -t interview-worker .
+```
+
+Run the migration as a release step before the new API version receives
+traffic:
+
+```bash
+pnpm --filter @interview/api prisma:deploy
+```
+
+Start the services with the same production secrets:
+
+```bash
+node apps/api/dist/src/main.js
+node apps/worker/dist/main.js
+```
+
+The API probes are:
+
+```text
+GET /api/v1/health/live
+GET /api/v1/health/ready
+```
+
+Use `/health/live` for liveness and `/health/ready` for traffic readiness.
+Readiness is healthy only when PostgreSQL and Redis respond.
+
+Do not run the demo seed in production. If an initial admin is required,
+create it through a one-time protected bootstrap procedure and immediately
+replace the password.
+
+## 4. Deploy the web applications
+
+Create two Vercel projects with these root directories:
+
+```text
+apps/admin-web
+apps/recruiter-web
+```
+
+Set the build command to `pnpm build` (or the platform equivalent for the
+selected workspace) and configure:
+
+```text
+VITE_API_URL=https://api.<your-domain>/api/v1
+```
+
+Each app includes `vercel.json` so client-side routes resolve to `index.html`.
+After deployment, put the final Vercel domains into the API's
+`ADMIN_WEB_URL`, `RECRUITER_WEB_URL` and `CORS_ORIGINS` values.
+
+## 5. Mobile release configuration
+
+Create a local copy of `apps/learner/tool/env/production.example.json`, replace
+the domain, and build with the HTTPS API URL:
+
+```bash
+flutter build apk --dart-define-from-file=tool/env/production.json
+flutter build ios --dart-define-from-file=tool/env/production.json
+```
+
+The release file must not contain `localhost`, `127.0.0.1` or a LAN address.
+
+## 6. Release verification
+
+Run these checks before opening public access:
+
+```bash
+pnpm contract:check
+pnpm typecheck
+pnpm test
+pnpm build
+cd apps/learner && flutter analyze && flutter test
+```
+
+Then verify the real domains:
+
+- Learner login, registration and refresh-token rotation.
+- CV upload through the private bucket and document extraction.
+- Interview/presentation question generation and camera session.
+- Evaluation completion and score history.
+- Public leaderboard with profile privacy controls.
+- Recruiter job creation, matching, application and invitation.
+- Admin analytics, audit log and Excel language import.
+- Inbox and notification flow.
+- API readiness after restarting API, worker, Redis and PostgreSQL.
+
+## 7. Operational requirements
+
+Before a public launch, add uptime monitoring for liveness/readiness, error
+tracking for API/web/mobile, queue-depth alerts, PostgreSQL backups and a
+retention policy for raw video/audio. Keep raw media private and require an
+explicit learner consent version before analysis.

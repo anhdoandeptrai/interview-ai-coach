@@ -1,0 +1,1517 @@
+openapi: 3.1.0
+info:
+  title: Interview AI Coach API
+  version: 0.1.0
+  description: Contract-first API foundation for learner and admin clients.
+servers:
+  - url: http://localhost:3000/api/v1
+paths:
+  /health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      responses:
+        '200':
+          description: API readiness
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfile' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refresh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '201':
+          description: Rotated session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '201': { description: Refresh session revoked }
+  /i18n/catalog:
+    get:
+      tags: [i18n]
+      operationId: getTranslationCatalog
+      parameters:
+        - { name: locale, in: query, required: false, schema: { type: string, example: vi } }
+      responses:
+        '200':
+          description: Versioned translation catalog with English fallback entries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [locale, version, entries]
+                properties:
+                  locale: { type: string }
+                  version: { type: integer }
+                  entries: { type: object, additionalProperties: { type: string } }
+  /admin/i18n/catalogs:
+    get:
+      tags: [admin-i18n]
+      operationId: listTranslationCatalogs
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Available language catalogs
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/TranslationCatalogSummary' } }
+        '403': { description: Admin role required }
+  /admin/i18n/catalogs/import:
+    post:
+      tags: [admin-i18n]
+      operationId: importTranslationCatalog
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ImportTranslationCatalogRequest' }
+      responses:
+        '201': { description: Catalog imported }
+        '400': { description: Invalid catalog }
+        '403': { description: Admin role required }
+  /me:
+    get:
+      tags: [profile]
+      operationId: getMe
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfile' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [profile]
+      operationId: updateMe
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProfileRequest' }
+      responses:
+        '200': { description: Updated profile }
+  /me/settings:
+    get:
+      tags: [profile]
+      operationId: getMySettings
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: User settings }
+    patch:
+      tags: [profile]
+      operationId: updateMySettings
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateSettingsRequest' }
+      responses:
+        '200': { description: Updated settings }
+  /documents/upload-url:
+    post:
+      tags: [documents]
+      operationId: createDocumentUploadUrl
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DocumentUploadRequest' }
+      responses:
+        '201':
+          description: Pre-signed upload URL
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DocumentUploadResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /documents:
+    get:
+      tags: [documents]
+      operationId: listMyCvDocuments
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current user's CV documents
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Document' } }
+  /documents/{id}/complete:
+    post:
+      tags: [documents]
+      operationId: completeDocument
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Document queued for extraction }
+        '404': { description: Document not found }
+  /documents/{id}:
+    get:
+      tags: [documents]
+      operationId: getDocument
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Document status }
+        '404': { description: Document not found }
+  /question-sets:
+    post:
+      tags: [question-sets]
+      operationId: createQuestionSet
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateQuestionSetRequest' }
+      responses:
+        '201':
+          description: Draft question set created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QuestionSet' }
+    get:
+      tags: [question-sets]
+      operationId: listQuestionSets
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Owned question sets
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/QuestionSet' }
+  /question-sets/generate:
+    post:
+      tags: [question-sets]
+      operationId: generateQuestionSet
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GenerateQuestionSetRequest' }
+      responses:
+        '201': { description: Question generation queued, content: { application/json: { schema: { $ref: '#/components/schemas/QuestionSet' } } } }
+        '400': { description: Document is not ready }
+  /question-sets/{id}:
+    get:
+      tags: [question-sets]
+      operationId: getQuestionSet
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Owned question set, content: { application/json: { schema: { $ref: '#/components/schemas/QuestionSet' } } } }
+        '404': { description: Question set not found }
+  /question-sets/{id}/publish:
+    post:
+      tags: [question-sets]
+      operationId: publishQuestionSet
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Published question set, content: { application/json: { schema: { $ref: '#/components/schemas/QuestionSet' } } } }
+  /practice/sessions:
+    post:
+      tags: [practice]
+      operationId: startPracticeSession
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StartSessionRequest' }
+      responses:
+        '201': { description: Practice session started, content: { application/json: { schema: { $ref: '#/components/schemas/PracticeSession' } } } }
+    get:
+      tags: [practice]
+      operationId: listPracticeSessions
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Recent owned practice sessions
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PracticeSession' } }
+  /practice/sessions/{id}:
+    get:
+      tags: [practice]
+      operationId: getPracticeSession
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Practice session, content: { application/json: { schema: { $ref: '#/components/schemas/PracticeSession' } } } }
+  /practice/sessions/{id}/coaching:
+    get:
+      tags: [practice]
+      operationId: getPracticeCoaching
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Versioned coaching insight with modality readiness
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CoachingInsight' }
+        '404': { description: Practice session not found }
+  /practice/sessions/{sessionId}/media:
+    post:
+      tags: [media]
+      operationId: createMediaUpload
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateMediaUploadRequest' }
+      responses:
+        '201':
+          description: Signed media upload URL with consent binding
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaUploadResponse' }
+        '409': { description: Session is not active }
+    get:
+      tags: [media]
+      operationId: listSessionMedia
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Owned media capture metadata and analysis status
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/MediaCapture' } }
+  /practice/sessions/{sessionId}/media/{captureId}/complete:
+    post:
+      tags: [media]
+      operationId: completeMediaUpload
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: captureId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompleteMediaRequest' }
+      responses:
+        '201':
+          description: Media analysis queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaCapture' }
+  /practice/sessions/{id}/answers/{questionId}:
+    put:
+      tags: [practice]
+      operationId: savePracticeAnswer
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: questionId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SaveAnswerRequest' }
+      responses:
+        '200': { description: Answer saved idempotently, content: { application/json: { schema: { $ref: '#/components/schemas/SaveAnswerResponse' } } } }
+        '409': { description: Revision or session state conflict }
+  /practice/sessions/{id}/complete:
+    post:
+      tags: [practice]
+      operationId: completePracticeSession
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Completed practice session, content: { application/json: { schema: { $ref: '#/components/schemas/PracticeSession' } } } }
+  /practice/sessions/{id}/evaluate:
+    post:
+      tags: [practice]
+      operationId: evaluatePracticeSession
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Evaluation queued, content: { application/json: { schema: { $ref: '#/components/schemas/PracticeSession' } } } }
+        '409': { description: Session is not completed }
+  /admin/analytics/overview:
+    get:
+      tags: [admin-analytics]
+      operationId: getAdminAnalyticsOverview
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Admin overview metrics
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnalyticsOverview' }
+        '403': { description: Admin role required }
+  /admin/analytics/learners:
+    get:
+      tags: [admin-analytics]
+      operationId: getAdminLearners
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: search, in: query, required: false, schema: { type: string, maxLength: 120 } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: Learner progress and score signals
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AdminLearner' } }
+        '403': { description: Admin role required }
+  /admin/analytics/learners/export:
+    get:
+      tags: [admin-analytics]
+      operationId: exportAdminLearners
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: search, in: query, required: false, schema: { type: string, maxLength: 120 } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 100 } }
+      responses:
+        '200': { description: CSV learner export, content: { text/csv: { schema: { type: string } } } }
+        '403': { description: Admin role required }
+  /admin/analytics/leaderboard:
+    get:
+      tags: [admin-analytics]
+      operationId: getAdminLeaderboard
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Ranked learners with evaluated practice
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/LeaderboardEntry' } }
+  /admin/analytics/ai-dataset/export:
+    get:
+      tags: [admin-analytics]
+      operationId: exportResearchAiDataset
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 5000, default: 5000 } }
+      responses:
+        '200': { description: Consent-filtered anonymized research dataset in NDJSON format, content: { application/x-ndjson: { schema: { type: string } } } }
+        '403': { description: Admin role required }
+  /leaderboard:
+    get:
+      tags: [leaderboard]
+      operationId: getPublicLeaderboard
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: search, in: query, required: false, schema: { type: string, maxLength: 120 } }
+      responses:
+        '200':
+          description: Public learner ranking without private contact or media data
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PublicLeaderboardEntry' } }
+  /leaderboard/{id}:
+    get:
+      tags: [leaderboard]
+      operationId: getPublicLearnerProfile
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Public learner profile and optional public CV
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicLearnerProfile' }
+        '404': { description: Learner not found }
+  /opportunities:
+    get:
+      tags: [opportunities]
+      operationId: listPublicOpportunities
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: Published opportunities
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Opportunity' } }
+  /opportunities/applications/mine:
+    get:
+      tags: [opportunities]
+      operationId: listLearnerApplications
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Applications submitted by the current learner
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/LearnerApplication' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /opportunities/{id}/apply:
+    post:
+      tags: [opportunities]
+      operationId: applyToOpportunity
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201':
+          description: Application created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OpportunityApplication' }
+  /opportunities/{id}/match-cv:
+    post:
+      tags: [opportunities]
+      operationId: matchOpportunityCv
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [documentId]
+              properties:
+                documentId: { type: string, format: uuid }
+      responses:
+        '201': { description: CV compatibility result, content: { application/json: { schema: { $ref: '#/components/schemas/CvMatchResult' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /recruiter/organizations:
+    get:
+      tags: [recruiter]
+      operationId: listRecruiterOrganizations
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Recruiter organizations
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Organization' } }
+    post:
+      tags: [recruiter]
+      operationId: createRecruiterOrganization
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateOrganizationRequest' }
+      responses:
+        '201':
+          description: Organization created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Organization' }
+  /recruiter/opportunities:
+    get:
+      tags: [recruiter]
+      operationId: listRecruiterOpportunities
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Recruiter opportunities
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Opportunity' } }
+    post:
+      tags: [recruiter]
+      operationId: createRecruiterOpportunity
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateOpportunityRequest' }
+      responses:
+        '201':
+          description: Opportunity created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Opportunity' }
+  /recruiter/opportunities/{id}/publish:
+    patch:
+      tags: [recruiter]
+      operationId: publishRecruiterOpportunity
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Published opportunity
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Opportunity' }
+  /recruiter/opportunities/{id}:
+    patch:
+      tags: [recruiter]
+      operationId: updateRecruiterOpportunity
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateOpportunityRequest' }
+      responses:
+        '200':
+          description: Updated opportunity
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Opportunity' }
+  /recruiter/opportunities/{id}/close:
+    patch:
+      tags: [recruiter]
+      operationId: closeRecruiterOpportunity
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Closed opportunity
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Opportunity' }
+  /recruiter/opportunities/{id}/applications:
+    get:
+      tags: [recruiter]
+      operationId: listRecruiterApplications
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Applications for a recruiter-owned opportunity
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/RecruiterApplication' } }
+  /recruiter/applications/{id}/status:
+    patch:
+      tags: [recruiter]
+      operationId: updateRecruiterApplicationStatus
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [APPLIED, SHORTLISTED, REJECTED, WITHDRAWN] }
+      responses:
+        '200': { description: Application status updated, content: { application/json: { schema: { $ref: '#/components/schemas/OpportunityApplication' } } } }
+  /recruiter/applications/{id}/invite:
+    post:
+      tags: [recruiter]
+      operationId: inviteRecruiterApplicationToInterview
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Interview invitation sent, content: { application/json: { schema: { $ref: '#/components/schemas/OpportunityApplication' } } } }
+  /admin/analytics/organizations:
+    get:
+      tags: [admin-analytics]
+      operationId: listOrganizations
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Organizations pending university review
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AdminOrganization' } }
+  /admin/analytics/organizations/{id}/status:
+    patch:
+      tags: [admin-analytics]
+      operationId: updateOrganizationStatus
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [PENDING, VERIFIED, SUSPENDED] }
+      responses:
+        '200': { description: Organization status updated, content: { application/json: { schema: { $ref: '#/components/schemas/Organization' } } } }
+  /conversations:
+    get:
+      tags: [messaging]
+      operationId: listConversations
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Conversations for current user, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Conversation' } } } } }
+    post:
+      tags: [messaging]
+      operationId: createConversation
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { type: object, properties: { applicationId: { type: string, format: uuid }, participantId: { type: string, format: uuid, description: Recruiter-initiated learner conversation } } }
+      responses:
+        '201': { description: Conversation created or reused, content: { application/json: { schema: { $ref: '#/components/schemas/Conversation' } } } }
+  /conversations/{id}/messages:
+    get:
+      tags: [messaging]
+      operationId: listMessages
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Conversation messages, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Message' } } } } }
+    post:
+      tags: [messaging]
+      operationId: sendMessage
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [body], properties: { body: { type: string, minLength: 1, maxLength: 4000 } } }
+      responses:
+        '201': { description: Message sent, content: { application/json: { schema: { $ref: '#/components/schemas/Message' } } } }
+  /conversations/{id}/read:
+    patch:
+      tags: [messaging]
+      operationId: markConversationRead
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Conversation marked as read }
+  /notifications:
+    get:
+      tags: [notifications]
+      operationId: listNotifications
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Notifications for current user
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, unreadCount]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Notification' } }
+                  unreadCount: { type: integer, minimum: 0 }
+  /notifications/{id}/read:
+    patch:
+      tags: [notifications]
+      operationId: markNotificationRead
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Notification marked as read, content: { application/json: { schema: { $ref: '#/components/schemas/Notification' } } } }
+  /notifications/read-all:
+    patch:
+      tags: [notifications]
+      operationId: markAllNotificationsRead
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Notifications marked as read }
+  /admin/audit:
+    get:
+      tags: [audit]
+      operationId: listAuditLogs
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: University admin audit feed, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/AuditLog' } } } } }
+  /admin/audit/export:
+    get:
+      tags: [audit]
+      operationId: exportAuditLogs
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: action, in: query, required: false, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 200 } }
+      responses:
+        '200': { description: CSV audit export, content: { text/csv: { schema: { type: string } } } }
+        '403': { description: Admin role required }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Conflict:
+      description: Resource conflict
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+  schemas:
+    TranslationCatalogSummary:
+      type: object
+      required: [locale, name, version, keyCount, isActive]
+      properties:
+        locale: { type: string }
+        name: { type: string }
+        version: { type: integer }
+        keyCount: { type: integer }
+        isActive: { type: boolean }
+    ImportTranslationCatalogRequest:
+      type: object
+      required: [locale, name, entries]
+      properties:
+        locale: { type: string, example: vi }
+        name: { type: string, example: Tiếng Việt }
+        sourceFile: { type: string }
+        entries: { type: object, additionalProperties: { type: string } }
+    HealthResponse:
+      type: object
+      required: [status, service, version, timestamp]
+      properties:
+        status: { type: string, example: ok }
+        service: { type: string, example: interview-api }
+        version: { type: string, example: 0.1.0 }
+        timestamp: { type: string, format: date-time }
+    RegisterRequest:
+      type: object
+      required: [email, password, displayName]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 6, writeOnly: true }
+        displayName: { type: string, minLength: 2, maxLength: 120 }
+        role: { type: string, enum: [LEARNER, RECRUITER], default: LEARNER }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 6, writeOnly: true }
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string, minLength: 32, writeOnly: true }
+    UserProfile:
+      type: object
+      required: [id, email, displayName, roles, emailVerified]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        phone: { type: string, nullable: true }
+        bio: { type: string, nullable: true }
+        avatarObjectKey: { type: string, nullable: true }
+        roles:
+          type: array
+          items: { type: string, enum: [LEARNER, RECRUITER, UNIVERSITY_ADMIN] }
+        emailVerified: { type: boolean }
+    UpdateProfileRequest:
+      type: object
+      properties:
+        displayName: { type: string, minLength: 2, maxLength: 120 }
+        phone: { type: string }
+        bio: { type: string, maxLength: 1000 }
+    UpdateSettingsRequest:
+      type: object
+      properties:
+        theme: { type: string, enum: [system, light, dark] }
+        notificationsEnabled: { type: boolean }
+        defaultDurationSeconds: { type: integer, minimum: 60, maximum: 3600 }
+        publicEmail: { type: boolean }
+        publicBio: { type: boolean }
+        publicCv: { type: boolean }
+        allowRecruiterMessages: { type: boolean }
+        researchDataConsent: { type: boolean }
+    SessionResponse:
+      type: object
+      required: [accessToken, refreshToken, user]
+      properties:
+        accessToken: { type: string, readOnly: true }
+        refreshToken: { type: string, readOnly: true }
+        user: { $ref: '#/components/schemas/UserProfile' }
+    DocumentUploadRequest:
+      type: object
+      required: [kind, filename, mime, size]
+      properties:
+        kind: { type: string, enum: [CV, JOB_DESCRIPTION, PRESENTATION] }
+        filename: { type: string, maxLength: 255 }
+        mime: { type: string, enum: [application/pdf] }
+        size: { type: integer, minimum: 1, maximum: 10485760 }
+    DocumentUploadResponse:
+      type: object
+      required: [documentId, objectKey, uploadUrl, expiresIn, status]
+      properties:
+        documentId: { type: string, format: uuid }
+        objectKey: { type: string }
+        uploadUrl: { type: string, format: uri }
+        expiresIn: { type: integer, example: 900 }
+        status: { type: string, enum: [UPLOADED] }
+    CreateQuestionSetRequest:
+      type: object
+      required: [title, questions]
+      properties:
+        title: { type: string, minLength: 2, maxLength: 160 }
+        documentId: { type: string, format: uuid }
+        questions:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: { $ref: '#/components/schemas/CreateQuestionRequest' }
+    CreateQuestionRequest:
+      type: object
+      required: [prompt, category]
+      properties:
+        prompt: { type: string, minLength: 5, maxLength: 1000 }
+        category: { type: string, minLength: 2, maxLength: 80 }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD], default: MEDIUM }
+    Question:
+      type: object
+      required: [id, prompt, category, difficulty, order]
+      properties:
+        id: { type: string, format: uuid }
+        prompt: { type: string }
+        category: { type: string }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        order: { type: integer }
+    QuestionSet:
+      type: object
+      required: [id, ownerId, title, status, version, mode, durationSeconds, questions]
+      properties:
+        id: { type: string, format: uuid }
+        ownerId: { type: string, format: uuid }
+        documentId: { type: string, format: uuid, nullable: true }
+        title: { type: string }
+        status: { type: string, enum: [DRAFT, GENERATING, READY, PUBLISHED, FAILED, ARCHIVED] }
+        version: { type: integer }
+        mode: { type: string, enum: [INTERVIEW, PRESENTATION] }
+        durationSeconds: { type: integer, minimum: 60, maximum: 7200 }
+        generationError: { type: string, nullable: true }
+        generatedAt: { type: string, format: date-time, nullable: true }
+        questions: { type: array, items: { $ref: '#/components/schemas/Question' } }
+    GenerateQuestionSetRequest:
+      type: object
+      required: [documentId, title]
+      properties:
+        documentId: { type: string, format: uuid }
+        title: { type: string, minLength: 2, maxLength: 160 }
+        questionCount: { type: integer, minimum: 1, maximum: 10, default: 5 }
+        mode: { type: string, enum: [INTERVIEW, PRESENTATION], default: INTERVIEW }
+        durationSeconds: { type: integer, minimum: 60, maximum: 7200, default: 900 }
+    StartSessionRequest:
+      type: object
+      required: [questionSetId]
+      properties:
+        questionSetId: { type: string, format: uuid }
+    SaveAnswerRequest:
+      type: object
+      required: [idempotencyKey, revision, response]
+      properties:
+        idempotencyKey: { type: string, minLength: 16, maxLength: 128 }
+        revision: { type: integer, minimum: 0 }
+        response: { type: string, minLength: 1, maxLength: 10000 }
+    SessionAnswer:
+      type: object
+      required: [id, questionId, response, revision, answeredAt]
+      properties:
+        id: { type: string, format: uuid }
+        questionId: { type: string, format: uuid }
+        response: { type: string }
+        revision: { type: integer }
+        answeredAt: { type: string, format: date-time }
+    PracticeSession:
+      type: object
+      required: [id, ownerId, questionSetId, status, currentQuestionOrder, answers]
+      properties:
+        id: { type: string, format: uuid }
+        ownerId: { type: string, format: uuid }
+        questionSetId: { type: string, format: uuid }
+        status: { type: string, enum: [IN_PROGRESS, COMPLETED, CANCELLED] }
+        currentQuestionOrder: { type: integer }
+        questions: { type: array, items: { $ref: '#/components/schemas/Question' } }
+        answers: { type: array, items: { $ref: '#/components/schemas/SessionAnswer' } }
+        evaluation: { $ref: '#/components/schemas/PracticeEvaluation' }
+    PracticeEvaluation:
+      type: object
+      required: [id, ownerId, sessionId, status]
+      properties:
+        id: { type: string, format: uuid }
+        ownerId: { type: string, format: uuid }
+        sessionId: { type: string, format: uuid }
+        status: { type: string, enum: [QUEUED, RUNNING, SUCCEEDED, FAILED] }
+        score: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        feedback:
+          allOf:
+            - { $ref: '#/components/schemas/EvaluationFeedback' }
+          nullable: true
+        errorCode: { type: string, nullable: true }
+        completedAt: { type: string, format: date-time, nullable: true }
+    ScoreDimension:
+      type: object
+      required: [key, label, score, weight, evidence]
+      properties:
+        key: { type: string, example: specificity }
+        label: { type: string, example: Specificity and evidence }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        weight: { type: integer, minimum: 0, maximum: 100 }
+        evidence: { type: string }
+    EvaluationFeedback:
+      type: object
+      properties:
+        provider: { type: string, example: rubric }
+        modelVersion: { type: string, example: contract-stub-v1 }
+        scoreVersion: { type: string, example: rubric.v1 }
+        breakdown: { type: array, items: { $ref: '#/components/schemas/ScoreDimension' } }
+        summary: { type: string }
+        strengths: { type: array, items: { type: string } }
+        improvements: { type: array, items: { type: string } }
+    CoachingInsight:
+      type: object
+      required: [sessionId, status, score, scoreVersion, dimensions, strengths, focusAreas, nextActions, modalities, mediaInsights]
+      properties:
+        sessionId: { type: string, format: uuid }
+        status: { type: string, enum: [PENDING, READY, FAILED] }
+        score: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        scoreVersion: { type: string, nullable: true }
+        dimensions: { type: array, items: { $ref: '#/components/schemas/ScoreDimension' } }
+        strengths: { type: array, items: { type: string } }
+        focusAreas: { type: array, items: { type: string } }
+        nextActions: { type: array, items: { type: string } }
+        modalities:
+          type: object
+          required: [content, voice, nonVerbal]
+          properties:
+            content: { type: string, enum: [PENDING, READY] }
+            voice: { type: string, enum: [PENDING, INSUFFICIENT_DATA, READY] }
+            nonVerbal: { type: string, enum: [PENDING, INSUFFICIENT_DATA, READY] }
+        mediaInsights:
+          type: object
+          required: [voice, nonVerbal]
+          properties:
+            voice: { allOf: [{ $ref: '#/components/schemas/VoiceMediaInsight' }], nullable: true }
+            nonVerbal: { allOf: [{ $ref: '#/components/schemas/NonVerbalMediaInsight' }], nullable: true }
+    VoiceMediaInsight:
+      type: object
+      required: [status, reason, featureSetVersion, confidence, speakingRateWpm, pauseRatio, fillerRate]
+      properties:
+        status: { type: string, enum: [READY, INSUFFICIENT_DATA, FAILED] }
+        reason: { type: string }
+        featureSetVersion: { type: string }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        speakingRateWpm: { type: number, nullable: true }
+        pauseRatio: { type: number, minimum: 0, maximum: 1, nullable: true }
+        fillerRate: { type: number, minimum: 0, maximum: 1, nullable: true }
+    NonVerbalMediaInsight:
+      type: object
+      required: [status, reason, featureSetVersion, confidence, eyeContactRatio, headPoseStability, expressionRange]
+      properties:
+        status: { type: string, enum: [READY, INSUFFICIENT_DATA, FAILED] }
+        reason: { type: string }
+        featureSetVersion: { type: string }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        eyeContactRatio: { type: number, minimum: 0, maximum: 1, nullable: true }
+        headPoseStability: { type: number, minimum: 0, maximum: 1, nullable: true }
+        expressionRange: { type: number, minimum: 0, maximum: 1, nullable: true }
+    CreateMediaUploadRequest:
+      type: object
+      required: [modality, mime, size, consentVersion, retainRawMedia]
+      properties:
+        modality: { type: string, enum: [AUDIO, VIDEO] }
+        mime: { type: string, pattern: '^(audio|video)/' }
+        size: { type: integer, minimum: 1, maximum: 104857600 }
+        consentVersion: { type: string, minLength: 1, maxLength: 64 }
+        retainRawMedia: { type: boolean, default: false }
+    CompleteMediaRequest:
+      type: object
+      properties:
+        sha256: { type: string, pattern: '^[a-fA-F0-9]{64}$' }
+    MediaUploadResponse:
+      type: object
+      required: [captureId, uploadUrl, expiresIn, status, modality, consentVersion]
+      properties:
+        captureId: { type: string, format: uuid }
+        uploadUrl: { type: string, format: uri }
+        expiresIn: { type: integer, example: 900 }
+        status: { type: string, enum: [UPLOADING, UPLOADED, ANALYZING, ANALYZED, FAILED, DELETED] }
+        modality: { type: string, enum: [AUDIO, VIDEO] }
+        consentVersion: { type: string }
+    MediaCapture:
+      type: object
+      required: [id, sessionId, modality, mime, size, status, consentVersion, consentedAt, retainRawMedia, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        sessionId: { type: string, format: uuid }
+        modality: { type: string, enum: [AUDIO, VIDEO] }
+        mime: { type: string }
+        size: { type: integer, minimum: 1 }
+        status: { type: string, enum: [UPLOADING, UPLOADED, ANALYZING, ANALYZED, FAILED, DELETED] }
+        consentVersion: { type: string }
+        consentedAt: { type: string, format: date-time }
+        retainRawMedia: { type: boolean }
+        analysis: { allOf: [{ $ref: '#/components/schemas/MediaAnalysis' }], nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    MediaAnalysis:
+      type: object
+      required: [status, reason, featureSetVersion, confidence, voice, nonVerbal]
+      properties:
+        status: { type: string, enum: [READY, INSUFFICIENT_DATA, FAILED] }
+        reason: { type: string }
+        featureSetVersion: { type: string }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        provider: { type: string }
+        modelVersion: { type: string }
+        modality: { type: string, enum: [AUDIO, VIDEO] }
+        voice:
+          type: object
+          nullable: true
+          properties:
+            speakingRateWpm: { type: number, nullable: true }
+            pauseRatio: { type: number, minimum: 0, maximum: 1, nullable: true }
+            fillerRate: { type: number, minimum: 0, maximum: 1, nullable: true }
+        nonVerbal:
+          type: object
+          nullable: true
+          properties:
+            eyeContactRatio: { type: number, minimum: 0, maximum: 1, nullable: true }
+            headPoseStability: { type: number, minimum: 0, maximum: 1, nullable: true }
+            expressionRange: { type: number, minimum: 0, maximum: 1, nullable: true }
+    AdminLearner:
+      type: object
+      required: [id, displayName, email, createdAt, lastActiveAt, sessions, completedSessions, confidence, mediaCaptures, analyzedMedia, mediaReadiness]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        email: { type: string, format: email }
+        createdAt: { type: string, format: date-time }
+        lastActiveAt: { type: string, format: date-time }
+        sessions: { type: integer, minimum: 0 }
+        completedSessions: { type: integer, minimum: 0 }
+        averageScore: { type: number, minimum: 0, maximum: 100, nullable: true }
+        bestScore: { type: number, minimum: 0, maximum: 100, nullable: true }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        mediaCaptures: { type: integer, minimum: 0 }
+        analyzedMedia: { type: integer, minimum: 0 }
+        mediaReadiness: { type: string, enum: [PENDING, INSUFFICIENT_DATA, READY] }
+    LeaderboardEntry:
+      allOf:
+        - { $ref: '#/components/schemas/AdminLearner' }
+        - type: object
+          required: [rank]
+          properties:
+            rank: { type: integer, minimum: 1 }
+    PublicLeaderboardEntry:
+      type: object
+      required: [rank, id, displayName, averageScore, completedSessions]
+      properties:
+        rank: { type: integer, minimum: 1 }
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        averageScore: { type: number, minimum: 0, maximum: 100 }
+        completedSessions: { type: integer, minimum: 1 }
+    PublicLearnerProfile:
+      type: object
+      required: [id, displayName, email, bio, rank, averageScore, completedSessions, cv]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        email: { type: string, format: email, nullable: true }
+        bio: { type: string, nullable: true }
+        rank: { type: integer, minimum: 1, nullable: true }
+        averageScore: { type: number, minimum: 0, maximum: 100, nullable: true }
+        completedSessions: { type: integer, minimum: 0 }
+        cv:
+          type: object
+          nullable: true
+          required: [id, filename, extractedText, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            filename: { type: string }
+            extractedText: { type: string, nullable: true }
+            updatedAt: { type: string, format: date-time }
+    Organization:
+      type: object
+      required: [id, name, slug, status, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string, nullable: true }
+        status: { type: string, enum: [PENDING, VERIFIED, SUSPENDED] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CreateOrganizationRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 160 }
+        slug: { type: string, minLength: 2, maxLength: 80 }
+        description: { type: string, maxLength: 1000 }
+    Opportunity:
+      type: object
+      required: [id, title, description, requiredSkills, preferredSkills, requiredWeight, preferredWeight, contextWeight, matchThreshold, organization]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string }
+        location: { type: string, nullable: true }
+        workplace: { type: string, nullable: true }
+        status: { type: string, enum: [DRAFT, PUBLISHED, CLOSED] }
+        requiredSkills: { type: array, items: { type: string } }
+        preferredSkills: { type: array, items: { type: string } }
+        requiredWeight: { type: number, minimum: 0, maximum: 100, example: 70 }
+        preferredWeight: { type: number, minimum: 0, maximum: 100, example: 20 }
+        contextWeight: { type: number, minimum: 0, maximum: 100, example: 10 }
+        matchThreshold: { type: number, minimum: 0, maximum: 100, example: 60 }
+        publishedAt: { type: string, format: date-time, nullable: true }
+        organization:
+          type: object
+          required: [id, name, slug, status]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            slug: { type: string }
+            status: { type: string, enum: [PENDING, VERIFIED, SUSPENDED] }
+    CreateOpportunityRequest:
+      type: object
+      required: [organizationId, title, description]
+      properties:
+        organizationId: { type: string, format: uuid }
+        title: { type: string, minLength: 2, maxLength: 160 }
+        description: { type: string, minLength: 10, maxLength: 4000 }
+        location: { type: string, maxLength: 160 }
+        workplace: { type: string, maxLength: 40 }
+        requiredSkills: { type: array, items: { type: string } }
+        preferredSkills: { type: array, items: { type: string } }
+        requiredWeight: { type: integer, minimum: 0, maximum: 100, example: 70 }
+        preferredWeight: { type: integer, minimum: 0, maximum: 100, example: 20 }
+        contextWeight: { type: integer, minimum: 0, maximum: 100, example: 10 }
+        matchThreshold: { type: integer, minimum: 0, maximum: 100, example: 60 }
+    UpdateOpportunityRequest:
+      type: object
+      properties:
+        title: { type: string, minLength: 2, maxLength: 160 }
+        description: { type: string, minLength: 10, maxLength: 4000 }
+        location: { type: string, maxLength: 160, nullable: true }
+        workplace: { type: string, maxLength: 40, nullable: true }
+        requiredSkills: { type: array, items: { type: string } }
+        preferredSkills: { type: array, items: { type: string } }
+        requiredWeight: { type: integer, minimum: 0, maximum: 100 }
+        preferredWeight: { type: integer, minimum: 0, maximum: 100 }
+        contextWeight: { type: integer, minimum: 0, maximum: 100 }
+        matchThreshold: { type: integer, minimum: 0, maximum: 100 }
+    OpportunityApplication:
+      type: object
+      required: [id, opportunityId, learnerId, status, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        opportunityId: { type: string, format: uuid }
+        learnerId: { type: string, format: uuid }
+        status: { type: string, enum: [APPLIED, SHORTLISTED, REJECTED, WITHDRAWN] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    LearnerApplication:
+      allOf:
+        - { $ref: '#/components/schemas/OpportunityApplication' }
+        - type: object
+          required: [opportunity]
+          properties:
+            opportunity:
+              type: object
+              required: [id, title, organization]
+              properties:
+                id: { type: string, format: uuid }
+                title: { type: string }
+                organization:
+                  type: object
+                  required: [id, name]
+                  properties:
+                    id: { type: string, format: uuid }
+                    name: { type: string }
+    CvMatchResult:
+      type: object
+      required: [document, opportunity, score, threshold, eligibleForInterview, matchedRequiredSkills, missingRequiredSkills, matchedPreferredSkills, scoreBreakdown, methodology]
+      properties:
+        document: { type: object }
+        opportunity: { type: object }
+        score: { type: number, minimum: 0, maximum: 100 }
+        threshold: { type: number, example: 60 }
+        eligibleForInterview: { type: boolean }
+        matchedRequiredSkills: { type: array, items: { type: string } }
+        missingRequiredSkills: { type: array, items: { type: string } }
+        matchedPreferredSkills: { type: array, items: { type: string } }
+        scoreBreakdown:
+          type: object
+          required: [requiredSkills, preferredSkills, roleContext, weights]
+          properties:
+            requiredSkills: { type: number, minimum: 0, maximum: 100 }
+            preferredSkills: { type: number, minimum: 0, maximum: 100 }
+            roleContext: { type: number, minimum: 0, maximum: 100 }
+            weights:
+              type: object
+              properties:
+                requiredSkills: { type: number, example: 70 }
+                preferredSkills: { type: number, example: 20 }
+                roleContext: { type: number, example: 10 }
+              required: [requiredSkills, preferredSkills, roleContext]
+        methodology: { type: string }
+    RecruiterApplication:
+      type: object
+      required: [id, opportunityId, learnerId, status, createdAt, updatedAt, rank, learner, practiceSummary, practiceEvidence, compatibilityScore, scoreBreakdown, matchingSkills, requiredSkills, matchThreshold, cv]
+      properties:
+        id: { type: string, format: uuid }
+        opportunityId: { type: string, format: uuid }
+        learnerId: { type: string, format: uuid }
+        status: { type: string, enum: [APPLIED, SHORTLISTED, REJECTED, WITHDRAWN] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        rank: { type: integer, minimum: 1 }
+        learner:
+          type: object
+          required: [id, displayName, email]
+          properties:
+            id: { type: string, format: uuid }
+            displayName: { type: string }
+            email: { type: string, format: email }
+            bio: { type: string, nullable: true }
+        practiceSummary:
+          type: object
+          required: [completedSessions, evaluatedSessions, averageScore, bestScore]
+          properties:
+            completedSessions: { type: integer }
+            evaluatedSessions: { type: integer }
+            averageScore: { type: number, nullable: true }
+            bestScore: { type: number, nullable: true }
+        practiceEvidence:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [sessionId, mode, title, durationSeconds, completedAt, score, evaluationStatus, evaluatedAt, feedback, media]
+            properties:
+              sessionId: { type: string, format: uuid }
+              mode: { type: string, enum: [INTERVIEW, PRESENTATION] }
+              title: { type: string }
+              durationSeconds: { type: integer, minimum: 1 }
+              completedAt: { type: string, format: date-time }
+              score: { type: number, nullable: true }
+              evaluationStatus: { type: string, nullable: true, enum: [QUEUED, RUNNING, SUCCEEDED, FAILED, null] }
+              evaluatedAt: { type: string, format: date-time, nullable: true }
+              feedback:
+                type: object
+                nullable: true
+                required: [summary, strengths, improvements]
+                properties:
+                  summary: { type: string, nullable: true }
+                  strengths: { type: array, items: { type: string } }
+                  improvements: { type: array, items: { type: string } }
+              media:
+                type: array
+                items:
+                  type: object
+                  required: [modality, status, analysisStatus, confidence]
+                  properties:
+                    modality: { type: string, enum: [AUDIO, VIDEO] }
+                    status: { type: string, enum: [UPLOADING, UPLOADED, ANALYZING, ANALYZED, FAILED] }
+                    analysisStatus: { type: string, nullable: true }
+                    confidence: { type: number, nullable: true }
+        compatibilityScore: { type: number, minimum: 0, maximum: 100, nullable: true }
+        matchThreshold: { type: number, minimum: 0, maximum: 100 }
+        scoreBreakdown:
+          type: object
+          nullable: true
+          properties:
+            requiredSkills: { type: number, minimum: 0, maximum: 100 }
+            preferredSkills: { type: number, minimum: 0, maximum: 100 }
+            roleContext: { type: number, minimum: 0, maximum: 100 }
+            weights:
+              type: object
+              properties:
+                requiredSkills: { type: number, example: 70 }
+                preferredSkills: { type: number, example: 20 }
+                roleContext: { type: number, example: 10 }
+              required: [requiredSkills, preferredSkills, roleContext]
+        matchingSkills: { type: array, items: { type: string } }
+        requiredSkills: { type: array, items: { type: string } }
+        cv:
+          type: object
+          nullable: true
+          required: [id, filename, extractedText, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            filename: { type: string }
+            extractedText: { type: string, nullable: true }
+            updatedAt: { type: string, format: date-time }
+        readinessScore: { type: number, nullable: true }
+        matchingSkills: { type: array, items: { type: string } }
+        requiredSkills: { type: array, items: { type: string } }
+    AdminOrganization:
+      allOf:
+        - { $ref: '#/components/schemas/Organization' }
+        - type: object
+          properties:
+            _count:
+              type: object
+              properties:
+                members: { type: integer }
+                opportunities: { type: integer }
+    Conversation:
+      type: object
+      required: [id, type, createdAt, updatedAt, participants, messages]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [APPLICATION, DIRECT] }
+        applicationId: { type: string, format: uuid, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        participants: { type: array, items: { type: object } }
+        messages: { type: array, items: { type: object } }
+    Message:
+      type: object
+      required: [id, conversationId, senderId, body, createdAt, sender]
+      properties:
+        id: { type: string, format: uuid }
+        conversationId: { type: string, format: uuid }
+        senderId: { type: string, format: uuid }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+        readAt: { type: string, format: date-time, nullable: true }
+        sender: { type: object }
+    Notification:
+      type: object
+      required: [id, userId, type, title, body, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        type: { type: string, enum: [MESSAGE, APPLICATION_STATUS, ORGANIZATION_STATUS, PRACTICE_READY, SYSTEM] }
+        title: { type: string }
+        body: { type: string }
+        data: { type: object, nullable: true, additionalProperties: true }
+        readAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    AuditLog:
+      type: object
+      required: [id, action, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        actorId: { type: string, format: uuid, nullable: true }
+        action: { type: string }
+        target: { type: string, nullable: true }
+        requestId: { type: string, nullable: true }
+        result: { type: string, nullable: true }
+        metadata: { type: object, nullable: true, additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+    AnalyticsOverview:
+      type: object
+      required: [activeLearners, completedSessions, documentsProcessed, evaluationsSucceeded, mediaCaptures, mediaAnalyzed, aiRuns, aiFailures, aiAverageLatencyMs, aiCostMicros]
+      properties:
+        activeLearners: { type: integer, minimum: 0 }
+        completedSessions: { type: integer, minimum: 0 }
+        documentsProcessed: { type: integer, minimum: 0 }
+        evaluationsSucceeded: { type: integer, minimum: 0 }
+        averageScore: { type: number, minimum: 0, maximum: 100, nullable: true }
+        mediaCaptures: { type: integer, minimum: 0 }
+        mediaAnalyzed: { type: integer, minimum: 0 }
+        aiRuns: { type: integer, minimum: 0 }
+        aiFailures: { type: integer, minimum: 0 }
+        aiAverageLatencyMs: { type: integer, minimum: 0, nullable: true }
+        aiCostMicros: { type: integer, minimum: 0 }
+    SaveAnswerResponse:
+      type: object
+      required: [answer, session]
+      properties:
+        answer: { $ref: '#/components/schemas/SessionAnswer' }
+        session:
+          type: object
+          required: [id, status, currentQuestionOrder]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [IN_PROGRESS, COMPLETED, CANCELLED] }
+            currentQuestionOrder: { type: integer }
+    ErrorEnvelope:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        details: { type: object, additionalProperties: true }
+        requestId: { type: string }

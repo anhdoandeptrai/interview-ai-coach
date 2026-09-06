@@ -1,0 +1,5 @@
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, a, [role='button'] { cursor: pointer; }
+*:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }

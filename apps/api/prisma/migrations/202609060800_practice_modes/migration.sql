@@ -1,0 +1,5 @@
+CREATE TYPE "PracticeMode" AS ENUM ('INTERVIEW', 'PRESENTATION');
+
+ALTER TABLE "question_sets"
+  ADD COLUMN "mode" "PracticeMode" NOT NULL DEFAULT 'INTERVIEW',
+  ADD COLUMN "duration_seconds" INTEGER NOT NULL DEFAULT 900;

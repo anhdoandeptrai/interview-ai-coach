@@ -1,0 +1,6 @@
+{"type":"manifest","datasetVersion":"research.v1-sample","generatedAt":"2026-09-06T00:00:00.000Z","sessions":5,"examples":5,"rawMediaIncluded":false}
+{"type":"answer","datasetVersion":"research.v1-sample","exampleId":"sample-1","response":"I helped the team with a task.","score":45}
+{"type":"answer","datasetVersion":"research.v1-sample","exampleId":"sample-2","response":"I implemented a feature and explained the result.","score":60}
+{"type":"answer","datasetVersion":"research.v1-sample","exampleId":"sample-3","response":"I designed an API, measured latency, and improved the release in two steps.","score":72}
+{"type":"answer","datasetVersion":"research.v1-sample","exampleId":"sample-4","response":"I built a reliable service, measured errors by 20 percent, and explained the trade-off in three clear steps.","score":84}
+{"type":"answer","datasetVersion":"research.v1-sample","exampleId":"sample-5","response":"I designed and implemented the migration, measured a 35 percent improvement, led the rollout, and documented the decision with evidence.","score":92}

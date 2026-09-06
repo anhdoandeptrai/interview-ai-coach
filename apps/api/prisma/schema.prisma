@@ -1,0 +1,538 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum RoleName {
+  LEARNER
+  RECRUITER
+  UNIVERSITY_ADMIN
+}
+
+enum DocumentKind {
+  CV
+  JOB_DESCRIPTION
+  PRESENTATION
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum QuestionSetStatus {
+  DRAFT
+  GENERATING
+  READY
+  PUBLISHED
+  FAILED
+  ARCHIVED
+}
+
+enum QuestionDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum PracticeMode {
+  INTERVIEW
+  PRESENTATION
+}
+
+enum PracticeSessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum AiRunStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum EvaluationStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum MediaModality {
+  AUDIO
+  VIDEO
+}
+
+enum MediaCaptureStatus {
+  UPLOADING
+  UPLOADED
+  ANALYZING
+  ANALYZED
+  FAILED
+  DELETED
+}
+
+enum OrganizationStatus {
+  PENDING
+  VERIFIED
+  SUSPENDED
+}
+
+enum OpportunityStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SHORTLISTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ConversationType {
+  APPLICATION
+  DIRECT
+}
+
+enum NotificationType {
+  MESSAGE
+  APPLICATION_STATUS
+  ORGANIZATION_STATUS
+  PRACTICE_READY
+  SYSTEM
+}
+
+model User {
+  id               String               @id @default(uuid()) @db.Uuid
+  email            String               @unique
+  passwordHash     String               @map("password_hash")
+  displayName      String               @map("display_name")
+  phone            String?
+  bio              String?
+  avatarObjectKey  String?              @map("avatar_object_key")
+  status           UserStatus           @default(ACTIVE)
+  emailVerifiedAt  DateTime?            @map("email_verified_at")
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+  roles            UserRole[]
+  refreshTokens    RefreshToken[]
+  auditLogs        AuditLog[]
+  documents        Document[]
+  settings         UserSettings?
+  questionSets     QuestionSet[]
+  practiceSessions PracticeSession[]
+  aiRuns           AiRun[]
+  evaluations      PracticeEvaluation[]
+  mediaCaptures    MediaCapture[]
+  organizationMemberships OrganizationMember[]
+  createdOpportunities Opportunity[]
+  opportunityApplications OpportunityApplication[]
+  conversationParticipants ConversationParticipant[]
+  sentMessages Message[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model UserSettings {
+  userId                 String   @id @map("user_id") @db.Uuid
+  theme                  String   @default("system")
+  notificationsEnabled   Boolean  @default(true) @map("notifications_enabled")
+  defaultDurationSeconds Int      @default(900) @map("default_duration_seconds")
+  publicEmail            Boolean  @default(true) @map("public_email")
+  publicBio              Boolean  @default(true) @map("public_bio")
+  publicCv               Boolean  @default(true) @map("public_cv")
+  allowRecruiterMessages Boolean  @default(true) @map("allow_recruiter_messages")
+  researchDataConsent    Boolean  @default(false) @map("research_data_consent")
+  researchConsentVersion String?  @map("research_consent_version")
+  researchConsentedAt   DateTime? @map("research_consented_at")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+model TranslationCatalog {
+  id          String   @id @default(uuid()) @db.Uuid
+  locale      String   @unique
+  name        String
+  version     Int      @default(1)
+  entries     Json
+  isActive    Boolean  @default(true) @map("is_active")
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive, locale])
+  @@map("translation_catalogs")
+}
+
+model UserRole {
+  userId String   @map("user_id") @db.Uuid
+  role   RoleName
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+  @@map("user_roles")
+}
+
+model Organization {
+  id          String             @id @default(uuid()) @db.Uuid
+  name        String
+  slug        String             @unique
+  description String?
+  status      OrganizationStatus @default(PENDING)
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+  members     OrganizationMember[]
+  opportunities Opportunity[]
+
+  @@index([status, createdAt])
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, userId])
+  @@index([userId, createdAt])
+  @@map("organization_members")
+}
+
+model Opportunity {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  createdById    String             @map("created_by_id") @db.Uuid
+  title          String
+  description    String
+  location       String?
+  workplace      String?
+  status         OpportunityStatus  @default(DRAFT)
+  requiredSkills String[]           @default([]) @map("required_skills")
+  preferredSkills String[]          @default([]) @map("preferred_skills")
+  requiredWeight Float              @default(70) @map("required_weight")
+  preferredWeight Float             @default(20) @map("preferred_weight")
+  contextWeight   Float             @default(10) @map("context_weight")
+  matchThreshold  Float             @default(60) @map("match_threshold")
+  publishedAt    DateTime?          @map("published_at")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy      User               @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  applications   OpportunityApplication[]
+
+  @@index([status, createdAt])
+  @@index([organizationId, status, createdAt])
+  @@map("opportunities")
+}
+
+model OpportunityApplication {
+  id            String            @id @default(uuid()) @db.Uuid
+  opportunityId String            @map("opportunity_id") @db.Uuid
+  learnerId     String            @map("learner_id") @db.Uuid
+  status        ApplicationStatus @default(APPLIED)
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  opportunity   Opportunity       @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  learner       User              @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  conversation  Conversation?
+
+  @@unique([opportunityId, learnerId])
+  @@index([learnerId, status, createdAt])
+  @@index([opportunityId, status, createdAt])
+  @@map("opportunity_applications")
+}
+
+model Conversation {
+  id            String                 @id @default(uuid()) @db.Uuid
+  type          ConversationType       @default(DIRECT)
+  applicationId String?                @unique @map("application_id") @db.Uuid
+  createdAt     DateTime               @default(now()) @map("created_at")
+  updatedAt     DateTime               @updatedAt @map("updated_at")
+  application   OpportunityApplication? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  participants  ConversationParticipant[]
+  messages      Message[]
+
+  @@index([updatedAt])
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  conversationId String       @map("conversation_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  joinedAt       DateTime     @default(now()) @map("joined_at")
+  lastReadAt     DateTime?    @map("last_read_at")
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId, joinedAt])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  senderId       String       @map("sender_id") @db.Uuid
+  body           String
+  createdAt      DateTime     @default(now()) @map("created_at")
+  readAt         DateTime?    @map("read_at")
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([senderId, createdAt])
+  @@map("messages")
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  type      NotificationType
+  title     String
+  body      String
+  data      Json?
+  readAt    DateTime?        @map("read_at")
+  createdAt DateTime         @default(now()) @map("created_at")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+model Document {
+  id               String         @id @default(uuid()) @db.Uuid
+  ownerId          String         @map("owner_id") @db.Uuid
+  kind             DocumentKind
+  objectKey        String         @map("object_key")
+  filename         String
+  mime             String
+  size             Int
+  sha256           String?
+  extractionStatus DocumentStatus @default(UPLOADED) @map("extraction_status")
+  extractedText    String?        @map("extracted_text")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  owner            User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  questionSets     QuestionSet[]
+
+  @@index([ownerId, createdAt])
+  @@map("documents")
+}
+
+model QuestionSet {
+  id              String            @id @default(uuid()) @db.Uuid
+  ownerId         String            @map("owner_id") @db.Uuid
+  documentId      String?           @map("document_id") @db.Uuid
+  title           String
+  mode            PracticeMode      @default(INTERVIEW)
+  durationSeconds Int               @default(900) @map("duration_seconds")
+  status          QuestionSetStatus @default(DRAFT)
+  version         Int               @default(1)
+  generationError String?           @map("generation_error")
+  generatedAt     DateTime?         @map("generated_at")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  owner           User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  document        Document?         @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  questions       Question[]
+  sessions        PracticeSession[]
+  aiRuns          AiRun[]
+
+  @@index([ownerId, createdAt])
+  @@index([documentId])
+  @@map("question_sets")
+}
+
+model Question {
+  id            String             @id @default(uuid()) @db.Uuid
+  questionSetId String             @map("question_set_id") @db.Uuid
+  prompt        String
+  category      String
+  difficulty    QuestionDifficulty @default(MEDIUM)
+  order         Int
+  createdAt     DateTime           @default(now()) @map("created_at")
+  questionSet   QuestionSet        @relation(fields: [questionSetId], references: [id], onDelete: Cascade)
+  answers       SessionAnswer[]
+
+  @@unique([questionSetId, order])
+  @@index([questionSetId, order])
+  @@map("questions")
+}
+
+model PracticeSession {
+  id                   String                @id @default(uuid()) @db.Uuid
+  ownerId              String                @map("owner_id") @db.Uuid
+  questionSetId        String                @map("question_set_id") @db.Uuid
+  status               PracticeSessionStatus @default(IN_PROGRESS)
+  currentQuestionOrder Int                   @default(0) @map("current_question_order")
+  startedAt            DateTime              @default(now()) @map("started_at")
+  completedAt          DateTime?             @map("completed_at")
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+  owner                User                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  questionSet          QuestionSet           @relation(fields: [questionSetId], references: [id], onDelete: Restrict)
+  answers              SessionAnswer[]
+  mutations            AnswerMutation[]
+  evaluation           PracticeEvaluation?
+  aiRuns               AiRun[]
+  mediaCaptures        MediaCapture[]
+
+  @@index([ownerId, createdAt])
+  @@index([questionSetId, status])
+  @@map("practice_sessions")
+}
+
+model SessionAnswer {
+  id         String           @id @default(uuid()) @db.Uuid
+  sessionId  String           @map("session_id") @db.Uuid
+  questionId String           @map("question_id") @db.Uuid
+  response   String
+  revision   Int              @default(1)
+  answeredAt DateTime         @default(now()) @map("answered_at")
+  createdAt  DateTime         @default(now()) @map("created_at")
+  updatedAt  DateTime         @updatedAt @map("updated_at")
+  session    PracticeSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  question   Question         @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  mutations  AnswerMutation[]
+
+  @@unique([sessionId, questionId])
+  @@index([sessionId, updatedAt])
+  @@map("session_answers")
+}
+
+model AnswerMutation {
+  id             String          @id @default(uuid()) @db.Uuid
+  sessionId      String          @map("session_id") @db.Uuid
+  answerId       String          @map("answer_id") @db.Uuid
+  idempotencyKey String          @map("idempotency_key")
+  response       Json
+  createdAt      DateTime        @default(now()) @map("created_at")
+  session        PracticeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  answer         SessionAnswer   @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, idempotencyKey])
+  @@index([answerId])
+  @@map("answer_mutations")
+}
+
+model AiRun {
+  id                  String           @id @default(uuid()) @db.Uuid
+  ownerId             String           @map("owner_id") @db.Uuid
+  questionSetId       String?          @map("question_set_id") @db.Uuid
+  practiceSessionId   String?          @map("practice_session_id") @db.Uuid
+  jobName             String           @map("job_name")
+  provider            String
+  model               String?
+  promptVersion       String?          @map("prompt_version")
+  status              AiRunStatus      @default(QUEUED)
+  inputTokens         Int?             @map("input_tokens")
+  outputTokens        Int?             @map("output_tokens")
+  latencyMs           Int?             @map("latency_ms")
+  estimatedCostMicros Int?             @map("estimated_cost_micros")
+  errorCode           String?          @map("error_code")
+  startedAt           DateTime?        @map("started_at")
+  completedAt         DateTime?        @map("completed_at")
+  createdAt           DateTime         @default(now()) @map("created_at")
+  owner               User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  questionSet         QuestionSet?     @relation(fields: [questionSetId], references: [id], onDelete: SetNull)
+  practiceSession     PracticeSession? @relation(fields: [practiceSessionId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, createdAt])
+  @@index([questionSetId, status])
+  @@index([practiceSessionId, status])
+  @@map("ai_runs")
+}
+
+model PracticeEvaluation {
+  id          String           @id @default(uuid()) @db.Uuid
+  ownerId     String           @map("owner_id") @db.Uuid
+  sessionId   String           @unique @map("session_id") @db.Uuid
+  status      EvaluationStatus @default(QUEUED)
+  score       Int?
+  feedback    Json?
+  errorCode   String?          @map("error_code")
+  completedAt DateTime?        @map("completed_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  owner       User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  session     PracticeSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, createdAt])
+  @@index([status, createdAt])
+  @@map("practice_evaluations")
+}
+
+model MediaCapture {
+  id             String             @id @default(uuid()) @db.Uuid
+  ownerId        String             @map("owner_id") @db.Uuid
+  sessionId      String             @map("session_id") @db.Uuid
+  modality       MediaModality
+  objectKey      String             @map("object_key")
+  mime           String
+  size           Int
+  sha256         String?
+  status         MediaCaptureStatus @default(UPLOADING)
+  consentVersion String             @map("consent_version")
+  consentedAt    DateTime           @map("consented_at")
+  retainRawMedia Boolean            @default(false) @map("retain_raw_media")
+  analysis       Json?
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+  owner          User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  session        PracticeSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, createdAt])
+  @@index([sessionId, modality, createdAt])
+  @@map("media_captures")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @map("token_hash")
+  device    String?
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@map("refresh_tokens")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @map("actor_id") @db.Uuid
+  action    String
+  target    String?
+  requestId String?  @map("request_id")
+  result    String?
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
