@@ -224,13 +224,21 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
                 borderRadius: BorderRadius.circular(8)),
             const SizedBox(height: 14),
             ClipRRect(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(28),
               child: AspectRatio(
-                aspectRatio: _camera?.value.isInitialized == true
-                    ? _camera!.value.aspectRatio
-                    : 4 / 3,
+                // Keep the user-facing frame portrait even when the camera
+                // sensor reports a landscape preview size.
+                aspectRatio: 3 / 4,
                 child: _camera?.value.isInitialized == true
-                    ? CameraPreview(_camera!)
+                    ? FittedBox(
+                        fit: BoxFit.cover,
+                        clipBehavior: Clip.hardEdge,
+                        child: SizedBox(
+                          width: _camera!.value.previewSize?.height ?? 4,
+                          height: _camera!.value.previewSize?.width ?? 3,
+                          child: CameraPreview(_camera!),
+                        ),
+                      )
                     : ColoredBox(
                         color: scheme.inverseSurface,
                         child: Center(
@@ -255,6 +263,30 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
                   label: context.tr('live-camera-vision-pending'),
                   active: false),
             ]),
+            const SizedBox(height: 14),
+            Card.outlined(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.tr('live-camera-ai-signals'),
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      Expanded(child: _SignalTile(icon: Icons.graphic_eq_rounded, label: context.tr('live-camera-voice-signal'), value: context.tr('live-camera-model-pending'))),
+                      const SizedBox(width: 8),
+                      Expanded(child: _SignalTile(icon: Icons.face_retouching_natural_rounded, label: context.tr('live-camera-expression-signal'), value: context.tr('live-camera-model-pending'))),
+                      const SizedBox(width: 8),
+                      Expanded(child: _SignalTile(icon: Icons.visibility_outlined, label: context.tr('live-camera-eye-signal'), value: context.tr('live-camera-model-pending'))),
+                    ]),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(height: 14),
             Card.filled(
               color: scheme.primaryContainer,
@@ -401,4 +433,32 @@ class _StatusChip extends StatelessWidget {
                 : Theme.of(context).colorScheme.onSurfaceVariant),
         label: Text(label),
       );
+}
+
+class _SignalTile extends StatelessWidget {
+  const _SignalTile({required this.icon, required this.label, required this.value});
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, size: 18, color: scheme.primary),
+        const SizedBox(height: 6),
+        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 2),
+        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+      ]),
+    );
+  }
 }

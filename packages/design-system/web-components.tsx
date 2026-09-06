@@ -23,8 +23,12 @@ export type WebNavItem = {
 };
 
 /** Shared responsive sidebar used by every desktop workspace. */
-export function WebSidebar({ items, label = 'Main navigation' }: { items: WebNavItem[]; label?: string }) {
-  return <Box component="nav" aria-label={label} sx={{ width: { xs: 64, md: 240 }, borderRight: 1, borderColor: 'divider', minHeight: 'calc(100vh - 65px)', bgcolor: 'background.paper', flexShrink: 0 }}>
+export function WebSidebar({ items, label = 'Main navigation', brandSrc = '/brand/logo-icon.png', brandLabel = 'Interview AI Coach' }: { items: WebNavItem[]; label?: string; brandSrc?: string; brandLabel?: string }) {
+  return <Box component="nav" aria-label={label} sx={{ width: { xs: 72, md: 248 }, borderRight: 1, borderColor: 'divider', minHeight: 'calc(100vh - 65px)', bgcolor: 'background.paper', flexShrink: 0 }}>
+    <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: { xs: 1, md: 2 }, py: 2.25, minHeight: 76 }}>
+      <Box component="img" src={brandSrc} alt={brandLabel} sx={{ width: 38, height: 38, objectFit: 'contain', flexShrink: 0 }} />
+      <Typography variant="subtitle2" fontWeight={850} sx={{ display: { xs: 'none', md: 'block' }, lineHeight: 1.15 }}>{brandLabel}</Typography>
+    </Stack>
     <List sx={{ p: 1 }}>
       {items.map((item) => <ListItemButton key={item.id} selected={item.active} onClick={item.onClick} aria-label={item.ariaLabel ?? item.label}>
         <ListItemIcon sx={{ minWidth: { xs: 48, md: 40 } }}>{item.icon}</ListItemIcon>

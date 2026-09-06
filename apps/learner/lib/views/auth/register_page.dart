@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/i18n/app_localizations.dart';
 import '../../viewmodels/auth_view_model.dart';
+import 'auth_brand.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({
@@ -57,6 +58,8 @@ class _RegisterPageState extends State<RegisterPage> {
                     child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
                 children: [
+                  const AuthBrand(compact: true),
+                  const SizedBox(height: 24),
                   Text(context.tr('auth-start-practice-journey'),
                       style: Theme.of(context)
                           .textTheme

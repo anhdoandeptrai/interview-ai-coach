@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/i18n/app_localizations.dart';
 import '../../viewmodels/auth_view_model.dart';
+import 'auth_brand.dart';
 import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -48,8 +49,8 @@ class _LoginPageState extends State<LoginPage> {
                   child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 44, 24, 32),
               children: [
-                const _AuthBrand(),
-                const SizedBox(height: 52),
+                const AuthBrand(),
+                const SizedBox(height: 36),
                 Text(context.tr('auth-welcome-back'),
                     style: Theme.of(context)
                         .textTheme
@@ -152,28 +153,6 @@ class _LoginPageState extends State<LoginPage> {
     _password.dispose();
     super.dispose();
   }
-}
-
-class _AuthBrand extends StatelessWidget {
-  const _AuthBrand();
-
-  @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          CircleAvatar(
-            radius: 26,
-            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-            child: Icon(Icons.auto_awesome,
-                color: Theme.of(context).colorScheme.onPrimaryContainer),
-          ),
-          const SizedBox(width: 14),
-          Text(context.tr('common-app-name'),
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w800)),
-        ],
-      );
 }
 
 class _Glow extends StatelessWidget {
