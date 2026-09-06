@@ -30,6 +30,8 @@ The platform owns the score. External LLM APIs are auxiliary providers for quest
 - Set `SCORING_PROVIDER=rubric.v1` for the reproducible local baseline.
 - Set `SCORING_PROVIDER=learned-json-http` with `SCORING_API_URL`, `SCORING_API_KEY` and `SCORING_MODEL` to route evaluation to a trained model service. Its response is schema-validated before persistence.
 - Set `SCORING_PROVIDER=learned-file` and `SCORING_MODEL_PATH` to evaluate with a locally exported candidate JSON when an HTTP model service is not yet available. The response is still versioned and marked as learned content scoring.
+- `services/ai-model` contains a private FastAPI model service plus content/media trainers. It accepts the existing `/ai` contract, loads only `PUBLISHED` artifacts, and receives a short-lived signed media URL from the worker.
+- Follow `docs/AI_TRAINING_OPERATIONS.md` for consent, two-rater labeling, dataset validation, candidate review and production rollout.
 - Use the Admin “Export consented dataset” action or `GET /api/v1/admin/analytics/ai-dataset/export` to obtain `research.v1` NDJSON. The export includes a manifest, pseudonymous learner references, text labels and derived media features; it excludes raw media and object keys.
 - Use `pnpm migration:dry-run` before a deployment to verify migration status and SQL checksums without writing to the database.
 - Run `pnpm ai:train:baseline --input=<research.ndjson> --output=<model.json>` to train the offline `learned-content.linear.v0` candidate. The job requires at least five labelled answers, reports train/validation MAE/RMSE, and emits `status: CANDIDATE` with shadow rollout; it never changes production score authority automatically.

@@ -1,0 +1,12 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+numpy==2.2.2
+scikit-learn==1.6.1
+joblib==1.4.2
+python-multipart==0.0.20
+
+# Optional media feature extraction. The API stays installable without these
+# packages, but a deployed voice/vision worker should install them.
+librosa==0.10.2.post1
+soundfile==0.13.1
+opencv-python-headless==4.11.0.86

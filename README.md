@@ -112,6 +112,7 @@ flutter run -d chrome --dart-define-from-file=tool/env/local.json
 - Mobile information architecture: the learner app uses four primary destinations (Home, Practice, Jobs, Profile); the public ranking is embedded in Home, and Inbox is a persistent dock below the taskbar instead of a fifth navigation tab.
 - Mobile Inbox: the Inbox dock opens a dedicated Inbox route, and each conversation opens a dedicated conversation route rather than using a modal dialog as the primary workspace.
 - AI provider slice: validated `json-http` adapter with timeout, usage/cost telemetry and a safe local stub for offline development; scoring is explicitly separated behind `SCORING_PROVIDER`, with `learned-json-http` reserved for the trained model service.
+- Self-trained AI service: `services/ai-model` provides a private FastAPI `/ai` contract, reviewed content/media artifact loading, signed media URL input and offline trainers. The production worker remains on the safe local provider until a human-labeled, validated artifact is published.
 - Admin AI observability slice: overview analytics now expose AI run count, failure count, average latency and estimated cost micros for research monitoring.
 - Validation checkpoint: typecheck, OpenAPI, Prisma migration deploy, API e2e (including recruiter flow and audit CSV), worker tests, Admin production build, mobile UI tests, Flutter analyze and debug APK build pass.
 

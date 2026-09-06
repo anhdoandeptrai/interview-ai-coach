@@ -25,6 +25,7 @@ export type MediaAnalysisInput = {
   objectKey: string;
   consentVersion: string;
   buffer?: Uint8Array;
+  mediaUrl?: string;
 };
 
 export type MediaAnalysisResult = z.infer<typeof mediaAnalysisSchema> & {
@@ -92,7 +93,8 @@ export async function analyzeMedia(input: MediaAnalysisInput): Promise<MediaAnal
       size: input.size,
       objectKey: input.objectKey,
       consentVersion: input.consentVersion,
-    });
+      ...(input.mediaUrl ? { mediaUrl: input.mediaUrl } : {}),
+    }, { timeoutMs: Number(process.env.MEDIA_AI_TIMEOUT_MS ?? process.env.AI_TIMEOUT_MS ?? 120000) });
     const validated = mediaAnalysisSchema.parse(remote.result);
     return { ...validated, provider, modelVersion: remote.model };
   }

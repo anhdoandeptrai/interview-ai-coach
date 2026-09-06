@@ -18,6 +18,8 @@ apps/learner/pubspec.lock
 **/.dart_tool/
 **/build/
 *.tsbuildinfo
+models/
+services/ai-model/__pycache__/
 apps/*/vite.config.js
 apps/*/vite.config.d.ts
 design-system/**/pages/*.local.md

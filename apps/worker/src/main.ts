@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { AiRunStatus, DocumentStatus, MediaCaptureStatus, NotificationType, PrismaClient, PracticeMode, QuestionSetStatus } from '@prisma/client';
 import { Job, Worker } from 'bullmq';
 import IORedis from 'ioredis';
@@ -61,11 +62,15 @@ const worker = new Worker<DocumentExtractionJob>(queueName, async (job: Job<Docu
     if (!capture) throw new Error('Media capture is unavailable for analysis');
     const analyzer = process.env.MEDIA_ANALYZER ?? 'local-heuristic-v1';
     let mediaBuffer: Buffer | undefined;
+    let mediaUrl: string | undefined;
     if (analyzer === 'local-heuristic-v1' && capture.size <= Number(process.env.MEDIA_ANALYSIS_MAX_BYTES ?? 25 * 1024 * 1024)) {
       const object = await storage.send(new GetObjectCommand({ Bucket: bucket, Key: capture.objectKey }));
       mediaBuffer = await bodyToBuffer(object.Body, Number(process.env.MEDIA_ANALYSIS_MAX_BYTES ?? 25 * 1024 * 1024));
     }
-    const analysis = await analyzeMedia({ modality: capture.modality, mime: capture.mime, size: capture.size, objectKey: capture.objectKey, consentVersion: capture.consentVersion, buffer: mediaBuffer });
+    if (analyzer === 'json-http') {
+      mediaUrl = await getSignedUrl(storage, new GetObjectCommand({ Bucket: bucket, Key: capture.objectKey }), { expiresIn: 900 });
+    }
+    const analysis = await analyzeMedia({ modality: capture.modality, mime: capture.mime, size: capture.size, objectKey: capture.objectKey, consentVersion: capture.consentVersion, buffer: mediaBuffer, mediaUrl });
     await prisma.mediaCapture.update({
       where: { id: capture.id },
       data: {

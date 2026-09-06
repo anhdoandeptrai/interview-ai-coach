@@ -16,13 +16,14 @@ export type JsonAiConfig = {
   endpoint?: string;
   apiKey?: string;
   model?: string;
+  timeoutMs?: number;
 };
 
 export async function callJsonAi(task: string, input: JsonObject, config: JsonAiConfig = {}): Promise<HttpAiResponse> {
   const endpoint = config.endpoint ?? process.env.AI_API_URL;
   const apiKey = config.apiKey ?? process.env.AI_API_KEY;
   if (!endpoint || !apiKey) throw new Error('AI_HTTP_PROVIDER_NOT_CONFIGURED');
-  const timeoutMs = Number(process.env.AI_TIMEOUT_MS ?? 30000);
+  const timeoutMs = config.timeoutMs ?? Number(process.env.AI_TIMEOUT_MS ?? 30000);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), Number.isFinite(timeoutMs) ? timeoutMs : 30000);
   try {
