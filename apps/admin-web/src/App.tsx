@@ -22,7 +22,7 @@ import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded';
 import LanguageRoundedIcon from '@mui/icons-material/LanguageRounded';
 import type { PaletteMode } from '@mui/material';
 import type { AdminLearner, AnalyticsOverview, Document, DocumentKind, Health, LeaderboardEntry, QuestionSet, Session, UserProfile, UserSettings } from '@interview/contracts';
-import { BrandLockup, LoadingState, PageHeader, StatCard, WebSidebar } from '@interview/design-system';
+import { LoadingState, PageHeader, StatCard, WebAuthShell, WebSidebar } from '@interview/design-system';
 import { api, sessionStore, uploadPdf, type AdminOrganization } from './infrastructure/apiClient';
 import * as XLSX from 'xlsx';
 import { useTranslation } from './i18n';
@@ -42,7 +42,21 @@ function LoginPage({ onLogin }: { onLogin: (session: Session) => void }) {
     catch (cause) { setError(cause instanceof Error ? cause.message : t('errors-sign-in')); }
     finally { setLoading(false); }
   }
-  return <Box className="auth-shell" sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 2, bgcolor: 'background.default' }}><Card component="form" onSubmit={submit} sx={{ width: '100%', maxWidth: 460, borderRadius: 5 }}><CardContent sx={{ p: { xs: 3, sm: 5 } }}><Stack alignItems="center" spacing={1.5} sx={{ mb: 4, textAlign: 'center' }}><BrandLockup label={t('common-app-name')} /><Typography variant="h4" fontWeight={800}>{t('auth-welcome-back')}</Typography><Typography color="text.secondary">{t('auth-admin-description')}</Typography></Stack>{error && <Alert severity="error" role="alert" sx={{ mb: 2 }}>{error}</Alert>}<Stack spacing={2}><TextField label={t('auth-email')} type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required fullWidth /><TextField label={t('auth-password')} type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required fullWidth /><Button type="submit" variant="contained" size="large" disabled={loading} startIcon={loading ? <CircularProgress size={18} color="inherit" /> : undefined}>{loading ? t('auth-signing-in') : t('auth-sign-in')}</Button></Stack></CardContent></Card></Box>;
+  return <WebAuthShell title={t('auth-admin-description')} description={t('dashboard-description')}>
+    <Box component="form" onSubmit={submit} sx={{ width: '100%' }}>
+      <Stack alignItems="center" spacing={1} sx={{ mb: 4, textAlign: 'center' }}>
+        <Box component="img" src="/brand/logo-horizontal.png" alt={t('common-app-name')} sx={{ width: 240, maxWidth: '100%', height: 92, objectFit: 'contain' }} />
+        <Typography variant="h4" fontWeight={800}>{t('auth-welcome-back')}</Typography>
+        <Typography color="text.secondary">{t('auth-admin-description')}</Typography>
+      </Stack>
+      {error && <Alert severity="error" role="alert" sx={{ mb: 2 }}>{error}</Alert>}
+      <Stack spacing={2}>
+        <TextField label={t('auth-email')} type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required fullWidth />
+        <TextField label={t('auth-password')} type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required fullWidth />
+        <Button type="submit" variant="contained" size="large" disabled={loading} startIcon={loading ? <CircularProgress size={18} color="inherit" /> : undefined}>{loading ? t('auth-signing-in') : t('auth-sign-in')}</Button>
+      </Stack>
+    </Box>
+  </WebAuthShell>;
 }
 
 function statusColor(status: Document['extractionStatus']): 'success' | 'warning' | 'error' | 'default' {

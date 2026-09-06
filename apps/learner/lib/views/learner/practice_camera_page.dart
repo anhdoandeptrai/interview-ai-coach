@@ -404,7 +404,7 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
                           : 'live-camera-camera-on')))),
               const SizedBox(width: 10),
               Expanded(
-                  child: OutlinedButton.icon(
+                  child: FilledButton.icon(
                       onPressed: _speechReady && !_isListening
                           ? _startListening
                           : _stopListening,
@@ -414,20 +414,21 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
                       label: Text(context.tr(_isListening
                           ? 'live-camera-stop-speaking'
                           : 'live-camera-start-speaking')))),
-              const SizedBox(width: 10),
-              Expanded(
-                  child: FilledButton.icon(
-                      onPressed: _saving ? null : _submitAnswer,
-                      icon: _saving
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.arrow_forward_rounded),
-                      label: Text(context.tr(
-                          _questionIndex == _questions.length - 1
-                              ? 'live-camera-save-answer'
-                              : 'live-camera-submit-answer')))),
             ]),
+            const SizedBox(height: 10),
+            SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                    onPressed: _saving ? null : _submitAnswer,
+                    icon: _saving
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.arrow_forward_rounded),
+                    label: Text(context.tr(
+                        _questionIndex == _questions.length - 1
+                            ? 'live-camera-save-answer'
+                            : 'live-camera-submit-answer')))),
             const SizedBox(height: 8),
             SizedBox(
                 width: double.infinity,

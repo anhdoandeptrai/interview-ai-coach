@@ -89,34 +89,62 @@ class HomeTab extends StatelessWidget {
                     .bodyLarge
                     ?.copyWith(color: scheme.onSurfaceVariant)),
             const SizedBox(height: 20),
-            Card.filled(
-              color: scheme.primaryContainer,
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(children: [
-                        Icon(Icons.auto_awesome,
-                            color: scheme.onPrimaryContainer),
-                        const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: LinearGradient(
+                  colors: [
+                    scheme.primary,
+                    scheme.primary.withValues(alpha: .76)
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                      color: scheme.primary.withValues(alpha: .22),
+                      blurRadius: 22,
+                      offset: const Offset(0, 10)),
+                ],
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    right: -8,
+                    bottom: -18,
+                    child: Opacity(
+                      opacity: .26,
+                      child: Image.asset('assets/brand/logo-icon.png',
+                          width: 142, height: 142, fit: BoxFit.contain),
+                    ),
+                  ),
+                  Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(context.tr('home-ready-to-improve'),
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
                                 ?.copyWith(
                                     fontWeight: FontWeight.w800,
-                                    color: scheme.onPrimaryContainer)),
-                      ]),
-                      const SizedBox(height: 8),
-                      Text(context.tr('home-camera-feedback-hint'),
-                          style: TextStyle(color: scheme.onPrimaryContainer)),
-                      const SizedBox(height: 16),
-                      FilledButton.icon(
+                                    color: scheme.onPrimary)),
+                        const SizedBox(height: 8),
+                        Text(context.tr('home-camera-feedback-hint'),
+                            style: TextStyle(
+                                color:
+                                    scheme.onPrimary.withValues(alpha: .88))),
+                        const SizedBox(height: 18),
+                        FilledButton.icon(
                           onPressed: onStartPractice,
+                          style: FilledButton.styleFrom(
+                              backgroundColor: scheme.surface,
+                              foregroundColor: scheme.primary),
                           icon: const Icon(Icons.play_arrow_rounded),
-                          label: Text(context.tr('practice-start'))),
-                    ]),
+                          label: Text(context.tr('practice-start')),
+                        ),
+                      ]),
+                ],
               ),
             ),
             const SizedBox(height: 16),
@@ -139,6 +167,46 @@ class HomeTab extends StatelessWidget {
                       value: '${viewModel.cvDocuments.length}',
                       icon: Icons.description_outlined)),
             ]),
+            const SizedBox(height: 24),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: scheme.outlineVariant),
+              ),
+              child: Row(children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(16)),
+                  child: Icon(Icons.local_fire_department_outlined,
+                      color: scheme.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                      Text(context.tr('home-momentum-title'),
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 3),
+                      Text(context.tr('home-momentum-hint'),
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(color: scheme.onSurfaceVariant)),
+                    ])),
+                Text(context.tr('home-momentum-sessions', {'count': completed}),
+                    style: TextStyle(
+                        color: scheme.primary, fontWeight: FontWeight.w800)),
+              ]),
+            ),
             const SizedBox(height: 24),
             _SectionHeading(
                 title: context.tr('home-your-progress'),
@@ -177,25 +245,70 @@ class HomeTab extends StatelessWidget {
                       title: Text(context.tr('home-ranking-warming-up')),
                       subtitle: Text(context.tr('home-ranking-hint'))))
             else
-              ...top.map((entry) => Card.outlined(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      leading: CircleAvatar(
-                          backgroundColor: scheme.primaryContainer,
-                          child: Text('#${entry.rank}')),
-                      title: Text(entry.displayName,
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text(context.tr('home-completed-practices',
-                          {'count': entry.completedSessions})),
-                      trailing: Text(
-                          context.tr('home-points',
-                              {'value': entry.averageScore.round()}),
-                          style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: scheme.primary)),
-                      onTap: () => _showLearnerProfile(context, entry),
-                    ),
-                  )),
+              SizedBox(
+                height: 138,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: top.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  itemBuilder: (context, index) {
+                    final entry = top[index];
+                    return SizedBox(
+                      width: 164,
+                      child: Card.outlined(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: () => _showLearnerProfile(context, entry),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(children: [
+                                    CircleAvatar(
+                                        radius: 17,
+                                        backgroundColor:
+                                            scheme.primaryContainer,
+                                        child: Text('#${entry.rank}',
+                                            style: TextStyle(
+                                                color:
+                                                    scheme.onPrimaryContainer,
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w800))),
+                                    const Spacer(),
+                                    Text(
+                                        context.tr('home-points', {
+                                          'value': entry.averageScore.round()
+                                        }),
+                                        style: TextStyle(
+                                            color: scheme.primary,
+                                            fontWeight: FontWeight.w800)),
+                                  ]),
+                                  const SizedBox(height: 10),
+                                  Text(entry.displayName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w800)),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                      context.tr('home-completed-practices',
+                                          {'count': entry.completedSessions}),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                              color: scheme.onSurfaceVariant)),
+                                ]),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             const SizedBox(height: 14),
             _SectionHeading(
                 title: context.tr('home-career-opportunities'),

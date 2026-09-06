@@ -16,7 +16,7 @@ import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
 import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded';
 import InboxRoundedIcon from '@mui/icons-material/InboxRounded';
 import type { Conversation, Message, Notification, Opportunity, Organization, PublicLearnerProfile, PublicLeaderboardEntry, RecruiterApplication, Session, UserProfile } from '@interview/contracts';
-import { BrandLockup, LoadingState, PageHeader, StatCard, StatusChip, WebSidebar } from '@interview/design-system';
+import { LoadingState, PageHeader, StatCard, StatusChip, WebAuthShell, WebSidebar } from '@interview/design-system';
 import { api, sessionStore } from './infrastructure/apiClient';
 import { useTranslation } from './i18n';
 
@@ -45,7 +45,23 @@ function LoginPage({ onLogin }: { onLogin: (session: Session) => void }) {
     catch (cause) { setError(cause instanceof Error ? cause.message : t('errors-api-connection')); }
     finally { setLoading(false); }
   }
-  return <Box className="auth-shell" sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 2, bgcolor: 'background.default' }}><Card component="form" onSubmit={submit} sx={{ width: '100%', maxWidth: 480, borderRadius: 5 }}><CardContent sx={{ p: { xs: 3, sm: 5 } }}><Stack alignItems="center" spacing={1.5} sx={{ mb: 4, textAlign: 'center' }}><BrandLockup label={t('common-app-name')} /><Typography variant="h4">{t('auth-recruiter-title')}</Typography><Typography color="text.secondary">{t('auth-recruiter-description')}</Typography></Stack>{error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}<Stack spacing={2}>{mode === 'register' && <TextField label={t('auth-your-name')} value={displayName} onChange={(event) => setDisplayName(event.target.value)} required /> }<TextField label={t('auth-work-email')} type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required /><TextField label={t('auth-password')} type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required /><Button type="submit" variant="contained" size="large" disabled={loading} startIcon={loading ? <CircularProgress size={18} color="inherit" /> : undefined}>{loading ? t('common-working') : mode === 'login' ? t('auth-sign-in-recruiter') : t('auth-create-recruiter-account')}</Button><Button variant="text" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? t('auth-create-recruiter-account') : t('auth-have-account')}</Button></Stack></CardContent></Card></Box>;
+  return <WebAuthShell title={t('auth-recruiter-title')} description={t('auth-recruiter-description')}>
+    <Box component="form" onSubmit={submit} sx={{ width: '100%' }}>
+      <Stack alignItems="center" spacing={1} sx={{ mb: 4, textAlign: 'center' }}>
+        <Box component="img" src="/brand/logo-horizontal.png" alt={t('common-app-name')} sx={{ width: 240, maxWidth: '100%', height: 92, objectFit: 'contain' }} />
+        <Typography variant="h4">{t('auth-recruiter-title')}</Typography>
+        <Typography color="text.secondary">{t('auth-recruiter-description')}</Typography>
+      </Stack>
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      <Stack spacing={2}>
+        {mode === 'register' && <TextField label={t('auth-your-name')} value={displayName} onChange={(event) => setDisplayName(event.target.value)} required />}
+        <TextField label={t('auth-work-email')} type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required />
+        <TextField label={t('auth-password')} type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required />
+        <Button type="submit" variant="contained" size="large" disabled={loading} startIcon={loading ? <CircularProgress size={18} color="inherit" /> : undefined}>{loading ? t('common-working') : mode === 'login' ? t('auth-sign-in-recruiter') : t('auth-create-recruiter-account')}</Button>
+        <Button variant="text" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? t('auth-create-recruiter-account') : t('auth-have-account')}</Button>
+      </Stack>
+    </Box>
+  </WebAuthShell>;
 }
 
 function OrganizationDialog({ open, onClose, onCreated, token }: { open: boolean; onClose: () => void; onCreated: (organization: Organization) => void; token: string }) {
