@@ -7,12 +7,16 @@ import '../core/api/api_client.dart';
 enum PracticeMode { interview, presentation }
 
 extension PracticeModeCopy on PracticeMode {
-  String get apiValue => this == PracticeMode.presentation ? 'PRESENTATION' : 'INTERVIEW';
-  String get title => this == PracticeMode.presentation ? 'Presentation' : 'Interview';
+  String get apiValue =>
+      this == PracticeMode.presentation ? 'PRESENTATION' : 'INTERVIEW';
+  String get title =>
+      this == PracticeMode.presentation ? 'Presentation' : 'Interview';
   String get description => this == PracticeMode.presentation
       ? 'Present your project clearly, confidently and within time.'
       : 'Practice focused answers with a realistic recruiter flow.';
-  IconData get icon => this == PracticeMode.presentation ? Icons.slideshow_outlined : Icons.forum_outlined;
+  IconData get icon => this == PracticeMode.presentation
+      ? Icons.slideshow_outlined
+      : Icons.forum_outlined;
 }
 
 class PracticeConfig {
@@ -20,11 +24,13 @@ class PracticeConfig {
     required this.mode,
     required this.questionCount,
     required this.durationSeconds,
+    required this.language,
   });
 
   final PracticeMode mode;
   final int questionCount;
   final int durationSeconds;
+  final String language;
 }
 
 class LearnerViewModel extends ChangeNotifier {
@@ -119,7 +125,9 @@ class LearnerViewModel extends ChangeNotifier {
       document = current;
       notifyListeners();
       for (var attempt = 0;
-          attempt < 20 && current.status != 'READY' && current.status != 'FAILED';
+          attempt < 20 &&
+              current.status != 'READY' &&
+              current.status != 'FAILED';
           attempt += 1) {
         await Future<void>.delayed(const Duration(milliseconds: 1200));
         current = await _api.document(accessToken, upload.documentId);
@@ -129,7 +137,10 @@ class LearnerViewModel extends ChangeNotifier {
       if (current.status != 'READY') {
         throw ApiException('CV processing failed: ${current.status}');
       }
-      cvDocuments = [current, ...cvDocuments.where((item) => item.id != current.id)];
+      cvDocuments = [
+        current,
+        ...cvDocuments.where((item) => item.id != current.id)
+      ];
     } catch (exception) {
       error = exception.toString();
     } finally {
@@ -184,23 +195,36 @@ class LearnerViewModel extends ChangeNotifier {
     clearError(notify: false);
     notifyListeners();
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf'], withData: true);
+      final result = await FilePicker.platform.pickFiles(
+          type: FileType.custom,
+          allowedExtensions: const ['pdf'],
+          withData: true);
       final file = result?.files.single;
       if (file == null || file.bytes == null) return null;
-      if (file.size > 10 * 1024 * 1024) throw ApiException('PDF must be smaller than 10 MB');
-      final upload = await _api.createUpload(accessToken, filename: file.name, size: file.size);
+      if (file.size > 10 * 1024 * 1024) {
+        throw ApiException('PDF must be smaller than 10 MB');
+      }
+      final upload = await _api.createUpload(accessToken,
+          filename: file.name, size: file.size);
       await _api.uploadBytes(upload, file.bytes!);
       var current = await _api.completeDocument(accessToken, upload.documentId);
       document = current;
       notifyListeners();
-      for (var attempt = 0; attempt < 20 && current.status != 'READY' && current.status != 'FAILED'; attempt += 1) {
+      for (var attempt = 0;
+          attempt < 20 &&
+              current.status != 'READY' &&
+              current.status != 'FAILED';
+          attempt += 1) {
         await Future<void>.delayed(const Duration(milliseconds: 1200));
         current = await _api.document(accessToken, upload.documentId);
         document = current;
         notifyListeners();
       }
-      if (current.status != 'READY') throw ApiException('CV processing failed: ${current.status}');
-      return await _api.matchOpportunityCv(accessToken, opportunity.id, current.id);
+      if (current.status != 'READY') {
+        throw ApiException('CV processing failed: ${current.status}');
+      }
+      return await _api.matchOpportunityCv(
+          accessToken, opportunity.id, current.id);
     } catch (exception) {
       error = exception.toString();
       notifyListeners();
@@ -211,7 +235,8 @@ class LearnerViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> startPracticeFromMatch(CvMatchResult match, PracticeConfig config) async {
+  Future<void> startPracticeFromMatch(
+      CvMatchResult match, PracticeConfig config) async {
     document = match.document;
     await generatePractice(match.document.filename, config: config);
   }
@@ -243,10 +268,20 @@ class LearnerViewModel extends ChangeNotifier {
   Future<void> markNotificationRead(String id) async {
     try {
       await _api.markNotificationRead(accessToken, id);
-      notifications = notifications.map((item) => item.id == id
-          ? AppNotification(id: item.id, type: item.type, title: item.title, body: item.body, readAt: DateTime.now(), createdAt: item.createdAt, data: item.data)
-          : item).toList();
-      unreadNotificationCount = notifications.where((item) => item.readAt == null).length;
+      notifications = notifications
+          .map((item) => item.id == id
+              ? AppNotification(
+                  id: item.id,
+                  type: item.type,
+                  title: item.title,
+                  body: item.body,
+                  readAt: DateTime.now(),
+                  createdAt: item.createdAt,
+                  data: item.data)
+              : item)
+          .toList();
+      unreadNotificationCount =
+          notifications.where((item) => item.readAt == null).length;
       notifyListeners();
     } catch (exception) {
       error = exception.toString();
@@ -258,7 +293,16 @@ class LearnerViewModel extends ChangeNotifier {
     try {
       await _api.markAllNotificationsRead(accessToken);
       final now = DateTime.now();
-      notifications = notifications.map((item) => AppNotification(id: item.id, type: item.type, title: item.title, body: item.body, readAt: item.readAt ?? now, createdAt: item.createdAt, data: item.data)).toList();
+      notifications = notifications
+          .map((item) => AppNotification(
+              id: item.id,
+              type: item.type,
+              title: item.title,
+              body: item.body,
+              readAt: item.readAt ?? now,
+              createdAt: item.createdAt,
+              data: item.data))
+          .toList();
       unreadNotificationCount = 0;
       notifyListeners();
     } catch (exception) {
@@ -306,7 +350,8 @@ class LearnerViewModel extends ChangeNotifier {
   Future<void> sendMessage(String conversationId, String body) async {
     if (body.trim().isEmpty) return;
     try {
-      final message = await _api.sendMessage(accessToken, conversationId, body.trim());
+      final message =
+          await _api.sendMessage(accessToken, conversationId, body.trim());
       activeMessages = [...activeMessages, message];
       await loadConversations();
     } catch (exception) {
@@ -336,6 +381,26 @@ class LearnerViewModel extends ChangeNotifier {
       error = exception.toString();
     } finally {
       historyLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Re-reads the authoritative session/evaluation state from the BE.
+  /// Workers can finish asynchronously after the camera room has closed, so
+  /// the Practice tab uses this to show when the score is actually available.
+  Future<void> refreshPracticeStatus() async {
+    final current = practiceSession;
+    if (current == null) return;
+    try {
+      final refreshed = await _api.practice(accessToken, current.id);
+      practiceSession = refreshed;
+      if (refreshed.status == 'COMPLETED' &&
+          refreshed.evaluation?.status == 'SUCCEEDED') {
+        coachingInsight = await _api.coaching(accessToken, refreshed.id);
+      }
+      notifyListeners();
+    } catch (exception) {
+      error = exception.toString();
       notifyListeners();
     }
   }
@@ -385,7 +450,8 @@ class LearnerViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> generatePractice(String filename, {required PracticeConfig config}) async {
+  Future<void> generatePractice(String filename,
+      {required PracticeConfig config}) async {
     generating = true;
     practiceSession = null;
     notifyListeners();
@@ -396,6 +462,7 @@ class LearnerViewModel extends ChangeNotifier {
         title: '${filename.replaceAll('.pdf', '')} practice',
         questionCount: config.questionCount,
         mode: config.mode.apiValue,
+        language: config.language,
         durationSeconds: config.durationSeconds,
       );
       for (var attempt = 0;
@@ -450,6 +517,8 @@ class LearnerViewModel extends ChangeNotifier {
       pendingIdempotencyKey = movedToNext ? null : key;
     } catch (exception) {
       error = exception.toString();
+      notifyListeners();
+      rethrow;
     } finally {
       savingAnswer = false;
       notifyListeners();

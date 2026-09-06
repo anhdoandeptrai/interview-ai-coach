@@ -41,11 +41,20 @@ function extractTopics(context: string): string[] {
     .map(([word]) => word);
 }
 
-function buildLocalQuestions(context: string, count: number, mode: PracticeMode): GeneratedQuestion[] {
+function buildLocalQuestions(context: string, count: number, mode: PracticeMode, language = 'en'): GeneratedQuestion[] {
   const topics = extractTopics(context);
   const focus = topics.length ? topics.slice(0, 3).join(', ') : 'your experience and projects';
   const excerpt = context.replace(/\s+/g, ' ').trim().slice(0, 220);
-  const interviewTemplates: GeneratedQuestion[] = [
+  const interviewTemplates: GeneratedQuestion[] = language === 'vi' ? [
+    { prompt: `Dựa trên kinh nghiệm của bạn với ${focus}, hãy mô tả quyết định quan trọng nhất và bảo vệ đánh đổi bạn đã chọn.`, category: 'kinh-nghiem', difficulty: QuestionDifficulty.MEDIUM },
+    { prompt: `Hãy trình bày một vấn đề cụ thể liên quan đến ${focus}: bối cảnh, hành động và kết quả thay đổi như thế nào?`, category: 'giai-quyet-van-de', difficulty: QuestionDifficulty.MEDIUM },
+    { prompt: `Bạn sẽ cải thiện độ tin cậy, bảo mật hoặc khả năng bảo trì của dự án ${focus} như thế nào?`, category: 'kien-truc', difficulty: QuestionDifficulty.HARD },
+    { prompt: `Hãy kể về một phản hồi khó tiếp nhận trong công việc tương tự “${excerpt}”. Bạn đã thay đổi điều gì?`, category: 'hanh-vi', difficulty: QuestionDifficulty.EASY },
+    { prompt: `Chỉ số nào chứng minh rằng công việc của bạn với ${focus} đã thành công?`, category: 'tac-dong', difficulty: QuestionDifficulty.MEDIUM },
+    { prompt: `Hãy giải thích một ý tưởng kỹ thuật trong ${focus} cho người không chuyên trong dưới hai phút.`, category: 'giao-tiep', difficulty: QuestionDifficulty.EASY },
+    { prompt: `Nếu sự cố production ảnh hưởng đến dự án ${focus}, bạn sẽ điều tra và cập nhật tiến độ ra sao?`, category: 'xu-ly-su-co', difficulty: QuestionDifficulty.HARD },
+    { prompt: `Bạn cần học thêm điều gì để mạnh hơn về ${focus}, và bạn sẽ luyện tập như thế nào?`, category: 'phat-trien', difficulty: QuestionDifficulty.EASY },
+  ] : [
     { prompt: `Using your experience with ${focus}, describe the most important decision you made and defend the trade-off.`, category: 'experience', difficulty: QuestionDifficulty.MEDIUM },
     { prompt: `Walk through a concrete problem related to ${focus}: what was the context, what did you do, and what changed afterwards?`, category: 'problem-solving', difficulty: QuestionDifficulty.MEDIUM },
     { prompt: `How would you improve the reliability, security or maintainability of a project involving ${focus}?`, category: 'architecture', difficulty: QuestionDifficulty.HARD },
@@ -55,7 +64,14 @@ function buildLocalQuestions(context: string, count: number, mode: PracticeMode)
     { prompt: `If a production issue affected your ${focus} project, how would you investigate it and communicate progress?`, category: 'incident-management', difficulty: QuestionDifficulty.HARD },
     { prompt: `What would you learn next to become stronger in ${focus}, and how would you practice it?`, category: 'growth', difficulty: QuestionDifficulty.EASY },
   ];
-  const presentationTemplates: GeneratedQuestion[] = [
+  const presentationTemplates: GeneratedQuestion[] = language === 'vi' ? [
+    { prompt: `Hãy mở đầu bài thuyết trình về ${focus} bằng một giá trị rõ ràng dành cho người nghe.`, category: 'mo-dau', difficulty: QuestionDifficulty.EASY },
+    { prompt: `Giải thích ý tưởng cốt lõi của ${focus} bằng một ví dụ cụ thể và một điểm tựa trực quan.`, category: 'ke-chuyen', difficulty: QuestionDifficulty.MEDIUM },
+    { prompt: `Trình bày một đánh đổi khó trong ${focus} và bảo vệ đề xuất của bạn trước khán giả không chuyên.`, category: 'ro-rang', difficulty: QuestionDifficulty.HARD },
+    { prompt: `Chuyển từ vấn đề sang giải pháp của ${focus} trong dưới 30 giây.`, category: 'cau-truc', difficulty: QuestionDifficulty.MEDIUM },
+    { prompt: `Kết thúc bài thuyết trình ${focus} bằng một thông điệp đáng nhớ và một hành động tiếp theo cụ thể.`, category: 'ket-thuc', difficulty: QuestionDifficulty.EASY },
+    { prompt: `Trả lời một câu hỏi hoài nghi về ${focus} một cách ngắn gọn, bình tĩnh và dựa trên bằng chứng.`, category: 'hoi-dap', difficulty: QuestionDifficulty.HARD },
+  ] : [
     { prompt: `Open a presentation about ${focus} with a clear value proposition for the audience.`, category: 'opening', difficulty: QuestionDifficulty.EASY },
     { prompt: `Explain the core idea of ${focus} with one concrete example and one visual anchor.`, category: 'storytelling', difficulty: QuestionDifficulty.MEDIUM },
     { prompt: `Present a difficult trade-off in ${focus} and defend your recommendation to a non-technical audience.`, category: 'clarity', difficulty: QuestionDifficulty.HARD },
@@ -74,17 +90,17 @@ function buildLocalQuestions(context: string, count: number, mode: PracticeMode)
   }));
 }
 
-export async function generateQuestions(context: string, count: number, mode: PracticeMode = PracticeMode.INTERVIEW): Promise<QuestionGenerationResult> {
+export async function generateQuestions(context: string, count: number, mode: PracticeMode = PracticeMode.INTERVIEW, language = 'en'): Promise<QuestionGenerationResult> {
   const provider = process.env.AI_PROVIDER ?? 'local-v1';
   if (provider === 'json-http') {
-    const remote = await callJsonAi('question-generation', { context: context.slice(0, 12000), count, mode });
+    const remote = await callJsonAi('question-generation', { context: context.slice(0, 12000), count, mode, language });
     const questions = generatedQuestionsSchema.parse(remote.result.questions);
     return { questions, provider, model: remote.model, promptVersion: 'question-generation.v1', inputTokens: remote.inputTokens, outputTokens: remote.outputTokens, estimatedCostMicros: remote.estimatedCostMicros };
   }
   if (provider !== 'local-v1' && provider !== 'stub-for-contract-tests') throw new Error(`AI_PROVIDER_NOT_CONFIGURED:${provider}`);
   if (provider === 'local-v1') {
-    const questions = buildLocalQuestions(context, count, mode);
-    return { questions, provider, model: 'local-question-coach.v1', promptVersion: mode === PracticeMode.PRESENTATION ? 'presentation-generation.v2' : 'question-generation.v2', inputTokens: Math.ceil(context.length / 4), outputTokens: questions.reduce((total, question) => total + Math.ceil(question.prompt.length / 4), 0), estimatedCostMicros: 0 };
+    const questions = buildLocalQuestions(context, count, mode, language);
+    return { questions, provider, model: 'local-question-coach.v1', promptVersion: mode === PracticeMode.PRESENTATION ? `presentation-generation.v2.${language}` : `question-generation.v2.${language}`, inputTokens: Math.ceil(context.length / 4), outputTokens: questions.reduce((total, question) => total + Math.ceil(question.prompt.length / 4), 0), estimatedCostMicros: 0 };
   }
 
   const excerpt = context.replace(/\s+/g, ' ').trim().slice(0, 180);

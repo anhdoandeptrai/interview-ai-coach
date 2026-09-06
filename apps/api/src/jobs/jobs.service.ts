@@ -22,6 +22,7 @@ export type QuestionGenerationJob = {
   documentId: string;
   questionCount: number;
   mode: PracticeMode;
+  language: string;
   aiRunId: string;
 };
 

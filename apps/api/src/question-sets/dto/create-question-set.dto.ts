@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 import { PracticeMode, QuestionDifficulty } from '@prisma/client';
 
 export class CreateQuestionDto {
@@ -44,6 +44,12 @@ export class CreateQuestionSetDto {
   @IsEnum(PracticeMode)
   mode?: PracticeMode;
 
+  @ApiPropertyOptional({ enum: ['vi', 'en'], default: 'vi' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^(vi|en)$/)
+  language?: string;
+
   @ApiPropertyOptional({ minimum: 60, maximum: 7200, default: 900 })
   @IsOptional()
   @IsInt()
@@ -74,6 +80,12 @@ export class GenerateQuestionSetDto {
   @IsOptional()
   @IsEnum(PracticeMode)
   mode?: PracticeMode;
+
+  @ApiPropertyOptional({ enum: ['vi', 'en'], default: 'vi' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^(vi|en)$/)
+  language?: string;
 
   @ApiPropertyOptional({ minimum: 60, maximum: 7200, default: 900 })
   @IsOptional()

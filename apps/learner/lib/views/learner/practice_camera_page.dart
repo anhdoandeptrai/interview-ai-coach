@@ -1,20 +1,25 @@
 import 'dart:async';
 
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/i18n/app_localizations.dart';
 
+/// Live practice room. Speech-to-text is streamed to the answer field and the
+/// text answer is persisted through the same BE answer API as written practice.
 class PracticeCameraPage extends StatefulWidget {
   const PracticeCameraPage({
     required this.session,
-    required this.onCaptureVideo,
+    required this.onSaveAnswer,
     required this.onCompletePractice,
     super.key,
   });
 
   final PracticeSession session;
-  final Future<void> Function() onCaptureVideo;
+  final Future<void> Function(Question question, String response) onSaveAnswer;
   final Future<void> Function() onCompletePractice;
 
   @override
@@ -22,98 +27,378 @@ class PracticeCameraPage extends StatefulWidget {
 }
 
 class _PracticeCameraPageState extends State<PracticeCameraPage> {
+  final SpeechToText _speech = SpeechToText();
+  CameraController? _camera;
   Timer? _timer;
   late int _remainingSeconds;
+  late int _questionIndex;
+  String _transcript = '';
+  String? _error;
+  String? _localeId;
+  bool _speechReady = false;
+  bool _isListening = false;
+  bool _saving = false;
+  bool _finishing = false;
+  bool _answerSaved = false;
+
+  List<Question> get _questions => widget.session.questionSet.questions;
+  Question get _question => _questions[_questionIndex];
 
   @override
   void initState() {
     super.initState();
+    _questionIndex = widget.session.currentQuestionOrder
+        .clamp(0, widget.session.questionSet.questions.length - 1)
+        .toInt();
     _remainingSeconds = widget.session.questionSet.durationSeconds;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      if (_remainingSeconds <= 0) {
-        _timer?.cancel();
-        return;
-      }
+      if (!mounted || _remainingSeconds <= 0) return;
       setState(() => _remainingSeconds -= 1);
+      if (_remainingSeconds == 0) _stopListening();
     });
+    _prepareRoom();
+  }
+
+  Future<void> _prepareRoom() async {
+    try {
+      final cameras = await availableCameras();
+      if (cameras.isNotEmpty) {
+        final preferred = cameras.where(
+            (camera) => camera.lensDirection == CameraLensDirection.front);
+        final description =
+            preferred.isNotEmpty ? preferred.first : cameras.first;
+        final controller = CameraController(
+            description, ResolutionPreset.medium,
+            enableAudio: false);
+        await controller.initialize();
+        if (!mounted) {
+          await controller.dispose();
+        } else {
+          setState(() => _camera = controller);
+        }
+      }
+    } on CameraException catch (exception) {
+      if (mounted) {
+        setState(() => _error =
+            '${exception.code}: ${exception.description ?? ''}'.trim());
+      }
+    }
+
+    try {
+      _speechReady = await _speech.initialize(
+        onError: (error) {
+          if (mounted) setState(() => _error = error.errorMsg);
+        },
+        onStatus: (status) {
+          if (mounted && status == 'notListening') {
+            setState(() => _isListening = false);
+          }
+        },
+      );
+      if (_speechReady) {
+        final locales = await _speech.locales();
+        final wanted =
+            widget.session.questionSet.language == 'en' ? 'en' : 'vi';
+        final matching = locales.where(
+            (locale) => locale.localeId.toLowerCase().startsWith(wanted));
+        if (matching.isNotEmpty) _localeId = matching.first.localeId;
+        if (mounted) setState(() {});
+        await _startListening();
+      }
+    } catch (exception) {
+      if (mounted) setState(() => _error = exception.toString());
+    }
+  }
+
+  Future<void> _startListening() async {
+    if (!_speechReady || _isListening || _remainingSeconds == 0) return;
+    setState(() {
+      _isListening = true;
+      _error = null;
+    });
+    await _speech.listen(
+      listenOptions: SpeechListenOptions(
+        localeId: _localeId,
+        listenMode: ListenMode.dictation,
+        partialResults: true,
+        listenFor: Duration(seconds: _remainingSeconds),
+        pauseFor: const Duration(seconds: 5),
+      ),
+      onResult: _onSpeechResult,
+    );
+  }
+
+  void _onSpeechResult(SpeechRecognitionResult result) {
+    if (!mounted) return;
+    setState(() => _transcript = result.recognizedWords);
+  }
+
+  Future<void> _stopListening() async {
+    if (!_isListening) return;
+    await _speech.stop();
+    if (mounted) setState(() => _isListening = false);
+  }
+
+  Future<void> _submitAnswer() async {
+    final response = _transcript.trim();
+    if (response.isEmpty || _saving) {
+      if (mounted) {
+        setState(() => _error = context.tr('live-camera-empty-answer'));
+      }
+      return;
+    }
+    await _stopListening();
+    setState(() => _saving = true);
+    try {
+      await widget.onSaveAnswer(_question, response);
+      if (!mounted) return;
+      setState(() => _answerSaved = true);
+      if (_questionIndex < _questions.length - 1) {
+        setState(() {
+          _questionIndex += 1;
+          _transcript = '';
+          _saving = false;
+          _error = null;
+          _answerSaved = false;
+        });
+        await _startListening();
+      } else {
+        setState(() => _saving = false);
+      }
+    } catch (exception) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = exception.toString();
+        });
+      }
+    } finally {
+      if (mounted && _saving) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _finish() async {
+    if (_finishing) return;
+    setState(() => _finishing = true);
+    await _stopListening();
+    await widget.onCompletePractice();
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    final questions = widget.session.questionSet.questions;
-    final index = widget.session.currentQuestionOrder.clamp(0, questions.length - 1).toInt();
-    final question = questions[index];
-    final presentation = widget.session.questionSet.mode == 'PRESENTATION';
     final scheme = Theme.of(context).colorScheme;
+    final progress = (_questionIndex + 1) / _questions.length;
     return Scaffold(
+      backgroundColor: scheme.surface,
       appBar: AppBar(
-        title: Text(context.tr(presentation ? 'practice-presentation-studio' : 'practice-interview-camera')),
+        title: Text(context.tr('live-camera-title')),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Chip(avatar: const Icon(Icons.timer_outlined, size: 16), label: Text(_formatTime(_remainingSeconds))),
+            padding: const EdgeInsets.only(right: 12),
+            child: Chip(
+                avatar: const Icon(Icons.timer_outlined, size: 16),
+                label: Text(_formatTime(_remainingSeconds))),
           ),
         ],
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
           children: [
             Row(children: [
-              Expanded(child: Text('${index + 1} of ${questions.length}', style: Theme.of(context).textTheme.labelLarge)),
-              Text(context.tr(presentation ? 'practice-present' : 'practice-answer'), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800, letterSpacing: 1)),
+              Expanded(
+                  child: Text('${_questionIndex + 1}/${_questions.length}',
+                      style: Theme.of(context).textTheme.labelLarge)),
+              Text(
+                  context.tr(widget.session.questionSet.mode == 'PRESENTATION'
+                      ? 'practice-presentation-mode'
+                      : 'practice-interview-mode'),
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: scheme.primary, fontWeight: FontWeight.w800)),
             ]),
             const SizedBox(height: 8),
-            LinearProgressIndicator(value: (index + 1) / questions.length, minHeight: 8, borderRadius: BorderRadius.circular(8)),
-            const SizedBox(height: 20),
+            LinearProgressIndicator(
+                value: progress,
+                minHeight: 8,
+                borderRadius: BorderRadius.circular(8)),
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: AspectRatio(
+                aspectRatio: _camera?.value.isInitialized == true
+                    ? _camera!.value.aspectRatio
+                    : 4 / 3,
+                child: _camera?.value.isInitialized == true
+                    ? CameraPreview(_camera!)
+                    : ColoredBox(
+                        color: scheme.inverseSurface,
+                        child: Center(
+                            child: Icon(Icons.videocam_outlined,
+                                size: 52, color: scheme.onInverseSurface))),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              _StatusChip(
+                  icon: Icons.videocam_outlined,
+                  label: context.tr('live-camera-camera-ready'),
+                  active: _camera?.value.isInitialized == true),
+              _StatusChip(
+                  icon: Icons.mic_none_rounded,
+                  label: context.tr(_isListening
+                      ? 'live-camera-mic-listening'
+                      : 'live-camera-mic-idle'),
+                  active: _isListening),
+              _StatusChip(
+                  icon: Icons.auto_awesome_outlined,
+                  label: context.tr('live-camera-vision-pending'),
+                  active: false),
+            ]),
+            const SizedBox(height: 14),
             Card.filled(
               color: scheme.primaryContainer,
-              child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(question.category.toUpperCase(), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800, letterSpacing: 1)),
-                const SizedBox(height: 10),
-                Text(question.prompt, style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w800, height: 1.2)),
-              ])),
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_question.category.toUpperCase(),
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelMedium
+                              ?.copyWith(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1)),
+                      const SizedBox(height: 8),
+                      Text(_question.prompt,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleLarge
+                              ?.copyWith(
+                                  color: scheme.onPrimaryContainer,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.2)),
+                    ]),
+              ),
             ),
-            const SizedBox(height: 18),
-            Container(
-              height: 260,
-              decoration: BoxDecoration(color: scheme.inverseSurface, borderRadius: BorderRadius.circular(28)),
-              child: Stack(alignment: Alignment.center, children: [
-                Icon(Icons.videocam_outlined, size: 56, color: scheme.onInverseSurface.withValues(alpha: .8)),
-                Positioned(left: 16, top: 16, child: Chip(label: Text(context.tr(presentation ? 'practice-presentation-mode' : 'practice-interview-mode')))),
-                Positioned(right: 16, bottom: 16, child: Icon(Icons.mic_none_rounded, color: scheme.onInverseSurface)),
-              ]),
+            const SizedBox(height: 12),
+            Card.outlined(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        Icon(Icons.textsms_outlined, color: scheme.primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                            child: Text(
+                                context.tr('live-camera-transcript-title'),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w800)))
+                      ]),
+                      const SizedBox(height: 8),
+                      Text(
+                          _transcript.isEmpty
+                              ? context.tr('live-camera-transcript-hint')
+                              : _transcript,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyLarge
+                              ?.copyWith(
+                                  color: _transcript.isEmpty
+                                      ? scheme.onSurfaceVariant
+                                      : scheme.onSurface,
+                                  height: 1.4)),
+                      if (_answerSaved) ...[
+                        const SizedBox(height: 10),
+                        Row(children: [
+                          Icon(Icons.cloud_done_outlined,
+                              size: 18, color: scheme.primary),
+                          const SizedBox(width: 6),
+                          Text(context.tr('live-camera-answer-saved'),
+                              style: TextStyle(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w700)),
+                        ]),
+                      ],
+                    ]),
+              ),
             ),
-            const SizedBox(height: 16),
-            Text(context.tr('practice-camera-review-hint'), style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-            const SizedBox(height: 18),
-            FilledButton.icon(
-              onPressed: _remainingSeconds == 0 ? null : widget.onCaptureVideo,
-              icon: const Icon(Icons.fiber_manual_record_rounded),
-              label: Text(context.tr(_remainingSeconds == 0 ? 'practice-time-up' : 'practice-open-camera')),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: widget.onCompletePractice,
-              icon: const Icon(Icons.check_rounded),
-              label: Text(context.tr('practice-finish-score')),
-            ),
+            if (_error != null) ...[
+              const SizedBox(height: 10),
+              Text(_error!, style: TextStyle(color: scheme.error)),
+            ],
+            const SizedBox(height: 14),
+            Row(children: [
+              Expanded(
+                  child: OutlinedButton.icon(
+                      onPressed: _speechReady && !_isListening
+                          ? _startListening
+                          : _stopListening,
+                      icon: Icon(_isListening
+                          ? Icons.stop_rounded
+                          : Icons.mic_rounded),
+                      label: Text(context.tr(_isListening
+                          ? 'live-camera-stop-speaking'
+                          : 'live-camera-start-speaking')))),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: FilledButton.icon(
+                      onPressed: _saving ? null : _submitAnswer,
+                      icon: _saving
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.arrow_forward_rounded),
+                      label: Text(context.tr(
+                          _questionIndex == _questions.length - 1
+                              ? 'live-camera-save-answer'
+                              : 'live-camera-submit-answer')))),
+            ]),
+            const SizedBox(height: 8),
+            SizedBox(
+                width: double.infinity,
+                child: TextButton.icon(
+                    onPressed: _finishing ? null : _finish,
+                    icon: const Icon(Icons.check_circle_outline),
+                    label: Text(context.tr('live-camera-finish')))),
           ],
         ),
       ),
     );
   }
 
-  String _formatTime(int seconds) {
-    final minutes = seconds ~/ 60;
-    final remainder = seconds % 60;
-    return '$minutes:${remainder.toString().padLeft(2, '0')}';
-  }
+  String _formatTime(int seconds) =>
+      '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
   @override
   void dispose() {
     _timer?.cancel();
+    _speech.cancel();
+    _camera?.dispose();
     super.dispose();
   }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip(
+      {required this.icon, required this.label, required this.active});
+  final IconData icon;
+  final String label;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => Chip(
+        avatar: Icon(icon,
+            size: 16,
+            color: active
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.onSurfaceVariant),
+        label: Text(label),
+      );
 }

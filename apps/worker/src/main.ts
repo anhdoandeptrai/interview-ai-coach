@@ -21,7 +21,7 @@ const storage = new S3Client({
 });
 
 type DocumentExtractionJob = { documentId: string; ownerId: string; objectKey: string };
-type QuestionGenerationJob = { questionSetId: string; ownerId: string; documentId: string; questionCount: number; mode: PracticeMode; aiRunId: string };
+type QuestionGenerationJob = { questionSetId: string; ownerId: string; documentId: string; questionCount: number; mode: PracticeMode; language: string; aiRunId: string };
 type SessionEvaluationJob = { sessionId: string; ownerId: string; evaluationId: string; aiRunId: string };
 type MediaAnalysisJob = { captureId: string; ownerId: string; sessionId: string };
 
@@ -87,7 +87,7 @@ const worker = new Worker<DocumentExtractionJob>(queueName, async (job: Job<Docu
     const document = await prisma.document.findFirst({ where: { id: data.documentId, ownerId: data.ownerId } });
     if (!document?.extractedText) throw new Error('Document text is unavailable for question generation');
     const started = Date.now();
-    const result = await generateQuestions(document.extractedText, data.questionCount, data.mode);
+    const result = await generateQuestions(document.extractedText, data.questionCount, data.mode, data.language);
     const questions = result.questions;
     await prisma.$transaction(async (tx) => {
       await tx.question.deleteMany({ where: { questionSetId: data.questionSetId } });
@@ -103,7 +103,7 @@ const worker = new Worker<DocumentExtractionJob>(queueName, async (job: Job<Docu
       await tx.aiRun.update({ where: { id: data.aiRunId }, data: { status: AiRunStatus.SUCCEEDED, provider: result.provider, model: result.model, promptVersion: result.promptVersion, inputTokens: result.inputTokens, outputTokens: result.outputTokens, estimatedCostMicros: result.estimatedCostMicros, latencyMs: Date.now() - started, completedAt: new Date() } });
     });
     await prisma.notification.create({ data: { userId: data.ownerId, type: NotificationType.PRACTICE_READY, title: 'Practice room ready', body: 'Your AI coach has prepared a new practice room.', data: { questionSetId: data.questionSetId, mode: data.mode, questionCount: questions.length } } });
-    await prisma.auditLog.create({ data: { actorId: data.ownerId, action: 'ai.question_set.completed', target: data.questionSetId, result: 'SUCCESS', metadata: { mode: data.mode, questionCount: questions.length, promptVersion: result.promptVersion } } });
+    await prisma.auditLog.create({ data: { actorId: data.ownerId, action: 'ai.question_set.completed', target: data.questionSetId, result: 'SUCCESS', metadata: { mode: data.mode, language: data.language, questionCount: questions.length, promptVersion: result.promptVersion } } });
     console.log(JSON.stringify({ event: 'question-set.generated', questionSetId: data.questionSetId, questions: questions.length }));
     return;
   }

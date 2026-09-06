@@ -156,12 +156,14 @@ class QuestionSet {
       required this.title,
       required this.status,
       required this.mode,
+      required this.language,
       required this.durationSeconds,
       required this.questions});
   final String id;
   final String title;
   final String status;
   final String mode;
+  final String language;
   final int durationSeconds;
   final List<Question> questions;
   factory QuestionSet.fromJson(Map<String, dynamic> json) => QuestionSet(
@@ -169,6 +171,7 @@ class QuestionSet {
       title: json['title'] as String,
       status: json['status'] as String,
       mode: json['mode'] as String? ?? 'INTERVIEW',
+      language: json['language'] as String? ?? 'vi',
       durationSeconds: json['durationSeconds'] as int? ?? 900,
       questions: (json['questions'] as List)
           .map((item) =>
@@ -823,6 +826,7 @@ class ApiClient {
           required String title,
           int questionCount = 5,
           String mode = 'INTERVIEW',
+          String language = 'vi',
           int durationSeconds = 900}) async =>
       QuestionSet.fromJson(await _request('/question-sets/generate',
           token: token,
@@ -832,6 +836,7 @@ class ApiClient {
             'title': title,
             'questionCount': questionCount,
             'mode': mode,
+            'language': language,
             'durationSeconds': durationSeconds,
           }));
   Future<QuestionSet> questionSet(String token, String id) async =>

@@ -70,12 +70,110 @@ class PracticeTab extends StatelessWidget {
                   onReviewText: () => _openTextPractice(context),
                 ),
               ),
+            if (practice != null &&
+                (practice.status == 'COMPLETED' || practice.evaluation != null))
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: _EvaluationStatusCard(
+                  session: practice,
+                  coaching: viewModel.coachingInsight,
+                ),
+              ),
             const SizedBox(height: 16),
             _QuickStats(
                 sessions: viewModel.history.length,
                 targetMinutes: settings.defaultDurationSeconds ~/ 60),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _EvaluationStatusCard extends StatelessWidget {
+  const _EvaluationStatusCard({required this.session, required this.coaching});
+
+  final PracticeSession session;
+  final CoachingInsight? coaching;
+
+  @override
+  Widget build(BuildContext context) {
+    final evaluation = session.evaluation;
+    final status = evaluation?.status;
+    final ready = status == 'SUCCEEDED';
+    final failed = status == 'FAILED';
+    final scheme = Theme.of(context).colorScheme;
+    final color = ready
+        ? scheme.primary
+        : failed
+            ? scheme.error
+            : scheme.tertiary;
+    final title = ready
+        ? context.tr('practice-result-ready')
+        : failed
+            ? context.tr('practice-result-failed')
+            : context.tr('practice-result-processing');
+    return Card.outlined(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(
+                ready
+                    ? Icons.verified_outlined
+                    : failed
+                        ? Icons.error_outline
+                        : Icons.sync,
+                color: color),
+            const SizedBox(width: 10),
+            Expanded(
+                child: Text(title,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800))),
+            if (ready && evaluation?.score != null)
+              Text('${evaluation!.score}/100',
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineSmall
+                      ?.copyWith(color: color, fontWeight: FontWeight.w900)),
+          ]),
+          const SizedBox(height: 8),
+          Text(
+              ready
+                  ? context.tr('practice-result-be')
+                  : context.tr('practice-result-sending'),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant)),
+          if (ready && evaluation?.summary != null) ...[
+            const SizedBox(height: 12),
+            Text(evaluation!.summary!,
+                style: Theme.of(context).textTheme.bodyMedium),
+          ],
+          if (ready && evaluation?.scoreVersion != null) ...[
+            const SizedBox(height: 10),
+            Text(
+                '${context.tr('practice-result-score-version')}: ${evaluation!.scoreVersion}',
+                style: Theme.of(context)
+                    .textTheme
+                    .labelSmall
+                    ?.copyWith(color: scheme.onSurfaceVariant)),
+          ],
+          if (ready && coaching != null) ...[
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              Chip(
+                  label: Text(
+                      '${context.tr('practice-result-voice')}: ${coaching!.voiceStatus}')),
+              Chip(
+                  label: Text(
+                      '${context.tr('practice-result-vision')}: ${coaching!.nonVerbalStatus}')),
+            ]),
+          ],
+        ]),
       ),
     );
   }
@@ -209,18 +307,30 @@ class _ReadySessionCard extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(presentation ? Icons.slideshow_outlined : Icons.videocam_outlined,
+            Icon(
+                presentation
+                    ? Icons.slideshow_outlined
+                    : Icons.videocam_outlined,
                 color: scheme.onPrimaryContainer),
             const SizedBox(width: 10),
-            Expanded(child: Text(
-              context.tr(presentation ? 'practice-presentation-ready' : 'practice-interview-ready'),
+            Expanded(
+                child: Text(
+              context.tr(presentation
+                  ? 'practice-presentation-ready'
+                  : 'practice-interview-ready'),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: scheme.onPrimaryContainer, fontWeight: FontWeight.w800),
+                  color: scheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w800),
             )),
-            Chip(label: Text(context.tr('practice-prompts', {'count': session.questionSet.questions.length}))),
+            Chip(
+                label: Text(context.tr('practice-prompts',
+                    {'count': session.questionSet.questions.length}))),
           ]),
           const SizedBox(height: 8),
-          Text(context.tr('practice-camera-duration', {'duration': _formatDuration(session.questionSet.durationSeconds)}),
+          Text(
+              context.tr('practice-camera-duration', {
+                'duration': _formatDuration(session.questionSet.durationSeconds)
+              }),
               style: TextStyle(color: scheme.onPrimaryContainer)),
           const SizedBox(height: 16),
           FilledButton.icon(

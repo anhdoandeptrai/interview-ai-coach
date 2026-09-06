@@ -50,5 +50,11 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Camera access is used for live interview and presentation coaching.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Microphone access is used to transcribe your spoken answer in real time.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Speech recognition is used to turn your answer into text in real time.</string>
 </dict>
 </plist>

@@ -22,6 +22,7 @@ export class QuestionSetsService {
         documentId: input.documentId,
         title: input.title.trim(),
         mode: input.mode ?? PracticeMode.INTERVIEW,
+        language: input.language ?? 'vi',
         durationSeconds: input.durationSeconds ?? 900,
         questions: {
           create: input.questions.map((question, index) => ({
@@ -46,6 +47,7 @@ export class QuestionSetsService {
         documentId: document.id,
         title: input.title.trim(),
         mode: input.mode ?? PracticeMode.INTERVIEW,
+        language: input.language ?? 'vi',
         durationSeconds: input.durationSeconds ?? 900,
         status: QuestionSetStatus.GENERATING,
         aiRuns: { create: { ownerId, jobName: 'question-set.generate', provider: this.config.get<string>('AI_PROVIDER', 'unset'), promptVersion: 'question-generation.v1' } },
@@ -55,7 +57,7 @@ export class QuestionSetsService {
     const aiRunId = questionSet.aiRuns[0]?.id;
     if (!aiRunId) throw new Error('AI run could not be created');
     try {
-      await this.jobs.enqueueQuestionGeneration({ questionSetId: questionSet.id, ownerId, documentId: document.id, questionCount: input.questionCount ?? 5, mode: input.mode ?? PracticeMode.INTERVIEW, aiRunId });
+      await this.jobs.enqueueQuestionGeneration({ questionSetId: questionSet.id, ownerId, documentId: document.id, questionCount: input.questionCount ?? 5, mode: input.mode ?? PracticeMode.INTERVIEW, language: input.language ?? 'vi', aiRunId });
     } catch {
       await this.prisma.questionSet.update({ where: { id: questionSet.id }, data: { status: QuestionSetStatus.FAILED, generationError: 'QUESTION_GENERATION_QUEUE_UNAVAILABLE' } });
       throw new Error('Question generation job could not be queued');

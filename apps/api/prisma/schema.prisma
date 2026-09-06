@@ -347,6 +347,7 @@ model QuestionSet {
   documentId      String?           @map("document_id") @db.Uuid
   title           String
   mode            PracticeMode      @default(INTERVIEW)
+  language        String             @default("vi")
   durationSeconds Int               @default(900) @map("duration_seconds")
   status          QuestionSetStatus @default(DRAFT)
   version         Int               @default(1)

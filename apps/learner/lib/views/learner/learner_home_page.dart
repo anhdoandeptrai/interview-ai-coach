@@ -6,7 +6,6 @@ import 'package:interview_mobile_ui/mobile_ui.dart';
 import '../../core/api/api_client.dart';
 import '../../core/i18n/app_localizations.dart';
 import '../../viewmodels/learner_view_model.dart';
-import 'camera_capture_page.dart';
 import 'home_tab.dart';
 import 'practice_tab.dart';
 import 'practice_camera_page.dart';
@@ -53,6 +52,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     _inboxSyncTimer = Timer.periodic(const Duration(seconds: 10), (_) {
       _viewModel.loadConversations();
       _viewModel.loadNotifications();
+      _viewModel.refreshPracticeStatus();
     });
   }
 
@@ -66,23 +66,6 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
       researchDataConsent: field == 'research' ? value : null,
     );
     if (mounted) setState(() => _settings = next);
-  }
-
-  Future<void> _captureVideo() async {
-    if (_viewModel.practiceSession == null) return;
-    final session = _viewModel.practiceSession!;
-    final questions = session.questionSet.questions;
-    final index = session.currentQuestionOrder.clamp(0, questions.length - 1).toInt();
-    final capture = await Navigator.of(context).push<CapturedVideo>(
-      MaterialPageRoute(builder: (_) => CameraCapturePage(
-        title: context.tr(session.questionSet.mode == 'PRESENTATION' ? 'camera-record-presentation' : 'camera-record-interview'),
-        modeLabel: context.tr(session.questionSet.mode == 'PRESENTATION' ? 'practice-presentation' : 'practice-interview'),
-        prompt: questions.isEmpty ? null : questions[index].prompt,
-      )),
-    );
-    if (capture != null && mounted) {
-      await _viewModel.uploadCapturedVideo(capture.bytes, mime: capture.mime);
-    }
   }
 
   Future<void> _configureAndUpload() async {
@@ -106,7 +89,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
       MaterialPageRoute(
         builder: (_) => PracticeCameraPage(
           session: session,
-          onCaptureVideo: _captureVideo,
+          onSaveAnswer: _viewModel.saveAnswer,
           onCompletePractice: () async {
             await _viewModel.completePractice();
             if (mounted) Navigator.of(context).pop();
@@ -114,11 +97,6 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
         ),
       ),
     );
-  }
-
-  Future<void> _openInbox() async {
-    await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => InboxPage(viewModel: _viewModel)));
-    if (mounted) await _viewModel.loadConversations();
   }
 
   Future<void> _openNotifications() async {
@@ -148,7 +126,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
                 onStartPractice: _configureAndUpload,
                 onOpenPractice: () => setState(() => _selectedTab = 1),
                 onOpenJobs: () => setState(() => _selectedTab = 2),
-                onOpenProfile: () => setState(() => _selectedTab = 3),
+                onOpenProfile: () => setState(() => _selectedTab = 4),
                 onOpenNotifications: _openNotifications,
                 unreadNotificationCount: _viewModel.unreadNotificationCount,
                 initials: _initials(widget.profile.displayName),
@@ -168,6 +146,16 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
                   await _openCameraRoom();
                 },
               ),
+              InboxTab(
+                viewModel: _viewModel,
+                onOpenConversation: (conversation) async {
+                  await Navigator.of(context).push<void>(MaterialPageRoute(
+                    builder: (_) => ConversationPage(
+                        viewModel: _viewModel, conversation: conversation),
+                  ));
+                  if (mounted) await _viewModel.loadConversations();
+                },
+              ),
               ProfileTab(
                 profile: widget.profile,
                 settings: widget.settings,
@@ -180,41 +168,35 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
               ),
             ],
           ),
-          bottomNavigationBar: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppNavigationBar(
-                selectedIndex: _selectedTab,
-                onDestinationSelected: (index) {
-                  setState(() => _selectedTab = index);
-                },
-                destinations: [
-                  AppNavigationDestination(
-                    icon: Icon(Icons.home_outlined),
-                    selectedIcon: Icon(Icons.home),
-                    label: context.tr('nav-home'),
-                  ),
-                  AppNavigationDestination(
-                    icon: Icon(Icons.auto_awesome_outlined),
-                    selectedIcon: Icon(Icons.auto_awesome),
-                    label: context.tr('nav-practice'),
-                  ),
-                  AppNavigationDestination(
-                    icon: Icon(Icons.work_outline),
-                    selectedIcon: Icon(Icons.work),
-                    label: context.tr('nav-jobs'),
-                  ),
-                  AppNavigationDestination(
-                    icon: Icon(Icons.person_outline),
-                    selectedIcon: Icon(Icons.person),
-                    label: context.tr('nav-profile'),
-                  ),
-                ],
+          bottomNavigationBar: AppNavigationBar(
+            selectedIndex: _selectedTab,
+            onDestinationSelected: (index) {
+              setState(() => _selectedTab = index);
+            },
+            destinations: [
+              AppNavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: context.tr('nav-home'),
               ),
-              _InboxDock(
-                conversations: _viewModel.conversations,
-                onTap: _openInbox,
+              AppNavigationDestination(
+                icon: Icon(Icons.auto_awesome_outlined),
+                selectedIcon: Icon(Icons.auto_awesome),
+                label: context.tr('nav-practice'),
               ),
+              AppNavigationDestination(
+                icon: Icon(Icons.work_outline),
+                selectedIcon: Icon(Icons.work),
+                label: context.tr('nav-jobs'),
+              ),
+              AppNavigationDestination(
+                  icon: Icon(Icons.forum_outlined),
+                  selectedIcon: Icon(Icons.forum),
+                  label: context.tr('nav-inbox')),
+              AppNavigationDestination(
+                  icon: Icon(Icons.person_outline),
+                  selectedIcon: Icon(Icons.person),
+                  label: context.tr('nav-profile')),
             ],
           ),
         ),
@@ -233,55 +215,5 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     _inboxSyncTimer?.cancel();
     _viewModel.dispose();
     super.dispose();
-  }
-}
-
-class _InboxDock extends StatelessWidget {
-  const _InboxDock({required this.conversations, required this.onTap});
-
-  final List<Conversation> conversations;
-  final Future<void> Function() onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final latest = conversations.isEmpty ? null : conversations.first;
-    return SafeArea(
-      top: false,
-      child: Material(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            child: Row(
-              children: [
-                Badge(
-                  isLabelVisible: conversations.isNotEmpty,
-                  label: Text('${conversations.length}'),
-                  child: Icon(Icons.forum_outlined,
-                      color: Theme.of(context).colorScheme.primary),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(context.tr('nav-inbox'), style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
-                      Text(
-                        latest?.preview?.body ?? context.tr('inbox-dock-hint'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
