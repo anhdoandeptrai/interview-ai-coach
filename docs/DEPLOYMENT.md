@@ -5,7 +5,7 @@ This workspace is ready for a split deployment:
 - Vercel: `apps/admin-web` and `apps/recruiter-web`.
 - Railway, Render or a Docker host: API and worker as separate long-running services.
 - Managed PostgreSQL and Redis.
-- Cloudflare R2 or another S3-compatible private bucket for CV and media files.
+- Supabase Storage or another S3-compatible private bucket for CV and media files.
 
 For a zero-cost research/demo deployment, use the free-mode topology:
 
@@ -13,7 +13,7 @@ For a zero-cost research/demo deployment, use the free-mode topology:
 - One Render Free Web Service from `render.yaml`.
 - Supabase Free for PostgreSQL.
 - Upstash Free for Redis/BullMQ.
-- Cloudflare R2 for CV and media storage.
+- Supabase Storage Free for CV and media storage (S3-compatible).
 - The Render container starts API and worker together with
   `RUN_EMBEDDED_WORKER=true`.
 
@@ -30,7 +30,8 @@ Create these production resources before deploying application services:
 
 1. PostgreSQL with automated backups and SSL.
 2. Redis with TLS and persistence suitable for BullMQ.
-3. A private S3-compatible bucket for documents and media.
+3. A private S3-compatible bucket for documents and media. For the all-free
+   topology, use the Supabase project's private Storage bucket.
 4. Two HTTPS frontend domains and one HTTPS API domain:
 
 ```text
@@ -49,15 +50,20 @@ rejected.
 The API must receive:
 
 - `DATABASE_URL`, `REDIS_URL`
-- `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`
+- `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`.
+  Supabase Storage exposes an S3-compatible endpoint at
+  `https://<project-ref>.storage.supabase.co/storage/v1/s3`; enable the S3
+  protocol and generate server-only access keys from Storage > Configuration >
+  S3. Keep the bucket private.
 - `JWT_ACCESS_SECRET` (the refresh token is random, stored hashed and rotated in PostgreSQL)
 - `ADMIN_WEB_URL`, `RECRUITER_WEB_URL`, `CORS_ORIGINS`
 - AI provider variables when the external AI gateway is enabled
 
 For free mode, use `.env.free.example` as the environment checklist. Do not
 use Render's Free PostgreSQL for long-term data: its free database expires
-after 30 days and has no backups. Supabase is the intended PostgreSQL provider
-for this topology.
+after 30 days and has no backups. Supabase is the intended PostgreSQL and
+Storage provider for this topology. This avoids activating a storage service
+with usage-based billing while keeping the existing S3 upload adapter.
 
 ## 3. Deploy API and worker
 
