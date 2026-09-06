@@ -109,6 +109,34 @@ function DirectMessageDialog({ token, profile, currentUserId, onClose }: { token
   return <Dialog open={Boolean(profile)} onClose={onClose} fullWidth maxWidth="sm"><DialogTitle>{t('recruiter-message-person', { name: profile?.displayName ?? t('common-learner') })}</DialogTitle><DialogContent><Stack spacing={1.5} sx={{ minHeight: 300, pt: 1 }}>{error && <Alert severity="error">{error}</Alert>}{loading ? <LinearProgress /> : messages.length ? messages.map((message) => <Paper key={message.id} variant="outlined" sx={{ p: 1.25, alignSelf: message.senderId === currentUserId ? 'flex-end' : 'flex-start', maxWidth: '85%', borderRadius: 2 }}><Typography variant="body2">{message.body}</Typography><Typography variant="caption" color="text.secondary">{new Date(message.createdAt).toLocaleString()}</Typography></Paper>) : <Typography color="text.secondary">{t('recruiter-start-direct-conversation')}</Typography>}<Box component="form" onSubmit={send} sx={{ display: 'flex', gap: 1, mt: 'auto' }}><TextField size="small" fullWidth placeholder={t('inbox-write-message')} value={body} onChange={(event) => setBody(event.target.value)} disabled={loading || !conversationId} /><Button type="submit" variant="contained" disabled={sending || !body.trim() || !conversationId}>{sending ? t('common-sending') : t('common-send')}</Button></Box></Stack></DialogContent><DialogActions><Button onClick={onClose}>{t('common-close')}</Button></DialogActions></Dialog>;
 }
 
+function RecruiterDashboardPanels({ opportunities, notifications }: { opportunities: Opportunity[]; notifications: Notification[] }) {
+  const { t } = useTranslation();
+  const published = opportunities.filter((item) => item.status === 'PUBLISHED').length;
+  const draft = opportunities.filter((item) => item.status === 'DRAFT').length;
+  return <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mt: 3 }}>
+    <Card sx={{ flex: 1 }}><CardContent>
+      <Typography variant="h6" fontWeight={800}>{t('recruiter-dashboard-activity')}</Typography>
+      <Typography variant="body2" color="text.secondary">{t('recruiter-dashboard-activity-description')}</Typography>
+      <Stack spacing={1.5} sx={{ mt: 3 }}>
+        {[
+          { label: t('recruiter-opportunities'), value: opportunities.length, color: '#765C9E' },
+          { label: t('recruiter-published'), value: published, color: '#B83E6B' },
+          { label: t('recruiter-drafts'), value: draft, color: '#D889A6' },
+          { label: t('common-notifications'), value: notifications.length, color: '#2F7D5B' },
+        ].map((item) => <Stack key={item.label} direction="row" alignItems="center" spacing={1.5}>
+          <Typography variant="body2" sx={{ width: 120 }}>{item.label}</Typography>
+          <Box sx={{ height: 10, flex: 1, bgcolor: 'action.hover', borderRadius: 99, overflow: 'hidden' }}><Box sx={{ width: `${Math.min(100, item.value * 14 + (item.value ? 10 : 0))}%`, height: '100%', bgcolor: item.color, borderRadius: 99 }} /></Box>
+          <Typography fontWeight={800} sx={{ minWidth: 28, textAlign: 'right' }}>{item.value}</Typography>
+        </Stack>)}
+      </Stack>
+    </CardContent></Card>
+    <Card sx={{ flex: 1 }}><CardContent>
+      <Stack direction="row" justifyContent="space-between" alignItems="center"><Box><Typography variant="h6" fontWeight={800}>{t('recruiter-dashboard-opportunity-list')}</Typography><Typography variant="body2" color="text.secondary">{t('recruiter-dashboard-activity-description')}</Typography></Box><WorkOutlineRoundedIcon color="primary" /></Stack>
+      <Stack spacing={1} sx={{ mt: 2 }}>{opportunities.slice(0, 4).map((item) => <Paper key={item.id} variant="outlined" sx={{ p: 1.5, borderRadius: 2 }}><Stack direction="row" justifyContent="space-between" gap={2}><Box sx={{ minWidth: 0 }}><Typography fontWeight={750} noWrap>{item.title}</Typography><Typography variant="body2" color="text.secondary" noWrap>{item.organization.name}</Typography></Box><StatusChip status={item.status ?? 'DRAFT'} /></Stack></Paper>)}{!opportunities.length && <Typography color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>{t('recruiter-dashboard-empty')}</Typography>}</Stack>
+    </CardContent></Card>
+  </Stack>;
+}
+
 function TalentView({ token, onOpenInbox }: { token: string; onOpenInbox: (target: InboxTarget) => void }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
@@ -379,7 +407,8 @@ export default function App() {
               <StatCard label={t('recruiter-opportunities')} value={opportunities.length} caption={t('recruiter-published-count', { count: published })} color="success" />
               <StatCard label={t('recruiter-candidate-signal')} value={t('recruiter-practice-backed')} caption={t('recruiter-transparent-scores')} />
             </Stack>
-            <Card sx={{ mt: 3 }}><CardContent><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} gap={2}><Box><Typography variant="h6" fontWeight={700}>{t('recruiter-next-action')}</Typography><Typography color="text.secondary">{t('recruiter-next-action-description')}</Typography></Box><Button variant="contained" startIcon={<WorkOutlineRoundedIcon />} onClick={() => setView('opportunities')}>{t('recruiter-open-opportunities')}</Button></Stack></CardContent></Card>
+            <RecruiterDashboardPanels opportunities={opportunities} notifications={notifications} />
+            <Card sx={{ mt: 2 }}><CardContent><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} gap={2}><Box><Typography variant="h6" fontWeight={700}>{t('recruiter-next-action')}</Typography><Typography color="text.secondary">{t('recruiter-next-action-description')}</Typography></Box><Button variant="contained" startIcon={<WorkOutlineRoundedIcon />} onClick={() => setView('opportunities')}>{t('recruiter-open-opportunities')}</Button></Stack></CardContent></Card>
           </> : <>
             <PageHeader title={t('recruiter-talent-pipeline')} description={t('recruiter-pipeline-description')} actions={<><Button variant="outlined" startIcon={<AddBusinessRoundedIcon />} onClick={() => setDialog('organization')}>{t('recruiter-organization')}</Button><Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => setDialog('opportunity')} disabled={!organizations.length}>{t('recruiter-opportunity')}</Button></>} />
             {!organizations.length && <Alert severity="info" sx={{ mb: 2 }}>{t('recruiter-create-organization-first')}</Alert>}

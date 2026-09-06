@@ -4,17 +4,26 @@ import '../../core/i18n/app_localizations.dart';
 import '../../viewmodels/learner_view_model.dart';
 
 class PracticeSetupSheet extends StatefulWidget {
-  const PracticeSetupSheet({super.key});
+  const PracticeSetupSheet(
+      {this.initialMode = PracticeMode.interview, super.key});
+
+  final PracticeMode initialMode;
 
   @override
   State<PracticeSetupSheet> createState() => _PracticeSetupSheetState();
 }
 
 class _PracticeSetupSheetState extends State<PracticeSetupSheet> {
-  PracticeMode _mode = PracticeMode.interview;
+  late PracticeMode _mode;
   int _questionCount = 5;
   int _durationSeconds = 900;
   String _language = 'vi';
+
+  @override
+  void initState() {
+    super.initState();
+    _mode = widget.initialMode;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +115,8 @@ class _PracticeSetupSheetState extends State<PracticeSetupSheet> {
                 spacing: 8,
                 children: [5, 10, 15, 20]
                     .map((minutes) => ChoiceChip(
-                          label: Text(context.tr('practice-duration-minutes', {'minutes': minutes})),
+                          label: Text(context.tr('practice-duration-minutes',
+                              {'minutes': minutes})),
                           selected: _durationSeconds == minutes * 60,
                           onSelected: (_) =>
                               setState(() => _durationSeconds = minutes * 60),

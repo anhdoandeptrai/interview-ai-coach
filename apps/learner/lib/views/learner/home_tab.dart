@@ -9,7 +9,8 @@ class HomeTab extends StatelessWidget {
   const HomeTab({
     required this.viewModel,
     required this.profile,
-    required this.onStartPractice,
+    required this.onStartInterview,
+    required this.onStartPresentation,
     required this.onOpenPractice,
     required this.onOpenJobs,
     required this.onOpenProfile,
@@ -21,7 +22,8 @@ class HomeTab extends StatelessWidget {
 
   final LearnerViewModel viewModel;
   final UserProfile profile;
-  final Future<void> Function() onStartPractice;
+  final Future<void> Function() onStartInterview;
+  final Future<void> Function() onStartPresentation;
   final VoidCallback onOpenPractice;
   final VoidCallback onOpenJobs;
   final VoidCallback onOpenProfile;
@@ -89,63 +91,31 @@ class HomeTab extends StatelessWidget {
                     .bodyLarge
                     ?.copyWith(color: scheme.onSurfaceVariant)),
             const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                gradient: LinearGradient(
-                  colors: [
-                    scheme.primary,
-                    scheme.primary.withValues(alpha: .76)
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                      color: scheme.primary.withValues(alpha: .22),
-                      blurRadius: 22,
-                      offset: const Offset(0, 10)),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    right: -8,
-                    bottom: -18,
-                    child: Opacity(
-                      opacity: .26,
-                      child: Image.asset('assets/brand/logo-icon.png',
-                          width: 142, height: 142, fit: BoxFit.contain),
-                    ),
-                  ),
-                  Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(context.tr('home-ready-to-improve'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    color: scheme.onPrimary)),
-                        const SizedBox(height: 8),
-                        Text(context.tr('home-camera-feedback-hint'),
-                            style: TextStyle(
-                                color:
-                                    scheme.onPrimary.withValues(alpha: .88))),
-                        const SizedBox(height: 18),
-                        FilledButton.icon(
-                          onPressed: onStartPractice,
-                          style: FilledButton.styleFrom(
-                              backgroundColor: scheme.surface,
-                              foregroundColor: scheme.primary),
-                          icon: const Icon(Icons.play_arrow_rounded),
-                          label: Text(context.tr('practice-start')),
-                        ),
-                      ]),
-                ],
-              ),
+            SizedBox(
+              height: 178,
+              child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                        child: _PracticeModeCard(
+                            title: context.tr('practice-interview-camera'),
+                            description:
+                                context.tr('practice-interview-description'),
+                            icon: Icons.person_search_outlined,
+                            color: scheme.primaryContainer,
+                            foreground: scheme.onPrimaryContainer,
+                            onTap: onStartInterview)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                        child: _PracticeModeCard(
+                            title: context.tr('practice-presentation-studio'),
+                            description:
+                                context.tr('practice-presentation-description'),
+                            icon: Icons.slideshow_outlined,
+                            color: scheme.tertiaryContainer,
+                            foreground: scheme.onTertiaryContainer,
+                            onTap: onStartPresentation)),
+                  ]),
             ),
             const SizedBox(height: 16),
             Row(children: [
@@ -470,6 +440,58 @@ class _LearnerProfileDialogState extends State<_LearnerProfileDialog> {
               onPressed: () => Navigator.pop(context),
               child: Text(context.tr('common-close')))
         ],
+      );
+}
+
+class _PracticeModeCard extends StatelessWidget {
+  const _PracticeModeCard({
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.color,
+    required this.foreground,
+    required this.onTap,
+  });
+
+  final String title;
+  final String description;
+  final IconData icon;
+  final Color color;
+  final Color foreground;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        color: color,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(icon, color: foreground, size: 28),
+              const Spacer(),
+              Text(title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: foreground, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              Text(description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelSmall
+                      ?.copyWith(color: foreground.withValues(alpha: .78))),
+              const SizedBox(height: 10),
+              Text(context.tr('practice-start'),
+                  style: TextStyle(
+                      color: foreground, fontWeight: FontWeight.w800)),
+            ]),
+          ),
+        ),
       );
 }
 

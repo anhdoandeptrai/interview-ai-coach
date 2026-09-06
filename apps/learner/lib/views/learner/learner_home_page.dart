@@ -68,12 +68,13 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     if (mounted) setState(() => _settings = next);
   }
 
-  Future<void> _configureAndUpload() async {
+  Future<void> _configureAndUpload([PracticeMode? initialMode]) async {
     final config = await showModalBottomSheet<PracticeConfig>(
       context: context,
       isScrollControlled: true,
       showDragHandle: false,
-      builder: (_) => const PracticeSetupSheet(),
+      builder: (_) => PracticeSetupSheet(
+          initialMode: initialMode ?? PracticeMode.interview),
     );
     if (config == null || !mounted) return;
     await _viewModel.pickAndUpload(config);
@@ -123,7 +124,10 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
               HomeTab(
                 viewModel: _viewModel,
                 profile: widget.profile,
-                onStartPractice: _configureAndUpload,
+                onStartInterview: () =>
+                    _configureAndUpload(PracticeMode.interview),
+                onStartPresentation: () =>
+                    _configureAndUpload(PracticeMode.presentation),
                 onOpenPractice: () => setState(() => _selectedTab = 1),
                 onOpenJobs: () => setState(() => _selectedTab = 2),
                 onOpenProfile: () => setState(() => _selectedTab = 4),
@@ -135,7 +139,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
                 viewModel: _viewModel,
                 profile: widget.profile,
                 settings: _settings,
-                onStartPractice: _configureAndUpload,
+                onStartPractice: () => _configureAndUpload(),
                 onOpenCamera: _openCameraRoom,
               ),
               OpportunitiesTab(
