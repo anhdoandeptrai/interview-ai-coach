@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:interview_mobile_ui/mobile_ui.dart';
 
 import '../../core/i18n/app_localizations.dart';
 import '../../viewmodels/auth_view_model.dart';
-import 'auth_brand.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({
@@ -50,138 +50,167 @@ class _RegisterPageState extends State<RegisterPage> {
               title: Text(context.tr('auth-create-account')),
             ),
             body: Stack(children: [
-              Positioned(top: -130, right: -100, child: _RegisterGlow(color: scheme.primaryContainer, size: 300)),
+              Positioned(
+                  top: -130,
+                  right: -100,
+                  child:
+                      _RegisterGlow(color: scheme.primaryContainer, size: 300)),
               SafeArea(
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 480),
                     child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
-                children: [
-                  const AuthBrand(compact: true),
-                  const SizedBox(height: 24),
-                  Text(context.tr('auth-start-practice-journey'),
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineMedium
-                          ?.copyWith(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  Text(
-                      context.tr('auth-register-description'),
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color:
-                              Theme.of(context).colorScheme.onSurfaceVariant)),
-                  const SizedBox(height: 28),
-                  if (error != null) ...[
-                    _RegistrationError(message: error),
-                    const SizedBox(height: 16),
-                  ],
-                  Form(
-                    key: _formKey,
-                    child: AutofillGroup(
-                      child: Column(
-                        children: [
-                          TextFormField(
-                            controller: _displayName,
-                            textCapitalization: TextCapitalization.words,
-                            textInputAction: TextInputAction.next,
-                            autofillHints: const [AutofillHints.name],
-                            decoration: InputDecoration(
-                                labelText: context.tr('auth-display-name'),
-                                prefixIcon: Icon(Icons.person_outline)),
-                            validator: (value) =>
-                                value == null || value.trim().length < 2
-                                    ? context.tr('errors-display-name-minimum')
-                                    : null,
-                          ),
+                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+                      children: [
+                        const AppBrand(width: 190, height: 82),
+                        const SizedBox(height: 24),
+                        Text(context.tr('auth-start-practice-journey'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineMedium
+                                ?.copyWith(fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 8),
+                        Text(context.tr('auth-register-description'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyLarge
+                                ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant)),
+                        const SizedBox(height: 28),
+                        if (error != null) ...[
+                          _RegistrationError(message: error),
                           const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _email,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            autofillHints: const [AutofillHints.email],
-                            decoration: InputDecoration(
-                                labelText: context.tr('auth-email'),
-                                prefixIcon: Icon(Icons.mail_outline)),
-                            validator: (value) =>
-                                value == null || !value.contains('@')
-                                    ? context.tr('errors-invalid-email')
-                                    : null,
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _password,
-                            obscureText: !_showPassword,
-                            textInputAction: TextInputAction.next,
-                            autofillHints: const [AutofillHints.newPassword],
-                            decoration: InputDecoration(
-                                labelText: context.tr('auth-password'),
-                                helperText: context.tr('auth-password-minimum'),
-                                prefixIcon: const Icon(Icons.lock_outline),
-                                suffixIcon: IconButton(
-                                  tooltip: context.tr('auth-show-password'),
-                                  onPressed: () => setState(() => _showPassword = !_showPassword),
-                                  icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-                                )),
-                            validator: (value) =>
-                                value == null || value.length < 6
-                                    ? context.tr('auth-password-minimum')
-                                    : null,
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _confirmPassword,
-                            obscureText: !_showConfirmPassword,
-                            textInputAction: TextInputAction.done,
-                            autofillHints: const [AutofillHints.newPassword],
-                            onFieldSubmitted: (_) => _submit(),
-                            decoration: InputDecoration(
-                                labelText: context.tr('auth-confirm-password'),
-                                prefixIcon: const Icon(Icons.lock_reset_outlined),
-                                suffixIcon: IconButton(
-                                  tooltip: context.tr('auth-show-password'),
-                                  onPressed: () => setState(() => _showConfirmPassword = !_showConfirmPassword),
-                                  icon: Icon(_showConfirmPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-                                )),
-                            validator: (value) => value != _password.text
-                                ? context.tr('errors-password-mismatch')
-                                : null,
-                          ),
-                          const SizedBox(height: 24),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              onPressed:
-                                  widget.viewModel.submitting ? null : _submit,
-                              icon: widget.viewModel.submitting
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                          strokeWidth: 2),
-                                    )
-                                  : const Icon(Icons.person_add_alt_1),
-                              label: Text(widget.viewModel.submitting
-                                  ? context.tr('auth-creating-account')
-                                  : context.tr('auth-create-account')),
+                        ],
+                        Form(
+                          key: _formKey,
+                          child: AutofillGroup(
+                            child: Column(
+                              children: [
+                                TextFormField(
+                                  controller: _displayName,
+                                  textCapitalization: TextCapitalization.words,
+                                  textInputAction: TextInputAction.next,
+                                  autofillHints: const [AutofillHints.name],
+                                  decoration: InputDecoration(
+                                      labelText:
+                                          context.tr('auth-display-name'),
+                                      prefixIcon: Icon(Icons.person_outline)),
+                                  validator: (value) =>
+                                      value == null || value.trim().length < 2
+                                          ? context
+                                              .tr('errors-display-name-minimum')
+                                          : null,
+                                ),
+                                const SizedBox(height: 16),
+                                TextFormField(
+                                  controller: _email,
+                                  keyboardType: TextInputType.emailAddress,
+                                  textInputAction: TextInputAction.next,
+                                  autofillHints: const [AutofillHints.email],
+                                  decoration: InputDecoration(
+                                      labelText: context.tr('auth-email'),
+                                      prefixIcon: Icon(Icons.mail_outline)),
+                                  validator: (value) =>
+                                      value == null || !value.contains('@')
+                                          ? context.tr('errors-invalid-email')
+                                          : null,
+                                ),
+                                const SizedBox(height: 16),
+                                TextFormField(
+                                  controller: _password,
+                                  obscureText: !_showPassword,
+                                  textInputAction: TextInputAction.next,
+                                  autofillHints: const [
+                                    AutofillHints.newPassword
+                                  ],
+                                  decoration: InputDecoration(
+                                      labelText: context.tr('auth-password'),
+                                      helperText:
+                                          context.tr('auth-password-minimum'),
+                                      prefixIcon:
+                                          const Icon(Icons.lock_outline),
+                                      suffixIcon: IconButton(
+                                        tooltip:
+                                            context.tr('auth-show-password'),
+                                        onPressed: () => setState(() =>
+                                            _showPassword = !_showPassword),
+                                        icon: Icon(_showPassword
+                                            ? Icons.visibility_off_outlined
+                                            : Icons.visibility_outlined),
+                                      )),
+                                  validator: (value) =>
+                                      value == null || value.length < 6
+                                          ? context.tr('auth-password-minimum')
+                                          : null,
+                                ),
+                                const SizedBox(height: 16),
+                                TextFormField(
+                                  controller: _confirmPassword,
+                                  obscureText: !_showConfirmPassword,
+                                  textInputAction: TextInputAction.done,
+                                  autofillHints: const [
+                                    AutofillHints.newPassword
+                                  ],
+                                  onFieldSubmitted: (_) => _submit(),
+                                  decoration: InputDecoration(
+                                      labelText:
+                                          context.tr('auth-confirm-password'),
+                                      prefixIcon:
+                                          const Icon(Icons.lock_reset_outlined),
+                                      suffixIcon: IconButton(
+                                        tooltip:
+                                            context.tr('auth-show-password'),
+                                        onPressed: () => setState(() =>
+                                            _showConfirmPassword =
+                                                !_showConfirmPassword),
+                                        icon: Icon(_showConfirmPassword
+                                            ? Icons.visibility_off_outlined
+                                            : Icons.visibility_outlined),
+                                      )),
+                                  validator: (value) => value != _password.text
+                                      ? context.tr('errors-password-mismatch')
+                                      : null,
+                                ),
+                                const SizedBox(height: 24),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: FilledButton.icon(
+                                    onPressed: widget.viewModel.submitting
+                                        ? null
+                                        : _submit,
+                                    icon: widget.viewModel.submitting
+                                        ? const SizedBox(
+                                            width: 18,
+                                            height: 18,
+                                            child: CircularProgressIndicator(
+                                                strokeWidth: 2),
+                                          )
+                                        : const Icon(Icons.person_add_alt_1),
+                                    label: Text(widget.viewModel.submitting
+                                        ? context.tr('auth-creating-account')
+                                        : context.tr('auth-create-account')),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(height: 20),
+                        Center(
+                          child: TextButton(
+                              onPressed: widget.viewModel.submitting
+                                  ? null
+                                  : widget.onBack,
+                              child: Text(
+                                  context.tr('auth-already-have-account'))),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  Center(
-                    child: TextButton(
-                        onPressed:
-                            widget.viewModel.submitting ? null : widget.onBack,
-                        child: Text(context.tr('auth-already-have-account'))),
-                  ),
-                ],
-              ),
-                  ),
-                  ),
                 ),
+              ),
             ]),
           );
         },
@@ -207,7 +236,8 @@ class _RegisterGlow extends StatelessWidget {
         child: Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: .55)),
+          decoration: BoxDecoration(
+              shape: BoxShape.circle, color: color.withValues(alpha: .55)),
         ),
       );
 }

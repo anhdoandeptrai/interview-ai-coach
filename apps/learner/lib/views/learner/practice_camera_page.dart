@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:interview_mobile_ui/mobile_ui.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
@@ -40,6 +41,7 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
   bool _saving = false;
   bool _finishing = false;
   bool _answerSaved = false;
+  bool _cameraPaused = false;
 
   List<Question> get _questions => widget.session.questionSet.questions;
   Question get _question => _questions[_questionIndex];
@@ -185,6 +187,17 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  Future<void> _toggleCamera() async {
+    final camera = _camera;
+    if (camera == null || !camera.value.isInitialized) return;
+    if (_cameraPaused) {
+      await camera.resumePreview();
+    } else {
+      await camera.pausePreview();
+    }
+    if (mounted) setState(() => _cameraPaused = !_cameraPaused);
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -277,11 +290,24 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
                             ?.copyWith(fontWeight: FontWeight.w800)),
                     const SizedBox(height: 10),
                     Row(children: [
-                      Expanded(child: _SignalTile(icon: Icons.graphic_eq_rounded, label: context.tr('live-camera-voice-signal'), value: context.tr('live-camera-model-pending'))),
+                      Expanded(
+                          child: AppSignalTile(
+                              icon: Icons.graphic_eq_rounded,
+                              label: context.tr('live-camera-voice-signal'),
+                              value: context.tr('live-camera-model-pending'))),
                       const SizedBox(width: 8),
-                      Expanded(child: _SignalTile(icon: Icons.face_retouching_natural_rounded, label: context.tr('live-camera-expression-signal'), value: context.tr('live-camera-model-pending'))),
+                      Expanded(
+                          child: AppSignalTile(
+                              icon: Icons.face_retouching_natural_rounded,
+                              label:
+                                  context.tr('live-camera-expression-signal'),
+                              value: context.tr('live-camera-model-pending'))),
                       const SizedBox(width: 8),
-                      Expanded(child: _SignalTile(icon: Icons.visibility_outlined, label: context.tr('live-camera-eye-signal'), value: context.tr('live-camera-model-pending'))),
+                      Expanded(
+                          child: AppSignalTile(
+                              icon: Icons.visibility_outlined,
+                              label: context.tr('live-camera-eye-signal'),
+                              value: context.tr('live-camera-model-pending'))),
                     ]),
                   ],
                 ),
@@ -369,6 +395,16 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
             Row(children: [
               Expanded(
                   child: OutlinedButton.icon(
+                      onPressed: _toggleCamera,
+                      icon: Icon(_cameraPaused
+                          ? Icons.videocam_off_outlined
+                          : Icons.videocam_outlined),
+                      label: Text(context.tr(_cameraPaused
+                          ? 'live-camera-camera-off'
+                          : 'live-camera-camera-on')))),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: OutlinedButton.icon(
                       onPressed: _speechReady && !_isListening
                           ? _startListening
                           : _stopListening,
@@ -433,32 +469,4 @@ class _StatusChip extends StatelessWidget {
                 : Theme.of(context).colorScheme.onSurfaceVariant),
         label: Text(label),
       );
-}
-
-class _SignalTile extends StatelessWidget {
-  const _SignalTile({required this.icon, required this.label, required this.value});
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: 18, color: scheme.primary),
-        const SizedBox(height: 6),
-        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 2),
-        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
-      ]),
-    );
-  }
 }

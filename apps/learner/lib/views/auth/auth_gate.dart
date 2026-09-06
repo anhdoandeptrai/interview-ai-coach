@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:interview_mobile_ui/mobile_ui.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/storage/token_store.dart';
+import '../../core/i18n/app_localizations.dart';
 import '../../viewmodels/auth_view_model.dart';
 import '../learner/learner_home_page.dart';
 import 'login_page.dart';
 
 class AuthGate extends StatefulWidget {
-  const AuthGate({required this.api, required this.store, required this.onLocaleChanged, super.key});
+  const AuthGate(
+      {required this.api,
+      required this.store,
+      required this.onLocaleChanged,
+      super.key});
   final ApiClient api;
   final TokenStore store;
   final ValueChanged<Locale> onLocaleChanged;
@@ -31,8 +37,19 @@ class _AuthGateState extends State<AuthGate> {
         animation: _viewModel,
         builder: (context, _) {
           if (_viewModel.loading) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
+            return Scaffold(
+              body: Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const AppBrand(width: 220, height: 96),
+                  const SizedBox(height: 22),
+                  SizedBox(
+                      width: 120,
+                      child: LinearProgressIndicator(
+                          borderRadius: BorderRadius.circular(99))),
+                  const SizedBox(height: 12),
+                  Text(context.tr('common-loading-workspace')),
+                ]),
+              ),
             );
           }
           final session = _viewModel.session;

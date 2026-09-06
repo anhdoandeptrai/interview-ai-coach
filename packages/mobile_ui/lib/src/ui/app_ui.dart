@@ -7,6 +7,25 @@ abstract final class AppUi {
   static const sectionGap = SizedBox(height: 16);
 }
 
+/// Shared brand lockup used by auth, splash and profile entry points.
+class AppBrand extends StatelessWidget {
+  const AppBrand({this.width = 230, this.height = 100, super.key});
+
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Image.asset(
+          'assets/brand/logo-horizontal.png',
+          width: width,
+          height: height,
+          fit: BoxFit.contain,
+          semanticLabel: 'Interview AI Coach',
+        ),
+      );
+}
+
 class AppNavigationDestination {
   const AppNavigationDestination({
     required this.label,
@@ -108,6 +127,49 @@ class AppStatusChip extends StatelessWidget {
       );
 }
 
+class AppSignalTile extends StatelessWidget {
+  const AppSignalTile(
+      {required this.icon,
+      required this.label,
+      required this.value,
+      super.key});
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, size: 18, color: scheme.primary),
+        const SizedBox(height: 6),
+        Text(label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context)
+                .textTheme
+                .labelSmall
+                ?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 2),
+        Text(value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context)
+                .textTheme
+                .labelSmall
+                ?.copyWith(color: scheme.onSurfaceVariant)),
+      ]),
+    );
+  }
+}
+
 class AppMetricCard extends StatelessWidget {
   const AppMetricCard({
     required this.label,
@@ -207,9 +269,17 @@ class AppEmptyState extends StatelessWidget {
 }
 
 class AppErrorState extends StatelessWidget {
-  const AppErrorState({required this.message, this.onRetry, super.key});
+  const AppErrorState({
+    required this.title,
+    required this.message,
+    this.retryLabel,
+    this.onRetry,
+    super.key,
+  });
 
+  final String title;
   final String message;
+  final String? retryLabel;
   final VoidCallback? onRetry;
 
   @override
@@ -217,13 +287,13 @@ class AppErrorState extends StatelessWidget {
         child: ListTile(
           leading: Icon(Icons.error_outline,
               color: Theme.of(context).colorScheme.error),
-          title: const Text('Something went wrong'),
+          title: Text(title),
           subtitle: Text(message),
           trailing: onRetry == null
               ? null
               : IconButton(
                   onPressed: onRetry,
-                  tooltip: 'Retry',
+                  tooltip: retryLabel,
                   icon: const Icon(Icons.refresh),
                 ),
         ),

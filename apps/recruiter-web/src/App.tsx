@@ -6,7 +6,6 @@ import {
 } from '@mui/material';
 import AddBusinessRoundedIcon from '@mui/icons-material/AddBusinessRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import BusinessCenterRoundedIcon from '@mui/icons-material/BusinessCenterRounded';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
@@ -17,7 +16,7 @@ import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
 import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded';
 import InboxRoundedIcon from '@mui/icons-material/InboxRounded';
 import type { Conversation, Message, Notification, Opportunity, Organization, PublicLearnerProfile, PublicLeaderboardEntry, RecruiterApplication, Session, UserProfile } from '@interview/contracts';
-import { LoadingState, PageHeader, StatCard, StatusChip, WebSidebar } from '@interview/design-system';
+import { BrandLockup, LoadingState, PageHeader, StatCard, StatusChip, WebSidebar } from '@interview/design-system';
 import { api, sessionStore } from './infrastructure/apiClient';
 import { useTranslation } from './i18n';
 
@@ -46,7 +45,7 @@ function LoginPage({ onLogin }: { onLogin: (session: Session) => void }) {
     catch (cause) { setError(cause instanceof Error ? cause.message : t('errors-api-connection')); }
     finally { setLoading(false); }
   }
-  return <Box className="auth-shell" sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 2, bgcolor: 'background.default' }}><Card component="form" onSubmit={submit} sx={{ width: '100%', maxWidth: 480, borderRadius: 5 }}><CardContent sx={{ p: { xs: 3, sm: 5 } }}><Stack alignItems="center" spacing={1.5} sx={{ mb: 4, textAlign: 'center' }}><Box component="img" src="/brand/logo-horizontal.png" alt={t('common-app-name')} sx={{ width: 260, maxWidth: '100%', height: 104, objectFit: 'contain' }} /><Typography variant="h4">{t('auth-recruiter-title')}</Typography><Typography color="text.secondary">{t('auth-recruiter-description')}</Typography></Stack>{error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}<Stack spacing={2}>{mode === 'register' && <TextField label={t('auth-your-name')} value={displayName} onChange={(event) => setDisplayName(event.target.value)} required /> }<TextField label={t('auth-work-email')} type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required /><TextField label={t('auth-password')} type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required /><Button type="submit" variant="contained" size="large" disabled={loading} startIcon={loading ? <CircularProgress size={18} color="inherit" /> : undefined}>{loading ? t('common-working') : mode === 'login' ? t('auth-sign-in-recruiter') : t('auth-create-recruiter-account')}</Button><Button variant="text" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? t('auth-create-recruiter-account') : t('auth-have-account')}</Button></Stack></CardContent></Card></Box>;
+  return <Box className="auth-shell" sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 2, bgcolor: 'background.default' }}><Card component="form" onSubmit={submit} sx={{ width: '100%', maxWidth: 480, borderRadius: 5 }}><CardContent sx={{ p: { xs: 3, sm: 5 } }}><Stack alignItems="center" spacing={1.5} sx={{ mb: 4, textAlign: 'center' }}><BrandLockup label={t('common-app-name')} /><Typography variant="h4">{t('auth-recruiter-title')}</Typography><Typography color="text.secondary">{t('auth-recruiter-description')}</Typography></Stack>{error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}<Stack spacing={2}>{mode === 'register' && <TextField label={t('auth-your-name')} value={displayName} onChange={(event) => setDisplayName(event.target.value)} required /> }<TextField label={t('auth-work-email')} type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required /><TextField label={t('auth-password')} type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required /><Button type="submit" variant="contained" size="large" disabled={loading} startIcon={loading ? <CircularProgress size={18} color="inherit" /> : undefined}>{loading ? t('common-working') : mode === 'login' ? t('auth-sign-in-recruiter') : t('auth-create-recruiter-account')}</Button><Button variant="text" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? t('auth-create-recruiter-account') : t('auth-have-account')}</Button></Stack></CardContent></Card></Box>;
 }
 
 function OrganizationDialog({ open, onClose, onCreated, token }: { open: boolean; onClose: () => void; onCreated: (organization: Organization) => void; token: string }) {
@@ -333,7 +332,7 @@ export default function App() {
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Toolbar sx={{ gap: 2 }}>
-          <BusinessCenterRoundedIcon color="primary" />
+          <Box component="img" src="/brand/logo-icon.png" alt={t('common-app-name')} sx={{ width: 34, height: 34, objectFit: 'contain' }} />
           <Typography variant="h6" sx={{ flexGrow: 1, color: 'primary.main', fontWeight: 800 }}>
             {t('common-app-name')} <Box component="span" sx={{ color: 'text.secondary', fontWeight: 500 }}>{t('auth-recruiter-label')}</Box>
           </Typography>

@@ -22,6 +22,10 @@ export type WebNavItem = {
   ariaLabel?: string;
 };
 
+export function BrandLockup({ src = '/brand/logo-horizontal.png', label = 'Interview AI Coach', width = 260 }: { src?: string; label?: string; width?: number }) {
+  return <Box component="img" src={src} alt={label} sx={{ width, maxWidth: '100%', height: 104, objectFit: 'contain' }} />;
+}
+
 /** Shared responsive sidebar used by every desktop workspace. */
 export function WebSidebar({ items, label = 'Main navigation', brandSrc = '/brand/logo-icon.png', brandLabel = 'Interview AI Coach' }: { items: WebNavItem[]; label?: string; brandSrc?: string; brandLabel?: string }) {
   return <Box component="nav" aria-label={label} sx={{ width: { xs: 72, md: 248 }, borderRight: 1, borderColor: 'divider', minHeight: 'calc(100vh - 65px)', bgcolor: 'background.paper', flexShrink: 0 }}>
