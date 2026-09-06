@@ -2,7 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { CssBaseline, ThemeProvider, useMediaQuery } from '@mui/material';
 import type { PaletteMode } from '@mui/material/styles';
-import App from './App';
+import App from './ReferenceRecruiterApp';
 import { I18nProvider } from './i18n';
 import { createAppTheme } from './theme';
 import './styles.css';
