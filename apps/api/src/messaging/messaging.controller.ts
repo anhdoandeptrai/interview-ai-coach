@@ -20,7 +20,7 @@ export class MessagingController {
   create(@Req() request: AuthenticatedRequest, @Body() input: CreateConversationDto) { return this.messaging.create(request.user.id, input, request.user.roles); }
 
   @Get(':id/messages')
-  messages(@Req() request: AuthenticatedRequest, @Param('id') id: string, @Query('limit', new DefaultValuePipe(100), ParseIntPipe) limit?: number) { return this.messaging.messages(request.user.id, id, limit); }
+  messages(@Req() request: AuthenticatedRequest, @Param('id') id: string, @Query('limit', new DefaultValuePipe(100), ParseIntPipe) limit?: number, @Query('since') since?: string) { return this.messaging.messages(request.user.id, id, limit, since); }
 
   @Post(':id/messages')
   send(@Req() request: AuthenticatedRequest, @Param('id') id: string, @Body() input: SendMessageDto) { return this.messaging.send(request.user.id, id, input); }

@@ -281,6 +281,28 @@ class LearnerViewModel extends ChangeNotifier {
     }
   }
 
+  Future<void> refreshActiveMessages() async {
+    final conversationId = activeConversationId;
+    if (conversationId == null || messagesLoading) return;
+    try {
+      final latest = await _api.messages(
+        accessToken,
+        conversationId,
+        since: activeMessages.isEmpty ? null : activeMessages.last.createdAt,
+      );
+      if (latest.isEmpty) return;
+      final known = activeMessages.map((message) => message.id).toSet();
+      final incoming = latest.where((message) => !known.contains(message.id));
+      if (incoming.isNotEmpty) {
+        activeMessages = [...activeMessages, ...incoming];
+        notifyListeners();
+      }
+    } catch (exception) {
+      error = exception.toString();
+      notifyListeners();
+    }
+  }
+
   Future<void> sendMessage(String conversationId, String body) async {
     if (body.trim().isEmpty) return;
     try {

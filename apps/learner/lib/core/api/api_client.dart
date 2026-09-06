@@ -863,8 +863,9 @@ class ApiClient {
     return (json as List).map((item) => Conversation.fromJson(Map<String, dynamic>.from(item as Map))).toList();
   }
 
-  Future<List<ConversationMessage>> messages(String token, String conversationId) async {
-    final json = await _request('/conversations/$conversationId/messages', token: token);
+  Future<List<ConversationMessage>> messages(String token, String conversationId, {DateTime? since}) async {
+    final query = since == null ? '' : '?since=${Uri.encodeQueryComponent(since.toUtc().toIso8601String())}';
+    final json = await _request('/conversations/$conversationId/messages$query', token: token);
     return (json as List).map((item) => ConversationMessage.fromJson(Map<String, dynamic>.from(item as Map))).toList();
   }
 

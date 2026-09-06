@@ -7,9 +7,10 @@ The platform owns the score. External LLM APIs are auxiliary providers for quest
 ## Current vertical slice
 
 - `rubric.v1` provides a deterministic baseline for text practice.
+- `local-v1` provides context-aware, zero-cost question generation from extracted CV text. It is a reliable product fallback, not a claim of a trained foundation model.
 - Weights are coverage 30%, specificity/evidence 25%, structure 20%, clarity 15% and concision 10%.
 - Every result stores `scoreVersion`, provider/model metadata and an evidence breakdown.
-- Voice and non-verbal modalities are explicitly `INSUFFICIENT_DATA` until consented capture and validated models exist.
+- The local media analyzer validates the uploaded audio/video container and size, then reports conservative readiness. It never fabricates emotion, gaze, speaking-rate or filler metrics; those remain `null` until a validated voice/vision model is configured.
 - Learners can explicitly opt in with `researchDataConsent`; Admin exports only consented, pseudonymized answer/evaluation rows and derived media features as `research.v1` NDJSON. Raw media/object keys are never included.
 - Every research export creates an `admin.ai_dataset.exported` audit event with dataset version, row count and raw-media policy.
 
@@ -25,6 +26,7 @@ The platform owns the score. External LLM APIs are auxiliary providers for quest
 
 ## Implemented handoff points
 
+- Set `AI_PROVIDER=local-v1` for zero-cost context-aware question generation (the production Docker default).
 - Set `SCORING_PROVIDER=rubric.v1` for the reproducible local baseline.
 - Set `SCORING_PROVIDER=learned-json-http` with `SCORING_API_URL`, `SCORING_API_KEY` and `SCORING_MODEL` to route evaluation to a trained model service. Its response is schema-validated before persistence.
 - Set `SCORING_PROVIDER=learned-file` and `SCORING_MODEL_PATH` to evaluate with a locally exported candidate JSON when an HTTP model service is not yet available. The response is still versioned and marked as learned content scoring.

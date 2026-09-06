@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:interview_mobile_ui/mobile_ui.dart';
 
@@ -130,11 +132,15 @@ class _ConversationBody extends StatefulWidget {
 
 class _ConversationBodyState extends State<_ConversationBody> {
   final _controller = TextEditingController();
+  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
     widget.viewModel.loadMessages(widget.conversation.id);
+    _refreshTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      widget.viewModel.refreshActiveMessages();
+    });
   }
 
   @override
@@ -177,5 +183,5 @@ class _ConversationBodyState extends State<_ConversationBody> {
       );
 
   @override
-  void dispose() { _controller.dispose(); super.dispose(); }
+  void dispose() { _refreshTimer?.cancel(); _controller.dispose(); super.dispose(); }
 }

@@ -24,10 +24,16 @@ type QuestionGenerationJob = { questionSetId: string; ownerId: string; documentI
 type SessionEvaluationJob = { sessionId: string; ownerId: string; evaluationId: string; aiRunId: string };
 type MediaAnalysisJob = { captureId: string; ownerId: string; sessionId: string };
 
-async function bodyToBuffer(body: unknown): Promise<Buffer> {
+async function bodyToBuffer(body: unknown, maxBytes = Number.POSITIVE_INFINITY): Promise<Buffer> {
   if (!body || typeof body !== 'object' || !(Symbol.asyncIterator in body)) throw new Error('Object storage returned an empty body');
   const chunks: Buffer[] = [];
-  for await (const chunk of body as AsyncIterable<Uint8Array>) chunks.push(Buffer.from(chunk));
+  let total = 0;
+  for await (const chunk of body as AsyncIterable<Uint8Array>) {
+    const next = Buffer.from(chunk);
+    total += next.length;
+    if (total > maxBytes) throw new Error('Object storage body exceeded the analysis limit');
+    chunks.push(next);
+  }
   return Buffer.concat(chunks);
 }
 
@@ -53,7 +59,13 @@ const worker = new Worker<DocumentExtractionJob>(queueName, async (job: Job<Docu
     const data = job.data as unknown as MediaAnalysisJob;
     const capture = await prisma.mediaCapture.findFirst({ where: { id: data.captureId, ownerId: data.ownerId, sessionId: data.sessionId } });
     if (!capture) throw new Error('Media capture is unavailable for analysis');
-    const analysis = await analyzeMedia({ modality: capture.modality, mime: capture.mime, size: capture.size, objectKey: capture.objectKey, consentVersion: capture.consentVersion });
+    const analyzer = process.env.MEDIA_ANALYZER ?? 'local-heuristic-v1';
+    let mediaBuffer: Buffer | undefined;
+    if (analyzer === 'local-heuristic-v1' && capture.size <= Number(process.env.MEDIA_ANALYSIS_MAX_BYTES ?? 25 * 1024 * 1024)) {
+      const object = await storage.send(new GetObjectCommand({ Bucket: bucket, Key: capture.objectKey }));
+      mediaBuffer = await bodyToBuffer(object.Body, Number(process.env.MEDIA_ANALYSIS_MAX_BYTES ?? 25 * 1024 * 1024));
+    }
+    const analysis = await analyzeMedia({ modality: capture.modality, mime: capture.mime, size: capture.size, objectKey: capture.objectKey, consentVersion: capture.consentVersion, buffer: mediaBuffer });
     await prisma.mediaCapture.update({
       where: { id: capture.id },
       data: {
@@ -113,7 +125,7 @@ worker.on('failed', async (job, error) => {
   if (job.name === 'question-set.generate') await prisma.aiRun.update({ where: { id: (job.data as unknown as QuestionGenerationJob).aiRunId }, data: finalAttempt ? { status: AiRunStatus.FAILED, errorCode: error.message.slice(0, 120), completedAt: new Date() } : { status: AiRunStatus.QUEUED, errorCode: error.message.slice(0, 120) } }).catch(() => undefined);
   if (job.name === 'session.evaluate') await prisma.practiceEvaluation.update({ where: { id: (job.data as unknown as SessionEvaluationJob).evaluationId }, data: finalAttempt ? { status: 'FAILED', errorCode: error.message.slice(0, 500) } : { status: 'QUEUED', errorCode: error.message.slice(0, 500) } }).catch(() => undefined);
   if (job.name === 'session.evaluate') await prisma.aiRun.update({ where: { id: (job.data as unknown as SessionEvaluationJob).aiRunId }, data: finalAttempt ? { status: AiRunStatus.FAILED, errorCode: error.message.slice(0, 120), completedAt: new Date() } : { status: AiRunStatus.QUEUED, errorCode: error.message.slice(0, 120) } }).catch(() => undefined);
-  if (job.name === 'media.analyze') await prisma.mediaCapture.update({ where: { id: (job.data as unknown as MediaAnalysisJob).captureId }, data: finalAttempt ? { status: MediaCaptureStatus.FAILED, analysis: { status: 'FAILED', reason: error.message.slice(0, 300), featureSetVersion: 'features.pending.v1', confidence: 0, provider: process.env.MEDIA_ANALYZER ?? 'stub-for-contract-tests', modelVersion: 'unknown', voice: null, nonVerbal: null } } : { status: MediaCaptureStatus.ANALYZING } }).catch(() => undefined);
+  if (job.name === 'media.analyze') await prisma.mediaCapture.update({ where: { id: (job.data as unknown as MediaAnalysisJob).captureId }, data: finalAttempt ? { status: MediaCaptureStatus.FAILED, analysis: { status: 'FAILED', reason: error.message.slice(0, 300), featureSetVersion: 'capture-quality.v1', confidence: 0, provider: process.env.MEDIA_ANALYZER ?? 'local-heuristic-v1', modelVersion: 'unknown', voice: null, nonVerbal: null } } : { status: MediaCaptureStatus.ANALYZING } }).catch(() => undefined);
   console.error(JSON.stringify({ event: `${job.name}.failed`, documentId: (job.data as unknown as { documentId?: string }).documentId, questionSetId: (job.data as unknown as { questionSetId?: string }).questionSetId, finalAttempt, error: error.message }));
 });
 

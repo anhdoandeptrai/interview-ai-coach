@@ -87,7 +87,7 @@ flutter run -d chrome --dart-define-from-file=tool/env/local.json
 - Learned AI seam: worker exposes a stable `ScoringProvider` contract; future voice/vision/content models can replace the rubric provider without changing API, Admin or Flutter contracts.
 - Media consent slice: practice sessions can create signed audio/video uploads with consent version, SHA-256, raw-retention flag and worker analysis status; missing models remain explicitly `INSUFFICIENT_DATA`.
 - Mobile capture slice: Flutter now has a Material camera consent/recording flow with audio-enabled video capture, signed upload, checksum completion and explicit upload/analyzing states.
-- Media analysis boundary: `MediaAnalysisProvider` validates voice/non-verbal feature schemas and supports a future learned model or JSON gateway without changing client contracts; the default fails closed with confidence `0`.
+- Media analysis boundary: `MediaAnalysisProvider` validates voice/non-verbal feature schemas and supports the zero-cost `local-heuristic-v1` capture validator plus a future learned model or JSON gateway without changing client contracts. Local mode reports readiness only and fails closed on invalid/too-small captures.
 - Shared design tokens: pastel rose/lavender light and dark palettes are stored in `packages/design-system/tokens.json` and mapped to MUI and Flutter Material 3.
 - Shared mobile UI package: reusable Material 3 theme, navigation, metric, status, score, progress, empty and error components live in `packages/mobile_ui` and are consumed by the learner app.
 - Role separation: the system now uses `LEARNER`, `RECRUITER` and `UNIVERSITY_ADMIN`; the seeded admin is migrated to `UNIVERSITY_ADMIN` and admin analytics is protected by that role.
@@ -100,6 +100,7 @@ flutter run -d chrome --dart-define-from-file=tool/env/local.json
 - Recruiter lifecycle slice: recruiter-owned opportunities can be edited while active, published only after university verification, and closed with an audit event so learners cannot apply to retired roles.
 - Centralized i18n foundation: the API stores versioned translation catalogs, the University Admin can import an Excel workbook with `key`, `en`, `vi`, `ja`… columns, and web/mobile clients load the active catalog with English fallback.
 - Recruiter inbox slice: the workspace now has a dedicated Inbox page in the shared Admin-style sidebar shell, with conversation threads, mark-read state and direct application messaging.
+- Inbox synchronization: web and mobile automatically refresh conversation previews every 10 seconds and active threads every 4 seconds through authenticated incremental REST queries. This keeps the free Render deployment stable without requiring a long-lived WebSocket connection; a WebSocket transport can be added later without changing the message contract.
 - Recruiter messaging entry points: applicant and talent “Message” actions open or create the selected thread in the Inbox page; compose dialogs are not used as the primary messaging workspace.
 - Candidate review slice: recruiter applications now include the latest processed CV excerpt, required-skill matches, reproducible CV compatibility score and practice readiness signals.
 - Recruiter ranking slice: applications are ranked server-side by CV compatibility, then practice readiness, with an explicit rank and score breakdown shown in the recruiter workspace.
@@ -114,7 +115,7 @@ flutter run -d chrome --dart-define-from-file=tool/env/local.json
 - Admin AI observability slice: overview analytics now expose AI run count, failure count, average latency and estimated cost micros for research monitoring.
 - Validation checkpoint: typecheck, OpenAPI, Prisma migration deploy, API e2e (including recruiter flow and audit CSV), worker tests, Admin production build, mobile UI tests, Flutter analyze and debug APK build pass.
 
-For a real auxiliary AI gateway, set `AI_PROVIDER=json-http`, `AI_API_URL`, `AI_API_KEY` and `AI_MODEL` in `apps/worker/.env`. For a trained scoring service, set `SCORING_PROVIDER=learned-json-http` with its endpoint, or `SCORING_PROVIDER=learned-file` with `SCORING_MODEL_PATH`; the default remains reproducible `rubric.v1`, and media analysis expects the validated `media-analysis` response schema.
+For zero-cost production operation, the worker defaults to `AI_PROVIDER=local-v1`, `SCORING_PROVIDER=rubric.v1` and `MEDIA_ANALYZER=local-heuristic-v1`. The local question provider uses extracted CV context and the local media provider validates capture integrity without inventing biometric metrics. For a real auxiliary AI gateway, set `AI_PROVIDER=json-http`, `AI_API_URL`, `AI_API_KEY` and `AI_MODEL`. For a trained scoring service, set `SCORING_PROVIDER=learned-json-http` with its endpoint, or `SCORING_PROVIDER=learned-file` with `SCORING_MODEL_PATH`; all remote responses remain schema-validated.
 
 The generated UI Pro Max source of truth is at `design-system/interview-ai-coach/MASTER.md`; implementation tokens are at `packages/design-system/tokens.json`.
 

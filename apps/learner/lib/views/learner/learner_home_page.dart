@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:interview_mobile_ui/mobile_ui.dart';
 
@@ -40,6 +42,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
   late final LearnerViewModel _viewModel;
   late UserSettings _settings;
   int _selectedTab = 0;
+  Timer? _inboxSyncTimer;
 
   @override
   void initState() {
@@ -47,6 +50,10 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     _settings = widget.settings;
     _viewModel = LearnerViewModel(api: widget.api, session: widget.session)
       ..initialize();
+    _inboxSyncTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      _viewModel.loadConversations();
+      _viewModel.loadNotifications();
+    });
   }
 
   Future<void> _updatePrivacy(String field, bool value) async {
@@ -223,6 +230,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
 
   @override
   void dispose() {
+    _inboxSyncTimer?.cancel();
     _viewModel.dispose();
     super.dispose();
   }

@@ -43,7 +43,7 @@ export const api = {
   createConversation: (token: string, applicationId: string) => request<Conversation>('/conversations', { method: 'POST', body: JSON.stringify({ applicationId }) }, token),
   createDirectConversation: (token: string, participantId: string) => request<Conversation>('/conversations', { method: 'POST', body: JSON.stringify({ participantId }) }, token),
   conversations: (token: string) => request<Conversation[]>('/conversations', {}, token),
-  messages: (token: string, conversationId: string) => request<Message[]>(`/conversations/${conversationId}/messages`, {}, token),
+  messages: (token: string, conversationId: string, since?: string) => request<Message[]>(`/conversations/${conversationId}/messages${since ? `?since=${encodeURIComponent(since)}` : ''}`, {}, token),
   sendMessage: (token: string, conversationId: string, body: string) => request<Message>(`/conversations/${conversationId}/messages`, { method: 'POST', body: JSON.stringify({ body }) }, token),
   markConversationRead: (token: string, conversationId: string) => request<{ conversationId: string; userId: string; lastReadAt: string }>(`/conversations/${conversationId}/read`, { method: 'PATCH' }, token),
   notifications: (token: string) => request<{ items: Notification[]; unreadCount: number }>('/notifications', {}, token),

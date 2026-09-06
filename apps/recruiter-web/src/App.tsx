@@ -138,6 +138,31 @@ function InboxView({ token, currentUserId, initialTarget, onTargetConsumed }: { 
       .finally(() => setThreadLoading(false));
   }, [selected, token]);
 
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      api.conversations(token).then((items) => {
+        setConversations(items);
+        setSelected((current) => current ? items.find((item) => item.id === current.id) ?? current : items[0] ?? null);
+      }).catch(() => undefined);
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, [token]);
+
+  useEffect(() => {
+    if (!selected) return;
+    const timer = window.setInterval(() => {
+      const lastCreatedAt = messages.at(-1)?.createdAt;
+      api.messages(token, selected.id, lastCreatedAt).then((incoming) => {
+        if (!incoming.length) return;
+        setMessages((current) => {
+          const known = new Set(current.map((message) => message.id));
+          return [...current, ...incoming.filter((message) => !known.has(message.id))];
+        });
+      }).catch(() => undefined);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [selected, token, messages]);
+
   async function send(event: FormEvent) {
     event.preventDefault();
     if (!selected || !body.trim()) return;
@@ -281,6 +306,18 @@ export default function App() {
   const [view, setView] = useState<RecruiterView>('dashboard');
   const [session, setSession] = useState<Session | null>(() => sessionStore.read()); const [profile, setProfile] = useState<UserProfile | null>(null); const [organizations, setOrganizations] = useState<Organization[]>([]); const [opportunities, setOpportunities] = useState<Opportunity[]>([]); const [notifications, setNotifications] = useState<Notification[]>([]); const [unreadNotifications, setUnreadNotifications] = useState(0); const [loading, setLoading] = useState(Boolean(session)); const [error, setError] = useState(''); const [dialog, setDialog] = useState<DialogKind>(null); const [editingOpportunity, setEditingOpportunity] = useState<Opportunity | null>(null); const [inboxTarget, setInboxTarget] = useState<InboxTarget | null>(null); const [anchor, setAnchor] = useState<HTMLElement | null>(null); const [notificationAnchor, setNotificationAnchor] = useState<HTMLElement | null>(null);
   useEffect(() => { if (!session) return; setLoading(true); Promise.all([api.me(session.accessToken), api.organizations(session.accessToken), api.opportunities(session.accessToken), api.notifications(session.accessToken)]).then(([nextProfile, nextOrganizations, nextOpportunities, feed]) => { setProfile(nextProfile); setOrganizations(nextOrganizations); setOpportunities(nextOpportunities); setNotifications(feed.items); setUnreadNotifications(feed.unreadCount); }).catch((cause) => { setError(cause instanceof Error ? cause.message : t('errors-session-expired')); sessionStore.clear(); setSession(null); }).finally(() => setLoading(false)); }, [session]);
+  useEffect(() => {
+    if (!session) return;
+    const timer = window.setInterval(() => {
+      api.notifications(session.accessToken)
+        .then((feed) => {
+          setNotifications(feed.items);
+          setUnreadNotifications(feed.unreadCount);
+        })
+        .catch(() => undefined);
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, [session]);
   const consumeInboxTarget = useCallback(() => setInboxTarget(null), []);
   const published = useMemo(() => opportunities.filter((item) => item.status === 'PUBLISHED').length, [opportunities]);
   if (!session) return <LoginPage onLogin={setSession} />;

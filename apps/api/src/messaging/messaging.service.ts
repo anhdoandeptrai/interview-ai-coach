@@ -62,9 +62,10 @@ export class MessagingService {
     if (!participant) throw new ForbiddenException({ code: 'CONVERSATION_ACCESS_DENIED', message: 'You are not a participant in this conversation' });
   }
 
-  async messages(userId: string, conversationId: string, limit = 100) {
+  async messages(userId: string, conversationId: string, limit = 100, since?: string) {
     await this.assertParticipant(userId, conversationId);
-    return this.prisma.message.findMany({ where: { conversationId }, orderBy: { createdAt: 'asc' }, take: Math.min(Math.max(limit, 1), 200), include: { sender: { select: { id: true, displayName: true } } } });
+    const after = since ? new Date(since) : null;
+    return this.prisma.message.findMany({ where: { conversationId, ...(after && !Number.isNaN(after.getTime()) ? { createdAt: { gt: after } } : {}) }, orderBy: { createdAt: 'asc' }, take: Math.min(Math.max(limit, 1), 200), include: { sender: { select: { id: true, displayName: true } } } });
   }
 
   async send(userId: string, conversationId: string, input: SendMessageDto) {
