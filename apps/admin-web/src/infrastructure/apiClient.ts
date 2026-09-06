@@ -133,6 +133,9 @@ export const api = {
   exportResearchDataset: async (token: string) => {
     return requestBlob('/admin/analytics/ai-dataset/export?limit=5000', token);
   },
+  exportMediaLabelQueue: async (token: string) => {
+    return requestBlob('/admin/analytics/ai-dataset/media-label-queue?limit=100', token);
+  },
   coaching: (token: string, sessionId: string) => request<CoachingInsight>(`/practice/sessions/${sessionId}/coaching`, {}, token),
   generateQuestionSet: (token: string, input: { documentId: string; title: string; questionCount?: number }) => request<QuestionSet>('/question-sets/generate', { method: 'POST', body: JSON.stringify(input) }, token),
   questionSet: (token: string, id: string) => request<QuestionSet>(`/question-sets/${id}`, {}, token),

@@ -40,7 +40,19 @@ Không gán nhãn “cảm xúc” chung chung. Dùng tiêu chí quan sát đư�
 
 Các label phải được quy định trong guideline có ví dụ minh họa. `speakingRateWpm` nằm trong 0–240; các label còn lại nằm trong 0–1.
 
-### Ghép nhãn từ hai rater
+### Xuất queue capture thật và ghép nhãn từ hai rater
+
+Admin gọi `GET /api/v1/admin/analytics/ai-dataset/media-label-queue`. API chỉ đưa vào queue capture đã `ANALYZED`, `retainRawMedia=true`, session đã hoàn tất và learner có `researchDataConsent=true`. Mỗi dòng có signed URL sống 15 phút; không commit queue hoặc signed URL vào Git.
+
+Trước khi chấm, dùng model service để trích xuất feature kỹ thuật từ signed URL. Đây là feature extraction, không phải nhãn và không tạo điểm:
+
+```bash
+node scripts/ai/enrich-media-label-queue.mjs \
+  --input=media-label-queue.ndjson \
+  --output=media-label-queue-with-features.ndjson \
+  --url=https://your-private-model-service \
+  --api-key="$MODEL_SERVICE_API_KEY"
+```
 
 Không nhập nhãn trực tiếp vào dataset production. Mỗi rater điền một CSV theo template [media-rater-labels.csv](../data/templates/media-rater-labels.csv) sau khi xem capture thật đã consent. File queue phải có `manifest` và các dòng `media_label_task` chứa `exampleId`, `learnerRef`, `modality` và `features`; không đưa URL hoặc raw media vào file kết quả.
 
@@ -48,7 +60,7 @@ Ghép tối thiểu hai file rater bằng:
 
 ```bash
 node scripts/ai/merge-media-rater-labels.mjs \
-  --tasks=media-label-queue.ndjson \
+  --tasks=media-label-queue-with-features.ndjson \
   --raters=rater-a.csv,rater-b.csv \
   --output=media-labeled.ndjson
 node scripts/ai/validate-labeled-dataset.mjs \

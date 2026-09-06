@@ -96,6 +96,7 @@ function AiTelemetryCard({ token }: { token: string }) {
   const { t } = useTranslation();
   const [analytics, setAnalytics] = useState<AnalyticsOverview | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [queueExporting, setQueueExporting] = useState(false);
   const [exportError, setExportError] = useState('');
   useEffect(() => { api.analytics(token).then(setAnalytics).catch(() => setAnalytics(null)); }, [token]);
   if (!analytics) return null;
@@ -112,7 +113,20 @@ function AiTelemetryCard({ token }: { token: string }) {
     } catch (cause) { setExportError(cause instanceof Error ? cause.message : t('errors-export-dataset')); }
     finally { setExporting(false); }
   }
-  return <Card sx={{ mt: 2 }}><CardContent><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={2}><Box><Typography variant="h6" fontWeight={700}>{t('admin-ai-title')}</Typography><Typography color="text.secondary">{t('admin-ai-description')}</Typography></Box><Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center"><Chip size="small" label={t('admin-ai-runs', { count: analytics.aiRuns })} /><Chip size="small" label={t('admin-ai-failures', { count: analytics.aiFailures })} color={analytics.aiFailures ? 'error' : 'success'} /><Chip size="small" label={analytics.aiAverageLatencyMs === null ? t('admin-ai-latency-unknown') : t('admin-ai-latency', { value: analytics.aiAverageLatencyMs })} /><Chip size="small" label={t('admin-ai-cost', { value: (analytics.aiCostMicros / 1000000).toFixed(4) })} /><Button size="small" variant="outlined" startIcon={exporting ? <CircularProgress size={16} /> : <DownloadRoundedIcon />} onClick={() => void exportDataset()} disabled={exporting}>{exporting ? t('admin-ai-exporting') : t('admin-ai-export')}</Button></Stack>{exportError && <Alert severity="error" sx={{ mt: 2 }}>{exportError}</Alert>}</Stack></CardContent></Card>;
+  async function exportLabelQueue() {
+    setQueueExporting(true); setExportError('');
+    try {
+      const blob = await api.exportMediaLabelQueue(token);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'interview-ai-media-label-queue.ndjson';
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch (cause) { setExportError(cause instanceof Error ? cause.message : t('errors-export-dataset')); }
+    finally { setQueueExporting(false); }
+  }
+  return <Card sx={{ mt: 2 }}><CardContent><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={2}><Box><Typography variant="h6" fontWeight={700}>{t('admin-ai-title')}</Typography><Typography color="text.secondary">{t('admin-ai-description')}</Typography></Box><Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center"><Chip size="small" label={t('admin-ai-runs', { count: analytics.aiRuns })} /><Chip size="small" label={t('admin-ai-failures', { count: analytics.aiFailures })} color={analytics.aiFailures ? 'error' : 'success'} /><Chip size="small" label={analytics.aiAverageLatencyMs === null ? t('admin-ai-latency-unknown') : t('admin-ai-latency', { value: analytics.aiAverageLatencyMs })} /><Chip size="small" label={t('admin-ai-cost', { value: (analytics.aiCostMicros / 1000000).toFixed(4) })} /><Button size="small" variant="outlined" startIcon={exporting ? <CircularProgress size={16} /> : <DownloadRoundedIcon />} onClick={() => void exportDataset()} disabled={exporting || queueExporting}>{exporting ? t('admin-ai-exporting') : t('admin-ai-export')}</Button><Button size="small" variant="outlined" color="secondary" startIcon={queueExporting ? <CircularProgress size={16} /> : <VideocamRoundedIcon />} onClick={() => void exportLabelQueue()} disabled={exporting || queueExporting}>{queueExporting ? t('admin-ai-label-queue-exporting') : t('admin-ai-label-queue-export')}</Button></Stack>{exportError && <Alert severity="error" sx={{ mt: 2 }}>{exportError}</Alert>}</Stack></CardContent></Card>;
 }
 
 function LearnersView({ token }: { token: string }) {

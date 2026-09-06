@@ -299,6 +299,8 @@ def ai(request: AiRequest, authorization: str | None = Header(default=None)) -> 
         result = evaluate_answer(request.input)
     elif request.task == "media-analysis":
         result = analyze_media(request.input)
+    elif request.task == "media-feature-extraction":
+        result = {"status": "READY", "featureSetVersion": "media-features.v1", "features": extract_media_features(request.input)}
     elif request.task == "emotion-classification":
         result = classify_emotion(request.input)
     else:

@@ -45,6 +45,14 @@ export class AdminAnalyticsController {
     return this.analytics.exportResearchDataset(request.user.id, limit);
   }
 
+  @Get('ai-dataset/media-label-queue')
+  @Header('Content-Type', 'application/x-ndjson; charset=utf-8')
+  @Header('Content-Disposition', 'attachment; filename="interview-ai-media-label-queue.ndjson"')
+  exportMediaLabelQueue(@Req() request: AuthenticatedRequest, @Query('limit', new DefaultValuePipe(100), ParseIntPipe) limit?: number) {
+    if (!request.user.roles.includes('UNIVERSITY_ADMIN')) throw new ForbiddenException('University admin role required');
+    return this.analytics.exportMediaLabelQueue(request.user.id, limit);
+  }
+
   @Get('leaderboard')
   leaderboard(
     @Req() request: AuthenticatedRequest,

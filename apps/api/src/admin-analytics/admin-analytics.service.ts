@@ -1,13 +1,27 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { DocumentStatus, EvaluationStatus, NotificationType, OrganizationStatus, PracticeSessionStatus, RoleName, UserStatus } from '@prisma/client';
 import { createHash } from 'node:crypto';
+import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class AdminAnalyticsService {
-  constructor(private readonly prisma: PrismaService, private readonly notifications: NotificationsService, private readonly audit: AuditService) {}
+  private readonly storage: S3Client;
+  private readonly bucket: string;
+
+  constructor(private readonly prisma: PrismaService, private readonly notifications: NotificationsService, private readonly audit: AuditService, config: ConfigService) {
+    this.bucket = config.getOrThrow<string>('S3_BUCKET');
+    this.storage = new S3Client({
+      endpoint: config.get<string>('S3_ENDPOINT', 'http://localhost:9000'),
+      region: config.get<string>('S3_REGION', 'us-east-1'),
+      forcePathStyle: true,
+      credentials: { accessKeyId: config.getOrThrow<string>('S3_ACCESS_KEY'), secretAccessKey: config.getOrThrow<string>('S3_SECRET_KEY') },
+    });
+  }
 
   async overview() {
     const [activeLearners, completedSessions, documentsProcessed, evaluationsSucceeded, average, mediaCaptures, mediaAnalyzed, aiRuns, aiFailures, aiTelemetry] = await Promise.all([
@@ -170,6 +184,48 @@ export class AdminAnalyticsService {
     const manifest = JSON.stringify({ type: 'manifest', datasetVersion: 'research.v1', generatedAt: new Date().toISOString(), sessions: sessions.length, examples: rows.length, rawMediaIncluded: false, anonymization: 'sha256-user-ref-v1' });
     await this.audit.record({ actorId, action: 'admin.ai_dataset.exported', result: 'SUCCESS', metadata: { datasetVersion: 'research.v1', sessions: sessions.length, examples: rows.length, rawMediaIncluded: false } });
     return [manifest, ...rows].join('\n') + '\n';
+  }
+
+  async exportMediaLabelQueue(actorId: string, limit = 100) {
+    const consentedSettings = await this.prisma.userSettings.findMany({
+      where: { researchDataConsent: true },
+      select: { userId: true },
+    });
+    const learnerIds = consentedSettings.map((settings) => settings.userId);
+    const captures = learnerIds.length
+      ? await this.prisma.mediaCapture.findMany({
+        where: { ownerId: { in: learnerIds }, status: 'ANALYZED', retainRawMedia: true, session: { status: PracticeSessionStatus.COMPLETED } },
+        orderBy: { createdAt: 'asc' },
+        take: Math.min(Math.max(limit, 1), 500),
+        select: { id: true, ownerId: true, modality: true, mime: true, size: true, objectKey: true, consentVersion: true, consentedAt: true },
+      })
+      : [];
+    const rows = [JSON.stringify({
+      type: 'manifest',
+      datasetVersion: 'media-label-queue.v1',
+      task: 'consented_interview_media_quality',
+      rawMediaIncluded: true,
+      signedUrlExpiresInSeconds: 900,
+      labelSchemaVersion: 'media-labels.v1',
+    })];
+    for (const capture of captures) {
+      const mediaUrl = await getSignedUrl(this.storage, new GetObjectCommand({ Bucket: this.bucket, Key: capture.objectKey, ResponseContentDisposition: 'inline' }), { expiresIn: 900 });
+      rows.push(JSON.stringify({
+        type: 'media_label_task',
+        datasetVersion: 'media-label-queue.v1',
+        exampleId: capture.id,
+        learnerRef: createHash('sha256').update(capture.ownerId).digest('hex').slice(0, 16),
+        modality: capture.modality,
+        mime: capture.mime,
+        size: capture.size,
+        mediaUrl,
+        mediaConsentVersion: capture.consentVersion,
+        mediaConsentedAt: capture.consentedAt.toISOString(),
+        features: {},
+      }));
+    }
+    await this.audit.record({ actorId, action: 'admin.ai_media_label_queue.exported', result: 'SUCCESS', metadata: { datasetVersion: 'media-label-queue.v1', captures: captures.length, signedUrlExpiresInSeconds: 900 } });
+    return rows.join('\n') + '\n';
   }
 
   async leaderboard(limit = 20) {
