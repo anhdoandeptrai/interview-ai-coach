@@ -7,6 +7,19 @@ This workspace is ready for a split deployment:
 - Managed PostgreSQL and Redis.
 - Cloudflare R2 or another S3-compatible private bucket for CV and media files.
 
+For a zero-cost research/demo deployment, use the free-mode topology:
+
+- Vercel Hobby for both frontend projects.
+- One Render Free Web Service from `render.yaml`.
+- Supabase Free for PostgreSQL.
+- Upstash Free for Redis/BullMQ.
+- Cloudflare R2 for CV and media storage.
+- The Render container starts API and worker together with
+  `RUN_EMBEDDED_WORKER=true`.
+
+Free mode is suitable for a thesis demo, not a high-availability launch: the
+Render service can sleep and API/worker share one small container.
+
 Vercel should only host the two Vite frontends. The API owns authentication,
 signed uploads and REST contracts; the worker owns BullMQ jobs, PDF extraction
 and AI evaluation. Do not run the API/worker as Vercel serverless functions.
@@ -41,7 +54,29 @@ The API must receive:
 - `ADMIN_WEB_URL`, `RECRUITER_WEB_URL`, `CORS_ORIGINS`
 - AI provider variables when the external AI gateway is enabled
 
+For free mode, use `.env.free.example` as the environment checklist. Do not
+use Render's Free PostgreSQL for long-term data: its free database expires
+after 30 days and has no backups. Supabase is the intended PostgreSQL provider
+for this topology.
+
 ## 3. Deploy API and worker
+
+### Free mode
+
+Import the repository into Render and select the root `render.yaml`. Render
+creates one Docker Web Service. The image builds both API and worker and
+starts them together. Add the values from `.env.free.example` in Render's
+environment settings, then deploy. The public API URL will be the Render
+`onrender.com` URL.
+
+Run the Prisma migration once with the Supabase `DATABASE_URL` before opening
+traffic:
+
+```bash
+DATABASE_URL="<supabase-production-url>" pnpm --filter @interview/api prisma:deploy
+```
+
+### Paid/separate-worker mode
 
 Build from the repository root:
 

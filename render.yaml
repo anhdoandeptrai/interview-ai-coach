@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: interview-ai-coach-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./infra/Dockerfile.api
+    dockerContext: .
+    healthCheckPath: /api/v1/health/live
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: RUN_EMBEDDED_WORKER
+        value: "true"
