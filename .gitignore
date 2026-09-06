@@ -20,6 +20,9 @@ apps/learner/pubspec.lock
 *.tsbuildinfo
 models/
 services/ai-model/__pycache__/
+data/external/
+data/processed/
+.venv-ai/
 apps/*/vite.config.js
 apps/*/vite.config.d.ts
 design-system/**/pages/*.local.md

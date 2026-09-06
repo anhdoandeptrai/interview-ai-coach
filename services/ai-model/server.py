@@ -183,6 +183,46 @@ def extract_media_features(payload: dict[str, Any]) -> dict[str, float]:
     return features
 
 
+def extract_emotion_features(payload: dict[str, Any]) -> np.ndarray:
+    """Extract the feature vector used by the isolated RAVDESS artifact."""
+    url = payload.get("mediaUrl")
+    if not isinstance(url, str) or not url.startswith("http"):
+        raise ValueError("MEDIA_URL_REQUIRED")
+    import librosa  # type: ignore
+
+    with urlopen(url, timeout=60) as response:
+        data = response.read(50 * 1024 * 1024 + 1)
+    if len(data) > 50 * 1024 * 1024:
+        raise ValueError("MEDIA_TOO_LARGE")
+    with tempfile.NamedTemporaryFile(suffix=".wav") as audio_file:
+        audio_file.write(data)
+        audio_file.flush()
+        signal, sample_rate = librosa.load(audio_file.name, sr=16_000, mono=True, duration=12)
+    if signal.size == 0:
+        raise ValueError("EMPTY_AUDIO")
+    mfcc = librosa.feature.mfcc(y=signal, sr=sample_rate, n_mfcc=13)
+    rms = librosa.feature.rms(y=signal)[0]
+    zcr = librosa.feature.zero_crossing_rate(signal)[0]
+    centroid = librosa.feature.spectral_centroid(y=signal, sr=sample_rate)[0]
+    return np.concatenate([
+        np.mean(mfcc, axis=1),
+        np.std(mfcc, axis=1),
+        np.array([np.mean(rms), np.std(rms), np.mean(zcr), np.std(zcr), np.mean(centroid), np.std(centroid)]),
+    ]).reshape(1, -1)
+
+
+def classify_emotion(payload: dict[str, Any]) -> dict[str, Any]:
+    """Experimental only: acted-emotion prediction, never a quality score."""
+    artifact = load_artifact("ravdess-emotion.joblib")
+    if not artifact:
+        return {"status": "INSUFFICIENT_DATA", "reason": "PUBLISHED_RAVDESS_MODEL_NOT_CONFIGURED", "labelSemantics": "acted_emotion_not_interview_quality"}
+    features = extract_emotion_features(payload)
+    probabilities = artifact["model"].predict_proba(features)[0]
+    classes = list(artifact["model"].classes_)
+    ranked = sorted(({"label": label, "probability": float(probability)} for label, probability in zip(classes, probabilities)), key=lambda item: item["probability"], reverse=True)
+    return {"status": "READY", "modelVersion": artifact["modelVersion"], "labelSemantics": artifact["labelSemantics"], "topEmotion": ranked[0], "probabilities": ranked, "confidence": ranked[0]["probability"]}
+
+
 def analyze_media(payload: dict[str, Any]) -> dict[str, Any]:
     artifact = load_artifact("media.joblib")
     if not artifact:
@@ -211,7 +251,7 @@ def analyze_media(payload: dict[str, Any]) -> dict[str, Any]:
 
 @app.get("/health")
 def health() -> dict[str, Any]:
-    return {"status": "ok", "contentModel": bool(load_artifact("content.joblib")), "mediaModel": bool(load_artifact("media.joblib"))}
+    return {"status": "ok", "contentModel": bool(load_artifact("content.joblib")), "mediaModel": bool(load_artifact("media.joblib")), "ravdessEmotionModel": bool(load_artifact("ravdess-emotion.joblib"))}
 
 
 @app.post("/ai")
@@ -223,6 +263,8 @@ def ai(request: AiRequest, authorization: str | None = Header(default=None)) -> 
         result = evaluate_answer(request.input)
     elif request.task == "media-analysis":
         result = analyze_media(request.input)
+    elif request.task == "emotion-classification":
+        result = classify_emotion(request.input)
     else:
         raise HTTPException(status_code=400, detail=f"Unsupported task: {request.task}")
     return {"model": request.model or "interview-coach-learned-v1", "result": result, "usage": {"inputTokens": 0, "outputTokens": 0}, "estimatedCostMicros": 0}

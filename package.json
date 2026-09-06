@@ -15,6 +15,8 @@
     "migration:dry-run": "node scripts/migration/dry-run.mjs",
     "ai:train:baseline": "node scripts/ai/train-learned-model.mjs",
     "ai:validate:dataset": "node scripts/ai/validate-labeled-dataset.mjs",
+    "ai:import:public-datasets": "node scripts/ai/import-public-datasets.mjs",
+    "ai:train:ravdess": "python3 services/ai-model/train_ravdess_emotion.py",
     "infra:up": "docker compose -f infra/docker-compose.dev.yml up -d",
     "infra:down": "docker compose -f infra/docker-compose.dev.yml down",
     "contract:check": "node scripts/check-openapi.mjs"
