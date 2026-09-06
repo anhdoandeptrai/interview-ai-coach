@@ -30,9 +30,3 @@ CREATE INDEX "media_captures_owner_id_created_at_idx" ON "media_captures"("owner
 
 -- CreateIndex
 CREATE INDEX "media_captures_session_id_modality_created_at_idx" ON "media_captures"("session_id", "modality", "created_at");
-
--- AddForeignKey
-ALTER TABLE "media_captures" ADD CONSTRAINT "media_captures_owner_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "media_captures" ADD CONSTRAINT "media_captures_session_id_fkey" FOREIGN KEY ("session_id") REFERENCES "practice_sessions"("id") ON DELETE CASCADE ON UPDATE CASCADE;

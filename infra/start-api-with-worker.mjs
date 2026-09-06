@@ -30,6 +30,21 @@ async function bootstrap() {
   // Render Free has no one-off jobs. Apply committed migrations before the
   // API opens its readiness endpoint so a fresh database is deployable by
   // itself. This command is idempotent through Prisma's migration table.
+  // The first production attempt can leave Prisma's initial migration in a
+  // failed state after a transient database/network interruption. Resolving
+  // that specific migration as rolled back is safe when it is still failed;
+  // Prisma exits non-zero when it is already applied, which we intentionally
+  // ignore before the normal deploy command.
+  await runOnce('pnpm', [
+    '--filter',
+    '@interview/api',
+    'exec',
+    'prisma',
+    'migrate',
+    'resolve',
+    '--rolled-back',
+    '20260905212712_media_capture',
+  ]).catch(() => undefined);
   await runOnce('pnpm', ['--filter', '@interview/api', 'prisma:deploy']);
 
   if (process.env.RUN_DB_SEED === 'true') {
