@@ -145,6 +145,7 @@ def main() -> None:
     parser.add_argument("--min-learner-groups", type=int, default=5)
     parser.add_argument("--min-raters", type=int, default=2)
     parser.add_argument("--min-multi-rater-coverage", type=float, default=0.8)
+    parser.add_argument("--max-rater-disagreement", type=float, default=0.25)
     parser.add_argument("--max-normalized-mae", type=float, default=0.2)
     args = parser.parse_args()
 
@@ -158,12 +159,26 @@ def main() -> None:
     raters = {rater for example in examples for rater in example["raterIds"]}
     multi_rater_examples = sum(len(example["raterIds"]) >= args.min_raters for example in examples)
     coverage = multi_rater_examples / len(examples)
+    disagreement_by_example: dict[str, float] = {}
+    for row in rows:
+        disagreement_by_example.setdefault(row["exampleId"], 0.0)
+    grouped_ratings: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in rows:
+        grouped_ratings[row["exampleId"]].append(row)
+    for example_id, ratings in grouped_ratings.items():
+        disagreement_by_example[example_id] = float(np.mean([
+            (max(row["labels"][name] for row in ratings) - min(row["labels"][name] for row in ratings)) / TARGET_SCALES[name]
+            for name in TARGET_NAMES
+        ]))
+    max_rater_disagreement = max(disagreement_by_example.values(), default=0.0)
     if args.publish and len(learner_groups) < args.min_learner_groups:
         raise SystemExit(f"PUBLISH_BLOCKED_LEARNER_GROUPS:{len(learner_groups)}<{args.min_learner_groups}")
     if args.publish and len(raters) < args.min_raters:
         raise SystemExit(f"PUBLISH_BLOCKED_RATERS:{len(raters)}<{args.min_raters}")
     if args.publish and coverage < args.min_multi_rater_coverage:
         raise SystemExit(f"PUBLISH_BLOCKED_MULTI_RATER_COVERAGE:{coverage:.3f}<{args.min_multi_rater_coverage:.3f}")
+    if args.publish and max_rater_disagreement > args.max_rater_disagreement:
+        raise SystemExit(f"PUBLISH_BLOCKED_RATER_DISAGREEMENT:{max_rater_disagreement:.3f}>{args.max_rater_disagreement:.3f}")
 
     feature_names = sorted({name for example in examples for name in example["features"]})
     matrix = np.array([[float(example["features"].get(name, 0.0)) for name in feature_names] for example in examples])
@@ -193,6 +208,7 @@ def main() -> None:
         "learnerGroups": len(learner_groups),
         "raterCount": len(raters),
         "multiRaterCoverage": round(coverage, 4),
+        "maxRaterDisagreement": round(max_rater_disagreement, 4),
         "model": model,
         "validation": {
             "examples": len(validation_indices),

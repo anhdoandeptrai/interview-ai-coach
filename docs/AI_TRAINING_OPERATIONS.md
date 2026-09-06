@@ -40,6 +40,23 @@ Không gán nhãn “cảm xúc” chung chung. Dùng tiêu chí quan sát đư�
 
 Các label phải được quy định trong guideline có ví dụ minh họa. `speakingRateWpm` nằm trong 0–240; các label còn lại nằm trong 0–1.
 
+### Ghép nhãn từ hai rater
+
+Không nhập nhãn trực tiếp vào dataset production. Mỗi rater điền một CSV theo template [media-rater-labels.csv](../data/templates/media-rater-labels.csv) sau khi xem capture thật đã consent. File queue phải có `manifest` và các dòng `media_label_task` chứa `exampleId`, `learnerRef`, `modality` và `features`; không đưa URL hoặc raw media vào file kết quả.
+
+Ghép tối thiểu hai file rater bằng:
+
+```bash
+node scripts/ai/merge-media-rater-labels.mjs \
+  --tasks=media-label-queue.ndjson \
+  --raters=rater-a.csv,rater-b.csv \
+  --output=media-labeled.ndjson
+node scripts/ai/validate-labeled-dataset.mjs \
+  --input=media-labeled.ndjson --min-answers=0 --min-media=30
+```
+
+Công cụ sẽ chặn capture thiếu rater, trùng `exampleId:raterId`, sai range, hoặc không nằm trong queue. Nó không tạo giá trị nhãn mặc định.
+
 ## 3. Kiểm tra dataset
 
 ```bash
@@ -78,7 +95,7 @@ python services/ai-model/train_content.py --input=research-labeled.ndjson --outp
 python services/ai-model/train_media.py --input=media-labeled.ndjson --output=models/media.joblib --publish
 ```
 
-Mặc định publish bị chặn nếu chưa có tối thiểu 30 example duy nhất, 5 learner group, 2 rater, coverage hai rater dưới 80% hoặc normalized MAE vượt 0.2. Có thể tăng các ngưỡng, không nên hạ để “đẩy” model lên production.
+Mặc định publish bị chặn nếu chưa có tối thiểu 30 example duy nhất, 5 learner group, 2 rater, coverage hai rater dưới 80%, disagreement trung bình giữa rater vượt 0.25 hoặc normalized MAE vượt 0.2. Có thể tăng các ngưỡng, không nên hạ để “đẩy” model lên production.
 
 ## 5. Chạy model service
 
