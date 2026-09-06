@@ -2,6 +2,12 @@ import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useSt
 import { translate, type TranslationEntries } from '@interview/i18n';
 import { API_URL } from './infrastructure/apiClient';
 const LOCALE_STORAGE_KEY = 'interview.locale';
+const UI_FALLBACKS: TranslationEntries = {
+  'admin-dashboard-activity-title': 'Activity trend',
+  'admin-dashboard-activity-description': 'Completed practice activity across the workspace.',
+  'admin-dashboard-media-ready': 'Analyzed media',
+  'admin-dashboard-waiting-model': 'Waiting for model',
+};
 
 type I18nContextValue = {
   locale: string;
@@ -34,7 +40,7 @@ export function I18nProvider({ children }: PropsWithChildren) {
     locale,
     loading,
     setLocale: (nextLocale: string) => { localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale); setLocaleState(nextLocale); },
-    t: (key, values) => translate(entries, key, values),
+    t: (key, values) => translate(entries[key] ? entries : UI_FALLBACKS, key, values),
   }), [entries, loading, locale]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

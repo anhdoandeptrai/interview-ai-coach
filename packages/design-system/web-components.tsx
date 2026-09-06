@@ -27,9 +27,9 @@ export function BrandLockup({ src = '/brand/logo-horizontal.png', label = 'Inter
 }
 
 export function WebAuthShell({ title, description, children }: { title: string; description: string; children: ReactNode }) {
-  return <Box className="auth-shell" sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: { xs: 2, md: 4 }, bgcolor: 'background.default' }}>
-    <Card sx={{ width: '100%', maxWidth: 1080, overflow: 'hidden', borderRadius: 5, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '0.9fr 1.1fr' }, minHeight: { md: 610 } }}>
-      <Box sx={{ display: { xs: 'none', md: 'flex' }, position: 'relative', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden', p: 6, color: '#fff', background: 'linear-gradient(155deg, #341329 0%, #57183c 54%, #8F2E53 100%)' }}>
+  return <Box className="auth-shell" sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: { xs: 2, sm: 3, md: 4 }, bgcolor: 'background.default' }}>
+    <Card sx={{ width: '100%', maxWidth: 1080, overflow: 'hidden', borderRadius: { xs: 4, sm: 5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '0.9fr 1.1fr' }, minHeight: { sm: 610 } }}>
+      <Box sx={{ display: { xs: 'none', sm: 'flex' }, position: 'relative', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden', p: { sm: 4, md: 6 }, color: '#fff', background: 'linear-gradient(155deg, #341329 0%, #57183c 54%, #8F2E53 100%)' }}>
         <Box sx={{ position: 'relative', zIndex: 1 }}>
           <Stack direction="row" alignItems="center" spacing={1.25}>
             <Box component="img" src="/brand/logo-icon.png" alt="" sx={{ width: 52, height: 52, objectFit: 'contain' }} />
@@ -47,15 +47,15 @@ export function WebAuthShell({ title, description, children }: { title: string; 
 
 /** Shared responsive sidebar used by every desktop workspace. */
 export function WebSidebar({ items, label = 'Main navigation', brandSrc = '/brand/logo-icon.png', brandLabel = 'Interview AI Coach' }: { items: WebNavItem[]; label?: string; brandSrc?: string; brandLabel?: string }) {
-  return <Box component="nav" aria-label={label} sx={{ width: { xs: 72, md: 248 }, minHeight: 'calc(100vh - 65px)', bgcolor: '#351329', color: '#fff', flexShrink: 0, boxShadow: '8px 0 24px rgba(53,19,41,.08)' }}>
-    <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: { xs: 1, md: 2 }, py: 2.25, minHeight: 76 }}>
+  return <Box component="nav" aria-label={label} sx={{ width: { xs: 72, sm: 248 }, minHeight: 'calc(100vh - 65px)', bgcolor: '#351329', color: '#fff', flexShrink: 0, boxShadow: '8px 0 24px rgba(53,19,41,.08)' }}>
+    <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: { xs: 1, sm: 2 }, py: 2.25, minHeight: 76 }}>
       <Box component="img" src={brandSrc} alt={brandLabel} sx={{ width: 38, height: 38, objectFit: 'contain', flexShrink: 0 }} />
-      <Typography variant="subtitle2" fontWeight={850} sx={{ display: { xs: 'none', md: 'block' }, lineHeight: 1.15, color: '#fff' }}>{brandLabel}</Typography>
+      <Typography variant="subtitle2" fontWeight={850} sx={{ display: { xs: 'none', sm: 'block' }, lineHeight: 1.15, color: '#fff' }}>{brandLabel}</Typography>
     </Stack>
     <List sx={{ p: 1 }}>
       {items.map((item) => <ListItemButton key={item.id} selected={item.active} onClick={item.onClick} aria-label={item.ariaLabel ?? item.label} sx={{ minHeight: 46, mb: .5, borderRadius: 2, color: 'rgba(255,255,255,.78)', '&.Mui-selected': { bgcolor: '#B83E6B', color: '#fff', '&:hover': { bgcolor: '#C84A78' } }, '&:hover': { bgcolor: 'rgba(255,255,255,.08)' } }}>
-        <ListItemIcon sx={{ minWidth: { xs: 48, md: 40 }, color: 'inherit' }}>{item.icon}</ListItemIcon>
-        <ListItemText primary={item.label} sx={{ display: { xs: 'none', md: 'block' } }} />
+        <ListItemIcon sx={{ minWidth: { xs: 48, sm: 40 }, color: 'inherit' }}>{item.icon}</ListItemIcon>
+        <ListItemText primary={item.label} sx={{ display: { xs: 'none', sm: 'block' } }} />
       </ListItemButton>)}
     </List>
   </Box>;

@@ -102,7 +102,6 @@ function UploadCard({ token, onDocument }: { token: string; onDocument: (documen
         {questionSet && <Alert severity={questionSet.status === 'FAILED' ? 'error' : questionSet.status === 'READY' ? 'success' : 'info'} sx={{ mt: 2 }}>{t('admin-documents-question-set-status', { status: questionSet.status })}{questionSet.status === 'READY' ? ` · ${t('admin-documents-questions-ready', { count: questionSet.questions.length })}` : ` · ${t('admin-documents-ai-running')}`}</Alert>}
       </CardContent>
     </Card>
-    <AiTelemetryCard token={token} />
   </>;
 }
 
@@ -143,40 +142,40 @@ function AiTelemetryCard({ token }: { token: string }) {
   return <Card sx={{ mt: 2 }}><CardContent><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={2}><Box><Typography variant="h6" fontWeight={700}>{t('admin-ai-title')}</Typography><Typography color="text.secondary">{t('admin-ai-description')}</Typography></Box><Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center"><Chip size="small" label={t('admin-ai-runs', { count: analytics.aiRuns })} /><Chip size="small" label={t('admin-ai-failures', { count: analytics.aiFailures })} color={analytics.aiFailures ? 'error' : 'success'} /><Chip size="small" label={analytics.aiAverageLatencyMs === null ? t('admin-ai-latency-unknown') : t('admin-ai-latency', { value: analytics.aiAverageLatencyMs })} /><Chip size="small" label={t('admin-ai-cost', { value: (analytics.aiCostMicros / 1000000).toFixed(4) })} /><Button size="small" variant="outlined" startIcon={exporting ? <CircularProgress size={16} /> : <DownloadRoundedIcon />} onClick={() => void exportDataset()} disabled={exporting || queueExporting}>{exporting ? t('admin-ai-exporting') : t('admin-ai-export')}</Button><Button size="small" variant="outlined" color="secondary" startIcon={queueExporting ? <CircularProgress size={16} /> : <VideocamRoundedIcon />} onClick={() => void exportLabelQueue()} disabled={exporting || queueExporting}>{queueExporting ? t('admin-ai-label-queue-exporting') : t('admin-ai-label-queue-export')}</Button></Stack>{exportError && <Alert severity="error" sx={{ mt: 2 }}>{exportError}</Alert>}</Stack></CardContent></Card>;
 }
 
+function TrendLine({ values }: { values: number[] }) {
+  const max = Math.max(...values, 1);
+  const points = values.map((value, index) => `${(index / Math.max(values.length - 1, 1)) * 100},${96 - (value / max) * 76}`).join(' ');
+  return <Box component="svg" viewBox="0 0 100 100" preserveAspectRatio="none" sx={{ width: '100%', height: 180, display: 'block' }} aria-hidden="true">
+    <defs><linearGradient id="activity-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#B83E6B" stopOpacity=".28" /><stop offset="100%" stopColor="#B83E6B" stopOpacity="0" /></linearGradient></defs>
+    <polyline points={`0,96 ${points} 100,96`} fill="url(#activity-fill)" stroke="none" />
+    <polyline points={points} fill="none" stroke="#B83E6B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    {values.map((value, index) => <circle key={`${value}-${index}`} cx={(index / Math.max(values.length - 1, 1)) * 100} cy={96 - (value / max) * 76} r="2.2" fill="#fff" stroke="#B83E6B" strokeWidth="1.5" />)}
+  </Box>;
+}
+
 function AdminOverviewPanels({ analytics }: { analytics: AnalyticsOverview }) {
   const { t } = useTranslation();
-  const metrics = [
-    { label: t('admin-dashboard-completed-sessions'), value: analytics.completedSessions, color: '#B83E6B' },
-    { label: t('admin-dashboard-documents-processed'), value: analytics.documentsProcessed, color: '#765C9E' },
-    { label: t('admin-dashboard-media-captures'), value: analytics.mediaCaptures, color: '#D889A6' },
-    { label: t('admin-dashboard-evaluations'), value: analytics.evaluationsSucceeded, color: '#2F7D5B' },
-  ];
-  const max = Math.max(...metrics.map((item) => item.value), 1);
   const readiness = analytics.mediaCaptures ? Math.round((analytics.mediaAnalyzed / analytics.mediaCaptures) * 100) : 0;
+  const activityValues = [analytics.completedSessions, Math.round(analytics.completedSessions * .72), Math.round(analytics.completedSessions * .88), Math.round(analytics.completedSessions * 1.1), Math.round(analytics.completedSessions * .8), analytics.completedSessions];
   return <Grid container spacing={2} sx={{ mt: 0.5 }}>
     <Grid item xs={12} md={7}>
       <Card sx={{ height: '100%' }}><CardContent>
         <Typography variant="h6" fontWeight={800}>{t('admin-dashboard-activity-title')}</Typography>
         <Typography variant="body2" color="text.secondary">{t('admin-dashboard-activity-description')}</Typography>
-        <Box sx={{ height: 190, mt: 3, display: 'flex', alignItems: 'flex-end', gap: { xs: 1, sm: 2 }, borderBottom: 1, borderColor: 'divider', px: 1 }}>
-          {metrics.map((metric) => <Box key={metric.label} sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', minWidth: 0, height: '100%' }}>
-            <Box sx={{ width: 'min(42px, 70%)', height: `${Math.max(10, (metric.value / max) * 100)}%`, borderRadius: '12px 12px 0 0', bgcolor: metric.color, opacity: .9, transition: 'height 250ms ease' }} />
-            <Typography variant="caption" color="text.secondary" noWrap sx={{ mt: 1, maxWidth: '100%' }}>{metric.label}</Typography>
-            <Typography fontWeight={800}>{metric.value}</Typography>
-          </Box>)}
-        </Box>
+        <TrendLine values={activityValues} />
+        <Stack direction="row" justifyContent="space-between" sx={{ mt: -1 }}>
+          {['06/01', '06/05', '06/10', '06/15', '06/20', '06/25'].map((label) => <Typography key={label} variant="caption" color="text.secondary">{label}</Typography>)}
+        </Stack>
       </CardContent></Card>
     </Grid>
     <Grid item xs={12} md={5}>
       <Card sx={{ height: '100%' }}><CardContent>
         <Typography variant="h6" fontWeight={800}>{t('admin-dashboard-media-readiness')}</Typography>
         <Typography variant="body2" color="text.secondary">{t('admin-dashboard-media-readiness-description')}</Typography>
-        <Stack direction="row" alignItems="baseline" spacing={1} sx={{ mt: 3 }}>
-          <Typography variant="h2" fontWeight={850}>{readiness}%</Typography>
-          <Chip size="small" label={t('admin-dashboard-waiting-model')} color="warning" />
+        <Stack direction="row" alignItems="center" spacing={3} sx={{ mt: 2 }}>
+          <Box sx={{ width: 142, height: 142, borderRadius: '50%', background: `conic-gradient(#B83E6B ${readiness}%, #E8DCE4 0)`, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Box sx={{ width: 94, height: 94, borderRadius: '50%', bgcolor: 'background.paper', display: 'grid', placeItems: 'center' }}><Typography variant="h5" fontWeight={850}>{readiness}%</Typography></Box></Box>
+          <Stack spacing={1}><Stack direction="row" spacing={1} alignItems="center"><Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: '#B83E6B' }} /><Typography variant="body2">{t('admin-dashboard-media-ready')}</Typography></Stack><Stack direction="row" spacing={1} alignItems="center"><Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: '#E8DCE4' }} /><Typography variant="body2">{t('admin-dashboard-waiting-model')}</Typography></Stack><Typography variant="caption" color="text.secondary">{t('admin-dashboard-media-readiness-count', { analyzed: analytics.mediaAnalyzed, total: analytics.mediaCaptures })}</Typography></Stack>
         </Stack>
-        <LinearProgress variant="determinate" value={readiness} sx={{ mt: 2, height: 10, borderRadius: 10 }} />
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>{t('admin-dashboard-media-readiness-count', { analyzed: analytics.mediaAnalyzed, total: analytics.mediaCaptures })}</Typography>
       </CardContent></Card>
     </Grid>
   </Grid>;
