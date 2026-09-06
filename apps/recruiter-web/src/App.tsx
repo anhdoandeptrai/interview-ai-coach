@@ -113,26 +113,23 @@ function RecruiterDashboardPanels({ opportunities, notifications }: { opportunit
   const { t } = useTranslation();
   const published = opportunities.filter((item) => item.status === 'PUBLISHED').length;
   const draft = opportunities.filter((item) => item.status === 'DRAFT').length;
+  const funnel = [
+    { label: t('recruiter-opportunities'), value: opportunities.length, color: '#8B6BC5' },
+    { label: t('recruiter-published'), value: published, color: '#B83E6B' },
+    { label: t('recruiter-drafts'), value: draft, color: '#D889A6' },
+    { label: t('common-notifications'), value: notifications.length, color: '#4C8D70' },
+  ];
   return <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mt: 3 }}>
-    <Card sx={{ flex: 1 }}><CardContent>
+    <Card sx={{ flex: 1.1 }}><CardContent>
       <Typography variant="h6" fontWeight={800}>{t('recruiter-dashboard-activity')}</Typography>
       <Typography variant="body2" color="text.secondary">{t('recruiter-dashboard-activity-description')}</Typography>
-      <Stack spacing={1.5} sx={{ mt: 3 }}>
-        {[
-          { label: t('recruiter-opportunities'), value: opportunities.length, color: '#765C9E' },
-          { label: t('recruiter-published'), value: published, color: '#B83E6B' },
-          { label: t('recruiter-drafts'), value: draft, color: '#D889A6' },
-          { label: t('common-notifications'), value: notifications.length, color: '#2F7D5B' },
-        ].map((item) => <Stack key={item.label} direction="row" alignItems="center" spacing={1.5}>
-          <Typography variant="body2" sx={{ width: 120 }}>{item.label}</Typography>
-          <Box sx={{ height: 10, flex: 1, bgcolor: 'action.hover', borderRadius: 99, overflow: 'hidden' }}><Box sx={{ width: `${Math.min(100, item.value * 14 + (item.value ? 10 : 0))}%`, height: '100%', bgcolor: item.color, borderRadius: 99 }} /></Box>
-          <Typography fontWeight={800} sx={{ minWidth: 28, textAlign: 'right' }}>{item.value}</Typography>
-        </Stack>)}
+      <Stack direction="row" alignItems="flex-end" justifyContent="center" spacing={1.5} sx={{ height: 170, mt: 2, px: 1 }}>
+        {funnel.map((item, index) => <Stack key={item.label} alignItems="center" justifyContent="flex-end" spacing={.75} sx={{ flex: 1, height: '100%' }}><Box sx={{ width: `${Math.max(42, 82 - index * 12)}%`, height: `${Math.max(14, (item.value / Math.max(opportunities.length, notifications.length, 1)) * 100)}%`, minHeight: item.value ? 28 : 14, bgcolor: item.color, borderRadius: '12px 12px 4px 4px' }} /><Typography variant="caption" color="text.secondary" noWrap>{item.label}</Typography><Typography fontWeight={800}>{item.value}</Typography></Stack>)}
       </Stack>
     </CardContent></Card>
     <Card sx={{ flex: 1 }}><CardContent>
       <Stack direction="row" justifyContent="space-between" alignItems="center"><Box><Typography variant="h6" fontWeight={800}>{t('recruiter-dashboard-opportunity-list')}</Typography><Typography variant="body2" color="text.secondary">{t('recruiter-dashboard-activity-description')}</Typography></Box><WorkOutlineRoundedIcon color="primary" /></Stack>
-      <Stack spacing={1} sx={{ mt: 2 }}>{opportunities.slice(0, 4).map((item) => <Paper key={item.id} variant="outlined" sx={{ p: 1.5, borderRadius: 2 }}><Stack direction="row" justifyContent="space-between" gap={2}><Box sx={{ minWidth: 0 }}><Typography fontWeight={750} noWrap>{item.title}</Typography><Typography variant="body2" color="text.secondary" noWrap>{item.organization.name}</Typography></Box><StatusChip status={item.status ?? 'DRAFT'} /></Stack></Paper>)}{!opportunities.length && <Typography color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>{t('recruiter-dashboard-empty')}</Typography>}</Stack>
+      <Stack spacing={1} sx={{ mt: 2 }}>{opportunities.slice(0, 4).map((item) => <Paper key={item.id} variant="outlined" sx={{ p: 1.5, borderRadius: 2, bgcolor: 'rgba(255,255,255,.72)' }}><Stack direction="row" justifyContent="space-between" gap={2}><Box sx={{ minWidth: 0 }}><Typography fontWeight={750} noWrap>{item.title}</Typography><Typography variant="body2" color="text.secondary" noWrap>{item.organization.name}</Typography></Box><StatusChip status={item.status ?? 'DRAFT'} /></Stack></Paper>)}{!opportunities.length && <Typography color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>{t('recruiter-dashboard-empty')}</Typography>}</Stack>
     </CardContent></Card>
   </Stack>;
 }
@@ -401,10 +398,11 @@ export default function App() {
           {error && <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
           {view === 'inbox' ? <InboxView token={session.accessToken} currentUserId={session.user.id} initialTarget={inboxTarget} onTargetConsumed={consumeInboxTarget} /> : view === 'talent' ? <TalentView token={session.accessToken} onOpenInbox={openInbox} /> : view === 'dashboard' ? <>
             <PageHeader title={t('recruiter-greeting', { name: profile.displayName.split(' ')[0] })} description={t('recruiter-dashboard-description')} />
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <StatCard label={t('recruiter-organizations')} value={organizations.length} caption={t('recruiter-owned')} />
-              <StatCard label={t('recruiter-opportunities')} value={opportunities.length} caption={t('recruiter-published-count', { count: published })} color="success" />
-              <StatCard label={t('recruiter-candidate-signal')} value={t('recruiter-practice-backed')} caption={t('recruiter-transparent-scores')} />
+            <Stack direction="row" flexWrap="wrap" spacing={2}>
+              <Box sx={{ flex: '1 1 180px' }}><StatCard label={t('recruiter-organizations')} value={organizations.length} caption={t('recruiter-owned')} /></Box>
+              <Box sx={{ flex: '1 1 180px' }}><StatCard label={t('recruiter-opportunities')} value={opportunities.length} caption={t('recruiter-published-count', { count: published })} color="success" /></Box>
+              <Box sx={{ flex: '1 1 180px' }}><StatCard label={t('recruiter-published')} value={published} caption={t('recruiter-transparent-scores')} color="primary" /></Box>
+              <Box sx={{ flex: '1 1 180px' }}><StatCard label={t('common-notifications')} value={notifications.length} caption={t('recruiter-candidate-signal')} /></Box>
             </Stack>
             <RecruiterDashboardPanels opportunities={opportunities} notifications={notifications} />
             <Card sx={{ mt: 2 }}><CardContent><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} gap={2}><Box><Typography variant="h6" fontWeight={700}>{t('recruiter-next-action')}</Typography><Typography color="text.secondary">{t('recruiter-next-action-description')}</Typography></Box><Button variant="contained" startIcon={<WorkOutlineRoundedIcon />} onClick={() => setView('opportunities')}>{t('recruiter-open-opportunities')}</Button></Stack></CardContent></Card>

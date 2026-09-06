@@ -2,6 +2,13 @@ import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useSt
 import { translate, type TranslationEntries } from '@interview/i18n';
 import { API_URL } from './infrastructure/apiClient';
 const LOCALE_STORAGE_KEY = 'interview.locale';
+const UI_FALLBACKS: TranslationEntries = {
+  'recruiter-dashboard-activity': 'Recruiter activity',
+  'recruiter-dashboard-activity-description': 'Keep your hiring pipeline moving with clear signals.',
+  'recruiter-dashboard-opportunity-list': 'Active opportunities',
+  'recruiter-published': 'Published',
+  'recruiter-drafts': 'Drafts',
+};
 type I18nContextValue = { locale: string; loading: boolean; setLocale: (locale: string) => void; t: (key: string, values?: Record<string, string | number>) => string };
 const I18nContext = createContext<I18nContextValue>({ locale: 'en', loading: false, setLocale: () => undefined, t: (key) => key });
 
@@ -21,7 +28,7 @@ export function I18nProvider({ children }: PropsWithChildren) {
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [locale]);
-  const value = useMemo<I18nContextValue>(() => ({ locale, loading, setLocale: (next) => { localStorage.setItem(LOCALE_STORAGE_KEY, next); setLocaleState(next); }, t: (key, values) => translate(entries, key, values) }), [entries, loading, locale]);
+  const value = useMemo<I18nContextValue>(() => ({ locale, loading, setLocale: (next) => { localStorage.setItem(LOCALE_STORAGE_KEY, next); setLocaleState(next); }, t: (key, values) => translate(entries[key] ? entries : UI_FALLBACKS, key, values) }), [entries, loading, locale]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
