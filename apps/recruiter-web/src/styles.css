@@ -1,5 +1,14 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; background: #FFF9FB; font-family: Inter, Fira Sans, Roboto, Arial, sans-serif; }
+main .MuiTypography-h4 { font-size: 18px; line-height: 1.35; }
+main .MuiTypography-h6 { font-size: 14px; }
+main .MuiCardContent-root { padding: 16px; }
+main .MuiTableCell-root { border-color: #F0E6EB; font-size: 12px; padding: 10px 12px; }
+main .MuiTableHead-root .MuiTableCell-root { color: #7B6872; font-size: 10.5px; font-weight: 750; background: #FFFBFC; }
+main .MuiChip-root { height: 23px; font-size: 10.5px; }
+main .MuiButton-root { font-size: 12px; }
+main .MuiOutlinedInput-root { border-radius: 8px; }
+main .MuiInputLabel-root { font-size: 12px; }
 .auth-shell { position: relative; overflow: hidden; background-image: radial-gradient(circle at 15% 15%, rgba(251, 225, 236, .95), transparent 32%), radial-gradient(circle at 88% 85%, rgba(234, 225, 247, .8), transparent 30%); }
 .auth-shell::before, .auth-shell::after { content: ''; position: absolute; width: 260px; height: 260px; border-radius: 999px; pointer-events: none; background: rgba(184, 62, 107, .08); filter: blur(2px); }
 .auth-shell::before { top: -130px; right: -80px; }
