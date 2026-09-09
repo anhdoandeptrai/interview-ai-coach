@@ -70,6 +70,7 @@ class LearnerViewModel extends ChangeNotifier {
   int unreadNotificationCount = 0;
   List<ConversationMessage> activeMessages = const [];
   String? activeConversationId;
+  int _messageRequestVersion = 0;
   final Set<String> appliedOpportunityIds = <String>{};
   int answerRevision = 0;
   String? pendingIdempotencyKey;
@@ -313,16 +314,26 @@ class LearnerViewModel extends ChangeNotifier {
   }
 
   Future<void> loadMessages(String conversationId) async {
+    final requestVersion = ++_messageRequestVersion;
     activeConversationId = conversationId;
     messagesLoading = true;
     notifyListeners();
     try {
-      activeMessages = await _api.messages(accessToken, conversationId);
+      final loaded = await _api.messages(accessToken, conversationId);
+      if (requestVersion != _messageRequestVersion ||
+          activeConversationId != conversationId) {
+        return;
+      }
+      activeMessages = loaded;
+      await _api.markConversationRead(accessToken, conversationId);
     } catch (exception) {
+      if (requestVersion != _messageRequestVersion) return;
       error = exception.toString();
     } finally {
-      messagesLoading = false;
-      notifyListeners();
+      if (requestVersion == _messageRequestVersion) {
+        messagesLoading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -335,11 +346,13 @@ class LearnerViewModel extends ChangeNotifier {
         conversationId,
         since: activeMessages.isEmpty ? null : activeMessages.last.createdAt,
       );
+      if (activeConversationId != conversationId) return;
       if (latest.isEmpty) return;
       final known = activeMessages.map((message) => message.id).toSet();
       final incoming = latest.where((message) => !known.contains(message.id));
       if (incoming.isNotEmpty) {
         activeMessages = [...activeMessages, ...incoming];
+        await _api.markConversationRead(accessToken, conversationId);
         notifyListeners();
       }
     } catch (exception) {
@@ -353,7 +366,10 @@ class LearnerViewModel extends ChangeNotifier {
     try {
       final message =
           await _api.sendMessage(accessToken, conversationId, body.trim());
-      activeMessages = [...activeMessages, message];
+      if (activeConversationId == conversationId) {
+        activeMessages = [...activeMessages, message];
+        notifyListeners();
+      }
       await loadConversations();
     } catch (exception) {
       error = exception.toString();
@@ -406,7 +422,7 @@ class LearnerViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> pickAndUpload(PracticeConfig config) async {
+  Future<bool> pickAndUpload(PracticeConfig config) async {
     uploading = true;
     clearError(notify: false);
     notifyListeners();
@@ -417,7 +433,7 @@ class LearnerViewModel extends ChangeNotifier {
         withData: true,
       );
       final file = result?.files.single;
-      if (file == null || file.bytes == null) return;
+      if (file == null || file.bytes == null) return false;
       if (file.size > 10 * 1024 * 1024) {
         throw ApiException('PDF must be smaller than 10 MB');
       }
@@ -440,11 +456,17 @@ class LearnerViewModel extends ChangeNotifier {
         document = current;
         notifyListeners();
       }
-      if (current.status == 'READY') {
-        await generatePractice(current.filename, config: config);
+      if (current.status == 'FAILED') {
+        throw ApiException('Document processing failed');
       }
+      if (current.status != 'READY') {
+        throw ApiException('Document processing timed out');
+      }
+      await generatePractice(current.filename, config: config);
+      return practiceSession != null;
     } catch (exception) {
       error = exception.toString();
+      return false;
     } finally {
       uploading = false;
       notifyListeners();

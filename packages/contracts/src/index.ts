@@ -170,7 +170,7 @@ export type Conversation = {
   createdAt: string;
   updatedAt: string;
   participants: Array<{ userId: string; user: { id: string; displayName: string } }>;
-  messages: Array<{ id: string; senderId: string; body: string; createdAt: string }>;
+  messages: Array<{ id: string; senderId: string; body: string; createdAt: string; readAt: string | null }>;
   application?: { id: string; status: ApplicationStatus; opportunity: { id: string; title: string; organization: { name: string } } } | null;
 };
 export type Message = { id: string; conversationId: string; senderId: string; body: string; createdAt: string; readAt: string | null; sender: { id: string; displayName: string } };

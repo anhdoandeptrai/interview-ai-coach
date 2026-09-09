@@ -77,7 +77,19 @@ class InboxTab extends StatelessWidget {
                             context.tr('inbox-start-conversation'),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (conversation.preview != null)
+                          Text(
+                            _formatMessageTime(conversation.preview!.createdAt),
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
+                        const SizedBox(height: 4),
+                        const Icon(Icons.chevron_right),
+                      ],
+                    ),
                     onTap: () {
                       if (onOpenConversation != null) {
                         onOpenConversation!(conversation);
@@ -236,9 +248,10 @@ class _ConversationBodyState extends State<_ConversationBody> {
                             itemBuilder: (context, index) {
                               final message =
                                   widget.viewModel.activeMessages[index];
+                              final isMine = message.senderId ==
+                                  widget.viewModel.sessionUserId;
                               return Align(
-                                alignment: message.senderId ==
-                                        widget.viewModel.sessionUserId
+                                alignment: isMine
                                     ? Alignment.centerRight
                                     : Alignment.centerLeft,
                                 child: Container(
@@ -247,8 +260,7 @@ class _ConversationBodyState extends State<_ConversationBody> {
                                   margin: const EdgeInsets.only(bottom: 10),
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                      color: message.senderId ==
-                                              widget.viewModel.sessionUserId
+                                      color: isMine
                                           ? Theme.of(context)
                                               .colorScheme
                                               .primaryContainer
@@ -256,7 +268,53 @@ class _ConversationBodyState extends State<_ConversationBody> {
                                               .colorScheme
                                               .surfaceContainerHighest,
                                       borderRadius: BorderRadius.circular(16)),
-                                  child: Text(message.body),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(message.body),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            _formatMessageTime(
+                                                message.createdAt),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelSmall,
+                                          ),
+                                          if (isMine) ...[
+                                            const SizedBox(width: 6),
+                                            Icon(
+                                              message.readAt != null
+                                                  ? Icons.done_all_rounded
+                                                  : Icons.check_rounded,
+                                              size: 15,
+                                              color: message.readAt != null
+                                                  ? Theme.of(context)
+                                                      .colorScheme
+                                                      .primary
+                                                  : Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                            ),
+                                            const SizedBox(width: 3),
+                                            Text(
+                                              context.tr(message.readAt != null
+                                                  ? 'inbox-seen'
+                                                  : 'inbox-sent'),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .labelSmall,
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               );
                             },
@@ -291,4 +349,11 @@ class _ConversationBodyState extends State<_ConversationBody> {
     _controller.dispose();
     super.dispose();
   }
+}
+
+String _formatMessageTime(DateTime value) {
+  final local = value.toLocal();
+  final hour = local.hour.toString().padLeft(2, '0');
+  final minute = local.minute.toString().padLeft(2, '0');
+  return '$hour:$minute';
 }

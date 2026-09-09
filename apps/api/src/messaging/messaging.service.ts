@@ -16,7 +16,7 @@ export class MessagingService {
       orderBy: { updatedAt: 'desc' },
       include: {
         participants: { select: { userId: true, user: { select: { id: true, displayName: true } } } },
-        messages: { orderBy: { createdAt: 'desc' }, take: 1, select: { id: true, senderId: true, body: true, createdAt: true } },
+        messages: { orderBy: { createdAt: 'desc' }, take: 1, select: { id: true, senderId: true, body: true, createdAt: true, readAt: true } },
         application: { select: { id: true, status: true, opportunity: { select: { id: true, title: true, organization: { select: { name: true } } } } } },
       },
     });
@@ -96,6 +96,23 @@ export class MessagingService {
 
   async markRead(userId: string, conversationId: string) {
     await this.assertParticipant(userId, conversationId);
-    return this.prisma.conversationParticipant.update({ where: { conversationId_userId: { conversationId, userId } }, data: { lastReadAt: new Date() } });
+    const now = new Date();
+    const [, participant] = await this.prisma.$transaction([
+      this.prisma.conversationParticipant.updateMany({
+        where: { conversationId, userId },
+        data: { lastReadAt: now },
+      }),
+      // A message is seen when another participant opens the conversation.
+      // This keeps the read receipt authoritative on the BE instead of
+      // fabricating it in either client.
+      this.prisma.conversationParticipant.findUnique({
+        where: { conversationId_userId: { conversationId, userId } },
+      }),
+      this.prisma.message.updateMany({
+        where: { conversationId, senderId: { not: userId }, readAt: null },
+        data: { readAt: now },
+      }),
+    ]);
+    return participant;
   }
 }

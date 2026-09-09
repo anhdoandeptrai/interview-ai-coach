@@ -585,14 +585,21 @@ class ConversationParticipant {
 
 class MessagePreview {
   MessagePreview(
-      {required this.senderId, required this.body, required this.createdAt});
+      {required this.senderId,
+      required this.body,
+      required this.createdAt,
+      this.readAt});
   final String senderId;
   final String body;
   final DateTime createdAt;
+  final DateTime? readAt;
   factory MessagePreview.fromJson(Map<String, dynamic> json) => MessagePreview(
       senderId: json['senderId'] as String,
       body: json['body'] as String,
-      createdAt: DateTime.parse(json['createdAt'] as String));
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      readAt: json['readAt'] == null
+          ? null
+          : DateTime.tryParse(json['readAt'] as String));
 }
 
 class ConversationMessage {
@@ -601,12 +608,14 @@ class ConversationMessage {
       required this.senderId,
       required this.senderName,
       required this.body,
-      required this.createdAt});
+      required this.createdAt,
+      this.readAt});
   final String id;
   final String senderId;
   final String senderName;
   final String body;
   final DateTime createdAt;
+  final DateTime? readAt;
   factory ConversationMessage.fromJson(Map<String, dynamic> json) {
     final sender = Map<String, dynamic>.from(json['sender'] as Map);
     return ConversationMessage(
@@ -614,7 +623,10 @@ class ConversationMessage {
         senderId: json['senderId'] as String,
         senderName: sender['displayName'] as String,
         body: json['body'] as String,
-        createdAt: DateTime.parse(json['createdAt'] as String));
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        readAt: json['readAt'] == null
+            ? null
+            : DateTime.tryParse(json['readAt'] as String));
   }
 }
 
@@ -1047,6 +1059,11 @@ class ApiClient {
           token: token,
           method: 'POST',
           body: {'body': body}) as Map));
+
+  Future<void> markConversationRead(String token, String conversationId) async {
+    await _request('/conversations/$conversationId/read',
+        token: token, method: 'PATCH');
+  }
 
   Future<NotificationFeed> notifications(String token) async {
     final json = Map<String, dynamic>.from(

@@ -76,9 +76,23 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
       ),
     );
     if (config == null || !mounted) return;
-    await _viewModel.pickAndUpload(config);
-    if (mounted && _viewModel.practiceSession != null) {
+    final processing = showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _PracticeProcessingDialog(viewModel: _viewModel),
+    );
+    final started = await _viewModel.pickAndUpload(config);
+    if (mounted && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+    await processing;
+    if (!mounted) return;
+    if (started && _viewModel.practiceSession != null) {
       await _openCameraRoom();
+    } else if (_viewModel.error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_viewModel.error!)),
+      );
     }
   }
 
@@ -219,4 +233,42 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     _viewModel.dispose();
     super.dispose();
   }
+}
+
+class _PracticeProcessingDialog extends StatelessWidget {
+  const _PracticeProcessingDialog({required this.viewModel});
+
+  final LearnerViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(context.tr('practice-start-session')),
+        content: AnimatedBuilder(
+          animation: viewModel,
+          builder: (context, _) {
+            final generating = viewModel.generating;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const LinearProgressIndicator(),
+                const SizedBox(height: 16),
+                Text(
+                  generating
+                      ? context.tr('practice-building-set')
+                      : context.tr('common-processing'),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 6),
+                Text(generating
+                    ? context.tr('practice-ai-preparing')
+                    : context.tr('common-processing')),
+              ],
+            );
+          },
+        ),
+      );
 }
