@@ -202,171 +202,229 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final progress = (_questionIndex + 1) / _questions.length;
+    final presentation = widget.session.questionSet.mode == 'PRESENTATION';
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(
-        leading: IconButton(
-            tooltip: context.tr('common-close'),
-            onPressed: _finishing ? null : () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close_rounded)),
-        titleSpacing: 0,
-        title: Row(children: [
-          Flexible(
-              child: Text(
-                  context.tr(widget.session.questionSet.language == 'en'
-                      ? 'practice-language-en'
-                      : 'practice-language-vi'),
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelLarge)),
-          const SizedBox(width: 10),
-          Icon(Icons.timer_outlined, size: 17, color: scheme.primary),
-          const SizedBox(width: 4),
-          Text(_formatTime(_remainingSeconds),
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: scheme.primary, fontWeight: FontWeight.w800)),
-        ]),
-        actions: [
-          Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Text('${_questionIndex + 1}/${_questions.length}',
-                  style: Theme.of(context).textTheme.labelLarge)),
-        ],
-      ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
           children: [
             Row(children: [
+              IconButton(
+                tooltip: context.tr('common-close'),
+                onPressed:
+                    _finishing ? null : () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close_rounded),
+              ),
               Expanded(
-                  child: Text('${_questionIndex + 1}/${_questions.length}',
-                      style: Theme.of(context).textTheme.labelLarge)),
-              Text(
-                  context.tr(widget.session.questionSet.mode == 'PRESENTATION'
+                child: Text(
+                  context.tr(presentation
                       ? 'practice-presentation-mode'
                       : 'practice-interview-mode'),
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: scheme.primary, fontWeight: FontWeight.w800)),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w900),
+                ),
+              ),
+              Icon(Icons.language_rounded, size: 18, color: scheme.primary),
+              const SizedBox(width: 4),
+              Text(
+                context.tr(widget.session.questionSet.language == 'en'
+                    ? 'practice-language-en'
+                    : 'practice-language-vi'),
+                style: Theme.of(context)
+                    .textTheme
+                    .labelMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
             ]),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-                value: progress,
-                minHeight: 8,
-                borderRadius: BorderRadius.circular(8)),
+            Row(children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: LinearProgressIndicator(value: progress, minHeight: 7),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text('${_questionIndex + 1}/${_questions.length}',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w800)),
+              const SizedBox(width: 10),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12)),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  child: Row(children: [
+                    Icon(Icons.timer_outlined, size: 15, color: scheme.primary),
+                    const SizedBox(width: 4),
+                    Text(_formatTime(_remainingSeconds),
+                        style: TextStyle(
+                            color: scheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w800)),
+                  ]),
+                ),
+              ),
+            ]),
             const SizedBox(height: 14),
             ClipRRect(
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(26),
               child: AspectRatio(
-                // Keep the user-facing frame portrait even when the camera
-                // sensor reports a landscape preview size.
+                // Portrait-first frame for the phone front camera. The
+                // analysis pills stay inside this same visual surface.
                 aspectRatio: 3 / 4,
-                child: _camera?.value.isInitialized == true
-                    ? FittedBox(
-                        fit: BoxFit.cover,
-                        clipBehavior: Clip.hardEdge,
-                        child: SizedBox(
-                          width: _camera!.value.previewSize?.height ?? 4,
-                          height: _camera!.value.previewSize?.width ?? 3,
-                          child: CameraPreview(_camera!),
-                        ),
-                      )
-                    : ColoredBox(
-                        color: scheme.inverseSurface,
-                        child: Center(
-                            child: Icon(Icons.videocam_outlined,
-                                size: 52, color: scheme.onInverseSurface))),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              _StatusChip(
-                  icon: Icons.videocam_outlined,
-                  label: context.tr('live-camera-camera-ready'),
-                  active: _camera?.value.isInitialized == true),
-              _StatusChip(
-                  icon: Icons.mic_none_rounded,
-                  label: context.tr(_isListening
-                      ? 'live-camera-mic-listening'
-                      : 'live-camera-mic-idle'),
-                  active: _isListening),
-              _StatusChip(
-                  icon: Icons.auto_awesome_outlined,
-                  label: context.tr('live-camera-vision-pending'),
-                  active: false),
-            ]),
-            const SizedBox(height: 14),
-            Card.outlined(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Text(context.tr('live-camera-ai-signals'),
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 10),
-                    Row(children: [
-                      Expanded(
-                          child: AppSignalTile(
+                    _camera?.value.isInitialized == true
+                        ? FittedBox(
+                            fit: BoxFit.cover,
+                            clipBehavior: Clip.hardEdge,
+                            child: SizedBox(
+                              width: _camera!.value.previewSize?.height ?? 4,
+                              height: _camera!.value.previewSize?.width ?? 3,
+                              child: CameraPreview(_camera!),
+                            ),
+                          )
+                        : ColoredBox(
+                            color: scheme.inverseSurface,
+                            child: Center(
+                                child: Icon(Icons.videocam_outlined,
+                                    size: 52, color: scheme.onInverseSurface))),
+                    Positioned(
+                      top: 12,
+                      right: 12,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          AppLiveSignalPill(
                               icon: Icons.graphic_eq_rounded,
                               label: context.tr('live-camera-voice-signal'),
-                              value: context.tr('live-camera-model-pending'))),
-                      const SizedBox(width: 8),
-                      Expanded(
-                          child: AppSignalTile(
+                              value: context.tr(_isListening
+                                  ? 'live-camera-mic-listening'
+                                  : 'live-camera-mic-idle'),
+                              active: _isListening),
+                          const SizedBox(height: 8),
+                          AppLiveSignalPill(
                               icon: Icons.face_retouching_natural_rounded,
                               label:
                                   context.tr('live-camera-expression-signal'),
-                              value: context.tr('live-camera-model-pending'))),
-                      const SizedBox(width: 8),
-                      Expanded(
-                          child: AppSignalTile(
+                              value: context.tr('live-camera-model-pending')),
+                          const SizedBox(height: 8),
+                          AppLiveSignalPill(
                               icon: Icons.visibility_outlined,
                               label: context.tr('live-camera-eye-signal'),
-                              value: context.tr('live-camera-model-pending'))),
-                    ]),
+                              value: context.tr('live-camera-model-pending')),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      left: 14,
+                      bottom: 14,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: .42),
+                            borderRadius: BorderRadius.circular(12)),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 7),
+                          child: Row(children: [
+                            Container(
+                                width: 8,
+                                height: 8,
+                                decoration: const BoxDecoration(
+                                    color: Color(0xFFE14D73),
+                                    shape: BoxShape.circle)),
+                            const SizedBox(width: 6),
+                            Text(context.tr('live-camera-camera-ready'),
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700)),
+                          ]),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 14),
-            Card.filled(
-              color: scheme.primaryContainer,
+            if (presentation) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 48,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: 4,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (_, index) => Container(
+                    width: 64,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                        color: index == 0
+                            ? scheme.primaryContainer
+                            : scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                            color: index == 0
+                                ? scheme.primary
+                                : scheme.outlineVariant)),
+                    child: Text('${index + 1}',
+                        style: TextStyle(
+                            color: index == 0
+                                ? scheme.onPrimaryContainer
+                                : scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            Card.outlined(
               child: Padding(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_question.category.toUpperCase(),
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelMedium
-                              ?.copyWith(
-                                  color: scheme.primary,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1)),
+                      Row(children: [
+                        Expanded(
+                          child: Text(context.tr('live-camera-title'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelMedium
+                                  ?.copyWith(
+                                      color: scheme.primary,
+                                      fontWeight: FontWeight.w900)),
+                        ),
+                        Icon(Icons.bookmark_border_rounded,
+                            size: 20, color: scheme.onSurfaceVariant),
+                      ]),
                       const SizedBox(height: 8),
                       Text(_question.prompt,
                           style: Theme.of(context)
                               .textTheme
-                              .titleLarge
+                              .titleMedium
                               ?.copyWith(
-                                  color: scheme.onPrimaryContainer,
+                                  color: scheme.onSurface,
                                   fontWeight: FontWeight.w800,
-                                  height: 1.2)),
+                                  height: 1.25)),
                     ]),
               ),
             ),
             const SizedBox(height: 12),
             Card.outlined(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        Icon(Icons.textsms_outlined, color: scheme.primary),
+                        Icon(Icons.graphic_eq_rounded, color: scheme.primary),
                         const SizedBox(width: 8),
                         Expanded(
                             child: Text(
@@ -374,7 +432,14 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w800)))
+                                    ?.copyWith(fontWeight: FontWeight.w800))),
+                        if (_isListening)
+                          Container(
+                              width: 8,
+                              height: 8,
+                              decoration: const BoxDecoration(
+                                  color: Color(0xFF35A66F),
+                                  shape: BoxShape.circle)),
                       ]),
                       const SizedBox(height: 8),
                       Text(
@@ -410,42 +475,65 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
             ],
             const SizedBox(height: 14),
             Row(children: [
-              Expanded(
-                  child: OutlinedButton.icon(
-                      onPressed: _toggleCamera,
-                      icon: Icon(_cameraPaused
-                          ? Icons.videocam_off_outlined
-                          : Icons.videocam_outlined),
-                      label: Text(context.tr(_cameraPaused
-                          ? 'live-camera-camera-off'
-                          : 'live-camera-camera-on')))),
+              _CircleControl(
+                icon: _cameraPaused
+                    ? Icons.videocam_off_outlined
+                    : Icons.videocam_outlined,
+                onTap: () => _toggleCamera(),
+                tooltip: context.tr(_cameraPaused
+                    ? 'live-camera-camera-off'
+                    : 'live-camera-camera-on'),
+              ),
+              const SizedBox(width: 10),
+              _CircleControl(
+                icon: _isListening
+                    ? Icons.pause_rounded
+                    : Icons.play_arrow_rounded,
+                onTap: () =>
+                    _isListening ? _stopListening() : _startListening(),
+                tooltip: context.tr(_isListening
+                    ? 'live-camera-stop-speaking'
+                    : 'live-camera-start-speaking'),
+              ),
+              const SizedBox(width: 10),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                    color:
+                        _isListening ? scheme.primary : scheme.primaryContainer,
+                    shape: BoxShape.circle),
+                child: IconButton(
+                  onPressed: _speechReady && !_saving
+                      ? () =>
+                          _isListening ? _stopListening() : _startListening()
+                      : null,
+                  icon: Icon(Icons.mic_rounded,
+                      color: _isListening
+                          ? scheme.onPrimary
+                          : scheme.onPrimaryContainer),
+                  iconSize: 28,
+                  padding: const EdgeInsets.all(14),
+                  tooltip: context.tr(_isListening
+                      ? 'live-camera-stop-speaking'
+                      : 'live-camera-start-speaking'),
+                ),
+              ),
               const SizedBox(width: 10),
               Expanded(
-                  child: FilledButton.icon(
-                      onPressed: _speechReady && !_isListening
-                          ? _startListening
-                          : _stopListening,
-                      icon: Icon(_isListening
-                          ? Icons.stop_rounded
-                          : Icons.mic_rounded),
-                      label: Text(context.tr(_isListening
-                          ? 'live-camera-stop-speaking'
-                          : 'live-camera-start-speaking')))),
-            ]),
-            const SizedBox(height: 10),
-            SizedBox(
-                width: double.infinity,
                 child: FilledButton.icon(
-                    onPressed: _saving ? null : _submitAnswer,
-                    icon: _saving
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.arrow_forward_rounded),
-                    label: Text(context.tr(
-                        _questionIndex == _questions.length - 1
-                            ? 'live-camera-save-answer'
-                            : 'live-camera-submit-answer')))),
+                  onPressed: _saving ? null : _submitAnswer,
+                  icon: _saving
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.arrow_forward_rounded),
+                  label: Text(context.tr(presentation
+                      ? 'live-camera-submit-answer'
+                      : (_questionIndex == _questions.length - 1
+                          ? 'live-camera-save-answer'
+                          : 'live-camera-submit-answer'))),
+                ),
+              ),
+            ]),
             const SizedBox(height: 8),
             SizedBox(
                 width: double.infinity,
@@ -471,20 +559,26 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
   }
 }
 
-class _StatusChip extends StatelessWidget {
-  const _StatusChip(
-      {required this.icon, required this.label, required this.active});
+class _CircleControl extends StatelessWidget {
+  const _CircleControl(
+      {required this.icon, required this.onTap, required this.tooltip});
+
   final IconData icon;
-  final String label;
-  final bool active;
+  final VoidCallback onTap;
+  final String tooltip;
 
   @override
-  Widget build(BuildContext context) => Chip(
-        avatar: Icon(icon,
-            size: 16,
-            color: active
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.onSurfaceVariant),
-        label: Text(label),
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            shape: BoxShape.circle,
+            border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant)),
+        child: IconButton(
+          onPressed: onTap,
+          icon: Icon(icon),
+          tooltip: tooltip,
+          padding: const EdgeInsets.all(13),
+        ),
       );
 }

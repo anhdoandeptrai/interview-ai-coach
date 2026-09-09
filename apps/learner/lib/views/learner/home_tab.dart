@@ -96,7 +96,7 @@ class HomeTab extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                        child: _PracticeModeCard(
+                        child: AppModeCard(
                             title: context.tr('practice-interview-camera'),
                             description:
                                 context.tr('practice-interview-description'),
@@ -106,7 +106,7 @@ class HomeTab extends StatelessWidget {
                             onTap: onStartInterview)),
                     const SizedBox(width: 10),
                     Expanded(
-                        child: _PracticeModeCard(
+                        child: AppModeCard(
                             title: context.tr('practice-presentation-studio'),
                             description:
                                 context.tr('practice-presentation-description'),
@@ -393,58 +393,6 @@ class _LearnerProfileDialogState extends State<_LearnerProfileDialog> {
               onPressed: () => Navigator.pop(context),
               child: Text(context.tr('common-close')))
         ],
-      );
-}
-
-class _PracticeModeCard extends StatelessWidget {
-  const _PracticeModeCard({
-    required this.title,
-    required this.description,
-    required this.icon,
-    required this.color,
-    required this.foreground,
-    required this.onTap,
-  });
-
-  final String title;
-  final String description;
-  final IconData icon;
-  final Color color;
-  final Color foreground;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Card(
-        color: color,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(icon, color: foreground, size: 28),
-              const Spacer(),
-              Text(title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: foreground, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              Text(description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelSmall
-                      ?.copyWith(color: foreground.withValues(alpha: .78))),
-              const SizedBox(height: 10),
-              Text(context.tr('practice-start'),
-                  style: TextStyle(
-                      color: foreground, fontWeight: FontWeight.w800)),
-            ]),
-          ),
-        ),
       );
 }
 

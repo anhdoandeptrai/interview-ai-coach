@@ -5,23 +5,22 @@ abstract final class AppTheme {
   static ThemeData dark() => _build(Brightness.dark);
 
   static ThemeData _build(Brightness brightness) {
-    final generated = ColorScheme.fromSeed(
-      seedColor: const Color(0xFFB83E6B),
-      brightness: brightness,
-    );
     final dark = brightness == Brightness.dark;
-    final scheme = generated.copyWith(
-      primary: Color(dark ? 0xFFF3A0BE : 0xFFB83E6B),
+    final scheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFFD92F68),
+      brightness: brightness,
+    ).copyWith(
+      primary: Color(dark ? 0xFFFFAFC9 : 0xFFD92F68),
       onPrimary: Color(dark ? 0xFF5D1835 : 0xFFFFFFFF),
-      primaryContainer: Color(dark ? 0xFF8F2E53 : 0xFFFBE3EC),
-      onPrimaryContainer: Color(dark ? 0xFFFFD9E5 : 0xFF5D1835),
-      secondary: Color(dark ? 0xFFE6A9BA : 0xFF7F5A68),
-      secondaryContainer: Color(dark ? 0xFF5E3C49 : 0xFFF5D8E2),
-      tertiary: Color(dark ? 0xFFD1B8F4 : 0xFF765C9E),
-      tertiaryContainer: Color(dark ? 0xFF4B3B62 : 0xFFEAE1F7),
-      surface: Color(dark ? 0xFF21151B : 0xFFFFFFFF),
-      surfaceContainerHighest: Color(dark ? 0xFF2A1B22 : 0xFFFFF0F5),
-      outline: Color(dark ? 0xFFA88794 : 0xFFA77F8E),
+      primaryContainer: Color(dark ? 0xFF8F284F : 0xFFFFE1EB),
+      onPrimaryContainer: Color(dark ? 0xFFFFD9E5 : 0xFF4A1027),
+      secondary: Color(dark ? 0xFFD9B8FF : 0xFF6650A4),
+      secondaryContainer: Color(dark ? 0xFF4F397C : 0xFFEDE5FF),
+      tertiary: Color(dark ? 0xFFFFB6C2 : 0xFFB63C68),
+      tertiaryContainer: Color(dark ? 0xFF6F2942 : 0xFFFFE2E9),
+      surface: Color(dark ? 0xFF1D1419 : 0xFFFFFBFD),
+      surfaceContainerHighest: Color(dark ? 0xFF302128 : 0xFFFFF0F5),
+      outline: Color(dark ? 0xFFB995A4 : 0xFFE6C9D5),
       error: Color(dark ? 0xFFFFB4AB : 0xFFBA1A1A),
     );
     return ThemeData(
@@ -30,7 +29,11 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: scheme.surface,
       appBarTheme:
           const AppBarTheme(centerTitle: false, scrolledUnderElevation: 0),
-      cardTheme: const CardThemeData(margin: EdgeInsets.zero, elevation: 0),
+      cardTheme: CardThemeData(
+        margin: EdgeInsets.zero,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: scheme.surfaceContainerHighest,
@@ -49,11 +52,12 @@ abstract final class AppTheme {
         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 76,
+        height: 78,
         elevation: 0,
+        backgroundColor: scheme.surface,
         indicatorColor: scheme.secondaryContainer,
         labelTextStyle: const WidgetStatePropertyAll(
-            TextStyle(fontWeight: FontWeight.w600)),
+            TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: scheme.surface,
@@ -62,7 +66,8 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
+          minimumSize: const Size.fromHeight(52),
+          textStyle: const TextStyle(fontWeight: FontWeight.w800),
           shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(16))),
         ),
