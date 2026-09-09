@@ -168,7 +168,6 @@ class _ConversationSheetState extends State<_ConversationSheet> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.loadMessages(widget.conversation.id);
   }
 
   @override
@@ -208,7 +207,10 @@ class _ConversationBodyState extends State<_ConversationBody> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.loadMessages(widget.conversation.id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.viewModel.loadMessages(widget.conversation.id);
+    });
     _refreshTimer = Timer.periodic(const Duration(seconds: 4), (_) {
       widget.viewModel.refreshActiveMessages();
     });
