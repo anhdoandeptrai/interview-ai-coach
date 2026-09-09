@@ -69,12 +69,11 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
   }
 
   Future<void> _configureAndUpload([PracticeMode? initialMode]) async {
-    final config = await showModalBottomSheet<PracticeConfig>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: false,
-      builder: (_) => PracticeSetupSheet(
-          initialMode: initialMode ?? PracticeMode.interview),
+    final config = await Navigator.of(context).push<PracticeConfig>(
+      MaterialPageRoute(
+        builder: (_) => PracticeSetupSheet(
+            initialMode: initialMode ?? PracticeMode.interview),
+      ),
     );
     if (config == null || !mounted) return;
     await _viewModel.pickAndUpload(config);
@@ -162,7 +161,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
               ),
               ProfileTab(
                 profile: widget.profile,
-                settings: widget.settings,
+                settings: _settings,
                 onLocaleChanged: widget.onLocaleChanged,
                 cvDocuments: _viewModel.cvDocuments,
                 uploadingCv: _viewModel.uploading,

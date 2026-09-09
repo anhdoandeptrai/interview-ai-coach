@@ -20,10 +20,48 @@ class OpportunitiesTab extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppUi.pagePadding,
             children: [
-              AppSectionHeader(
-                title: context.tr('nav-opportunities'),
+              Row(children: [
+                const AppBrand(width: 142, height: 44),
+                const Spacer(),
+                IconButton(
+                    tooltip: context.tr('common-filter'),
+                    onPressed: () {},
+                    icon: const Icon(Icons.tune_rounded)),
+              ]),
+              AppTopBar(
+                title: context.tr('jobs-page-title'),
                 subtitle: context.tr('jobs-description'),
               ),
+              const SizedBox(height: 16),
+              TextField(
+                decoration: InputDecoration(
+                  hintText: context.tr('jobs-search-placeholder'),
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: IconButton(
+                      tooltip: context.tr('common-filter'),
+                      onPressed: () {},
+                      icon: const Icon(Icons.tune_rounded)),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(spacing: 8, children: [
+                ChoiceChip(
+                    label: Text(context.tr('jobs-filter-all')),
+                    selected: true,
+                    onSelected: (_) {}),
+                ChoiceChip(
+                    label: Text(context.tr('jobs-filter-marketing')),
+                    selected: false,
+                    onSelected: (_) {}),
+                ChoiceChip(
+                    label: Text(context.tr('jobs-filter-technology')),
+                    selected: false,
+                    onSelected: (_) {}),
+                ChoiceChip(
+                    label: Text(context.tr('jobs-filter-business')),
+                    selected: false,
+                    onSelected: (_) {}),
+              ]),
               const SizedBox(height: 16),
               if (viewModel.applications.isNotEmpty) ...[
                 Card.outlined(
@@ -207,10 +245,8 @@ class _OpportunityDetailSheetState extends State<_OpportunityDetailSheet> {
             builder: (_) => _MatchResultDialog(result: result)) ??
         false;
     if (!shouldPractice || !mounted) return;
-    final config = await showModalBottomSheet<PracticeConfig>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => const PracticeSetupSheet());
+    final config = await Navigator.of(context).push<PracticeConfig>(
+        MaterialPageRoute(builder: (_) => const PracticeSetupSheet()));
     if (config == null || !mounted) return;
     Navigator.of(context).pop();
     await widget.viewModel.startPracticeFromMatch(result, config);

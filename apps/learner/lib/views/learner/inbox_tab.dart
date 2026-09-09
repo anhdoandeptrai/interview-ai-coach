@@ -16,44 +16,88 @@ class InboxTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (viewModel.conversationsLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const SafeArea(child: Center(child: CircularProgressIndicator()));
     }
     if (viewModel.conversations.isEmpty) {
-      return AppEmptyState(
-        icon: Icons.forum_outlined,
-        title: context.tr('inbox-empty-title'),
-        message: context.tr('inbox-empty-message'),
+      return SafeArea(
+        child: ListView(
+          padding: AppUi.pagePadding,
+          children: [
+            AppTopBar(
+                title: context.tr('nav-inbox'),
+                subtitle: context.tr('inbox-dock-hint')),
+            const SizedBox(height: 18),
+            AppEmptyState(
+              icon: Icons.forum_outlined,
+              title: context.tr('inbox-empty-title'),
+              message: context.tr('inbox-empty-message'),
+            ),
+          ],
+        ),
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-      itemCount: viewModel.conversations.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 16),
-      itemBuilder: (context, index) {
-        final conversation = viewModel.conversations[index];
-        final people = conversation.participants.map((participant) => participant.displayName).join(', ');
-        return Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.all(16),
-            leading: CircleAvatar(child: Icon(conversation.type == 'APPLICATION' ? Icons.work_outline : Icons.forum_outlined)),
-            title: Text(conversation.opportunityTitle ?? people, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(conversation.preview?.body ?? context.tr('inbox-start-conversation'), maxLines: 2, overflow: TextOverflow.ellipsis),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              if (onOpenConversation != null) {
-                onOpenConversation!(conversation);
-                return;
-              }
-              showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                useSafeArea: true,
-                builder: (_) => _ConversationSheet(viewModel: viewModel, conversation: conversation),
-              );
-            },
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+            child: AppTopBar(
+                title: context.tr('nav-inbox'),
+                subtitle: context.tr('inbox-dock-hint')),
           ),
-        );
-      },
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              itemCount: viewModel.conversations.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final conversation = viewModel.conversations[index];
+                final people = conversation.participants
+                    .map((participant) => participant.displayName)
+                    .join(', ');
+                return Card.outlined(
+                  child: ListTile(
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    leading: CircleAvatar(
+                        backgroundColor:
+                            Theme.of(context).colorScheme.primaryContainer,
+                        child: Icon(
+                            conversation.type == 'APPLICATION'
+                                ? Icons.work_outline
+                                : Icons.forum_outlined,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onPrimaryContainer)),
+                    title: Text(conversation.opportunityTitle ?? people,
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(
+                        conversation.preview?.body ??
+                            context.tr('inbox-start-conversation'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () {
+                      if (onOpenConversation != null) {
+                        onOpenConversation!(conversation);
+                        return;
+                      }
+                      showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        useSafeArea: true,
+                        builder: (_) => _ConversationSheet(
+                            viewModel: viewModel, conversation: conversation),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -70,7 +114,8 @@ class InboxPage extends StatelessWidget {
           viewModel: viewModel,
           onOpenConversation: (conversation) async {
             await Navigator.of(context).push<void>(MaterialPageRoute(
-              builder: (_) => ConversationPage(viewModel: viewModel, conversation: conversation),
+              builder: (_) => ConversationPage(
+                  viewModel: viewModel, conversation: conversation),
             ));
           },
         ),
@@ -78,20 +123,25 @@ class InboxPage extends StatelessWidget {
 }
 
 class ConversationPage extends StatelessWidget {
-  const ConversationPage({required this.viewModel, required this.conversation, super.key});
+  const ConversationPage(
+      {required this.viewModel, required this.conversation, super.key});
 
   final LearnerViewModel viewModel;
   final Conversation conversation;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(conversation.opportunityTitle ?? context.tr('inbox-conversation'))),
-        body: _ConversationBody(viewModel: viewModel, conversation: conversation),
+        appBar: AppBar(
+            title: Text(conversation.opportunityTitle ??
+                context.tr('inbox-conversation'))),
+        body:
+            _ConversationBody(viewModel: viewModel, conversation: conversation),
       );
 }
 
 class _ConversationSheet extends StatefulWidget {
-  const _ConversationSheet({required this.viewModel, required this.conversation});
+  const _ConversationSheet(
+      {required this.viewModel, required this.conversation});
 
   final LearnerViewModel viewModel;
   final Conversation conversation;
@@ -112,15 +162,24 @@ class _ConversationSheetState extends State<_ConversationSheet> {
   @override
   Widget build(BuildContext context) => SizedBox(
         height: MediaQuery.sizeOf(context).height * .78,
-        child: _ConversationBody(viewModel: widget.viewModel, conversation: widget.conversation, showHeader: true),
+        child: _ConversationBody(
+            viewModel: widget.viewModel,
+            conversation: widget.conversation,
+            showHeader: true),
       );
 
   @override
-  void dispose() { _controller.dispose(); super.dispose(); }
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 }
 
 class _ConversationBody extends StatefulWidget {
-  const _ConversationBody({required this.viewModel, required this.conversation, this.showHeader = false});
+  const _ConversationBody(
+      {required this.viewModel,
+      required this.conversation,
+      this.showHeader = false});
 
   final LearnerViewModel viewModel;
   final Conversation conversation;
@@ -147,12 +206,25 @@ class _ConversationBodyState extends State<_ConversationBody> {
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: widget.viewModel,
         builder: (context, _) => Padding(
-          padding: EdgeInsets.fromLTRB(20, 16, 20, MediaQuery.viewInsetsOf(context).bottom + 16),
+          padding: EdgeInsets.fromLTRB(
+              20, 16, 20, MediaQuery.viewInsetsOf(context).bottom + 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (widget.showHeader)
-                Row(children: [Expanded(child: Text(widget.conversation.opportunityTitle ?? context.tr('inbox-conversation'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close))]),
+                Row(children: [
+                  Expanded(
+                      child: Text(
+                          widget.conversation.opportunityTitle ??
+                              context.tr('inbox-conversation'),
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w800))),
+                  IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close))
+                ]),
               const Divider(),
               Expanded(
                 child: widget.viewModel.messagesLoading
@@ -162,26 +234,61 @@ class _ConversationBodyState extends State<_ConversationBody> {
                         : ListView.builder(
                             itemCount: widget.viewModel.activeMessages.length,
                             itemBuilder: (context, index) {
-                              final message = widget.viewModel.activeMessages[index];
+                              final message =
+                                  widget.viewModel.activeMessages[index];
                               return Align(
-                                alignment: message.senderId == widget.viewModel.sessionUserId ? Alignment.centerRight : Alignment.centerLeft,
+                                alignment: message.senderId ==
+                                        widget.viewModel.sessionUserId
+                                    ? Alignment.centerRight
+                                    : Alignment.centerLeft,
                                 child: Container(
-                                  constraints: const BoxConstraints(maxWidth: 320),
+                                  constraints:
+                                      const BoxConstraints(maxWidth: 320),
                                   margin: const EdgeInsets.only(bottom: 10),
                                   padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(color: message.senderId == widget.viewModel.sessionUserId ? Theme.of(context).colorScheme.primaryContainer : Theme.of(context).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(16)),
+                                  decoration: BoxDecoration(
+                                      color: message.senderId ==
+                                              widget.viewModel.sessionUserId
+                                          ? Theme.of(context)
+                                              .colorScheme
+                                              .primaryContainer
+                                          : Theme.of(context)
+                                              .colorScheme
+                                              .surfaceContainerHighest,
+                                      borderRadius: BorderRadius.circular(16)),
                                   child: Text(message.body),
                                 ),
                               );
                             },
                           ),
               ),
-              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: TextField(controller: _controller, minLines: 1, maxLines: 4, decoration: InputDecoration(hintText: context.tr('inbox-write-message')))), const SizedBox(width: 8), IconButton.filled(onPressed: () async { final text = _controller.text; _controller.clear(); await widget.viewModel.sendMessage(widget.conversation.id, text); }, icon: const Icon(Icons.send))]),
+              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Expanded(
+                    child: TextField(
+                        controller: _controller,
+                        minLines: 1,
+                        maxLines: 4,
+                        decoration: InputDecoration(
+                            hintText: context.tr('inbox-write-message')))),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                    onPressed: () async {
+                      final text = _controller.text;
+                      _controller.clear();
+                      await widget.viewModel
+                          .sendMessage(widget.conversation.id, text);
+                    },
+                    icon: const Icon(Icons.send))
+              ]),
             ],
           ),
         ),
       );
 
   @override
-  void dispose() { _refreshTimer?.cancel(); _controller.dispose(); super.dispose(); }
+  void dispose() {
+    _refreshTimer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
 }

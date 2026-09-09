@@ -29,20 +29,20 @@ class _PracticeSetupSheetState extends State<PracticeSetupSheet> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: context.tr('common-close'),
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+        title: const SizedBox.shrink(),
+      ),
+      body: SafeArea(
         child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Center(
-                child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                        color: scheme.outlineVariant,
-                        borderRadius: BorderRadius.circular(8)))),
-            const SizedBox(height: 20),
             AppTopBar(
               title: context.tr('practice-build-room'),
               subtitle: context.tr('practice-choose-format'),
