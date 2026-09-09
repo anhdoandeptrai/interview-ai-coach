@@ -81,13 +81,13 @@ class HomeTab extends StatelessWidget {
             Text(context.tr('home-greeting', {'name': firstName}),
                 style: Theme.of(context)
                     .textTheme
-                    .headlineMedium
+                    .headlineSmall
                     ?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(context.tr('home-confidence-dashboard'),
                 style: Theme.of(context)
                     .textTheme
-                    .bodyLarge
+                    .bodyMedium
                     ?.copyWith(color: scheme.onSurfaceVariant)),
             const SizedBox(height: 20),
             SizedBox(
@@ -168,68 +168,57 @@ class HomeTab extends StatelessWidget {
                       title: Text(context.tr('home-ranking-warming-up')),
                       subtitle: Text(context.tr('home-ranking-hint'))))
             else
-              SizedBox(
-                height: 138,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: top.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
-                  itemBuilder: (context, index) {
-                    final entry = top[index];
-                    return SizedBox(
-                      width: 164,
-                      child: Card.outlined(
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: () => _showLearnerProfile(context, entry),
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(children: [
-                                    CircleAvatar(
-                                        radius: 17,
-                                        backgroundColor:
-                                            scheme.primaryContainer,
-                                        child: Text('#${entry.rank}',
-                                            style: TextStyle(
-                                                color:
-                                                    scheme.onPrimaryContainer,
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w800))),
-                                    const Spacer(),
-                                    Text(
-                                        context.tr('home-points', {
-                                          'value': entry.averageScore.round()
-                                        }),
+              Card.outlined(
+                child: Column(
+                  children: top
+                      .map((entry) => InkWell(
+                            onTap: () => _showLearnerProfile(context, entry),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 10),
+                              child: Row(children: [
+                                CircleAvatar(
+                                    radius: 16,
+                                    backgroundColor: scheme.primaryContainer,
+                                    child: Text('#${entry.rank}',
                                         style: TextStyle(
-                                            color: scheme.primary,
-                                            fontWeight: FontWeight.w800)),
-                                  ]),
-                                  const SizedBox(height: 10),
-                                  Text(entry.displayName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w800)),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                      context.tr('home-completed-practices',
-                                          {'count': entry.completedSessions}),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                              color: scheme.onSurfaceVariant)),
-                                ]),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
+                                            color: scheme.onPrimaryContainer,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w800))),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                    child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                      Text(entry.displayName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.w800)),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                          context.tr(
+                                              'home-completed-practices', {
+                                            'count': entry.completedSessions
+                                          }),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
+                                                  color:
+                                                      scheme.onSurfaceVariant)),
+                                    ])),
+                                Text(
+                                    context.tr('home-points',
+                                        {'value': entry.averageScore.round()}),
+                                    style: TextStyle(
+                                        color: scheme.primary,
+                                        fontWeight: FontWeight.w800)),
+                              ]),
+                            ),
+                          ))
+                      .toList(),
                 ),
               ),
             const SizedBox(height: 14),
@@ -409,7 +398,7 @@ class _SectionHeading extends StatelessWidget {
             child: Text(title,
                 style: Theme.of(context)
                     .textTheme
-                    .titleLarge
+                    .titleMedium
                     ?.copyWith(fontWeight: FontWeight.w800))),
         TextButton(onPressed: onTap, child: Text(action))
       ]);

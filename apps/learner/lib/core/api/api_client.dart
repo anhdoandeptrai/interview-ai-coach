@@ -760,6 +760,13 @@ class ApiClient {
   ApiClient({String? baseUrl}) : baseUrl = baseUrl ?? _resolveBaseUrl();
   final String baseUrl;
   final http.Client _http = http.Client();
+  Session? _session;
+  Future<Session>? _refreshInFlight;
+  void Function(Session session)? onSessionRefreshed;
+
+  Session? get currentSession => _session;
+
+  void setSession(Session? session) => _session = session;
 
   static String _resolveBaseUrl() {
     const configured = String.fromEnvironment('API_BASE_URL');
@@ -789,6 +796,24 @@ class ApiClient {
       {String? token,
       String method = 'GET',
       Map<String, dynamic>? body}) async {
+    try {
+      return await _requestOnce(path, token: token, method: method, body: body);
+    } on ApiException catch (exception) {
+      final canRefresh = exception.statusCode == 401 &&
+          token != null &&
+          path != '/auth/refresh' &&
+          _session?.accessToken == token;
+      if (!canRefresh) rethrow;
+      final refreshed = await _refreshSession();
+      return _requestOnce(path,
+          token: refreshed.accessToken, method: method, body: body);
+    }
+  }
+
+  Future<dynamic> _requestOnce(String path,
+      {String? token,
+      String method = 'GET',
+      Map<String, dynamic>? body}) async {
     final headers = <String, String>{'Accept': 'application/json'};
     if (body != null) headers['Content-Type'] = 'application/json';
     if (token != null) headers['Authorization'] = 'Bearer $token';
@@ -812,6 +837,25 @@ class ApiClient {
           response.statusCode);
     }
     return json;
+  }
+
+  Future<Session> _refreshSession() {
+    final existing = _refreshInFlight;
+    if (existing != null) return existing;
+    final refreshToken = _session?.refreshToken;
+    if (refreshToken == null || refreshToken.isEmpty) {
+      return Future<Session>.error(
+          ApiException('Session expired. Please sign in again.', 401));
+    }
+    final future = _requestOnce('/auth/refresh',
+        method: 'POST', body: {'refreshToken': refreshToken}).then((json) {
+      final refreshed = Session.fromJson(json as Map<String, dynamic>);
+      _session = refreshed;
+      onSessionRefreshed?.call(refreshed);
+      return refreshed;
+    });
+    _refreshInFlight = future;
+    return future.whenComplete(() => _refreshInFlight = null);
   }
 
   Future<Session> login(String email, String password) async =>

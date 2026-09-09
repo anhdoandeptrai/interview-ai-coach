@@ -20,12 +20,12 @@ flutter run -d <device> \
   --dart-define=API_BASE_URL=http://<host-lan-ip>:3000/api/v1
 ```
 
-For this workspace, the Mac LAN address is currently `192.168.1.98`, so the
+For this workspace, the Mac LAN address is currently `192.168.1.41`, so the
 ready-to-use configuration is:
 
 ```bash
 flutter run -d ios --dart-define=API_BASE_URL=http://127.0.0.1:3000/api/v1
-flutter run -d <android-device> --dart-define=API_BASE_URL=http://192.168.1.98:3000/api/v1
+flutter run -d <android-device> --dart-define=API_BASE_URL=http://192.168.1.41:3000/api/v1
 ```
 
 Or use the checked-in environment files:

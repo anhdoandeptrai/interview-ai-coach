@@ -431,18 +431,21 @@ class LearnerViewModel extends ChangeNotifier {
         type: FileType.custom,
         allowedExtensions: const ['pdf'],
         withData: true,
+        withReadStream: true,
       );
       final file = result?.files.single;
-      if (file == null || file.bytes == null) return false;
-      if (file.size > 10 * 1024 * 1024) {
+      if (file == null) return false;
+      final bytes = file.bytes ?? await _readSelectedFile(file);
+      final size = bytes.length;
+      if (size > 10 * 1024 * 1024) {
         throw ApiException('PDF must be smaller than 10 MB');
       }
       final upload = await _api.createUpload(
         accessToken,
         filename: file.name,
-        size: file.size,
+        size: size,
       );
-      await _api.uploadBytes(upload, file.bytes!);
+      await _api.uploadBytes(upload, bytes);
       var current = await _api.completeDocument(accessToken, upload.documentId);
       document = current;
       notifyListeners();
@@ -471,6 +474,21 @@ class LearnerViewModel extends ChangeNotifier {
       uploading = false;
       notifyListeners();
     }
+  }
+
+  Future<List<int>> _readSelectedFile(PlatformFile file) async {
+    final stream = file.readStream;
+    if (stream == null) {
+      throw ApiException('The selected PDF could not be read');
+    }
+    final bytes = <int>[];
+    await for (final chunk in stream) {
+      bytes.addAll(chunk);
+      if (bytes.length > 10 * 1024 * 1024) {
+        throw ApiException('PDF must be smaller than 10 MB');
+      }
+    }
+    return bytes;
   }
 
   Future<void> generatePractice(String filename,
