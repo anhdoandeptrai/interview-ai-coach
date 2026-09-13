@@ -104,6 +104,8 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
         builder: (_) => PracticeCameraPage(
           session: session,
           onSaveAnswer: _viewModel.saveAnswer,
+          onUploadMedia: (bytes, {mime = 'video/mp4'}) =>
+              _viewModel.uploadCapturedVideo(bytes, mime: mime),
           onCompletePractice: () async {
             await _viewModel.completePractice();
             if (mounted) Navigator.of(context).pop();

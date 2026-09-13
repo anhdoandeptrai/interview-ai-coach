@@ -3,7 +3,7 @@ import type { AdminLearner, AnalyticsOverview, AuditLog, CoachingInsight, Docume
 export type AdminOrganization = Organization & { _count: { members: number; opportunities: number } };
 export type AdminTranslationCatalog = TranslationCatalog & { keyCount: number; isActive: boolean };
 
-const API_URL = import.meta.env.VITE_API_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:3000/api/v1' : '');
+const API_URL = import.meta.env.VITE_API_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:3000/api/v1' : 'https://interview-ai-coach-api.onrender.com/api/v1');
 
 export class ApiError extends Error {
   constructor(public readonly status: number, message: string) {

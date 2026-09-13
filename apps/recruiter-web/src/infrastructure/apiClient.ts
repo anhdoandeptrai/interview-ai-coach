@@ -1,17 +1,66 @@
 import type { Conversation, Message, Notification, Opportunity, Organization, PublicLearnerProfile, PublicLeaderboardEntry, RecruiterApplication, Session, UpdateOpportunityInput, UserProfile } from '@interview/contracts';
 
-const API_URL = import.meta.env.VITE_API_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:3000/api/v1' : '');
+const API_URL = import.meta.env.VITE_API_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:3000/api/v1' : 'https://interview-ai-coach-api.onrender.com/api/v1');
 
 class ApiError extends Error {
   constructor(public readonly status: number, message: string) { super(message); }
 }
 
-async function request<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
+let refreshInFlight: Promise<Session | null> | null = null;
+
+function notifySessionRefreshed(session: Session) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent<Session>('interview:recruiter-session-refreshed', { detail: session }));
+  }
+}
+
+function notifySessionExpired() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('interview:recruiter-session-expired'));
+  }
+}
+
+async function refreshSession(refreshToken: string): Promise<Session | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = request<Session>(
+      '/auth/refresh',
+      { method: 'POST', body: JSON.stringify({ refreshToken }) },
+      undefined,
+      false,
+    )
+      .then((session) => {
+        sessionStore.write(session);
+        notifySessionRefreshed(session);
+        return session;
+      })
+      .catch(() => {
+        sessionStore.clear();
+        notifySessionExpired();
+        return null;
+      })
+      .finally(() => { refreshInFlight = null; });
+  }
+  return refreshInFlight;
+}
+
+async function recoverAccessToken(accessToken: string): Promise<string | null> {
+  const stored = sessionStore.read();
+  if (!stored) return null;
+  if (stored.accessToken !== accessToken) return stored.accessToken;
+  const refreshed = await refreshSession(stored.refreshToken);
+  return refreshed?.accessToken ?? null;
+}
+
+async function request<T>(path: string, init: RequestInit = {}, token?: string, retryOnUnauthorized = true): Promise<T> {
   if (!API_URL) throw new Error('VITE_API_URL is required for production');
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
   const response = await fetch(`${API_URL}${path}`, { ...init, headers });
+  if (response.status === 401 && token && retryOnUnauthorized) {
+    const recoveredToken = await recoverAccessToken(token);
+    if (recoveredToken) return request<T>(path, init, recoveredToken, false);
+  }
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
     try { const body = await response.json() as { message?: string | string[] }; message = Array.isArray(body.message) ? body.message.join(', ') : body.message ?? message; } catch { /* keep fallback */ }

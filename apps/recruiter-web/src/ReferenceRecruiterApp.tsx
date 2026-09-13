@@ -17,6 +17,16 @@ import { Dashboard, Inbox, Opportunities, Settings, Talent } from './ui/Recruite
 export default function ReferenceRecruiterApp() {
   const [session, setSession] = useState<Session | null>(() => sessionStore.read()); const [user, setUser] = useState<UserProfile | null>(null); const [page, setPage] = useState<Page>('dashboard');
   useEffect(() => { if (session) api.me(session.accessToken).then(setUser).catch(() => setUser(session.user as UserProfile)); }, [session]);
+  useEffect(() => {
+    const refreshed = (event: Event) => setSession((event as CustomEvent<Session>).detail);
+    const expired = () => { sessionStore.clear(); setSession(null); setUser(null); };
+    window.addEventListener('interview:recruiter-session-refreshed', refreshed);
+    window.addEventListener('interview:recruiter-session-expired', expired);
+    return () => {
+      window.removeEventListener('interview:recruiter-session-refreshed', refreshed);
+      window.removeEventListener('interview:recruiter-session-expired', expired);
+    };
+  }, []);
   if (!session) return <RecruiterAuth onLogin={setSession} />;
   const items = [{ id: 'dashboard', label: 'Tổng quan', icon: <DashboardOutlined /> }, { id: 'opportunities', label: 'Bài tuyển dụng', icon: <WorkOutlineOutlined /> }, { id: 'talent', label: 'Tìm nhân tài', icon: <PersonSearchOutlined /> }, { id: 'inbox', label: 'Hộp thư', icon: <InboxOutlined /> }, { id: 'settings', label: 'Cài đặt', icon: <SettingsOutlined /> }];
   const titles = { dashboard: 'Tổng quan', opportunities: 'Bài tuyển dụng', talent: 'Tìm nhân tài', inbox: 'Hộp thư', settings: 'Cài đặt' };

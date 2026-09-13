@@ -13,7 +13,7 @@ export function AdminAuth({ onLogin }: { onLogin: (session: Session) => void }) 
   const [error, setError] = useState('');
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError('');
-    try { const session = await api.login(email, password); sessionStore.write(session); onLogin(session); }
+    try { const session = await api.login(email, password); if (!session.user.roles.includes('UNIVERSITY_ADMIN')) throw new Error('Tài khoản này không có quyền quản trị trường.'); sessionStore.write(session); onLogin(session); }
     catch (cause) { setError(cause instanceof Error ? cause.message : t('auth-error')); }
     finally { setBusy(false); }
   }

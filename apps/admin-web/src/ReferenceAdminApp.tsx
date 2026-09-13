@@ -20,6 +20,16 @@ export default function ReferenceAdminApp() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [page, setPage] = useState<Page>('dashboard');
   useEffect(() => { if (session) api.me(session.accessToken).then(setUser).catch(() => setUser(session.user as UserProfile)); }, [session]);
+  useEffect(() => {
+    const refreshed = (event: Event) => setSession((event as CustomEvent<Session>).detail);
+    const expired = () => { sessionStore.clear(); setSession(null); setUser(null); };
+    window.addEventListener('interview:admin-session-refreshed', refreshed);
+    window.addEventListener('interview:admin-session-expired', expired);
+    return () => {
+      window.removeEventListener('interview:admin-session-refreshed', refreshed);
+      window.removeEventListener('interview:admin-session-expired', expired);
+    };
+  }, []);
   if (!session) return <AdminAuth onLogin={setSession} />;
   const items = [{ id: 'dashboard', label: 'Tổng quan', icon: <DashboardOutlined /> }, { id: 'learners', label: 'Người học', icon: <GroupOutlined /> }, { id: 'leaderboard', label: 'Bảng xếp hạng', icon: <StarBorderOutlined /> }, { id: 'governance', label: 'AI & Dataset', icon: <MemoryOutlined /> }, { id: 'settings', label: 'Cài đặt', icon: <SettingsOutlined /> }];
   const titles = { dashboard: 'Tổng quan', learners: 'Người học', leaderboard: 'Bảng xếp hạng', governance: 'AI & Dataset', settings: 'Cài đặt' };

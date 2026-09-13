@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
@@ -15,12 +16,14 @@ class PracticeCameraPage extends StatefulWidget {
   const PracticeCameraPage({
     required this.session,
     required this.onSaveAnswer,
+    this.onUploadMedia,
     required this.onCompletePractice,
     super.key,
   });
 
   final PracticeSession session;
   final Future<void> Function(Question question, String response) onSaveAnswer;
+  final Future<void> Function(Uint8List bytes, {String mime})? onUploadMedia;
   final Future<void> Function() onCompletePractice;
 
   @override
@@ -42,6 +45,7 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
   bool _finishing = false;
   bool _answerSaved = false;
   bool _cameraPaused = false;
+  bool _recording = false;
 
   List<Question> get _questions => widget.session.questionSet.questions;
   Question get _question => _questions[_questionIndex];
@@ -77,6 +81,13 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
           await controller.dispose();
         } else {
           setState(() => _camera = controller);
+          try {
+            await controller.startVideoRecording();
+            if (mounted) setState(() => _recording = true);
+          } on CameraException {
+            // The simulator may expose a preview without a recording input.
+            // Speech-to-text and the practice flow remain usable in that case.
+          }
         }
       }
     } on CameraException catch (exception) {
@@ -183,8 +194,27 @@ class _PracticeCameraPageState extends State<PracticeCameraPage> {
     if (_finishing) return;
     setState(() => _finishing = true);
     await _stopListening();
+    await _stopAndUploadMedia();
     await widget.onCompletePractice();
     if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _stopAndUploadMedia() async {
+    final camera = _camera;
+    if (!_recording || camera == null || widget.onUploadMedia == null) return;
+    try {
+      final file = await camera.stopVideoRecording();
+      if (mounted) setState(() => _recording = false);
+      final bytes = await file.readAsBytes();
+      if (bytes.isNotEmpty) {
+        await widget.onUploadMedia!(bytes, mime: 'video/mp4');
+      }
+    } on CameraException catch (exception) {
+      if (mounted) {
+        setState(() => _error =
+            '${exception.code}: ${exception.description ?? ''}'.trim());
+      }
+    }
   }
 
   Future<void> _toggleCamera() async {
