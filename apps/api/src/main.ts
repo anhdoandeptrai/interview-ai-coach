@@ -12,10 +12,11 @@ async function bootstrap() {
   app.getHttpAdapter().getInstance().set('trust proxy', 1);
 
   app.setGlobalPrefix('api/v1');
-  const allowedOrigins = config.get<string[]>('corsOrigins', [
+  const configuredOrigins = config.get<string[]>('corsOrigins', []);
+  const allowedOrigins = configuredOrigins.length > 0 ? configuredOrigins : [
     config.get<string>('ADMIN_WEB_URL', 'http://localhost:5173'),
     config.get<string>('RECRUITER_WEB_URL', 'http://localhost:5174'),
-  ]);
+  ];
   app.enableCors({ origin: allowedOrigins, credentials: true });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true, forbidUnknownValues: true }));
 
