@@ -7,16 +7,43 @@ import '../../core/api/api_client.dart';
 import '../../core/i18n/app_localizations.dart';
 import '../../viewmodels/learner_view_model.dart';
 
-class InboxTab extends StatelessWidget {
-  const InboxTab({required this.viewModel, this.onOpenConversation, super.key});
+class InboxTab extends StatefulWidget {
+  const InboxTab({
+    required this.viewModel,
+    required this.onOpenNotifications,
+    required this.unreadNotificationCount,
+    required this.initials,
+    required this.onOpenProfile,
+    this.onOpenConversation,
+    super.key,
+  });
 
   final LearnerViewModel viewModel;
+  final Future<void> Function() onOpenNotifications;
+  final int unreadNotificationCount;
+  final String initials;
+  final VoidCallback onOpenProfile;
   final Future<void> Function(Conversation conversation)? onOpenConversation;
 
   @override
+  State<InboxTab> createState() => _InboxTabState();
+}
+
+class _InboxTabState extends State<InboxTab> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  @override
   Widget build(BuildContext context) {
+    final viewModel = widget.viewModel;
     if (viewModel.conversationsLoading) {
-      return const SafeArea(child: Center(child: CircularProgressIndicator()));
+      return SafeArea(
+        child: Column(
+          children: [
+            const Expanded(child: Center(child: CircularProgressIndicator())),
+          ],
+        ),
+      );
     }
     if (viewModel.conversations.isEmpty) {
       return SafeArea(
@@ -41,97 +68,133 @@ class InboxTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: AppTopBar(
-                title: context.tr('nav-inbox'),
-                subtitle: context.tr('inbox-dock-hint')),
+              title: context.tr('nav-inbox'),
+              subtitle: context.tr('inbox-dock-hint'),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _query = value.trim()),
+              decoration: InputDecoration(
+                hintText: context.tr('inbox-search-placeholder'),
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: context.tr('common-clear'),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+              ),
+            ),
           ),
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              itemCount: viewModel.conversations.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final conversation = viewModel.conversations[index];
-                final people = conversation.participants
+            child: Builder(builder: (context) {
+              final query = _query.toLowerCase();
+              final conversations = viewModel.conversations.where((item) {
+                if (query.isEmpty) return true;
+                final people = item.participants
                     .map((participant) => participant.displayName)
-                    .join(', ');
-                return Card.outlined(
-                  child: ListTile(
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    leading: CircleAvatar(
-                        backgroundColor:
-                            Theme.of(context).colorScheme.primaryContainer,
-                        child: Icon(
-                            conversation.type == 'APPLICATION'
-                                ? Icons.work_outline
-                                : Icons.forum_outlined,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onPrimaryContainer)),
-                    title: Text(conversation.opportunityTitle ?? people,
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                    subtitle: Text(
-                        conversation.preview?.body ??
-                            context.tr('inbox-start-conversation'),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis),
-                    trailing: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        if (conversation.preview != null)
-                          Text(
-                            _formatMessageTime(conversation.preview!.createdAt),
-                            style: Theme.of(context).textTheme.labelSmall,
-                          ),
-                        const SizedBox(height: 4),
-                        const Icon(Icons.chevron_right),
-                      ],
+                    .join(' ');
+                final searchable = [
+                  item.opportunityTitle ?? '',
+                  people,
+                  item.preview?.body ?? '',
+                ].join(' ').toLowerCase();
+                return searchable.contains(query);
+              }).toList();
+              if (conversations.isEmpty) {
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+                  children: [
+                    AppEmptyState(
+                      icon: Icons.search_off_rounded,
+                      title: context.tr('inbox-search-empty-title'),
+                      message: context.tr('inbox-search-empty-message'),
                     ),
-                    onTap: () {
-                      if (onOpenConversation != null) {
-                        onOpenConversation!(conversation);
-                        return;
-                      }
-                      showModalBottomSheet<void>(
-                        context: context,
-                        isScrollControlled: true,
-                        useSafeArea: true,
-                        builder: (_) => _ConversationSheet(
-                            viewModel: viewModel, conversation: conversation),
-                      );
-                    },
-                  ),
+                  ],
                 );
-              },
-            ),
+              }
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                itemCount: conversations.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  final conversation = conversations[index];
+                  final people = conversation.participants
+                      .map((participant) => participant.displayName)
+                      .join(', ');
+                  return Card.outlined(
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                      leading: CircleAvatar(
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primaryContainer,
+                          child: Icon(
+                              conversation.type == 'APPLICATION'
+                                  ? Icons.work_outline
+                                  : Icons.forum_outlined,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onPrimaryContainer)),
+                      title: Text(conversation.opportunityTitle ?? people,
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                      subtitle: Text(
+                          conversation.preview?.body ??
+                              context.tr('inbox-start-conversation'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis),
+                      trailing: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          if (conversation.preview != null)
+                            Text(
+                              _formatMessageTime(
+                                  conversation.preview!.createdAt),
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          const SizedBox(height: 4),
+                          const Icon(Icons.chevron_right),
+                        ],
+                      ),
+                      onTap: () {
+                        if (widget.onOpenConversation != null) {
+                          widget.onOpenConversation!(conversation);
+                          return;
+                        }
+                        showModalBottomSheet<void>(
+                          context: context,
+                          isScrollControlled: true,
+                          useSafeArea: true,
+                          builder: (_) => _ConversationSheet(
+                              viewModel: viewModel, conversation: conversation),
+                        );
+                      },
+                    ),
+                  );
+                },
+              );
+            }),
           ),
         ],
       ),
     );
   }
-}
-
-class InboxPage extends StatelessWidget {
-  const InboxPage({required this.viewModel, super.key});
-
-  final LearnerViewModel viewModel;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(context.tr('nav-inbox'))),
-        body: InboxTab(
-          viewModel: viewModel,
-          onOpenConversation: (conversation) async {
-            await Navigator.of(context).push<void>(MaterialPageRoute(
-              builder: (_) => ConversationPage(
-                  viewModel: viewModel, conversation: conversation),
-            ));
-          },
-        ),
-      );
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 }
 
 class ConversationPage extends StatelessWidget {

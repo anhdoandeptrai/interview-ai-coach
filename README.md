@@ -2,22 +2,42 @@
 
 Foundation workspace for the backend migration and frontend clients described in `PLAN_V2_BE_FE_MATERIAL.md`.
 
-## Start local infrastructure
+## Start the full local stack
 
 ```bash
-cp .env.example .env
 pnpm install
 pnpm infra:up
-pnpm --filter @interview/api prisma:generate
-pnpm --filter @interview/api prisma:migrate
-pnpm --filter @interview/api dev
 ```
 
-API health: <http://localhost:3000/api/v1/health>
+`pnpm infra:up` checks Docker Desktop, starts PostgreSQL, Redis, MinIO,
+Mailpit, the API and the worker, applies migrations, seeds local accounts and
+waits for database, Redis, storage, API and worker readiness.
+
+Health endpoints:
+
+- <http://localhost:3000/api/v1/health/live>
+- <http://localhost:3000/api/v1/health/ready>
+- <http://localhost:3000/api/v1/health/worker>
+
+Useful commands:
+
+```bash
+pnpm infra:status
+pnpm infra:e2e
+pnpm infra:logs
+pnpm infra:down
+pnpm infra:reset -- --yes  # destructive: removes local volumes
+```
 
 PostgreSQL is exposed on host port `55432` to avoid conflicts with a local PostgreSQL instance.
 
 Swagger: <http://localhost:3000/docs>
+
+Practice V1 runs camera/microphone analysis on-device and sends only the
+aggregate coaching summary to the API; it does not upload raw video or audio.
+For mobile API access use `http://127.0.0.1:3000/api/v1` on the iOS simulator,
+`http://10.0.2.2:3000/api/v1` on the Android emulator, or
+`http://<LAN_IP>:3000/api/v1` on a physical Android device.
 
 Production deployment is documented in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 The API and worker use the Dockerfiles in `infra/`; Vercel is intended for the
@@ -83,7 +103,7 @@ flutter run -d chrome --dart-define-from-file=tool/env/local.json
 - Migration readiness: `pnpm migration:dry-run` verifies the live Prisma schema is up to date and reports migration SQL checksums without mutating data.
 - AI training baseline: `pnpm ai:train:baseline --input=<research.ndjson> --output=<model.json>` produces a versioned candidate with validation metrics and shadow-only rollout metadata; it does not replace the production rubric automatically.
 - Admin learner slice: role-protected learner explorer and leaderboard with server-side search, score average/best and confidence signal.
-- Scoring slice: versioned `rubric.v1` engine with weighted breakdown (coverage 30%, specificity 25%, structure 20%, clarity 15%, concision 10%); provider output is stored with evidence instead of exposing a score-only black box.
+- Scoring slice: interview and presentation rubrics with weighted content breakdown (coverage 30%, specificity 25%, structure 20%, clarity 15%, concision 10%); available delivery signals retain proportional weight and results include evidence and score composition.
 - Learned AI seam: worker exposes a stable `ScoringProvider` contract; future voice/vision/content models can replace the rubric provider without changing API, Admin or Flutter contracts.
 - Media consent slice: practice sessions can create signed audio/video uploads with consent version, SHA-256, raw-retention flag and worker analysis status; missing models remain explicitly `INSUFFICIENT_DATA`.
 - Mobile capture slice: Flutter now has a Material camera consent/recording flow with audio-enabled video capture, signed upload, checksum completion and explicit upload/analyzing states.
@@ -100,7 +120,7 @@ flutter run -d chrome --dart-define-from-file=tool/env/local.json
 - Recruiter lifecycle slice: recruiter-owned opportunities can be edited while active, published only after university verification, and closed with an audit event so learners cannot apply to retired roles.
 - Centralized i18n foundation: the API stores versioned translation catalogs, the University Admin can import an Excel workbook with `key`, `en`, `vi`, `ja`… columns, and web/mobile clients load the active catalog with English fallback.
 - Recruiter inbox slice: the workspace now has a dedicated Inbox page in the shared Admin-style sidebar shell, with conversation threads, mark-read state and direct application messaging.
-- Inbox synchronization: web and mobile automatically refresh conversation previews every 10 seconds and active threads every 4 seconds through authenticated incremental REST queries. This keeps the free Render deployment stable without requiring a long-lived WebSocket connection; a WebSocket transport can be added later without changing the message contract.
+- Realtime synchronization: the API exposes an authenticated SSE stream at `/api/v1/realtime/stream`, backed by Redis pub/sub for API/worker fan-out. Web inboxes consume events and refetch authoritative REST data; mobile keeps incremental REST polling as a battery- and Render-Free-safe fallback.
 - Recruiter messaging entry points: applicant and talent “Message” actions open or create the selected thread in the Inbox page; compose dialogs are not used as the primary messaging workspace.
 - Candidate review slice: recruiter applications now include the latest processed CV excerpt, required-skill matches, reproducible CV compatibility score and practice readiness signals.
 - Recruiter ranking slice: applications are ranked server-side by CV compatibility, then practice readiness, with an explicit rank and score breakdown shown in the recruiter workspace.
@@ -111,12 +131,12 @@ flutter run -d chrome --dart-define-from-file=tool/env/local.json
 - Camera-first practice flow: mobile now asks for Interview or Presentation, question count and time budget, sends those settings to the API, then opens a dedicated camera practice room after AI question generation succeeds.
 - Mobile information architecture: the learner app uses four primary destinations (Home, Practice, Jobs, Profile); the public ranking is embedded in Home, and Inbox is a persistent dock below the taskbar instead of a fifth navigation tab.
 - Mobile Inbox: the Inbox dock opens a dedicated Inbox route, and each conversation opens a dedicated conversation route rather than using a modal dialog as the primary workspace.
-- AI provider slice: validated `json-http` adapter with timeout, usage/cost telemetry and a safe local stub for offline development; scoring is explicitly separated behind `SCORING_PROVIDER`, with `learned-json-http` reserved for the trained model service.
+- AI provider slice: a shared API/worker Gemini adapter with bounded timeout, schema validation, text minimization and token/latency telemetry; local providers remain the safe default until a server-side secret is verified.
 - Self-trained AI service: `services/ai-model` provides a private FastAPI `/ai` contract, reviewed content/media artifact loading, signed media URL input and offline trainers. The production worker remains on the safe local provider until a human-labeled, validated artifact is published.
 - Admin AI observability slice: overview analytics now expose AI run count, failure count, average latency and estimated cost micros for research monitoring.
 - Validation checkpoint: typecheck, OpenAPI, Prisma migration deploy, API e2e (including recruiter flow and audit CSV), worker tests, Admin production build, mobile UI tests, Flutter analyze and debug APK build pass.
 
-For zero-cost production operation, the worker defaults to `AI_PROVIDER=local-v1`, `SCORING_PROVIDER=rubric.v1` and `MEDIA_ANALYZER=local-heuristic-v1`. The local question provider uses extracted CV context and the local media provider validates capture integrity without inventing biometric metrics. For a real auxiliary AI gateway, set `AI_PROVIDER=json-http`, `AI_API_URL`, `AI_API_KEY` and `AI_MODEL`. For a trained scoring service, set `SCORING_PROVIDER=learned-json-http` with its endpoint, or `SCORING_PROVIDER=learned-file` with `SCORING_MODEL_PATH`; all remote responses remain schema-validated.
+For zero-cost/local operation, the worker defaults to `AI_PROVIDER=local-v1`, `SCORING_PROVIDER=rubric.v1` and `MEDIA_ANALYZER=local-heuristic-v1`. External text providers require the current learner consent version; face direction, head pose and expression variation require a separate current consent. See [Gemini rollout and data handling](docs/GEMINI_DEPLOYMENT.md) and [practice flow details](docs/PRACTICE_FLOW.md).
 
 The generated UI Pro Max source of truth is at `design-system/interview-ai-coach/MASTER.md`; implementation tokens are at `packages/design-system/tokens.json`.
 

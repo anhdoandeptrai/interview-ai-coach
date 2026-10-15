@@ -62,7 +62,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
                       children: [
-                        const AppBrand(width: 190, height: 82),
+                        const AppBrand(width: 190, height: 96),
                         const SizedBox(height: 24),
                         Text(context.tr('auth-start-practice-journey'),
                             style: Theme.of(context)
@@ -107,6 +107,9 @@ class _RegisterPageState extends State<RegisterPage> {
                                 TextFormField(
                                   controller: _email,
                                   keyboardType: TextInputType.emailAddress,
+                                  textCapitalization: TextCapitalization.none,
+                                  autocorrect: false,
+                                  enableSuggestions: false,
                                   textInputAction: TextInputAction.next,
                                   autofillHints: const [AutofillHints.email],
                                   decoration: InputDecoration(

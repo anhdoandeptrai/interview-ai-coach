@@ -1,4 +1,4 @@
-import { buildDeterministicEvaluation, type ScoreDimension, SCORE_VERSION } from './score-engine';
+import { buildDeterministicEvaluation, buildMultimodalEvaluation, type CoachingSummary, type ScoreDimension, SCORE_VERSION, type PracticeMode } from './score-engine';
 
 export type ScoringAnswer = { prompt: string; response: string };
 export type ScoringOutput = {
@@ -17,15 +17,17 @@ export type ScoringOutput = {
 export interface ScoringProvider {
   readonly name: string;
   readonly version: string;
-  score(answers: ScoringAnswer[], language?: string): ScoringOutput;
+  score(answers: ScoringAnswer[], language?: string, mode?: PracticeMode, coachingSummary?: CoachingSummary): ScoringOutput;
 }
 
 export class RubricScoringProvider implements ScoringProvider {
   readonly name = 'rubric';
   readonly version = SCORE_VERSION;
 
-  score(answers: ScoringAnswer[], language = 'en') {
-    return buildDeterministicEvaluation(answers, language);
+  score(answers: ScoringAnswer[], language = 'en', mode: PracticeMode = 'INTERVIEW', coachingSummary?: CoachingSummary) {
+    return coachingSummary
+      ? buildMultimodalEvaluation(answers, coachingSummary, mode, language)
+      : buildDeterministicEvaluation(answers, language, mode);
   }
 }
 

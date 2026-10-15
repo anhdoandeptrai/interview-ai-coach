@@ -5,10 +5,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { CreateConversationDto } from './dto/create-conversation.dto';
 import { SendMessageDto } from './dto/send-message.dto';
+import { RealtimeService } from '../realtime/realtime.service';
 
 @Injectable()
 export class MessagingService {
-  constructor(private readonly prisma: PrismaService, private readonly notifications: NotificationsService, private readonly audit: AuditService) {}
+  constructor(private readonly prisma: PrismaService, private readonly notifications: NotificationsService, private readonly audit: AuditService, private readonly realtime: RealtimeService) {}
 
   async list(userId: string) {
     return this.prisma.conversation.findMany({
@@ -35,6 +36,9 @@ export class MessagingService {
       if (existing) return existing;
       const conversation = await this.prisma.conversation.create({ data: { type: ConversationType.DIRECT, participants: { create: [{ userId }, { userId: learner.id }] } }, include: { participants: { select: { userId: true, user: { select: { id: true, displayName: true } } } } } });
       await this.audit.record({ actorId: userId, action: 'messaging.direct_conversation.created', target: conversation.id, result: 'SUCCESS', metadata: { participantId: learner.id } });
+      for (const participant of conversation.participants) {
+        this.realtime.publishForUser(participant.userId, 'conversation.created', { conversation });
+      }
       return conversation;
     }
     const application = await this.prisma.opportunityApplication.findUnique({
@@ -49,12 +53,19 @@ export class MessagingService {
       if (learnerSettings && !learnerSettings.allowRecruiterMessages) throw new ForbiddenException({ code: 'RECRUITER_MESSAGING_NOT_CONSENTED', message: 'This learner is not accepting recruiter messages' });
     }
     const participantIds = [...new Set([application.learnerId, ...recruiterIds])];
-    return this.prisma.conversation.upsert({
+    const existing = await this.prisma.conversation.findUnique({ where: { applicationId: input.applicationId }, select: { id: true } });
+    const conversation = await this.prisma.conversation.upsert({
       where: { applicationId: input.applicationId },
       update: {},
       create: { type: ConversationType.APPLICATION, applicationId: input.applicationId, participants: { create: participantIds.map((participantId) => ({ userId: participantId })) } },
       include: { participants: { select: { userId: true, user: { select: { id: true, displayName: true } } } } },
     });
+    if (!existing) {
+      for (const participant of conversation.participants) {
+        this.realtime.publishForUser(participant.userId, 'conversation.created', { conversation });
+      }
+    }
+    return conversation;
   }
 
   private async assertParticipant(userId: string, conversationId: string) {
@@ -91,6 +102,9 @@ export class MessagingService {
       data: { conversationId, messageId: message.id },
     })));
     await this.audit.record({ actorId: userId, action: 'messaging.message.sent', target: conversationId, result: 'SUCCESS', metadata: { messageId: message.id } });
+    for (const participant of conversation.participants) {
+      this.realtime.publishForUser(participant.userId, 'message.created', { conversationId, message });
+    }
     return message;
   }
 
@@ -113,6 +127,17 @@ export class MessagingService {
         data: { readAt: now },
       }),
     ]);
+    const participants = await this.prisma.conversationParticipant.findMany({
+      where: { conversationId },
+      select: { userId: true },
+    });
+    for (const recipient of participants) {
+      this.realtime.publishForUser(recipient.userId, 'conversation.read', {
+        conversationId,
+        userId,
+        lastReadAt: participant?.lastReadAt ?? now,
+      });
+    }
     return participant;
   }
 }

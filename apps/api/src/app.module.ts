@@ -15,6 +15,7 @@ import { MessagingModule } from './messaging/messaging.module';
 import { AuditModule } from './audit/audit.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { I18nModule } from './i18n/i18n.module';
+import { RealtimeModule } from './realtime/realtime.module';
 import { productionConfig, validateEnvironment } from './config/env';
 
 @Module({
@@ -35,6 +36,7 @@ import { productionConfig, validateEnvironment } from './config/env';
     AuditModule,
     NotificationsModule,
     I18nModule,
+    RealtimeModule,
   ],
 })
 export class AppModule {}

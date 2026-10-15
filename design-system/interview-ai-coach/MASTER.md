@@ -1,203 +1,60 @@
-# Design System Master File
+# Blue AI Interview Coach — Cognitive Prep
 
-> **LOGIC:** When building a specific page, first check `design-system/pages/[page-name].md`.
-> If that file exists, its rules **override** this Master file.
-> If not, strictly follow the rules below.
+This system follows the user's existing Stitch project, **Blue AI Interview Coach**, and its Cognitive Prep theme. The source screens are the Bento practice home, live interview room, Executive Punch results, and High Impact job discovery. Extend their cobalt identity to authentication, setup, inbox, and profile without replacing those screen concepts with a new visual theme.
 
----
+## Design tokens
 
-**Project:** Interview AI Coach
-**Generated:** 2026-09-06 01:41:18
-**Category:** Micro SaaS
+| Role | Value |
+|---|---|
+| Deep cobalt / primary | `#1E40AF` |
+| Cobalt action / accent | `#2563EB` |
+| Soft blue surface | `#EFF6FF` |
+| Canvas | `#F6F8FD` |
+| Card surface | `#FFFFFF` |
+| Main text | `#0F172A` |
+| Supporting text | `#475569` |
+| Quiet border | `#D8E2F0` |
+| Success | `#15803D` |
+| Caution | `#B45309` |
+| Error | `#B91C1C` |
 
----
+- Headlines use **Space Grotesk**; body text uses **Manrope**; numeric and telemetry labels use **JetBrains Mono**.
+- Follow an 8 px spacing rhythm. Use 16–24 px card radii, light borders, and restrained blue shadows.
+- Keep primary actions high contrast and at least 48 px high; all touch targets must be at least 44 px.
+- Light mode is the reference for the Stitch screens. Dark mode uses navy surfaces with blue accents and preserves the same hierarchy.
 
-## Global Rules
+## Layout patterns
 
-### Color Palette
+### Home — Master Bento
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary light/dark | `#B83E6B` / `#F3A0BE` | `--color-primary` |
-| Secondary light/dark | `#7F5A68` / `#E6A9BA` | `--color-secondary` |
-| Tertiary light/dark | `#765C9E` / `#D1B8F4` | `--color-tertiary` |
-| Background light/dark | `#FFF9FB` / `#1A1015` | `--color-background` |
-| Text light/dark | `#321B26` / `#FFEAF1` | `--color-text` |
+- Compact brand, notification action, and learner avatar above a short greeting.
+- One cobalt-gradient practice hero with a clear interview CTA and a secondary presentation action.
+- Three compact quick-practice Bento cards, followed by a seven-day activity strip.
+- Feature a real job listing when one is available. Keep leaderboard preview below the main practice and career actions.
+- Use the floating capsule navigation. The app has five working destinations, so retain all five even when a reference shows fewer.
 
-**Color Notes:** Pastel rose and lavender; use green only for positive status and amber only for warnings.
+### Live interview room
 
-### Typography
+- Put the current question and progress first, then the candidate camera preview and answer controls.
+- Keep timer, recording state, camera/microphone consent, and network/processing feedback visible.
+- Do not show face-confidence or emotion percentages as live facts unless the device pipeline produced them.
 
-- **Heading Font:** Fira Code
-- **Body Font:** Fira Sans
-- **Mood:** dashboard, data, analytics, code, technical, precise
-- **Google Fonts:** [Fira Code + Fira Sans](https://fonts.google.com/share?selection.family=Fira+Code:wght@400;500;600;700|Fira+Sans:wght@300;400;500;600;700)
+### Results — Executive Punch
 
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap');
-```
+- Lead with the real evaluation state. Show a score and breakdown only after a successful evaluation.
+- Keep evidence, strengths, next steps, audio/coaching status, and non-verbal analysis in separate, readable cards.
+- Missing analysis is labeled unavailable; it is never represented as zero or filled with sample scores.
 
-### Spacing Variables
+### Job discovery — High Impact
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--space-xs` | `4px` / `0.25rem` | Tight gaps |
-| `--space-sm` | `8px` / `0.5rem` | Icon gaps, inline spacing |
-| `--space-md` | `16px` / `1rem` | Standard padding |
-| `--space-lg` | `24px` / `1.5rem` | Section padding |
-| `--space-xl` | `32px` / `2rem` | Large gaps |
-| `--space-2xl` | `48px` / `3rem` | Section margins |
-| `--space-3xl` | `64px` / `4rem` | Hero padding |
+- Search and filters sit above clear vacancy cards with company, role, location, workplace, and actual skills.
+- CV comparison has an explicit processing/result state. Do not imply a match percentage before the comparison returns a score.
+- Keep “apply” and “practice for this role” as distinct actions.
 
-### Shadow Depths
+## Shared mobile components
 
-| Level | Value | Usage |
-|-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
-
----
-
-## Component Specs
-
-### Buttons
-
-```css
-/* Primary Button */
-.btn-primary {
-  background: #B83E6B;
-  color: white;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-/* Secondary Button */
-.btn-secondary {
-  background: transparent;
-  color: #B83E6B;
-  border: 2px solid #B83E6B;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-```
-
-### Cards
-
-```css
-.card {
-  background: #FFFFFF;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
-```
-
-### Inputs
-
-```css
-.input {
-  padding: 12px 16px;
-  border: 1px solid #EBD5DE;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
-}
-
-.input:focus {
-  border-color: #B83E6B;
-  outline: none;
-  box-shadow: 0 0 0 3px #B83E6B20;
-}
-```
-
-### Modals
-
-```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
-
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
-}
-```
-
----
-
-## Style Guidelines
-
-**Style:** Flat Design
-
-**Keywords:** 2D, minimalist, bold colors, no shadows, clean lines, simple shapes, typography-focused, modern, icon-heavy
-
-**Best For:** Web apps, mobile apps, cross-platform, startup MVPs, user-friendly, SaaS, dashboards, corporate
-
-**Key Effects:** No gradients/shadows, simple hover (color/opacity shift), fast loading, clean transitions (150-200ms ease), minimal icons
-
-### Page Pattern
-
-**Pattern Name:** AI Personalization Landing
-
-- **Conversion Strategy:** 20%+ conversion with personalization. Requires analytics integration. Fallback for new users.
-- **CTA Placement:** Context-aware placement based on user segment
-- **Section Order:** 1. Dynamic hero (personalized), 2. Relevant features, 3. Tailored testimonials, 4. Smart CTA
-
----
-
-## Anti-Patterns (Do NOT Use)
-
-- ❌ Complex onboarding flow
-- ❌ Cluttered layout
-
-### Additional Forbidden Patterns
-
-- ❌ **Emojis as icons** — Use SVG icons (Heroicons, Lucide, Simple Icons)
-- ❌ **Missing cursor:pointer** — All clickable elements must have cursor:pointer
-- ❌ **Layout-shifting hovers** — Avoid scale transforms that shift layout
-- ❌ **Low contrast text** — Maintain 4.5:1 minimum contrast ratio
-- ❌ **Instant state changes** — Always use transitions (150-300ms)
-- ❌ **Invisible focus states** — Focus states must be visible for a11y
-
----
-
-## Pre-Delivery Checklist
-
-Before delivering any UI code, verify:
-
-- [ ] No emojis used as icons (use SVG instead)
-- [ ] All icons from consistent icon set (Heroicons/Lucide)
-- [ ] `cursor-pointer` on all clickable elements
-- [ ] Hover states with smooth transitions (150-300ms)
-- [ ] Light mode: text contrast 4.5:1 minimum
-- [ ] Focus states visible for keyboard navigation
-- [ ] `prefers-reduced-motion` respected
-- [ ] Responsive: 375px, 768px, 1024px, 1440px
-- [ ] No content hidden behind fixed navbars
-- [ ] No horizontal scroll on mobile
+- Use a floating white navigation capsule with a subtle shadow and cobalt active state, preserving Home, Practice, Jobs, Inbox, and Profile.
+- Keep cards white on a near-white cool canvas; reserve the cobalt gradient for the main practice hero.
+- Use calm outlined inputs and clear focus/error states. Avoid neon accents, emoji icons, decorative metric rings, and sample performance numbers.
+- Use the same typography, spacing, and surfaces for login/register, practice setup, conversations, notifications, and profile/privacy controls.
+- Preserve existing app behavior, Vietnamese localization, loading/error/empty states, consent, and actual API data while restyling.

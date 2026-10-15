@@ -1,6 +1,6 @@
-import type { Conversation, Message, Notification, Opportunity, Organization, PublicLearnerProfile, PublicLeaderboardEntry, RecruiterApplication, Session, UpdateOpportunityInput, UserProfile } from '@interview/contracts';
+import type { Conversation, Message, Notification, Opportunity, Organization, PublicLearnerProfile, PublicLeaderboardEntry, RecruiterApplication, Session, UpdateOpportunityInput, UserProfile, UserSettings } from '@interview/contracts';
 
-const API_URL = import.meta.env.VITE_API_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:3000/api/v1' : 'https://interview-ai-coach-api.onrender.com/api/v1');
+const API_URL = import.meta.env.VITE_RECRUITER_API_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:3000/api/v1' : 'https://interview-mobile-edge-api.doanda22.workers.dev/web/recruiter/v1');
 
 class ApiError extends Error {
   constructor(public readonly status: number, message: string) { super(message); }
@@ -73,9 +73,13 @@ export const api = {
   register: (input: { email: string; password: string; displayName: string }) => request<Session>('/auth/register', { method: 'POST', body: JSON.stringify({ ...input, role: 'RECRUITER' }) }),
   login: (email: string, password: string) => request<Session>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
   me: (token: string) => request<UserProfile>('/me', {}, token),
+  settings: (token: string) => request<UserSettings>('/me/settings', {}, token),
+  updateProfile: (token: string, input: Partial<Pick<UserProfile, 'displayName' | 'phone' | 'bio'>>) => request<UserProfile>('/me', { method: 'PATCH', body: JSON.stringify(input) }, token),
+  updateSettings: (token: string, input: Partial<Pick<UserSettings, 'theme' | 'notificationsEnabled' | 'defaultDurationSeconds' | 'publicEmail' | 'publicBio' | 'publicCv' | 'allowRecruiterMessages'>>) => request<UserSettings>('/me/settings', { method: 'PATCH', body: JSON.stringify(input) }, token),
   organizations: (token: string) => request<Organization[]>('/recruiter/organizations', {}, token),
+  updateOrganization: (token: string, id: string, input: { name?: string; description?: string }) => request<Organization>(`/recruiter/organizations/${id}`, { method: 'PATCH', body: JSON.stringify(input) }, token),
   createOrganization: (token: string, input: { name: string; description?: string }) => request<Organization>('/recruiter/organizations', { method: 'POST', body: JSON.stringify(input) }, token),
-  opportunities: (token: string) => request<Opportunity[]>('/recruiter/opportunities', {}, token),
+  opportunities: (token: string, search = '', status = '') => request<Opportunity[]>(`/recruiter/opportunities?${new URLSearchParams({ ...(search ? { search } : {}), ...(status ? { status } : {}) })}`, {}, token),
   publicLeaderboard: (token: string, search = '') => request<PublicLeaderboardEntry[]>(`/leaderboard?limit=50${search.trim() ? `&search=${encodeURIComponent(search.trim())}` : ''}`, {}, token),
   publicLearnerProfile: (token: string, id: string) => request<PublicLearnerProfile>(`/leaderboard/${id}`, {}, token),
   createOpportunity: async (token: string, input: { organizationId: string; title: string; description: string; location?: string; workplace?: string; requiredSkills?: string[]; preferredSkills?: string[]; requiredWeight?: number; preferredWeight?: number; contextWeight?: number; matchThreshold?: number }) => {
@@ -105,5 +109,80 @@ export const sessionStore = {
   write: (session: Session) => sessionStorage.setItem('interview.recruiter.session', JSON.stringify(session)),
   clear: () => sessionStorage.removeItem('interview.recruiter.session'),
 };
+
+export type RealtimeEvent = { id?: string; type: string; data: unknown };
+
+/**
+ * Keeps a browser session subscribed to the API event stream. REST remains the
+ * source of truth; a reconnect only wakes the relevant screen to refetch data.
+ */
+export function connectRealtime(token: string, onEvent: (event: RealtimeEvent) => void): () => void {
+  let currentToken = token;
+  let stopped = false;
+  let controller: AbortController | null = null;
+  let retryTimer: number | undefined;
+
+  const scheduleReconnect = () => {
+    if (stopped || retryTimer !== undefined) return;
+    retryTimer = window.setTimeout(() => {
+      retryTimer = undefined;
+      void connect();
+    }, 3_000);
+  };
+
+  const connect = async () => {
+    if (stopped) return;
+    const requestController = new AbortController();
+    controller = requestController;
+    let handedOff = false;
+    try {
+      const response = await fetch(`${API_URL}/realtime/stream`, {
+        headers: { Accept: 'text/event-stream', Authorization: `Bearer ${currentToken}` },
+        signal: requestController.signal,
+      });
+      if (response.status === 401) {
+        const recoveredToken = await recoverAccessToken(currentToken);
+        if (recoveredToken && !stopped) {
+          currentToken = recoveredToken;
+          handedOff = true;
+          void connect();
+          return;
+        }
+      }
+      if (!response.ok || !response.body) throw new Error(`Realtime stream failed (${response.status})`);
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      while (!stopped) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buffer += decoder.decode(chunk.value, { stream: true });
+        const blocks = buffer.split(/\r?\n\r?\n/);
+        buffer = blocks.pop() ?? '';
+        for (const block of blocks) {
+          const id = block.match(/^id:\s*(.*)$/m)?.[1];
+          const eventName = block.match(/^event:\s*(.*)$/m)?.[1];
+          const dataLines = [...block.matchAll(/^data:\s?(.*)$/gm)].map(match => match[1]);
+          if (!dataLines.length) continue;
+          const parsed = JSON.parse(dataLines.join('\n')) as { type?: string; data?: unknown };
+          onEvent({ id, type: eventName ?? parsed.type ?? 'realtime.event', data: parsed.data ?? parsed });
+        }
+      }
+    } catch (error) {
+      if (!stopped && !(error instanceof DOMException && error.name === 'AbortError')) scheduleReconnect();
+    } finally {
+      if (controller === requestController) controller = null;
+      if (!stopped && !handedOff) scheduleReconnect();
+    }
+  };
+
+  void connect();
+  return () => {
+    stopped = true;
+    if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+    controller?.abort();
+  };
+}
 
 export { ApiError, API_URL };

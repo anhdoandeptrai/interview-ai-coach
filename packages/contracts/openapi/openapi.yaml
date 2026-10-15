@@ -315,6 +315,60 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CoachingInsight' }
         '404': { description: Practice session not found }
+  /practice/sessions/{id}/chat/messages:
+    get:
+      tags: [practice]
+      operationId: getPracticeChatMessages
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Stored user and coach messages for this completed practice session }
+        '404': { description: Practice session not found }
+    post:
+      tags: [practice]
+      operationId: sendPracticeChatMessage
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message, idempotencyKey]
+              properties:
+                message: { type: string, minLength: 1, maxLength: 3000 }
+                idempotencyKey: { type: string, format: uuid }
+      responses:
+        '201': { description: Persisted user message and validated coach reply }
+        '409': { description: The same idempotency key is already being processed }
+        '503': { description: Gemini/local coach could not respond; retry with the same key }
+  /practice/sessions/{id}/chat:
+    delete:
+      tags: [practice]
+      operationId: deletePracticeChat
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Chat history deleted for the owned practice session }
+  /practice/sessions/{id}/coaching-summary:
+    post:
+      tags: [practice]
+      operationId: saveRealtimeCoachingSummary
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SaveCoachingSummaryRequest' }
+      responses:
+        '201': { description: Aggregate on-device coaching summary, content: { application/json: { schema: { $ref: '#/components/schemas/PracticeSession' } } } }
+        '409': { description: Session is not active or summary is stale }
   /practice/sessions/{sessionId}/media:
     post:
       tags: [media]
@@ -390,6 +444,16 @@ paths:
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '201': { description: Completed practice session, content: { application/json: { schema: { $ref: '#/components/schemas/PracticeSession' } } } }
+  /practice/sessions/{id}/cancel:
+    post:
+      tags: [practice]
+      operationId: cancelPracticeSession
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Cancelled practice session, content: { application/json: { schema: { $ref: '#/components/schemas/PracticeSession' } } } }
+        '409': { description: Completed practice sessions cannot be cancelled }
   /practice/sessions/{id}/evaluate:
     post:
       tags: [practice]
@@ -411,6 +475,26 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AnalyticsOverview' }
+        '403': { description: Admin role required }
+  /admin/analytics/activity:
+    get:
+      tags: [admin-analytics]
+      operationId: getAdminAnalyticsActivity
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: days, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 90, default: 30 } }
+      responses:
+        '200': { description: Daily activity points, content: { application/json: { schema: { type: array, items: { type: object } } } } }
+        '403': { description: Admin role required }
+  /admin/analytics/overview/export:
+    get:
+      tags: [admin-analytics]
+      operationId: exportAdminAnalyticsOverview
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: days, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 90, default: 30 } }
+      responses:
+        '200': { description: CSV analytics overview, content: { text/csv: { schema: { type: string } } } }
         '403': { description: Admin role required }
   /admin/analytics/learners:
     get:
@@ -494,6 +578,7 @@ paths:
       security: [{ bearerAuth: [] }]
       parameters:
         - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: search, in: query, required: false, schema: { type: string, maxLength: 120 } }
       responses:
         '200':
           description: Published opportunities
@@ -542,9 +627,20 @@ paths:
               properties:
                 documentId: { type: string, format: uuid }
       responses:
-        '201': { description: CV compatibility result, content: { application/json: { schema: { $ref: '#/components/schemas/CvMatchResult' } } } }
+        '201': { description: Queued or cached CV compatibility result, content: { application/json: { schema: { $ref: '#/components/schemas/CvMatchResult' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '409': { $ref: '#/components/responses/Conflict' }
+  /opportunities/{id}/match-cv/{assessmentId}:
+    get:
+      tags: [opportunities]
+      operationId: getCvMatchAssessment
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: assessmentId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Current status and result of the owned CV assessment, content: { application/json: { schema: { $ref: '#/components/schemas/CvMatchResult' } } } }
+        '404': { description: CV assessment not found }
   /recruiter/organizations:
     get:
       tags: [recruiter]
@@ -571,11 +667,32 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Organization' }
+  /recruiter/organizations/{id}:
+    patch:
+      tags: [recruiter]
+      operationId: updateRecruiterOrganization
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 2, maxLength: 160 }
+                description: { type: string, maxLength: 1000 }
+      responses:
+        '200': { description: Organization updated, content: { application/json: { schema: { $ref: '#/components/schemas/Organization' } } } }
   /recruiter/opportunities:
     get:
       tags: [recruiter]
       operationId: listRecruiterOpportunities
       security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: search, in: query, required: false, schema: { type: string, maxLength: 120 } }
+        - { name: status, in: query, required: false, schema: { type: string, enum: [DRAFT, PUBLISHED, CLOSED] } }
       responses:
         '200':
           description: Recruiter opportunities
@@ -791,6 +908,18 @@ paths:
       security: [{ bearerAuth: [] }]
       responses:
         '200': { description: Notifications marked as read }
+  /realtime/stream:
+    get:
+      tags: [realtime]
+      operationId: realtimeStream
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Authenticated server-sent event stream for committed user and public workspace changes
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '401': { description: Authentication required }
   /admin/audit:
     get:
       tags: [audit]
@@ -902,6 +1031,8 @@ components:
         publicCv: { type: boolean }
         allowRecruiterMessages: { type: boolean }
         researchDataConsent: { type: boolean }
+        geminiTextConsent: { type: boolean, description: Explicit opt-in for minimal CV/practice text processing by Gemini }
+        facialScoringConsent: { type: boolean, description: Explicit opt-in for local expression-range score contribution to practice readiness }
     SessionResponse:
       type: object
       required: [accessToken, refreshToken, user]
@@ -916,7 +1047,7 @@ components:
         kind: { type: string, enum: [CV, JOB_DESCRIPTION, PRESENTATION] }
         filename: { type: string, maxLength: 255 }
         mime: { type: string, enum: [application/pdf] }
-        size: { type: integer, minimum: 1, maximum: 10485760 }
+        size: { type: integer, minimum: 1, maximum: 20971520 }
     DocumentUploadResponse:
       type: object
       required: [documentId, objectKey, uploadUrl, expiresIn, status]
@@ -937,6 +1068,9 @@ components:
           minItems: 1
           maxItems: 50
           items: { $ref: '#/components/schemas/CreateQuestionRequest' }
+        mode: { type: string, enum: [INTERVIEW, PRESENTATION], default: INTERVIEW }
+        language: { type: string, enum: [vi, en], default: vi }
+        durationSeconds: { type: integer, minimum: 60, maximum: 7200, default: 900 }
     CreateQuestionRequest:
       type: object
       required: [prompt, category]
@@ -953,9 +1087,11 @@ components:
         category: { type: string }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
         order: { type: integer }
+        sourcePage: { type: integer, minimum: 1, nullable: true }
+        sourceSection: { type: string, nullable: true }
     QuestionSet:
       type: object
-      required: [id, ownerId, title, status, version, mode, durationSeconds, questions]
+      required: [id, ownerId, title, status, version, mode, language, durationSeconds, questions]
       properties:
         id: { type: string, format: uuid }
         ownerId: { type: string, format: uuid }
@@ -964,6 +1100,7 @@ components:
         status: { type: string, enum: [DRAFT, GENERATING, READY, PUBLISHED, FAILED, ARCHIVED] }
         version: { type: integer }
         mode: { type: string, enum: [INTERVIEW, PRESENTATION] }
+        language: { type: string, enum: [vi, en], default: vi }
         durationSeconds: { type: integer, minimum: 60, maximum: 7200 }
         generationError: { type: string, nullable: true }
         generatedAt: { type: string, format: date-time, nullable: true }
@@ -977,6 +1114,7 @@ components:
         questionCount: { type: integer, minimum: 1, maximum: 10, default: 5 }
         mode: { type: string, enum: [INTERVIEW, PRESENTATION], default: INTERVIEW }
         durationSeconds: { type: integer, minimum: 60, maximum: 7200, default: 900 }
+        language: { type: string, enum: [vi, en], default: vi }
     StartSessionRequest:
       type: object
       required: [questionSetId]
@@ -1000,16 +1138,75 @@ components:
         answeredAt: { type: string, format: date-time }
     PracticeSession:
       type: object
-      required: [id, ownerId, questionSetId, status, currentQuestionOrder, answers]
+      required: [id, ownerId, questionSetId, createdAt, status, currentQuestionOrder, answers]
       properties:
         id: { type: string, format: uuid }
         ownerId: { type: string, format: uuid }
         questionSetId: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
         status: { type: string, enum: [IN_PROGRESS, COMPLETED, CANCELLED] }
         currentQuestionOrder: { type: integer }
         questions: { type: array, items: { $ref: '#/components/schemas/Question' } }
         answers: { type: array, items: { $ref: '#/components/schemas/SessionAnswer' } }
+        coachingSummary: { allOf: [{ $ref: '#/components/schemas/CoachingSummary' }], nullable: true }
+        coachingStatus: { type: string, enum: [PENDING, READY, INSUFFICIENT_DATA, FAILED] }
+        featureSetVersion: { type: string, nullable: true }
+        deviceModelVersion: { type: string, nullable: true }
         evaluation: { $ref: '#/components/schemas/PracticeEvaluation' }
+    SaveCoachingSummaryRequest:
+      type: object
+      required: [idempotencyKey, featureSetVersion, modelVersion, durationMs, framesAnalyzed, confidence]
+      properties:
+        idempotencyKey: { type: string, minLength: 16, maxLength: 128 }
+        featureSetVersion: { type: string, maxLength: 64, example: realtime-coaching.v2 }
+        modelVersion: { type: string, maxLength: 64, example: on-device-coaching.v2-fer7-fer2013-v1 }
+        durationMs: { type: integer, minimum: 1000, maximum: 7200000 }
+        framesAnalyzed: { type: integer, minimum: 0 }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        voice: { $ref: '#/components/schemas/CoachingVoiceMetrics' }
+        nonVerbal: { $ref: '#/components/schemas/CoachingNonVerbalMetrics' }
+        facialExpressions: { allOf: [{ $ref: '#/components/schemas/FacialExpressionSummary' }], nullable: true }
+    CoachingSummary:
+      type: object
+      properties:
+        featureSetVersion: { type: string }
+        modelVersion: { type: string }
+        durationMs: { type: integer }
+        framesAnalyzed: { type: integer }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        voice: { $ref: '#/components/schemas/CoachingVoiceMetrics' }
+        nonVerbal: { $ref: '#/components/schemas/CoachingNonVerbalMetrics' }
+        facialExpressions: { allOf: [{ $ref: '#/components/schemas/FacialExpressionSummary' }], nullable: true }
+    FacialExpressionSummary:
+      type: object
+      required: [distribution, sampleCount, meanConfidence, modelVersion]
+      properties:
+        distribution:
+          type: object
+          required: [angry, disgust, fear, happy, sad, surprise, neutral]
+          properties:
+            angry: { type: number, minimum: 0, maximum: 1 }
+            disgust: { type: number, minimum: 0, maximum: 1 }
+            fear: { type: number, minimum: 0, maximum: 1 }
+            happy: { type: number, minimum: 0, maximum: 1 }
+            sad: { type: number, minimum: 0, maximum: 1 }
+            surprise: { type: number, minimum: 0, maximum: 1 }
+            neutral: { type: number, minimum: 0, maximum: 1 }
+        sampleCount: { type: integer, minimum: 1 }
+        meanConfidence: { type: number, minimum: 0.55, maximum: 1 }
+        modelVersion: { type: string, maxLength: 64, example: fer-fer2013-quantized.v1 }
+    CoachingVoiceMetrics:
+      type: object
+      properties:
+        speakingRateWpm: { type: number, minimum: 0, maximum: 240, nullable: true }
+        pauseRatio: { type: number, minimum: 0, maximum: 1, nullable: true }
+        fillerRate: { type: number, minimum: 0, maximum: 1, nullable: true }
+    CoachingNonVerbalMetrics:
+      type: object
+      properties:
+        eyeContactRatio: { type: number, minimum: 0, maximum: 1, nullable: true }
+        headPoseStability: { type: number, minimum: 0, maximum: 1, nullable: true }
+        expressionRange: { type: number, minimum: 0, maximum: 1, nullable: true }
     PracticeEvaluation:
       type: object
       required: [id, ownerId, sessionId, status]
@@ -1039,14 +1236,26 @@ components:
       properties:
         provider: { type: string, example: rubric }
         modelVersion: { type: string, example: contract-stub-v1 }
-        scoreVersion: { type: string, example: rubric.v1 }
+        scoreVersion: { type: string, example: rubric.presentation.v1 }
         breakdown: { type: array, items: { $ref: '#/components/schemas/ScoreDimension' } }
         summary: { type: string }
         strengths: { type: array, items: { type: string } }
         improvements: { type: array, items: { type: string } }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        scoreComposition:
+          type: object
+          properties:
+            contentWeight: { type: integer, minimum: 0, maximum: 100 }
+            deliveryWeight: { type: integer, minimum: 0, maximum: 100 }
+            targetContentWeight: { type: integer, minimum: 0, maximum: 100, description: Target weight before reducing delivery signals that were unavailable }
+            targetDeliveryWeight: { type: integer, minimum: 0, maximum: 100, description: Target weight before reducing delivery signals that were unavailable }
+            contentScore: { type: number, minimum: 0, maximum: 100 }
+            deliveryScore: { type: number, minimum: 0, maximum: 100, nullable: true }
+            finalScore: { type: number, minimum: 0, maximum: 100 }
+            status: { type: string, enum: [READY, INSUFFICIENT_DATA] }
     CoachingInsight:
       type: object
-      required: [sessionId, status, score, scoreVersion, dimensions, strengths, focusAreas, nextActions, modalities, mediaInsights]
+      required: [sessionId, status, score, scoreVersion, dimensions, strengths, focusAreas, nextActions, modalities, mediaInsights, facialExpressions]
       properties:
         sessionId: { type: string, format: uuid }
         status: { type: string, enum: [PENDING, READY, FAILED] }
@@ -1069,6 +1278,7 @@ components:
           properties:
             voice: { allOf: [{ $ref: '#/components/schemas/VoiceMediaInsight' }], nullable: true }
             nonVerbal: { allOf: [{ $ref: '#/components/schemas/NonVerbalMediaInsight' }], nullable: true }
+        facialExpressions: { allOf: [{ $ref: '#/components/schemas/FacialExpressionSummary' }], nullable: true }
     VoiceMediaInsight:
       type: object
       required: [status, reason, featureSetVersion, confidence, speakingRateWpm, pauseRatio, fillerRate]
@@ -1157,7 +1367,7 @@ components:
             expressionRange: { type: number, minimum: 0, maximum: 1, nullable: true }
     AdminLearner:
       type: object
-      required: [id, displayName, email, createdAt, lastActiveAt, sessions, completedSessions, confidence, mediaCaptures, analyzedMedia, mediaReadiness]
+      required: [id, displayName, email, createdAt, lastActiveAt, sessions, completedSessions, confidence, mediaCaptures, analyzedMedia, mediaReadiness, coachingStatus]
       properties:
         id: { type: string, format: uuid }
         displayName: { type: string }
@@ -1172,6 +1382,7 @@ components:
         mediaCaptures: { type: integer, minimum: 0 }
         analyzedMedia: { type: integer, minimum: 0 }
         mediaReadiness: { type: string, enum: [PENDING, INSUFFICIENT_DATA, READY] }
+        coachingStatus: { type: string, enum: [PENDING, READY, INSUFFICIENT_DATA, FAILED] }
     LeaderboardEntry:
       allOf:
         - { $ref: '#/components/schemas/AdminLearner' }
@@ -1309,16 +1520,25 @@ components:
                     name: { type: string }
     CvMatchResult:
       type: object
-      required: [document, opportunity, score, threshold, eligibleForInterview, matchedRequiredSkills, missingRequiredSkills, matchedPreferredSkills, scoreBreakdown, methodology]
+      required: [assessmentId, status, document, opportunity, score, threshold, eligibleForInterview, matchedRequiredSkills, missingRequiredSkills, matchedPreferredSkills, evidence, scoreBreakdown, methodology]
       properties:
+        assessmentId: { type: string, format: uuid }
+        status: { type: string, enum: [QUEUED, RUNNING, SUCCEEDED, FAILED] }
+        errorCode: { type: string, nullable: true }
         document: { type: object }
         opportunity: { type: object }
-        score: { type: number, minimum: 0, maximum: 100 }
+        score: { type: number, minimum: 0, maximum: 100, nullable: true }
         threshold: { type: number, example: 60 }
         eligibleForInterview: { type: boolean }
         matchedRequiredSkills: { type: array, items: { type: string } }
         missingRequiredSkills: { type: array, items: { type: string } }
         matchedPreferredSkills: { type: array, items: { type: string } }
+        evidence:
+          type: object
+          required: [required, preferred]
+          properties:
+            required: { type: array, items: { type: object, required: [skill, excerpt], properties: { skill: { type: string }, excerpt: { type: string, maxLength: 500 } } } }
+            preferred: { type: array, items: { type: object, required: [skill, excerpt], properties: { skill: { type: string }, excerpt: { type: string, maxLength: 500 } } } }
         scoreBreakdown:
           type: object
           required: [requiredSkills, preferredSkills, roleContext, weights]

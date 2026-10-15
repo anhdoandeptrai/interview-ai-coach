@@ -19,7 +19,7 @@ class InterviewApp extends StatefulWidget {
 class _InterviewAppState extends State<InterviewApp> {
   late final ApiClient _api;
   static const _store = TokenStore();
-  Locale? _locale;
+  Locale _locale = const Locale('vi');
 
   @override
   void initState() {
@@ -31,15 +31,15 @@ class _InterviewAppState extends State<InterviewApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Interview AI Coach',
+      title: 'UEF Coach AI',
       debugShowCheckedModeBanner: false,
       locale: _locale,
       supportedLocales: const [
-        Locale('en'),
         Locale('vi'),
+        Locale('en'),
         Locale('ja'),
         Locale('ko'),
-        Locale('zh')
+        Locale('zh'),
       ],
       localizationsDelegates: [
         AppLocalizationsDelegate(_api),
@@ -47,20 +47,26 @@ class _InterviewAppState extends State<InterviewApp> {
       ],
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      // Stitch's mobile references are light mode; keep new installs on that
+      // surface even when the device itself is configured for dark mode.
+      themeMode: ThemeMode.light,
       home: AuthGate(
           api: _api, store: const TokenStore(), onLocaleChanged: setLocale),
     );
   }
 
   Future<void> _restoreLocale() async {
-    final locale = await _store.readLocale();
-    if (mounted && locale != null) setState(() => _locale = Locale(locale));
+    final saved = await _store.readLocale();
+    if (saved != null &&
+        const ['vi', 'en', 'ja', 'ko', 'zh'].contains(saved) &&
+        mounted) {
+      setState(() => _locale = Locale(saved));
+    }
   }
 
   void setLocale(Locale locale) {
-    _store.writeLocale(locale.languageCode);
     setState(() => _locale = locale);
+    _store.writeLocale(locale.languageCode);
   }
 
   @override

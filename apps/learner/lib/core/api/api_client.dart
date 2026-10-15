@@ -1,8 +1,13 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:cryptography/cryptography.dart' as cryptography;
 import 'package:flutter/foundation.dart';
+import 'package:flutter_pdf_text/flutter_pdf_text.dart';
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 
 class ApiException implements Exception {
   ApiException(this.message, [this.statusCode]);
@@ -78,7 +83,13 @@ class UserSettings {
       required this.allowRecruiterMessages,
       required this.researchDataConsent,
       required this.researchConsentVersion,
-      required this.researchConsentedAt});
+      required this.researchConsentedAt,
+      required this.geminiTextConsent,
+      required this.geminiTextConsentVersion,
+      required this.geminiTextConsentedAt,
+      required this.facialScoringConsent,
+      required this.facialScoringConsentVersion,
+      required this.facialScoringConsentedAt});
   final String theme;
   final bool notificationsEnabled;
   final int defaultDurationSeconds;
@@ -89,6 +100,12 @@ class UserSettings {
   final bool researchDataConsent;
   final String? researchConsentVersion;
   final DateTime? researchConsentedAt;
+  final bool geminiTextConsent;
+  final String? geminiTextConsentVersion;
+  final DateTime? geminiTextConsentedAt;
+  final bool facialScoringConsent;
+  final String? facialScoringConsentVersion;
+  final DateTime? facialScoringConsentedAt;
   factory UserSettings.fromJson(Map<String, dynamic> json) => UserSettings(
       theme: json['theme'] as String,
       notificationsEnabled: json['notificationsEnabled'] as bool,
@@ -101,7 +118,20 @@ class UserSettings {
       researchConsentVersion: json['researchConsentVersion'] as String?,
       researchConsentedAt: json['researchConsentedAt'] == null
           ? null
-          : DateTime.tryParse(json['researchConsentedAt'] as String));
+          : DateTime.tryParse(json['researchConsentedAt'] as String),
+      geminiTextConsent: json['geminiTextConsent'] == true &&
+          json['geminiTextConsentVersion'] == 'external-text-ai.v1',
+      geminiTextConsentVersion: json['geminiTextConsentVersion'] as String?,
+      geminiTextConsentedAt: json['geminiTextConsentedAt'] == null
+          ? null
+          : DateTime.tryParse(json['geminiTextConsentedAt'] as String),
+      facialScoringConsent: json['facialScoringConsent'] == true &&
+          json['facialScoringConsentVersion'] == 'facial-scoring-consent.v2',
+      facialScoringConsentVersion:
+          json['facialScoringConsentVersion'] as String?,
+      facialScoringConsentedAt: json['facialScoringConsentedAt'] == null
+          ? null
+          : DateTime.tryParse(json['facialScoringConsentedAt'] as String));
 }
 
 class DocumentUpload {
@@ -118,15 +148,18 @@ class DocumentStatus {
       {required this.id,
       required this.filename,
       required this.status,
+      this.kind = 'CV',
       this.extractedText});
   final String id;
   final String filename;
   final String status;
+  final String kind;
   final String? extractedText;
   factory DocumentStatus.fromJson(Map<String, dynamic> json) => DocumentStatus(
       id: json['id'] as String,
       filename: json['filename'] as String,
       status: json['extractionStatus'] as String,
+      kind: json['kind'] as String? ?? 'CV',
       extractedText: json['extractedText'] as String?);
 }
 
@@ -136,18 +169,24 @@ class Question {
       required this.prompt,
       required this.category,
       required this.difficulty,
-      required this.order});
+      required this.order,
+      this.sourcePage,
+      this.sourceSection});
   final String id;
   final String prompt;
   final String category;
   final String difficulty;
   final int order;
+  final int? sourcePage;
+  final String? sourceSection;
   factory Question.fromJson(Map<String, dynamic> json) => Question(
       id: json['id'] as String,
       prompt: json['prompt'] as String,
       category: json['category'] as String,
       difficulty: json['difficulty'] as String,
-      order: json['order'] as int);
+      order: json['order'] as int,
+      sourcePage: json['sourcePage'] as int?,
+      sourceSection: json['sourceSection'] as String?);
 }
 
 class QuestionSet {
@@ -187,7 +226,9 @@ class PracticeEvaluation {
       this.breakdown = const [],
       this.summary,
       this.strengths = const [],
-      this.improvements = const []});
+      this.improvements = const [],
+      this.confidence,
+      this.scoreComposition});
   final String status;
   final int? score;
   final String? scoreVersion;
@@ -195,6 +236,8 @@ class PracticeEvaluation {
   final String? summary;
   final List<String> strengths;
   final List<String> improvements;
+  final double? confidence;
+  final Map<String, dynamic>? scoreComposition;
   factory PracticeEvaluation.fromJson(Map<String, dynamic> json) {
     final feedback = json['feedback'] is Map
         ? Map<String, dynamic>.from(json['feedback'] as Map)
@@ -211,7 +254,11 @@ class PracticeEvaluation {
         strengths:
             List<String>.from(feedback['strengths'] as List? ?? const []),
         improvements:
-            List<String>.from(feedback['improvements'] as List? ?? const []));
+            List<String>.from(feedback['improvements'] as List? ?? const []),
+        confidence: (feedback['confidence'] as num?)?.toDouble(),
+        scoreComposition: feedback['scoreComposition'] is Map
+            ? Map<String, dynamic>.from(feedback['scoreComposition'] as Map)
+            : null);
   }
 }
 
@@ -287,6 +334,7 @@ class CoachingInsight {
     required this.nonVerbalStatus,
     required this.voiceInsight,
     required this.nonVerbalInsight,
+    required this.facialExpressions,
   });
   final String status;
   final int? score;
@@ -300,6 +348,7 @@ class CoachingInsight {
   final String nonVerbalStatus;
   final MediaInsight? voiceInsight;
   final MediaInsight? nonVerbalInsight;
+  final FacialExpressionInsight? facialExpressions;
 
   factory CoachingInsight.fromJson(Map<String, dynamic> json) {
     final modalities = Map<String, dynamic>.from(json['modalities'] as Map);
@@ -324,6 +373,40 @@ class CoachingInsight {
       nonVerbalStatus: modalities['nonVerbal'] as String,
       voiceInsight: parseInsight(mediaInsights['voice']),
       nonVerbalInsight: parseInsight(mediaInsights['nonVerbal']),
+      facialExpressions: json['facialExpressions'] is Map
+          ? FacialExpressionInsight.fromJson(
+              Map<String, dynamic>.from(json['facialExpressions'] as Map))
+          : null,
+    );
+  }
+}
+
+class MediaCapture {
+  MediaCapture({
+    required this.id,
+    required this.modality,
+    required this.status,
+    required this.createdAt,
+    this.analysisStatus,
+  });
+
+  final String id;
+  final String modality;
+  final String status;
+  final DateTime createdAt;
+  final String? analysisStatus;
+
+  factory MediaCapture.fromJson(Map<String, dynamic> json) {
+    final analysis = json['analysis'] is Map
+        ? Map<String, dynamic>.from(json['analysis'] as Map)
+        : const <String, dynamic>{};
+    return MediaCapture(
+      id: json['id'] as String,
+      modality: json['modality'] as String? ?? 'VIDEO',
+      status: json['status'] as String? ?? 'UPLOADING',
+      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      analysisStatus: analysis['status'] as String?,
     );
   }
 }
@@ -483,23 +566,31 @@ class LearnerApplication {
 
 class CvMatchResult {
   CvMatchResult(
-      {required this.document,
+      {required this.assessmentId,
+      required this.status,
+      required this.document,
       required this.score,
       required this.threshold,
       required this.eligibleForInterview,
       required this.matchedRequiredSkills,
       required this.missingRequiredSkills,
       required this.matchedPreferredSkills,
+      required this.evidence,
       required this.scoreBreakdown,
       required this.weights,
-      required this.methodology});
+      required this.methodology,
+      this.errorCode});
+  final String assessmentId;
+  final String status;
+  final String? errorCode;
   final DocumentStatus document;
-  final double score;
+  final double? score;
   final double threshold;
   final bool eligibleForInterview;
   final List<String> matchedRequiredSkills;
   final List<String> missingRequiredSkills;
   final List<String> matchedPreferredSkills;
+  final List<CvSkillEvidence> evidence;
   final Map<String, double> scoreBreakdown;
   final Map<String, double> weights;
   final String methodology;
@@ -507,15 +598,30 @@ class CvMatchResult {
     final rawBreakdown = json['scoreBreakdown'] is Map
         ? Map<String, dynamic>.from(json['scoreBreakdown'] as Map)
         : <String, dynamic>{};
-    final rawWeights = rawBreakdown['weights'] is Map
-        ? Map<String, dynamic>.from(rawBreakdown['weights'] as Map)
+    final rawWeights = json['weights'] is Map
+        ? Map<String, dynamic>.from(json['weights'] as Map)
+        : rawBreakdown['weights'] is Map
+            ? Map<String, dynamic>.from(rawBreakdown['weights'] as Map)
+            : <String, dynamic>{};
+    final scores = rawBreakdown.entries
+        .where((entry) => entry.key != 'weights')
+        .where((entry) => entry.value is num)
+        .map((entry) => MapEntry(entry.key, (entry.value as num).toDouble()));
+    final rawEvidence = json['evidence'] is Map
+        ? Map<String, dynamic>.from(json['evidence'] as Map)
         : <String, dynamic>{};
-    final scores = rawBreakdown.map(
-        (key, value) => MapEntry(key, value is num ? value.toDouble() : 0.0));
+    final evidence = ['required', 'preferred'].expand((key) {
+      final items = rawEvidence[key] as List? ?? const [];
+      return items.whereType<Map>().map(
+          (item) => CvSkillEvidence.fromJson(Map<String, dynamic>.from(item)));
+    }).toList();
     return CvMatchResult(
+      assessmentId: json['assessmentId'] as String? ?? '',
+      status: json['status'] as String? ?? 'SUCCEEDED',
+      errorCode: json['errorCode'] as String?,
       document: DocumentStatus.fromJson(
           Map<String, dynamic>.from(json['document'] as Map)),
-      score: (json['score'] as num).toDouble(),
+      score: (json['score'] as num?)?.toDouble(),
       threshold: (json['threshold'] as num).toDouble(),
       eligibleForInterview: json['eligibleForInterview'] as bool,
       matchedRequiredSkills:
@@ -524,12 +630,47 @@ class CvMatchResult {
           List<String>.from(json['missingRequiredSkills'] as List? ?? const []),
       matchedPreferredSkills: List<String>.from(
           json['matchedPreferredSkills'] as List? ?? const []),
-      scoreBreakdown: scores,
+      evidence: evidence,
+      scoreBreakdown: Map<String, double>.fromEntries(scores),
       weights: rawWeights.map(
           (key, value) => MapEntry(key, value is num ? value.toDouble() : 0.0)),
       methodology: json['methodology'] as String,
     );
   }
+}
+
+class CvSkillEvidence {
+  const CvSkillEvidence({required this.skill, required this.excerpt});
+  final String skill;
+  final String excerpt;
+
+  factory CvSkillEvidence.fromJson(Map<String, dynamic> json) =>
+      CvSkillEvidence(
+        skill: json['skill'] as String? ?? '',
+        excerpt: json['excerpt'] as String? ?? '',
+      );
+}
+
+class PracticeChatMessage {
+  const PracticeChatMessage({
+    required this.id,
+    required this.role,
+    required this.text,
+    required this.createdAt,
+  });
+  final String id;
+  final String role;
+  final String text;
+  final DateTime createdAt;
+
+  factory PracticeChatMessage.fromJson(Map<String, dynamic> json) =>
+      PracticeChatMessage(
+        id: json['id'] as String,
+        role: json['role'] as String,
+        text: json['text'] as String,
+        createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+            DateTime.now(),
+      );
 }
 
 class Conversation {
@@ -663,6 +804,28 @@ class AppNotification {
       );
 }
 
+class RealtimeEvent {
+  RealtimeEvent({required this.id, required this.type, required this.data});
+
+  final String? id;
+  final String type;
+  final Map<String, dynamic> data;
+
+  factory RealtimeEvent.fromSse(
+      {String? id, String? type, required String rawData}) {
+    final decoded = jsonDecode(rawData);
+    final payload = decoded is Map
+        ? Map<String, dynamic>.from(decoded)
+        : <String, dynamic>{'value': decoded};
+    final nested = payload['data'];
+    return RealtimeEvent(
+      id: id,
+      type: type ?? payload['type'] as String? ?? 'realtime.event',
+      data: nested is Map ? Map<String, dynamic>.from(nested) : payload,
+    );
+  }
+}
+
 class MediaInsight {
   MediaInsight({
     required this.status,
@@ -701,40 +864,193 @@ class MediaInsight {
       );
 }
 
+class FacialExpressionInsight {
+  FacialExpressionInsight({
+    required this.distribution,
+    required this.sampleCount,
+    required this.meanConfidence,
+    required this.modelVersion,
+  });
+
+  final Map<String, double> distribution;
+  final int sampleCount;
+  final double meanConfidence;
+  final String modelVersion;
+
+  factory FacialExpressionInsight.fromJson(Map<String, dynamic> json) {
+    final rawDistribution =
+        Map<String, dynamic>.from(json['distribution'] as Map);
+    return FacialExpressionInsight(
+      distribution: {
+        for (final label in const [
+          'angry',
+          'disgust',
+          'fear',
+          'happy',
+          'sad',
+          'surprise',
+          'neutral',
+        ])
+          label: (rawDistribution[label] as num?)?.toDouble() ?? 0,
+      },
+      sampleCount: json['sampleCount'] as int? ?? 0,
+      meanConfidence: (json['meanConfidence'] as num?)?.toDouble() ?? 0,
+      modelVersion: json['modelVersion'] as String? ?? 'unknown',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'distribution': distribution,
+        'sampleCount': sampleCount,
+        'meanConfidence': meanConfidence,
+        'modelVersion': modelVersion,
+      };
+}
+
+class CoachingSummary {
+  CoachingSummary({
+    required this.featureSetVersion,
+    required this.modelVersion,
+    required this.durationMs,
+    required this.framesAnalyzed,
+    required this.confidence,
+    this.voice,
+    this.nonVerbal,
+    this.facialExpressions,
+  });
+
+  final String featureSetVersion;
+  final String modelVersion;
+  final int durationMs;
+  final int framesAnalyzed;
+  final double confidence;
+  final Map<String, double?>? voice;
+  final Map<String, double?>? nonVerbal;
+  final FacialExpressionInsight? facialExpressions;
+
+  Map<String, dynamic> toJson() => {
+        'featureSetVersion': featureSetVersion,
+        'modelVersion': modelVersion,
+        'durationMs': durationMs,
+        'framesAnalyzed': framesAnalyzed,
+        'confidence': confidence,
+        'voice': voice,
+        'nonVerbal': nonVerbal,
+        'facialExpressions': facialExpressions?.toJson(),
+      };
+
+  factory CoachingSummary.fromJson(Map<String, dynamic> json) {
+    Map<String, double?>? parse(dynamic value) => value is Map
+        ? value.map(
+            (key, item) => MapEntry(key.toString(), (item as num?)?.toDouble()))
+        : null;
+    return CoachingSummary(
+      featureSetVersion: json['featureSetVersion'] as String? ?? 'unknown',
+      modelVersion: json['modelVersion'] as String? ?? 'unknown',
+      durationMs: json['durationMs'] as int? ?? 0,
+      framesAnalyzed: json['framesAnalyzed'] as int? ?? 0,
+      confidence: (json['confidence'] as num?)?.toDouble() ?? 0,
+      voice: parse(json['voice']),
+      nonVerbal: parse(json['nonVerbal']),
+      facialExpressions: json['facialExpressions'] is Map
+          ? FacialExpressionInsight.fromJson(
+              Map<String, dynamic>.from(json['facialExpressions'] as Map))
+          : null,
+    );
+  }
+}
+
+class SessionAnswer {
+  SessionAnswer(
+      {required this.id,
+      required this.questionId,
+      required this.response,
+      required this.revision,
+      required this.answeredAt});
+  final String id;
+  final String questionId;
+  final String response;
+  final int revision;
+  final DateTime answeredAt;
+
+  factory SessionAnswer.fromJson(Map<String, dynamic> json) => SessionAnswer(
+        id: json['id'] as String,
+        questionId: json['questionId'] as String,
+        response: json['response'] as String,
+        revision: json['revision'] as int? ?? 1,
+        answeredAt: DateTime.tryParse(json['answeredAt'] as String? ?? '') ??
+            DateTime.now(),
+      );
+}
+
 class PracticeSession {
   PracticeSession(
       {required this.id,
       required this.status,
       required this.currentQuestionOrder,
       required this.questionSet,
+      this.createdAt,
+      this.answers = const [],
+      this.coachingSummary,
+      this.coachingStatus = 'PENDING',
+      this.featureSetVersion,
+      this.deviceModelVersion,
       this.evaluation,
       this.aiRuns = const []});
   final String id;
+  final DateTime? createdAt;
   final String status;
   final int currentQuestionOrder;
   final QuestionSet questionSet;
+  final List<SessionAnswer> answers;
+  final CoachingSummary? coachingSummary;
+  final String coachingStatus;
+  final String? featureSetVersion;
+  final String? deviceModelVersion;
   final PracticeEvaluation? evaluation;
   final List<PracticeAiRun> aiRuns;
   PracticeSession copyWith(
           {int? currentQuestionOrder,
           String? status,
+          List<SessionAnswer>? answers,
+          CoachingSummary? coachingSummary,
+          String? coachingStatus,
           PracticeEvaluation? evaluation,
           List<PracticeAiRun>? aiRuns}) =>
       PracticeSession(
           id: id,
+          createdAt: createdAt,
           status: status ?? this.status,
           currentQuestionOrder:
               currentQuestionOrder ?? this.currentQuestionOrder,
           questionSet: questionSet,
+          answers: answers ?? this.answers,
+          coachingSummary: coachingSummary ?? this.coachingSummary,
+          coachingStatus: coachingStatus ?? this.coachingStatus,
+          featureSetVersion: featureSetVersion,
+          deviceModelVersion: deviceModelVersion,
           evaluation: evaluation ?? this.evaluation,
           aiRuns: aiRuns ?? this.aiRuns);
   factory PracticeSession.fromJson(Map<String, dynamic> json) =>
       PracticeSession(
           id: json['id'] as String,
+          createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
           status: json['status'] as String,
           currentQuestionOrder: json['currentQuestionOrder'] as int,
           questionSet: QuestionSet.fromJson(
               Map<String, dynamic>.from(json['questionSet'] as Map)),
+          answers: (json['answers'] as List? ?? const [])
+              .whereType<Map>()
+              .map((item) =>
+                  SessionAnswer.fromJson(Map<String, dynamic>.from(item)))
+              .toList(),
+          coachingSummary: json['coachingSummary'] is Map
+              ? CoachingSummary.fromJson(
+                  Map<String, dynamic>.from(json['coachingSummary'] as Map))
+              : null,
+          coachingStatus: json['coachingStatus'] as String? ?? 'PENDING',
+          featureSetVersion: json['featureSetVersion'] as String?,
+          deviceModelVersion: json['deviceModelVersion'] as String?,
           evaluation: json['evaluation'] is Map
               ? PracticeEvaluation.fromJson(
                   Map<String, dynamic>.from(json['evaluation'] as Map))
@@ -747,19 +1063,33 @@ class PracticeSession {
 }
 
 class AnswerSave {
-  AnswerSave({required this.revision, required this.currentQuestionOrder});
+  AnswerSave({
+    required this.answer,
+    required this.revision,
+    required this.currentQuestionOrder,
+  });
+  final SessionAnswer answer;
   final int revision;
   final int currentQuestionOrder;
-  factory AnswerSave.fromJson(Map<String, dynamic> json) => AnswerSave(
-      revision: (json['answer'] as Map)['revision'] as int,
+  factory AnswerSave.fromJson(Map<String, dynamic> json) {
+    final answer = SessionAnswer.fromJson(
+      Map<String, dynamic>.from(json['answer'] as Map),
+    );
+    return AnswerSave(
+      answer: answer,
+      revision: answer.revision,
       currentQuestionOrder:
-          (json['session'] as Map)['currentQuestionOrder'] as int);
+          (json['session'] as Map)['currentQuestionOrder'] as int,
+    );
+  }
 }
 
 class ApiClient {
-  ApiClient({String? baseUrl}) : baseUrl = baseUrl ?? _resolveBaseUrl();
+  ApiClient({String? baseUrl, http.Client? client})
+      : baseUrl = baseUrl ?? _resolveBaseUrl(),
+        _http = client ?? http.Client();
   final String baseUrl;
-  final http.Client _http = http.Client();
+  final http.Client _http;
   Session? _session;
   Future<Session>? _refreshInFlight;
   void Function(Session session)? onSessionRefreshed;
@@ -777,18 +1107,12 @@ class ApiClient {
       }
       return configured;
     }
-    // A physical Android device cannot resolve localhost or the emulator-only
-    // 10.0.2.2 alias. Use the public HTTPS backend by default so `flutter run
-    // -d <physical-device>` works immediately. Local API development remains
-    // opt-in through --dart-define=API_BASE_URL=http://<host-lan-ip>:3000/api/v1.
+    const cloudflareApi =
+        'https://interview-mobile-edge-api.doanda22.workers.dev/api/v1';
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'https://interview-ai-coach-api.onrender.com/api/v1';
+      return cloudflareApi;
     }
-    // Keep local development convenient on macOS/iOS while ensuring release
-    // builds can still reach the public backend when no dart-define was supplied.
-    if (kReleaseMode) {
-      return 'https://interview-ai-coach-api.onrender.com/api/v1';
-    }
+    if (kReleaseMode) return cloudflareApi;
     return 'http://localhost:3000/api/v1';
   }
 
@@ -839,6 +1163,50 @@ class ApiClient {
     return json;
   }
 
+  Stream<RealtimeEvent> realtimeEvents(String token) async* {
+    var cursor = 0;
+    var retrySeconds = 3;
+    while (true) {
+      dynamic response;
+      try {
+        response = await _request('/realtime/poll?after=$cursor', token: token);
+        retrySeconds = 3;
+      } on ApiException catch (exception) {
+        final status = exception.statusCode;
+        if (status != null && status >= 400 && status < 500 && status != 429) {
+          rethrow;
+        }
+        debugPrint(
+            'Realtime poll failed ($status); retrying in ${retrySeconds}s.');
+        await Future<void>.delayed(Duration(seconds: retrySeconds));
+        retrySeconds = (retrySeconds * 2).clamp(3, 60).toInt();
+        continue;
+      } on Exception catch (exception) {
+        debugPrint(
+            'Realtime poll unavailable; retrying in ${retrySeconds}s: $exception');
+        await Future<void>.delayed(Duration(seconds: retrySeconds));
+        retrySeconds = (retrySeconds * 2).clamp(3, 60).toInt();
+        continue;
+      }
+      final json = response;
+      final events = (json as Map)['events'] as List? ?? const [];
+      for (final item in events.whereType<Map>()) {
+        final event = Map<String, dynamic>.from(item);
+        final eventId = event['id']?.toString();
+        final parsedId = int.tryParse(eventId ?? '');
+        if (parsedId != null && parsedId > cursor) cursor = parsedId;
+        final data = event['data'] is Map
+            ? Map<String, dynamic>.from(event['data'] as Map)
+            : <String, dynamic>{};
+        yield RealtimeEvent(
+            id: eventId,
+            type: event['type'] as String? ?? 'realtime.event',
+            data: data);
+      }
+      await Future<void>.delayed(const Duration(seconds: 5));
+    }
+  }
+
   Future<Session> _refreshSession() {
     final existing = _refreshInFlight;
     if (existing != null) return existing;
@@ -858,9 +1226,26 @@ class ApiClient {
     return future.whenComplete(() => _refreshInFlight = null);
   }
 
-  Future<Session> login(String email, String password) async =>
-      Session.fromJson(await _request('/auth/login',
-          method: 'POST', body: {'email': email, 'password': password}));
+  Future<Session> login(String email, String password) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    final challenge = Map<String, dynamic>.from(await _request(
+        '/auth/challenge',
+        method: 'POST',
+        body: {'email': normalizedEmail}) as Map);
+    final verifier = await _derivePasswordVerifier(
+        password, challenge['salt'] as String,
+        iterations: challenge['iterations'] as int? ?? 600000);
+    final proof = await _createLoginProof(
+      verifier,
+      '${challenge['challengeId']}.${challenge['nonce']}.$normalizedEmail',
+    );
+    return Session.fromJson(
+        await _request('/auth/login', method: 'POST', body: {
+      'email': normalizedEmail,
+      'challengeId': challenge['challengeId'],
+      'proof': proof,
+    }));
+  }
 
   Future<TranslationCatalog> translationCatalog(String locale) async =>
       TranslationCatalog.fromJson(Map<String, dynamic>.from(
@@ -871,15 +1256,84 @@ class ApiClient {
     required String password,
     required String displayName,
   }) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    final salt = List<int>.generate(16, (_) => Random.secure().nextInt(256));
+    final saltEncoded = _encodeBase64Url(salt);
+    final verifier = await _derivePasswordVerifier(password, saltEncoded,
+        iterations: 600000);
     await _request('/auth/register', method: 'POST', body: {
-      'email': email,
-      'password': password,
+      'email': normalizedEmail,
+      'salt': saltEncoded,
+      'verifier': verifier,
       'displayName': displayName,
     });
   }
 
+  Future<String> _derivePasswordVerifier(String password, String salt,
+      {required int iterations}) async {
+    final algorithm = cryptography.Pbkdf2.hmacSha256(
+      iterations: iterations,
+      bits: 256,
+    );
+    final key = await algorithm.deriveKeyFromPassword(
+      password: password,
+      nonce: _decodeBase64Url(salt),
+    );
+    return _encodeBase64Url(await key.extractBytes());
+  }
+
+  Future<String> _createLoginProof(String verifier, String message) async {
+    final mac = await cryptography.Hmac.sha256().calculateMac(
+      utf8.encode(message),
+      secretKey: cryptography.SecretKey(_decodeBase64Url(verifier)),
+    );
+    return _encodeBase64Url(mac.bytes);
+  }
+
+  String _encodeBase64Url(List<int> bytes) =>
+      base64Url.encode(bytes).replaceAll('=', '');
+
+  List<int> _decodeBase64Url(String value) =>
+      base64Url.decode(base64Url.normalize(value));
+
+  Future<String> extractPdfText(List<int> bytes, {String? sourcePath}) async {
+    if (bytes.isEmpty || bytes.length > 20 * 1024 * 1024) {
+      throw ApiException('PDF must be between 1 byte and 20 MiB');
+    }
+    File? temporaryFile;
+    var pdfFile = sourcePath == null ? null : File(sourcePath);
+    if (pdfFile == null || !await pdfFile.exists()) {
+      final directory = await getTemporaryDirectory();
+      temporaryFile = File(
+          '${directory.path}/interview-${DateTime.now().microsecondsSinceEpoch}.pdf');
+      await temporaryFile.writeAsBytes(bytes, flush: true);
+      pdfFile = temporaryFile;
+    }
+    try {
+      final document = await PDFDoc.fromFile(pdfFile);
+      final text = (await document.text).trim();
+      if (text.length < 10) {
+        throw ApiException(
+            'Không trích xuất được chữ từ PDF. Hãy dùng PDF có thể chọn/copy văn bản.');
+      }
+      return text.length > 200000 ? text.substring(0, 200000) : text;
+    } finally {
+      if (temporaryFile != null && await temporaryFile.exists()) {
+        await temporaryFile.delete();
+      }
+    }
+  }
+
   Future<UserProfile> me(String token) async =>
       UserProfile.fromJson(await _request('/me', token: token));
+  Future<UserProfile> updateProfile(String token,
+          {String? displayName, String? phone, String? bio}) async =>
+      UserProfile.fromJson(
+          await _request('/me', token: token, method: 'PATCH', body: {
+        'displayName': displayName,
+        'phone': phone,
+        'bio': bio,
+      }));
   Future<UserSettings> settings(String token) async =>
       UserSettings.fromJson(await _request('/me/settings', token: token));
   Future<UserSettings> updateSettings(String token,
@@ -887,7 +1341,9 @@ class ApiClient {
           bool? publicBio,
           bool? publicCv,
           bool? allowRecruiterMessages,
-          bool? researchDataConsent}) async =>
+          bool? researchDataConsent,
+          bool? geminiTextConsent,
+          bool? facialScoringConsent}) async =>
       UserSettings.fromJson(
           await _request('/me/settings', token: token, method: 'PATCH', body: {
         if (publicEmail != null) 'publicEmail': publicEmail,
@@ -897,14 +1353,19 @@ class ApiClient {
           'allowRecruiterMessages': allowRecruiterMessages,
         if (researchDataConsent != null)
           'researchDataConsent': researchDataConsent,
+        if (geminiTextConsent != null) 'geminiTextConsent': geminiTextConsent,
+        if (facialScoringConsent != null)
+          'facialScoringConsent': facialScoringConsent,
       }));
   Future<DocumentUpload> createUpload(String token,
-          {required String filename, required int size}) async =>
+          {required String filename,
+          required int size,
+          String kind = 'CV'}) async =>
       DocumentUpload.fromJson(await _request('/documents/upload-url',
           token: token,
           method: 'POST',
           body: {
-            'kind': 'CV',
+            'kind': kind,
             'filename': filename,
             'mime': 'application/pdf',
             'size': size
@@ -922,9 +1383,12 @@ class ApiClient {
     }
   }
 
-  Future<DocumentStatus> completeDocument(String token, String id) async =>
+  Future<DocumentStatus> completeDocument(String token, String id,
+          {required String extractedText}) async =>
       DocumentStatus.fromJson(await _request('/documents/$id/complete',
-          token: token, method: 'POST', body: {}));
+          token: token,
+          method: 'POST',
+          body: {'extractedText': extractedText}));
   Future<DocumentStatus> document(String token, String id) async =>
       DocumentStatus.fromJson(await _request('/documents/$id', token: token));
   Future<QuestionSet> generateQuestionSet(String token,
@@ -959,6 +1423,17 @@ class ApiClient {
   Future<PracticeSession> practice(String token, String id) async =>
       PracticeSession.fromJson(
           await _request('/practice/sessions/$id', token: token));
+  Future<PracticeSession> saveCoachingSummary(
+          String token, String sessionId, CoachingSummary summary,
+          {required String idempotencyKey}) async =>
+      PracticeSession.fromJson(await _request(
+          '/practice/sessions/$sessionId/coaching-summary',
+          token: token,
+          method: 'POST',
+          body: {
+            ...summary.toJson(),
+            'idempotencyKey': idempotencyKey,
+          }));
   Future<List<PracticeSession>> history(String token) async {
     final json = await _request('/practice/sessions', token: token);
     return (json as List)
@@ -988,13 +1463,22 @@ class ApiClient {
           token: token,
           method: 'POST',
           body: {}));
-  Future<PracticeSession> evaluatePractice(
+  Future<PracticeSession> cancelPractice(
           String token, String sessionId) async =>
       PracticeSession.fromJson(await _request(
-          '/practice/sessions/$sessionId/evaluate',
+          '/practice/sessions/$sessionId/cancel',
           token: token,
           method: 'POST',
           body: {}));
+  Future<PracticeSession> evaluatePractice(
+      String token, String sessionId) async {
+    return PracticeSession.fromJson(await _request(
+        '/practice/sessions/$sessionId/evaluate',
+        token: token,
+        method: 'POST',
+        body: {}));
+  }
+
   Future<MediaUploadResponse> createMediaUpload(String token, String sessionId,
           {required int size,
           String mime = 'video/mp4',
@@ -1027,6 +1511,16 @@ class ApiClient {
         token: token, method: 'POST', body: {'sha256': checksum});
   }
 
+  Future<List<MediaCapture>> mediaCaptures(
+      String token, String sessionId) async {
+    final json =
+        await _request('/practice/sessions/$sessionId/media', token: token);
+    return (json as List)
+        .map((item) =>
+            MediaCapture.fromJson(Map<String, dynamic>.from(item as Map)))
+        .toList();
+  }
+
   Future<CoachingInsight> coaching(String token, String sessionId) async =>
       CoachingInsight.fromJson(await _request(
           '/practice/sessions/$sessionId/coaching',
@@ -1044,8 +1538,12 @@ class ApiClient {
       PublicLearnerProfile.fromJson(Map<String, dynamic>.from(
           await _request('/leaderboard/$id', token: token) as Map));
 
-  Future<List<Opportunity>> opportunities(String token) async {
-    final json = await _request('/opportunities?limit=50', token: token);
+  Future<List<Opportunity>> opportunities(String token,
+      {String search = ''}) async {
+    final query = search.trim().isEmpty
+        ? ''
+        : '&search=${Uri.encodeQueryComponent(search.trim())}';
+    final json = await _request('/opportunities?limit=50$query', token: token);
     return (json as List)
         .map((item) =>
             Opportunity.fromJson(Map<String, dynamic>.from(item as Map)))
@@ -1067,12 +1565,59 @@ class ApiClient {
   }
 
   Future<CvMatchResult> matchOpportunityCv(
-          String token, String opportunityId, String documentId) async =>
+      String token, String opportunityId, String documentId) async {
+    var result = CvMatchResult.fromJson(Map<String, dynamic>.from(
+        await _request('/opportunities/$opportunityId/match-cv',
+            token: token,
+            method: 'POST',
+            body: {'documentId': documentId}) as Map));
+    for (var attempt = 0;
+        attempt < 30 &&
+            (result.status == 'QUEUED' || result.status == 'RUNNING');
+        attempt += 1) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+      result = await cvMatchStatus(token, opportunityId, result.assessmentId);
+    }
+    return result;
+  }
+
+  Future<CvMatchResult> cvMatchStatus(
+          String token, String opportunityId, String assessmentId) async =>
       CvMatchResult.fromJson(Map<String, dynamic>.from(await _request(
-          '/opportunities/$opportunityId/match-cv',
-          token: token,
-          method: 'POST',
-          body: {'documentId': documentId}) as Map));
+          '/opportunities/$opportunityId/match-cv/$assessmentId',
+          token: token) as Map));
+
+  Future<List<PracticeChatMessage>> practiceChatMessages(
+      String token, String sessionId) async {
+    final json = await _request('/practice/sessions/$sessionId/chat/messages',
+        token: token);
+    final messages = (json as Map)['messages'] as List? ?? const [];
+    return messages
+        .whereType<Map>()
+        .map((item) =>
+            PracticeChatMessage.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
+  }
+
+  Future<List<PracticeChatMessage>> sendPracticeChatMessage(
+      String token, String sessionId, String message,
+      {required String idempotencyKey}) async {
+    final json = await _request('/practice/sessions/$sessionId/chat/messages',
+        token: token,
+        method: 'POST',
+        body: {'message': message, 'idempotencyKey': idempotencyKey});
+    final messages = (json as Map)['messages'] as List? ?? const [];
+    return messages
+        .whereType<Map>()
+        .map((item) =>
+            PracticeChatMessage.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
+  }
+
+  Future<void> deletePracticeChat(String token, String sessionId) async {
+    await _request('/practice/sessions/$sessionId/chat',
+        token: token, method: 'DELETE');
+  }
 
   Future<List<Conversation>> conversations(String token) async {
     final json = await _request('/conversations', token: token);

@@ -7,10 +7,21 @@ import '../../viewmodels/learner_view_model.dart';
 import 'practice_setup_sheet.dart';
 
 class OpportunitiesTab extends StatelessWidget {
-  const OpportunitiesTab(
-      {required this.viewModel, required this.onPracticeReady, super.key});
+  const OpportunitiesTab({
+    required this.viewModel,
+    required this.onPracticeReady,
+    required this.onOpenNotifications,
+    required this.unreadNotificationCount,
+    required this.initials,
+    required this.onOpenProfile,
+    super.key,
+  });
   final LearnerViewModel viewModel;
   final Future<void> Function() onPracticeReady;
+  final Future<void> Function() onOpenNotifications;
+  final int unreadNotificationCount;
+  final String initials;
+  final VoidCallback onOpenProfile;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -20,26 +31,16 @@ class OpportunitiesTab extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppUi.pagePadding,
             children: [
-              Row(children: [
-                const AppBrand(width: 142, height: 44),
-                const Spacer(),
-                IconButton(
-                    tooltip: context.tr('common-filter'),
-                    onPressed: () {},
-                    icon: const Icon(Icons.tune_rounded)),
-              ]),
-              AppTopBar(
-                title: context.tr('jobs-page-title'),
-                subtitle: context.tr('jobs-description'),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
               TextField(
+                onChanged: viewModel.searchOpportunities,
                 decoration: InputDecoration(
                   hintText: context.tr('jobs-search-placeholder'),
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: IconButton(
                       tooltip: context.tr('common-filter'),
-                      onPressed: () {},
+                      onPressed: () =>
+                          _showOpportunityFilters(context, viewModel),
                       icon: const Icon(Icons.tune_rounded)),
                 ),
               ),
@@ -47,20 +48,23 @@ class OpportunitiesTab extends StatelessWidget {
               Wrap(spacing: 8, children: [
                 ChoiceChip(
                     label: Text(context.tr('jobs-filter-all')),
-                    selected: true,
-                    onSelected: (_) {}),
+                    selected: viewModel.opportunityCategory.isEmpty,
+                    onSelected: (_) => viewModel.setOpportunityCategory('')),
                 ChoiceChip(
                     label: Text(context.tr('jobs-filter-marketing')),
-                    selected: false,
-                    onSelected: (_) {}),
+                    selected: viewModel.opportunityCategory == 'marketing',
+                    onSelected: (_) =>
+                        viewModel.setOpportunityCategory('marketing')),
                 ChoiceChip(
                     label: Text(context.tr('jobs-filter-technology')),
-                    selected: false,
-                    onSelected: (_) {}),
+                    selected: viewModel.opportunityCategory == 'technology',
+                    onSelected: (_) =>
+                        viewModel.setOpportunityCategory('technology')),
                 ChoiceChip(
                     label: Text(context.tr('jobs-filter-business')),
-                    selected: false,
-                    onSelected: (_) {}),
+                    selected: viewModel.opportunityCategory == 'business',
+                    onSelected: (_) =>
+                        viewModel.setOpportunityCategory('business')),
               ]),
               const SizedBox(height: 16),
               if (viewModel.applications.isNotEmpty) ...[
@@ -101,7 +105,7 @@ class OpportunitiesTab extends StatelessWidget {
                   message: context.tr('jobs-empty-message'),
                 )
               else
-                ...viewModel.opportunities
+                ...viewModel.visibleOpportunities
                     .map((opportunity) => _OpportunityCard(
                           opportunity: opportunity,
                           viewModel: viewModel,
@@ -124,6 +128,66 @@ class OpportunitiesTab extends StatelessWidget {
       );
 }
 
+Future<void> _showOpportunityFilters(
+    BuildContext context, LearnerViewModel viewModel) async {
+  final options = <(String, String)>[
+    (context.tr('jobs-filter-all'), ''),
+    (context.tr('jobs-filter-marketing'), 'marketing'),
+    (context.tr('jobs-filter-technology'), 'technology'),
+    (context.tr('jobs-filter-business'), 'business'),
+  ];
+  await showModalBottomSheet<void>(
+    context: context,
+    useSafeArea: true,
+    builder: (sheetContext) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.tr('common-filter'),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+              IconButton(
+                tooltip: context.tr('common-close'),
+                onPressed: () => Navigator.of(sheetContext).pop(),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          ...options.map((option) {
+            final selected = viewModel.opportunityCategory == option.$2;
+            return ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppUi.controlRadius)),
+              selected: selected,
+              leading: Icon(selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_unchecked_rounded),
+              title: Text(option.$1),
+              trailing: selected ? const Icon(Icons.check_rounded) : null,
+              onTap: () {
+                viewModel.setOpportunityCategory(option.$2);
+                Navigator.of(sheetContext).pop();
+              },
+            );
+          }),
+        ],
+      ),
+    ),
+  );
+}
+
 class _OpportunityCard extends StatelessWidget {
   const _OpportunityCard(
       {required this.opportunity,
@@ -139,7 +203,7 @@ class _OpportunityCard extends StatelessWidget {
   Widget build(BuildContext context) => Card.outlined(
         margin: const EdgeInsets.only(bottom: 12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppUi.cardRadius),
           onTap: () => showModalBottomSheet<void>(
             context: context,
             isScrollControlled: true,
@@ -240,13 +304,28 @@ class _OpportunityDetailSheetState extends State<_OpportunityDetailSheet> {
     if (!mounted) return;
     setState(() => _matching = false);
     if (result == null) return;
+    if (result.status != 'SUCCEEDED' || result.score == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(result.status == 'FAILED'
+            ? 'Chưa thể phân tích CV. Hãy thử lại sau.'
+            : 'CV vẫn đang được phân tích. Hãy mở lại và thử lại sau ít phút.'),
+      ));
+      return;
+    }
     final shouldPractice = await showDialog<bool>(
             context: context,
             builder: (_) => _MatchResultDialog(result: result)) ??
         false;
     if (!shouldPractice || !mounted) return;
-    final config = await Navigator.of(context).push<PracticeConfig>(
-        MaterialPageRoute(builder: (_) => const PracticeSetupSheet()));
+    final practiceLanguage =
+        Localizations.localeOf(context).languageCode == 'en' ? 'en' : 'vi';
+    final config =
+        await Navigator.of(context).push<PracticeConfig>(MaterialPageRoute(
+            builder: (_) => PracticeSetupSheet(
+                  document: result.document,
+                  interviewDocument: result.document,
+                  initialLanguage: practiceLanguage,
+                )));
     if (config == null || !mounted) return;
     Navigator.of(context).pop();
     await widget.viewModel.startPracticeFromMatch(result, config);
@@ -260,7 +339,7 @@ class _OpportunityDetailSheetState extends State<_OpportunityDetailSheet> {
     final scheme = Theme.of(context).colorScheme;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         child: SingleChildScrollView(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -392,7 +471,7 @@ class _MatchResultDialog extends StatelessWidget {
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Center(
-            child: Text('${result.score.toStringAsFixed(0)}%',
+            child: Text('${result.score!.toStringAsFixed(0)}%',
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
                     color: eligible ? scheme.primary : scheme.tertiary,
                     fontWeight: FontWeight.w900))),
@@ -444,6 +523,26 @@ class _MatchResultDialog extends StatelessWidget {
                       label: Text(skill),
                       avatar: const Icon(Icons.check, size: 16)))
                   .toList()),
+        ],
+        if (result.evidence.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Text(context.tr('jobs-cv-evidence'),
+              style: Theme.of(context)
+                  .textTheme
+                  .labelLarge
+                  ?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          for (final item in result.evidence)
+            Card(
+              color: scheme.surfaceContainerLow,
+              child: ListTile(
+                dense: true,
+                leading: const Icon(Icons.format_quote_rounded),
+                title: Text(item.skill),
+                subtitle: Text('“${item.excerpt}”',
+                    maxLines: 4, overflow: TextOverflow.ellipsis),
+              ),
+            ),
         ],
         if (result.missingRequiredSkills.isNotEmpty) ...[
           const SizedBox(height: 10),

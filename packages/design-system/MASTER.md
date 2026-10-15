@@ -1,32 +1,33 @@
-# Interview AI Coach Material 3 Design System
+# Interview AI Coach — Blue Design System
 
-Nguồn tạo gợi ý: `design-system/interview-ai-coach/MASTER.md` được sinh từ skill `ui-ux-pro-max`. File này là lớp implementation cho Flutter Material 3 và React MUI.
+The shared implementation tokens live in `packages/design-system/tokens.json`. Flutter and both MUI portals use the same blue-forward palette and spacing scale.
 
-## Tokens
+## Brand and color
 
-- Shared source: `packages/design-system/tokens.json`
-- Light primary: `#B83E6B`; dark primary: `#F3A0BE`
-- Light surface/background: `#FFFFFF` / `#FFF9FB`; dark surface/background: `#21151B` / `#1A1015`
-- Light text: `#321B26`; dark text: `#FFEAF1`
-- Secondary: `#7F5A68` light / `#E6A9BA` dark
-- Tertiary: `#765C9E` light / `#D1B8F4` dark
-- Error: `#BA1A1A` light / `#FFB4AB` dark
-- Spacing: 4, 8, 16, 24, 32, 48 px
-- Motion: 150–300 ms; honor `prefers-reduced-motion` and Flutter reduced-motion settings.
+- Primary: `#2563EB`; hover/dark: `#1D4ED8`; pale action surface: `#DBEAFE`.
+- Secondary: teal `#0F766E`; supporting sky accent: `#0369A1`.
+- Light app background: `#F4F8FF`; surface: `#FFFFFF`; elevated surface: `#EFF6FF`.
+- Main text: `#0F172A`; secondary text: `#475569`; divider: `#D8E2F0`.
+- Dark background: `#0B1220`; surface: `#121C2E`; primary: `#93C5FD`.
+- Keep green for success, amber for warning, and red for errors. Never use color alone to communicate status.
 
-## Material rules
+## Type and layout
 
-- Flutter: `ColorScheme.fromSeed`, `useMaterial3: true`, `Theme.of(context).textTheme`, `Semantics`, `LayoutBuilder`.
-- React: MUI `ThemeProvider`, semantic HTML, visible focus ring, labeled controls, focus-trapped dialogs.
-- Shared web primitives: `WebSidebar`, `PageHeader`, `StatCard`, `StatusChip`, `LoadingState` and `EmptyState` are exported from `@interview/design-system` and consumed by both Admin and Recruiter; role-specific screens only provide their navigation items and data.
-- Use Material components before custom components: AppBar, NavigationRail/Drawer, Card, Chip, Dialog, Snackbar, Skeleton, ProgressIndicator.
-- Charts must have labels and a table alternative; color cannot be the only encoding.
-- Do not use emoji as UI icons. Use Material Symbols or one consistent SVG icon set.
-- Do not use layout-shifting hover transforms; keep clickable states visible and stable.
-- Test at 375, 768, 1024 and 1440 px, including keyboard, screen reader and dark mode.
+- Use the platform sans-serif stack (`Inter`, then native system fallback) with clear Vietnamese diacritics.
+- Use strong, concise headings; body text should remain at least 14–16 px and secondary text must stay readable.
+- Spacing scale: 4, 8, 16, 24, 32, 48 px.
+- Cards use 16–24 px corner radii, thin blue-gray borders, and restrained shadows. Buttons have at least 44 px touch height.
+- Use white or near-white surfaces with blue reserved for the main action and active navigation. Teal and sky blue are supporting accents.
 
-## First page overrides
+## Interaction and accessibility
 
-- Practice: camera preview must not cover the question; consent and capture status stay visible.
-- Result: split content, voice and non-verbal data; show `insufficient data` instead of score 0.
-- Admin dashboard: dense but readable KPI cards, server-side filters, skeleton/loading, empty/error/retry states.
+- Keep visible focus states, semantic labels, and 4.5:1 text contrast.
+- Respect reduced-motion settings; keep transitions short and avoid movement that shifts layout.
+- Mobile camera controls must not cover the active question or consent/capture indicators.
+- Result screens distinguish pending, failed, and completed analysis. Never display missing coaching data as a zero score.
+
+## Implementation
+
+- Flutter: Material 3 with `AppTheme` and semantic `ColorScheme` roles.
+- Web: MUI `createWebTheme` and shared `workspaceTokens`; role screens should not add independent brand colors.
+- Use theme tokens rather than hand-coded brand hex values. Use Material Icons consistently in Flutter and MUI icons on web.

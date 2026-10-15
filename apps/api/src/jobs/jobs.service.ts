@@ -9,6 +9,8 @@ export const DOCUMENT_EXTRACTION_JOB = 'document.extract';
 export const QUESTION_GENERATION_JOB = 'question-set.generate';
 export const SESSION_EVALUATION_JOB = 'session.evaluate';
 export const MEDIA_ANALYSIS_JOB = 'media.analyze';
+export const CV_MATCH_JOB = 'cv.match';
+export const WORKER_HEARTBEAT_KEY = 'interview:worker:heartbeat';
 
 export type DocumentExtractionJob = {
   documentId: string;
@@ -38,6 +40,8 @@ export type MediaAnalysisJob = {
   ownerId: string;
   sessionId: string;
 };
+
+export type CvMatchJob = { assessmentId: string; ownerId: string; documentId: string; opportunityId: string };
 
 @Injectable()
 export class JobsService implements OnModuleDestroy {
@@ -85,9 +89,27 @@ export class JobsService implements OnModuleDestroy {
     });
   }
 
+  enqueueCvMatch(data: CvMatchJob, attemptKey: string): Promise<Job<CvMatchJob>> {
+    return this.queue.add(CV_MATCH_JOB, data, {
+      jobId: `cv-match-${data.assessmentId}-${attemptKey}`,
+      attempts: 3,
+      backoff: { type: 'exponential', delay: 5000 },
+      removeOnComplete: 1000,
+      removeOnFail: true,
+    });
+  }
+
   async checkReady(): Promise<boolean> {
     try {
       return (await this.connection.ping()) === 'PONG';
+    } catch {
+      return false;
+    }
+  }
+
+  async checkWorkerReady(): Promise<boolean> {
+    try {
+      return Boolean(await this.connection.get(WORKER_HEARTBEAT_KEY));
     } catch {
       return false;
     }

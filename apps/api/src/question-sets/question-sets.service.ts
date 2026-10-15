@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { DocumentStatus, PracticeMode, QuestionSetStatus } from '@prisma/client';
+import { DocumentKind, DocumentStatus, PracticeMode, QuestionSetStatus } from '@prisma/client';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { JobsService } from '../jobs/jobs.service';
@@ -14,6 +14,7 @@ export class QuestionSetsService {
       const document = await this.prisma.document.findFirst({ where: { id: input.documentId, ownerId } });
       if (!document) throw new NotFoundException({ code: 'DOCUMENT_NOT_FOUND', message: 'Document not found' });
       if (document.extractionStatus !== DocumentStatus.READY) throw new BadRequestException({ code: 'DOCUMENT_NOT_READY', message: 'The document must finish extraction before questions are attached' });
+      this.assertDocumentKind(input.mode ?? PracticeMode.INTERVIEW, document.kind);
     }
 
     return this.prisma.questionSet.create({
@@ -41,6 +42,7 @@ export class QuestionSetsService {
     const document = await this.prisma.document.findFirst({ where: { id: input.documentId, ownerId } });
     if (!document) throw new NotFoundException({ code: 'DOCUMENT_NOT_FOUND', message: 'Document not found' });
     if (document.extractionStatus !== DocumentStatus.READY || !document.extractedText?.trim()) throw new BadRequestException({ code: 'DOCUMENT_NOT_READY', message: 'The document must have extracted text before generation' });
+    this.assertDocumentKind(input.mode ?? PracticeMode.INTERVIEW, document.kind);
     const questionSet = await this.prisma.questionSet.create({
       data: {
         ownerId,
@@ -63,6 +65,20 @@ export class QuestionSetsService {
       throw new Error('Question generation job could not be queued');
     }
     return this.get(ownerId, questionSet.id);
+  }
+
+  private assertDocumentKind(mode: PracticeMode, kind: DocumentKind) {
+    const expected = mode === PracticeMode.PRESENTATION
+      ? DocumentKind.PRESENTATION
+      : DocumentKind.CV;
+    if (kind !== expected) {
+      throw new BadRequestException({
+        code: 'PRACTICE_DOCUMENT_KIND_MISMATCH',
+        message: mode === PracticeMode.PRESENTATION
+          ? 'Presentation practice requires a presentation PDF'
+          : 'Interview practice requires a CV PDF',
+      });
+    }
   }
 
   list(ownerId: string) {

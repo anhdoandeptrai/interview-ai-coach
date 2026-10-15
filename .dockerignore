@@ -11,3 +11,8 @@ coverage
 apps/learner/build
 apps/learner/.dart_tool
 packages/mobile_ui/build
+data
+.venv-ai
+models
+docs
+**/.DS_Store

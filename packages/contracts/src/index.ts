@@ -50,6 +50,12 @@ export type UserSettings = {
   researchDataConsent: boolean;
   researchConsentVersion: string | null;
   researchConsentedAt: string | null;
+  geminiTextConsent: boolean;
+  geminiTextConsentVersion: string | null;
+  geminiTextConsentedAt: string | null;
+  facialScoringConsent: boolean;
+  facialScoringConsentVersion: string | null;
+  facialScoringConsentedAt: string | null;
 };
 
 export type DocumentKind = 'CV' | 'JOB_DESCRIPTION' | 'PRESENTATION';
@@ -104,16 +110,27 @@ export type LearnerApplication = OpportunityApplication & {
   opportunity: { id: string; title: string; organization: { id: string; name: string } };
 };
 export type CvMatchResult = {
+  assessmentId: string;
+  status: 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED';
+  errorCode: string | null;
   document: { id: string; filename: string; extractionStatus: DocumentStatus };
   opportunity: { id: string; title: string; organization: { id: string; name: string } };
-  score: number;
+  score: number | null;
   threshold: number;
   eligibleForInterview: boolean;
   matchedRequiredSkills: string[];
   missingRequiredSkills: string[];
   matchedPreferredSkills: string[];
+  evidence: { required: { skill: string; excerpt: string }[]; preferred: { skill: string; excerpt: string }[] };
   scoreBreakdown: { requiredSkills: number; preferredSkills: number; roleContext: number; weights: { requiredSkills: number; preferredSkills: number; roleContext: number } };
   methodology: string;
+};
+
+export type PracticeChatMessage = {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  createdAt: string;
 };
 export type PublicLearnerProfile = {
   id: string;
@@ -189,6 +206,7 @@ export type Document = {
   sha256: string | null;
   extractionStatus: DocumentStatus;
   extractedText: string | null;
+  extractedPages?: Array<{ page: number; text: string }> | null;
   failureCode: string | null;
   createdAt: string;
   updatedAt: string;
@@ -205,6 +223,8 @@ export type Question = {
   category: string;
   difficulty: QuestionDifficulty;
   order: number;
+  sourcePage?: number | null;
+  sourceSection?: string | null;
 };
 
 export type QuestionSet = {
@@ -229,14 +249,37 @@ export type SessionAnswer = {
   answeredAt: string;
 };
 
+export type CoachingStatus = 'PENDING' | 'READY' | 'INSUFFICIENT_DATA' | 'FAILED';
+export type FacialExpressionSummary = {
+  distribution: Record<'angry' | 'disgust' | 'fear' | 'happy' | 'sad' | 'surprise' | 'neutral', number>;
+  sampleCount: number;
+  meanConfidence: number;
+  modelVersion: string;
+};
+export type CoachingSummary = {
+  featureSetVersion: string;
+  modelVersion: string;
+  durationMs: number;
+  framesAnalyzed: number;
+  confidence: number;
+  voice?: { speakingRateWpm?: number | null; pauseRatio?: number | null; fillerRate?: number | null } | null;
+  nonVerbal?: { eyeContactRatio?: number | null; headPoseStability?: number | null; expressionRange?: number | null } | null;
+  facialExpressions?: FacialExpressionSummary | null;
+};
+
 export type PracticeSession = {
   id: string;
   ownerId: string;
   questionSetId: string;
+  createdAt: string;
   status: PracticeSessionStatus;
   currentQuestionOrder: number;
   questionSet: QuestionSet;
   answers: SessionAnswer[];
+  coachingSummary?: CoachingSummary | null;
+  coachingStatus?: CoachingStatus;
+  featureSetVersion?: string | null;
+  deviceModelVersion?: string | null;
   evaluation?: PracticeEvaluation | null;
 };
 
@@ -254,6 +297,17 @@ export type PracticeEvaluation = {
     summary?: string;
     strengths?: string[];
     improvements?: string[];
+    confidence?: number;
+    scoreComposition?: {
+      contentWeight: number;
+      deliveryWeight: number;
+      targetContentWeight?: number;
+      targetDeliveryWeight?: number;
+      contentScore: number;
+      deliveryScore: number | null;
+      finalScore: number;
+      status: 'READY' | 'INSUFFICIENT_DATA';
+    };
   } | null;
   errorCode?: string | null;
   completedAt?: string | null;
@@ -279,6 +333,7 @@ export type CoachingInsight = {
     voice: VoiceMediaInsight | null;
     nonVerbal: NonVerbalMediaInsight | null;
   };
+  facialExpressions: FacialExpressionSummary | null;
 };
 
 export type VoiceMediaInsight = {
@@ -345,10 +400,19 @@ export type AnalyticsOverview = {
   averageScore: number | null;
   mediaCaptures: number;
   mediaAnalyzed: number;
+  coachingSessions: number;
+  coachingReady: number;
   aiRuns: number;
   aiFailures: number;
   aiAverageLatencyMs: number | null;
   aiCostMicros: number;
+};
+
+export type AnalyticsActivityPoint = {
+  date: string;
+  completedSessions: number;
+  evaluationsSucceeded: number;
+  averageScore: number | null;
 };
 
 export type AdminLearner = {
@@ -365,6 +429,7 @@ export type AdminLearner = {
   mediaCaptures: number;
   analyzedMedia: number;
   mediaReadiness: 'PENDING' | 'INSUFFICIENT_DATA' | 'READY';
+  coachingStatus: CoachingStatus;
 };
 
 export type LeaderboardEntry = AdminLearner & { rank: number };

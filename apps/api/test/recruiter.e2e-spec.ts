@@ -4,6 +4,17 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
+const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+async function waitFor<T>(read: () => Promise<T>, ready: (value: T) => boolean, label: string) {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    const value = await read();
+    if (ready(value)) return value;
+    await wait(500);
+  }
+  throw new Error(`${label} did not become ready within 30 seconds`);
+}
+
 describe('Recruiter opportunities', () => {
   let app: INestApplication;
   const suffix = Date.now();
@@ -107,6 +118,8 @@ describe('Recruiter opportunities', () => {
     const researchConsent = await request(app.getHttpServer()).patch('/api/v1/me/settings').set('Authorization', `Bearer ${learnerToken}`).send({ researchDataConsent: true }).expect(200);
     expect(researchConsent.body.researchDataConsent).toBe(true);
     expect(researchConsent.body.researchConsentVersion).toBe('research-consent.v1');
+    const aiConsent = await request(app.getHttpServer()).patch('/api/v1/me/settings').set('Authorization', `Bearer ${learnerToken}`).send({ geminiTextConsent: true }).expect(200);
+    expect(aiConsent.body.geminiTextConsentVersion).toBe('external-text-ai.v1');
     const cv = await prisma.document.create({
       data: {
         ownerId: learnerProfile.body.id,
@@ -126,15 +139,34 @@ describe('Recruiter opportunities', () => {
       .set('Authorization', `Bearer ${learnerToken}`)
       .send({ documentId: cv.id })
       .expect(201);
-    expect(match.body.eligibleForInterview).toBe(true);
-    expect(match.body.score).toBeGreaterThanOrEqual(60);
+    expect(match.body.status).toBe('QUEUED');
+    const completedMatch = await waitFor(
+      async () => (await request(app.getHttpServer()).get(`/api/v1/opportunities/${opportunityId}/match-cv/${match.body.assessmentId}`).set('Authorization', `Bearer ${learnerToken}`).expect(200)).body,
+      (value) => value.status === 'SUCCEEDED' || value.status === 'FAILED',
+      'CV evidence assessment',
+    );
+    expect(completedMatch.status).toBe('SUCCEEDED');
+    expect(completedMatch.eligibleForInterview).toBe(true);
+    expect(completedMatch.score).toBeGreaterThanOrEqual(60);
+    expect(completedMatch.scoreBreakdown.weights).toMatchObject({ requiredSkills: 70, preferredSkills: 20, roleContext: 10 });
+    expect(completedMatch.evidence.required).toEqual(expect.arrayContaining([
+      expect.objectContaining({ skill: 'TypeScript', excerpt: expect.stringContaining('TypeScript') }),
+    ]));
+    const cachedMatch = await request(app.getHttpServer()).post(`/api/v1/opportunities/${opportunityId}/match-cv`).set('Authorization', `Bearer ${learnerToken}`).send({ documentId: cv.id }).expect(201);
+    expect(cachedMatch.body.assessmentId).toBe(match.body.assessmentId);
+    expect(cachedMatch.body.status).toBe('SUCCEEDED');
 
     const customMatch = await request(app.getHttpServer())
       .post(`/api/v1/opportunities/${customOpportunityId}/match-cv`)
       .set('Authorization', `Bearer ${learnerToken}`)
       .send({ documentId: cv.id })
       .expect(201);
-    expect(customMatch.body).toMatchObject({ threshold: 65, eligibleForInterview: true, scoreBreakdown: { weights: { requiredSkills: 60, preferredSkills: 25, roleContext: 15 } } });
+    const completedCustomMatch = await waitFor(
+      async () => (await request(app.getHttpServer()).get(`/api/v1/opportunities/${customOpportunityId}/match-cv/${customMatch.body.assessmentId}`).set('Authorization', `Bearer ${learnerToken}`).expect(200)).body,
+      (value) => value.status === 'SUCCEEDED' || value.status === 'FAILED',
+      'custom CV evidence assessment',
+    );
+    expect(completedCustomMatch).toMatchObject({ threshold: 65, eligibleForInterview: true, scoreBreakdown: { weights: { requiredSkills: 60, preferredSkills: 25, roleContext: 15 } } });
 
     const publicList = await request(app.getHttpServer()).get('/api/v1/opportunities').set('Authorization', `Bearer ${learnerToken}`).expect(200);
     expect(publicList.body.some((item: { id: string }) => item.id === opportunityId)).toBe(true);
@@ -168,7 +200,7 @@ describe('Recruiter opportunities', () => {
                 ownerId: learnerProfile.body.id,
                 status: 'SUCCEEDED',
                 score: 88,
-                feedback: { summary: 'Clear and structured response.', strengths: ['Strong communication'], improvements: ['Add measurable impact'] },
+                feedback: { summary: 'Clear and structured response.', strengths: ['Strong communication'], improvements: ['Add measurable impact', 'Cải thiện biên độ biểu cảm quan sát được: nét mặt đa dạng hơn.'] },
                 completedAt: new Date(),
               },
             },
@@ -189,6 +221,7 @@ describe('Recruiter opportunities', () => {
     expect(applications.body[0].practiceSummary.averageScore).toBe(88);
     expect(applications.body[0].practiceEvidence).toHaveLength(1);
     expect(applications.body[0].practiceEvidence[0]).toMatchObject({ mode: 'INTERVIEW', score: 88, evaluationStatus: 'SUCCEEDED', feedback: { summary: 'Clear and structured response.' } });
+    expect(applications.body[0].practiceEvidence[0].feedback.improvements).toEqual(['Add measurable impact']);
     expect(applications.body[0].cv.filename).toBe('candidate.pdf');
     expect(applications.body[0].matchingSkills).toEqual(expect.arrayContaining(['TypeScript', 'Communication']));
     expect(applications.body[0].compatibilityScore).toBeGreaterThanOrEqual(70);

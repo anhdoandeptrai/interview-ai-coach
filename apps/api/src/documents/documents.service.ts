@@ -12,12 +12,20 @@ import { JobsService } from '../jobs/jobs.service';
 @Injectable()
 export class DocumentsService {
   private readonly storage: S3Client;
+  private readonly publicStorage: S3Client;
   private readonly bucket: string;
 
   constructor(private readonly prisma: PrismaService, private readonly jobs: JobsService, config: ConfigService) {
     this.bucket = config.get<string>('S3_BUCKET', 'interview-coach-local');
+    const endpoint = config.get<string>('S3_ENDPOINT', 'http://localhost:9000');
     this.storage = new S3Client({
-      endpoint: config.get<string>('S3_ENDPOINT', 'http://localhost:9000'),
+      endpoint,
+      region: config.get<string>('S3_REGION', 'us-east-1'),
+      forcePathStyle: true,
+      credentials: { accessKeyId: config.getOrThrow<string>('S3_ACCESS_KEY'), secretAccessKey: config.getOrThrow<string>('S3_SECRET_KEY') },
+    });
+    this.publicStorage = new S3Client({
+      endpoint: config.get<string>('S3_PUBLIC_ENDPOINT', endpoint),
       region: config.get<string>('S3_REGION', 'us-east-1'),
       forcePathStyle: true,
       credentials: { accessKeyId: config.getOrThrow<string>('S3_ACCESS_KEY'), secretAccessKey: config.getOrThrow<string>('S3_SECRET_KEY') },
@@ -28,13 +36,13 @@ export class DocumentsService {
     if (input.mime !== 'application/pdf') throw new BadRequestException({ code: 'UNSUPPORTED_MIME', message: 'Only PDF documents are accepted' });
     const objectKey = `users/${ownerId}/documents/${randomUUID()}-${input.filename}`;
     const document = await this.prisma.document.create({ data: { ownerId, kind: input.kind, objectKey, filename: input.filename, mime: input.mime, size: input.size } });
-    const uploadUrl = await getSignedUrl(this.storage, new PutObjectCommand({ Bucket: this.bucket, Key: objectKey, ContentType: input.mime }), { expiresIn: 900 });
+    const uploadUrl = await getSignedUrl(this.publicStorage, new PutObjectCommand({ Bucket: this.bucket, Key: objectKey, ContentType: input.mime }), { expiresIn: 900 });
     return { documentId: document.id, objectKey, uploadUrl, expiresIn: 900, status: document.extractionStatus };
   }
 
   async list(ownerId: string) {
     return this.prisma.document.findMany({
-      where: { ownerId, kind: 'CV' },
+      where: { ownerId },
       orderBy: { createdAt: 'desc' },
     });
   }

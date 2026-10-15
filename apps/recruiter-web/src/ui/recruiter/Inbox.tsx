@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Avatar, Box, Button, Card, CircularProgress, Divider, IconButton, InputAdornment, Paper, Stack, TextField, Typography } from '@mui/material';
 import { Search, Send } from '@mui/icons-material';
 import type { Conversation, Message } from '@interview/contracts';
@@ -6,7 +6,7 @@ import { WorkspaceLoading, workspaceTokens } from '@interview/design-system';
 import { useTranslation } from '../../i18n';
 import { api } from '../../infrastructure/apiClient';
 
-const { pink, border, ink } = workspaceTokens;
+const { primary, border, ink } = workspaceTokens;
 
 type Props = { token: string; userId: string };
 
@@ -16,6 +16,7 @@ export function Inbox({ token, userId }: Props) {
   const [selected, setSelected] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [body, setBody] = useState('');
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [sending, setSending] = useState(false);
@@ -39,6 +40,20 @@ export function Inbox({ token, userId }: Props) {
   useEffect(() => { void loadConversations(); }, [loadConversations]);
 
   useEffect(() => {
+    const handleRealtime = (event: Event) => {
+      const detail = (event as CustomEvent<{ type?: string; data?: unknown }>).detail;
+      if (!detail || !['message.created', 'conversation.created', 'conversation.read'].includes(detail.type ?? '')) return;
+      void loadConversations();
+      const payload = detail.data as { conversationId?: string } | undefined;
+      if (selected && payload?.conversationId === selected.id) {
+        void api.messages(token, selected.id).then(setMessages).catch(() => undefined);
+      }
+    };
+    window.addEventListener('interview:realtime', handleRealtime);
+    return () => window.removeEventListener('interview:realtime', handleRealtime);
+  }, [loadConversations, selected, token]);
+
+  useEffect(() => {
     if (!selected) {
       setMessages([]);
       return;
@@ -57,6 +72,20 @@ export function Inbox({ token, userId }: Props) {
       .finally(() => { if (!cancelled) setMessagesLoading(false); });
     return () => { cancelled = true; };
   }, [selected, t, token]);
+
+  const visibleConversations = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return conversations;
+    return conversations.filter(item => {
+      const participant = item.participants.find(entry => entry.userId !== userId) ?? item.participants[0];
+      const preview = item.messages[item.messages.length - 1];
+      return [
+        participant?.user.displayName,
+        item.application?.opportunity.title,
+        preview?.body,
+      ].filter(Boolean).join(' ').toLowerCase().includes(query);
+    });
+  }, [conversations, search, userId]);
 
   async function send() {
     if (!selected || !body.trim() || sending) return;
@@ -89,14 +118,14 @@ export function Inbox({ token, userId }: Props) {
       : <Card sx={{ border: '1px solid ' + border, boxShadow: 'none', minHeight: 610, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '320px 1fr' }, overflow: 'hidden' }}>
           <Box sx={{ borderRight: { md: '1px solid ' + border }, borderBottom: { xs: '1px solid ' + border, md: 'none' } }}>
             <Box sx={{ p: 2 }}>
-              <TextField fullWidth size="small" placeholder={t('inbox-search')} InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }} />
+              <TextField fullWidth size="small" value={search} onChange={event => setSearch(event.target.value)} placeholder={t('inbox-search')} InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }} />
             </Box>
             <Divider />
-            {conversations.map(item => {
+            {visibleConversations.map(item => {
               const preview = item.messages[item.messages.length - 1];
               const participant = item.participants.find(entry => entry.userId !== userId) ?? item.participants[0];
-              return <Button key={item.id} fullWidth onClick={() => setSelected(item)} sx={{ textAlign: 'left', justifyContent: 'flex-start', p: 1.8, borderRadius: 0, bgcolor: selected?.id === item.id ? '#FFF0F5' : 'transparent', color: ink }}>
-                <Avatar sx={{ mr: 1.2, bgcolor: '#F6D8E5', color: pink }}>{participant?.user.displayName.slice(0, 1) ?? 'U'}</Avatar>
+              return <Button key={item.id} fullWidth onClick={() => setSelected(item)} sx={{ textAlign: 'left', justifyContent: 'flex-start', p: 1.8, borderRadius: 0, bgcolor: selected?.id === item.id ? '#EFF6FF' : 'transparent', color: ink }}>
+                <Avatar sx={{ mr: 1.2, bgcolor: '#BFDBFE', color: primary }}>{participant?.user.displayName.slice(0, 1) ?? 'U'}</Avatar>
                 <Box sx={{ minWidth: 0, flex: 1 }}>
                   <Stack direction="row" justifyContent="space-between" gap={1}>
                     <Typography fontWeight={750} noWrap>{participant?.user.displayName ?? t('inbox-conversation')}</Typography>
@@ -106,6 +135,7 @@ export function Inbox({ token, userId }: Props) {
                 </Box>
               </Button>;
             })}
+            {!visibleConversations.length && <Typography variant="body2" color="text.secondary" sx={{ p: 2 }}>{t('inbox-empty-message')}</Typography>}
           </Box>
           <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 610 }}>
             {selected ? <>
@@ -117,11 +147,11 @@ export function Inbox({ token, userId }: Props) {
                 {messagesLoading ? <Box sx={{ display: 'grid', placeItems: 'center', height: '100%' }}><CircularProgress size={28} /></Box> : messages.map(message => {
                   const isMine = message.senderId === userId;
                   return <Box key={message.id} sx={{ display: 'flex', justifyContent: isMine ? 'flex-end' : 'flex-start', mb: 1.3 }}>
-                    <Paper sx={{ p: 1.4, bgcolor: isMine ? '#FFF0F5' : '#F7F7FA', maxWidth: '72%', borderRadius: 2 }}>
+                    <Paper sx={{ p: 1.4, bgcolor: isMine ? '#EFF6FF' : '#F7F7FA', maxWidth: '72%', borderRadius: 2 }}>
                       <Typography variant="body2">{message.body}</Typography>
                       <Stack direction="row" spacing={.6} justifyContent="flex-end" alignItems="center" sx={{ mt: .7 }}>
                         <Typography variant="caption" color="text.secondary">{formatTime(message.createdAt)}</Typography>
-                        {isMine && <Typography variant="caption" color={message.readAt ? pink : 'text.secondary'}>{message.readAt ? t('inbox-seen') : t('inbox-sent')}</Typography>}
+                        {isMine && <Typography variant="caption" color={message.readAt ? primary : 'text.secondary'}>{message.readAt ? t('inbox-seen') : t('inbox-sent')}</Typography>}
                       </Stack>
                     </Paper>
                   </Box>;
@@ -129,7 +159,7 @@ export function Inbox({ token, userId }: Props) {
               </Box>
               <Stack direction="row" spacing={1} sx={{ p: 2, borderTop: '1px solid ' + border }}>
                 <TextField fullWidth size="small" value={body} onChange={event => setBody(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} placeholder={t('inbox-write-message')} />
-                <IconButton disabled={sending || !body.trim()} onClick={() => void send()} sx={{ bgcolor: pink, color: '#fff', '&:hover': { bgcolor: '#A92756' } }}><Send /></IconButton>
+                <IconButton disabled={sending || !body.trim()} onClick={() => void send()} sx={{ bgcolor: primary, color: '#fff', '&:hover': { bgcolor: '#1D4ED8' } }}><Send /></IconButton>
               </Stack>
             </> : <Box sx={{ display: 'grid', placeItems: 'center', flex: 1 }}><Typography color="text.secondary">{t('inbox-select-conversation')}</Typography></Box>}
           </Box>

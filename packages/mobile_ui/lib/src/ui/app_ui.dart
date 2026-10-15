@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppUi {
-  static const pagePadding = EdgeInsets.fromLTRB(20, 16, 20, 32);
-  static const cardRadius = 20.0;
-  static const controlRadius = 16.0;
+  static const pagePadding = EdgeInsets.fromLTRB(16, 16, 16, 32);
+  static const cardRadius = 16.0;
+  static const controlRadius = 12.0;
   static const sectionGap = SizedBox(height: 16);
+  static const dataFontFamily = 'JetBrainsMono';
+  static const brandRed = Color(0xFFB91C1C);
 }
 
 class AppTopBar extends StatelessWidget {
@@ -131,7 +133,7 @@ class AppLiveSignalPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: scheme.surface.withValues(alpha: .92),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppUi.controlRadius),
         border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
@@ -153,7 +155,7 @@ class AppLiveSignalPill extends StatelessWidget {
               width: 7,
               height: 7,
               decoration: BoxDecoration(
-                  color: active ? const Color(0xFF35A66F) : scheme.outline,
+                  color: active ? scheme.secondary : scheme.outline,
                   shape: BoxShape.circle)),
         ],
       ),
@@ -177,7 +179,7 @@ class AppChoicePill extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Expanded(
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppUi.controlRadius),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -211,15 +213,107 @@ class AppBrand extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: Image.asset(
-          'assets/brand/logo-horizontal.png',
-          width: width,
-          height: height,
-          fit: BoxFit.contain,
-          semanticLabel: 'Interview AI Coach',
+  Widget build(BuildContext context) {
+    final compact = height < 88;
+    final compactLogoWidth = (width - 100).clamp(64.0, 88.0).toDouble();
+    final compactLogoHeight = compactLogoWidth * (899 / 1280);
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Align(
+        alignment: compact ? Alignment.centerLeft : Alignment.center,
+        child: Semantics(
+          label:
+              'Logo Trường Đại học Kinh tế - Tài chính Thành phố Hồ Chí Minh',
+          child: Image.asset(
+            'assets/brand/logo-horizontal.png',
+            width: compact ? compactLogoWidth : width,
+            height: compact ? compactLogoHeight : height,
+            fit: BoxFit.contain,
+            semanticLabel: 'Logo đầy đủ Trường Đại học UEF',
+          ),
         ),
-      );
+      ),
+    );
+  }
+}
+
+class AppHeader extends StatelessWidget {
+  const AppHeader({
+    required this.initials,
+    required this.onOpenNotifications,
+    required this.unreadNotificationCount,
+    required this.onOpenProfile,
+    super.key,
+  });
+
+  final String initials;
+  final VoidCallback onOpenNotifications;
+  final int unreadNotificationCount;
+  final VoidCallback onOpenProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const actionsWidth = 86.0;
+        final brandWidth = (constraints.maxWidth - actionsWidth)
+            .clamp(170.0, 220.0)
+            .toDouble();
+        return SizedBox(
+          height: 76,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(width: brandWidth),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'Thông báo',
+                      onPressed: onOpenNotifications,
+                      icon: Badge(
+                        isLabelVisible: unreadNotificationCount > 0,
+                        label: Text('$unreadNotificationCount'),
+                        child: const Icon(Icons.notifications_none_rounded),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: onOpenProfile,
+                      child: CircleAvatar(
+                        radius: 17,
+                        backgroundColor: scheme.primary,
+                        child: Text(
+                          initials,
+                          style: TextStyle(
+                            color: scheme.onPrimary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                left: 0,
+                top: 0,
+                width: brandWidth,
+                height: 76,
+                child: AppBrand(width: brandWidth, height: 76),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 class AppNavigationDestination {
@@ -247,17 +341,274 @@ class AppNavigationBar extends StatelessWidget {
   final List<AppNavigationDestination> destinations;
 
   @override
-  Widget build(BuildContext context) => NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: onDestinationSelected,
-        destinations: destinations
-            .map((destination) => NavigationDestination(
-                  icon: destination.icon,
-                  selectedIcon: destination.selectedIcon,
-                  label: destination.label,
-                ))
-            .toList(),
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SafeArea(
+      top: false,
+      child: LayoutBuilder(
+        builder: (context, constraints) => SizedBox(
+          height: 72,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: ColoredBox(
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                ),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: PhysicalShape(
+                  clipper: const _CenterNotchClipper(),
+                  color: scheme.surface,
+                  elevation: 4,
+                  shadowColor: Colors.black.withValues(alpha: .10),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+              Positioned.fill(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var index = 0; index < destinations.length; index++)
+                      Expanded(
+                        child: index == 2
+                            ? _CenterNavigationItem(
+                                destination: destinations[index],
+                                selected: selectedIndex == index,
+                                onTap: () => onDestinationSelected(index),
+                                color: scheme.primary,
+                                inactiveColor: scheme.onSurfaceVariant,
+                              )
+                            : _NavigationItem(
+                                destination: destinations[index],
+                                selected: selectedIndex == index,
+                                onTap: () => onDestinationSelected(index),
+                                color: scheme.primary,
+                                inactiveColor: scheme.onSurfaceVariant,
+                              ),
+                      ),
+                  ],
+                ),
+              ),
+              if (destinations.length > 2)
+                Positioned(
+                  top: -4,
+                  left: (constraints.maxWidth - 58) / 2,
+                  width: 58,
+                  height: 58,
+                  child: _HomeNavigationButton(
+                    destination: destinations[2],
+                    selected: selectedIndex == 2,
+                    onTap: () => onDestinationSelected(2),
+                    color: scheme.primary,
+                    inactiveColor: scheme.onSurfaceVariant,
+                    surfaceColor: scheme.surface,
+                    borderColor: scheme.outlineVariant,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavigationItem extends StatelessWidget {
+  const _NavigationItem({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+    required this.color,
+    required this.inactiveColor,
+  });
+
+  final AppNavigationDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+  final Color color;
+  final Color inactiveColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final itemColor = selected ? color : inactiveColor;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: destination.label,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 25, bottom: 9),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconTheme(
+                data: IconThemeData(color: itemColor, size: 22),
+                child: selected ? destination.selectedIcon : destination.icon,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                destination.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: itemColor,
+                      fontSize: 11,
+                      height: 1.1,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CenterNavigationItem extends StatelessWidget {
+  const _CenterNavigationItem({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+    required this.color,
+    required this.inactiveColor,
+  });
+
+  final AppNavigationDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+  final Color color;
+  final Color inactiveColor;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        label: destination.label,
+        child: InkWell(
+          onTap: onTap,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Text(
+                destination.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: selected ? color : inactiveColor,
+                      fontSize: 11,
+                      height: 1.1,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+              ),
+            ),
+          ),
+        ),
       );
+}
+
+class _HomeNavigationButton extends StatelessWidget {
+  const _HomeNavigationButton({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+    required this.color,
+    required this.inactiveColor,
+    required this.surfaceColor,
+    required this.borderColor,
+  });
+
+  final AppNavigationDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+  final Color color;
+  final Color inactiveColor;
+  final Color surfaceColor;
+  final Color borderColor;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: destination.label,
+        child: Material(
+          color: surfaceColor,
+          shape: const CircleBorder(),
+          elevation: 5,
+          shadowColor: Colors.black.withValues(alpha: .16),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: selected ? color : surfaceColor,
+                  shape: BoxShape.circle,
+                  border: selected
+                      ? null
+                      : Border.all(color: borderColor.withValues(alpha: .65)),
+                ),
+                child: Center(
+                  child: IconTheme(
+                    data: IconThemeData(
+                      color: selected ? Colors.white : inactiveColor,
+                      size: 25,
+                    ),
+                    child:
+                        selected ? destination.selectedIcon : destination.icon,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _CenterNotchClipper extends CustomClipper<Path> {
+  const _CenterNotchClipper();
+
+  @override
+  Path getClip(Size size) {
+    final center = size.width / 2;
+    final notchHalfWidth = size.width * .148;
+    final edgeY = size.height * .18;
+    final archY = size.height * .02;
+    final path = Path()
+      ..moveTo(0, edgeY)
+      ..lineTo(center - notchHalfWidth, edgeY)
+      ..cubicTo(
+        center - notchHalfWidth * .71,
+        edgeY,
+        center - notchHalfWidth * .568,
+        archY,
+        center,
+        archY,
+      )
+      ..cubicTo(
+        center + notchHalfWidth * .568,
+        archY,
+        center + notchHalfWidth * .71,
+        edgeY,
+        center + notchHalfWidth,
+        edgeY,
+      )
+      ..lineTo(size.width, edgeY)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant _CenterNotchClipper oldClipper) => false;
 }
 
 class AppSectionHeader extends StatelessWidget {
@@ -434,34 +785,43 @@ class AppEmptyState extends StatelessWidget {
   final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) => Card.filled(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Icon(icon,
-                  size: 48, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: 14),
-              Text(title,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 6),
-              Text(message,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant)),
-              if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: 12),
-                FilledButton(onPressed: onAction, child: Text(actionLabel!)),
-              ],
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card.outlined(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Icon(icon, size: 32, color: scheme.primary),
+            ),
+            const SizedBox(height: 16),
+            Text(title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text(message,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: 12),
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
-          ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
 
 class AppErrorState extends StatelessWidget {

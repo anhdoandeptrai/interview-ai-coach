@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680">
+  <defs>
+    <style>
+      .title{font:700 28px Arial,sans-serif;fill:#351329}.h{font:700 18px Arial,sans-serif;fill:#351329}.t{font:14px Arial,sans-serif;fill:#604653}.small{font:12px Arial,sans-serif;fill:#795f6d}.box{stroke:#e2cbd6;stroke-width:2;rx:18}.web{fill:#fff5f8}.mobile{fill:#f8f2ff}.infra{fill:#f4faf8}.ai{fill:#fff8e8}.line{stroke:#b83e6b;stroke-width:3;fill:none;marker-end:url(#arrow)}
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#b83e6b"/></marker>
+  </defs>
+  <rect width="1200" height="680" fill="#fffafb"/>
+  <text x="60" y="58" class="title">Interview AI Coach — bản đồ hiện trạng</text>
+  <text x="60" y="86" class="small">Tổng hợp theo source, build/test và runtime local đã kiểm tra ngày 15/09/2026.</text>
+
+  <rect x="60" y="130" width="300" height="180" class="box mobile"/>
+  <text x="88" y="168" class="h">Learner / Mobile Flutter</text>
+  <text x="88" y="198" class="t">Home · Practice · Jobs</text>
+  <text x="88" y="222" class="t">Inbox · Profile · Notifications</text>
+  <text x="88" y="246" class="t">Camera capture · CV upload</text>
+  <text x="88" y="276" class="small">iPhone 16 Simulator: màn hình chính đã quan sát; camera E2E pending</text>
+
+  <rect x="450" y="130" width="300" height="180" class="box web"/>
+  <text x="478" y="168" class="h">Recruiter Web</text>
+  <text x="478" y="198" class="t">Dashboard · Opportunities</text>
+  <text x="478" y="222" class="t">Talent · Inbox · Settings</text>
+  <text x="478" y="246" class="t">Create draft · Invite · Messaging</text>
+  <text x="478" y="276" class="small">Build pass; API runtime và E2E đã pass</text>
+
+  <rect x="840" y="130" width="300" height="180" class="box web"/>
+  <text x="868" y="168" class="h">University Admin Web</text>
+  <text x="868" y="198" class="t">Dashboard · Learners</text>
+  <text x="868" y="222" class="t">Leaderboard · AI & Dataset</text>
+  <text x="868" y="246" class="t">Settings · Governance</text>
+  <text x="868" y="276" class="small">Build pass; login thực tế trả Failed to fetch</text>
+
+  <rect x="260" y="400" width="680" height="150" class="box infra"/>
+  <text x="292" y="440" class="h">NestJS API + shared contracts</text>
+  <text x="292" y="470" class="t">Auth · Profile · Documents · Practice · Recruiter · Messaging</text>
+  <text x="292" y="494" class="t">Notifications · Realtime SSE · Admin analytics · Audit · i18n</text>
+  <text x="292" y="524" class="small">PostgreSQL, Redis, MinIO healthy; API ready và worker đang chạy local</text>
+
+  <rect x="60" y="590" width="300" height="58" class="box ai"/>
+  <text x="88" y="625" class="h">Worker / AI boundary</text>
+  <rect x="450" y="590" width="300" height="58" class="box ai"/>
+  <text x="478" y="625" class="h">PostgreSQL + Redis + MinIO</text>
+  <rect x="840" y="590" width="300" height="58" class="box ai"/>
+  <text x="868" y="625" class="h">Local rubric / heuristic</text>
+
+  <path d="M210 310 L400 400" class="line"/><path d="M600 310 L600 400" class="line"/><path d="M990 310 L800 400" class="line"/>
+  <path d="M400 550 L210 590" class="line"/><path d="M600 550 L600 590" class="line"/><path d="M800 550 L990 590" class="line"/>
+</svg>

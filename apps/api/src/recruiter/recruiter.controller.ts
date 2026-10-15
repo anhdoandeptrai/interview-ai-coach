@@ -7,6 +7,7 @@ import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { UpdateApplicationStatusDto } from './dto/update-application-status.dto';
 import { MatchCvDto } from './dto/match-cv.dto';
 import { UpdateOpportunityDto } from './dto/update-opportunity.dto';
+import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { RecruiterService } from './recruiter.service';
 
 @ApiTags('recruiter')
@@ -28,6 +29,12 @@ export class RecruiterController {
     return this.recruiter.organizations(request.user.id);
   }
 
+  @Patch('organizations/:id')
+  updateOrganization(@Req() request: AuthenticatedRequest, @Param('id') id: string, @Body() input: UpdateOrganizationDto) {
+    this.assertRecruiter(request);
+    return this.recruiter.updateOrganization(request.user.id, id, input);
+  }
+
   @Post('opportunities')
   createOpportunity(@Req() request: AuthenticatedRequest, @Body() input: CreateOpportunityDto) {
     this.assertRecruiter(request);
@@ -35,9 +42,9 @@ export class RecruiterController {
   }
 
   @Get('opportunities')
-  opportunities(@Req() request: AuthenticatedRequest) {
+  opportunities(@Req() request: AuthenticatedRequest, @Query('search') search?: string, @Query('status') status?: string) {
     this.assertRecruiter(request);
-    return this.recruiter.opportunities(request.user.id);
+    return this.recruiter.opportunities(request.user.id, { search, status });
   }
 
   @Patch('opportunities/:id')
@@ -89,8 +96,8 @@ export class OpportunitiesController {
   constructor(private readonly recruiter: RecruiterService) {}
 
   @Get()
-  list(@Query('limit', new DefaultValuePipe(50), ParseIntPipe) limit?: number) {
-    return this.recruiter.publicOpportunities(limit);
+  list(@Query('limit', new DefaultValuePipe(50), ParseIntPipe) limit?: number, @Query('search') search?: string) {
+    return this.recruiter.publicOpportunities(limit, search);
   }
 
   @Get('applications/mine')
@@ -106,5 +113,10 @@ export class OpportunitiesController {
   @Post(':id/match-cv')
   matchCv(@Req() request: AuthenticatedRequest, @Param('id') id: string, @Body() input: MatchCvDto) {
     return this.recruiter.matchCv(request.user.id, id, input.documentId);
+  }
+
+  @Get(':id/match-cv/:assessmentId')
+  matchCvStatus(@Req() request: AuthenticatedRequest, @Param('id') id: string, @Param('assessmentId') assessmentId: string) {
+    return this.recruiter.matchCvStatus(request.user.id, id, assessmentId);
   }
 }

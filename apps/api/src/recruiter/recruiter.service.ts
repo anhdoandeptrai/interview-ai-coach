@@ -1,22 +1,30 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { ApplicationStatus, NotificationType, OpportunityStatus, Prisma, RoleName } from '@prisma/client';
+import { createHash } from 'node:crypto';
+import { ApplicationStatus, CvAssessmentStatus, NotificationType, OpportunityStatus, Prisma, RoleName } from '@prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOpportunityDto } from './dto/create-opportunity.dto';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { UpdateOpportunityDto } from './dto/update-opportunity.dto';
+import { UpdateOrganizationDto } from './dto/update-organization.dto';
+import { RealtimeService } from '../realtime/realtime.service';
+import { JobsService } from '../jobs/jobs.service';
 
 @Injectable()
 export class RecruiterService {
-  constructor(private readonly prisma: PrismaService, private readonly notifications: NotificationsService, private readonly audit: AuditService) {}
+  constructor(private readonly prisma: PrismaService, private readonly notifications: NotificationsService, private readonly audit: AuditService, private readonly realtime: RealtimeService, private readonly jobs: JobsService) {}
 
   private summarizePracticeFeedback(feedback: Prisma.JsonValue | null) {
     if (!feedback || typeof feedback !== 'object' || Array.isArray(feedback)) return null;
     const value = feedback as Record<string, unknown>;
     const readText = (key: string) => typeof value[key] === 'string' ? String(value[key]).slice(0, 600) : null;
     const readList = (key: string) => Array.isArray(value[key])
-      ? value[key].filter((item): item is string => typeof item === 'string').slice(0, 4).map((item) => item.slice(0, 300))
+      ? value[key]
+        .filter((item): item is string => typeof item === 'string')
+        .filter((item) => !/(?:expression(?:-range| variation)|facial expression|biên độ biểu cảm|biểu cảm quan sát được|nét mặt)/i.test(item))
+        .slice(0, 4)
+        .map((item) => item.slice(0, 300))
       : [];
     const summary = readText('summary') ?? readText('overall') ?? readText('feedback');
     const strengths = readList('strengths');
@@ -113,11 +121,26 @@ export class RecruiterService {
     });
   }
 
+  async updateOrganization(userId: string, id: string, input: UpdateOrganizationDto) {
+    const membership = await this.prisma.organizationMember.findUnique({ where: { organizationId_userId: { organizationId: id, userId } } });
+    if (!membership) throw new ForbiddenException({ code: 'ORGANIZATION_ACCESS_REQUIRED', message: 'You are not a member of this organization' });
+    const organization = await this.prisma.organization.update({
+      where: { id },
+      data: {
+        ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+        ...(input.description !== undefined ? { description: input.description.trim() || null } : {}),
+      },
+      select: { id: true, name: true, slug: true, description: true, status: true, createdAt: true, updatedAt: true },
+    });
+    await this.audit.record({ actorId: userId, action: 'recruiter.organization.updated', target: id, result: 'SUCCESS' });
+    return organization;
+  }
+
   async createOpportunity(userId: string, input: CreateOpportunityDto) {
     const membership = await this.prisma.organizationMember.findUnique({ where: { organizationId_userId: { organizationId: input.organizationId, userId } } });
     if (!membership) throw new ForbiddenException({ code: 'ORGANIZATION_ACCESS_REQUIRED', message: 'You are not a member of this organization' });
     const scoring = this.resolveScoringConfig(input);
-    return this.prisma.opportunity.create({
+    const opportunity = await this.prisma.opportunity.create({
       data: {
         organizationId: input.organizationId,
         createdById: userId,
@@ -134,6 +157,10 @@ export class RecruiterService {
       },
       include: { organization: { select: { id: true, name: true, slug: true, status: true } } },
     });
+    if (opportunity.status === OpportunityStatus.PUBLISHED) {
+      this.realtime.publishGlobal('opportunity.created', { opportunityId: opportunity.id, status: opportunity.status });
+    }
+    return opportunity;
   }
 
   async updateOpportunity(userId: string, id: string, input: UpdateOpportunityDto) {
@@ -168,12 +195,19 @@ export class RecruiterService {
       include: { organization: { select: { id: true, name: true, slug: true, status: true } } },
     });
     await this.audit.record({ actorId: userId, action: 'recruiter.opportunity.updated', target: id, result: 'SUCCESS', metadata: { status: updated.status } });
+    if (updated.status === OpportunityStatus.PUBLISHED) {
+      this.realtime.publishGlobal('opportunity.updated', { opportunityId: updated.id, status: updated.status });
+    }
     return updated;
   }
 
-  opportunities(userId: string) {
+  opportunities(userId: string, filters: { search?: string; status?: string } = {}) {
     return this.prisma.opportunity.findMany({
-      where: { organization: { members: { some: { userId } } } },
+      where: {
+        organization: { members: { some: { userId } } },
+        ...(filters.status && ['DRAFT', 'PUBLISHED', 'CLOSED'].includes(filters.status) ? { status: filters.status as OpportunityStatus } : {}),
+        ...(filters.search?.trim() ? { OR: [{ title: { contains: filters.search.trim(), mode: 'insensitive' } }, { description: { contains: filters.search.trim(), mode: 'insensitive' } }] } : {}),
+      },
       orderBy: { updatedAt: 'desc' },
       include: { organization: { select: { id: true, name: true, slug: true, status: true } } },
     });
@@ -189,6 +223,7 @@ export class RecruiterService {
       include: { organization: { select: { id: true, name: true, slug: true, status: true } } },
     });
     await this.audit.record({ actorId: userId, action: 'recruiter.opportunity.published', target: id, result: 'SUCCESS' });
+    this.realtime.publishGlobal('opportunity.published', { opportunityId: published.id, status: published.status });
     return published;
   }
 
@@ -205,6 +240,7 @@ export class RecruiterService {
       include: { organization: { select: { id: true, name: true, slug: true, status: true } } },
     });
     await this.audit.record({ actorId: userId, action: 'recruiter.opportunity.closed', target: id, result: 'SUCCESS' });
+    this.realtime.publishGlobal('opportunity.closed', { opportunityId: closed.id, status: closed.status });
     return closed;
   }
 
@@ -248,12 +284,33 @@ export class RecruiterService {
       },
     });
 
+    const documentIds = applications.flatMap((application) => application.learner.documents.map((document) => document.id));
+    const assessments = documentIds.length ? await this.prisma.cvMatchAssessment.findMany({
+      where: { opportunityId, documentId: { in: documentIds }, status: CvAssessmentStatus.SUCCEEDED },
+      orderBy: { updatedAt: 'desc' },
+    }) : [];
+    const cachedCompatibility = new Map<string, typeof assessments[number]>();
+    for (const assessment of assessments) if (!cachedCompatibility.has(assessment.documentId)) cachedCompatibility.set(assessment.documentId, assessment);
+
     const ranked = applications.map(({ learner, ...application }) => {
       const scores = learner.practiceSessions
         .map((session) => session.evaluation?.score)
         .filter((score): score is number => typeof score === 'number');
       const cv = learner.documents[0] ?? null;
-      const compatibility = cv ? this.calculateCompatibility({ requiredSkills: opportunity.requiredSkills, preferredSkills: opportunity.preferredSkills, title: opportunity.title, description: opportunity.description, cvText: cv.extractedText ?? '', requiredWeight: opportunity.requiredWeight, preferredWeight: opportunity.preferredWeight, contextWeight: opportunity.contextWeight }) : null;
+      const cached = cv ? cachedCompatibility.get(cv.id) : undefined;
+      const compatibility = cv
+        ? cached?.score != null
+          ? {
+              score: cached.score,
+              matchedRequiredSkills: cached.matchedRequiredSkills,
+              missingRequiredSkills: cached.missingRequiredSkills,
+              matchedPreferredSkills: cached.matchedPreferredSkills,
+              scoreBreakdown: cached.scoreBreakdown && typeof cached.scoreBreakdown === 'object' && !Array.isArray(cached.scoreBreakdown)
+                ? cached.scoreBreakdown as { requiredSkills: number; preferredSkills: number; roleContext: number; weights: { requiredSkills: number; preferredSkills: number; roleContext: number } }
+                : null,
+            }
+          : this.calculateCompatibility({ requiredSkills: opportunity.requiredSkills, preferredSkills: opportunity.preferredSkills, title: opportunity.title, description: opportunity.description, cvText: cv.extractedText ?? '', requiredWeight: opportunity.requiredWeight, preferredWeight: opportunity.preferredWeight, contextWeight: opportunity.contextWeight })
+        : null;
       const practiceEvidence = learner.practiceSessions.slice(0, 10).map((session) => ({
         sessionId: session.id,
         mode: session.questionSet.mode,
@@ -307,6 +364,11 @@ export class RecruiterService {
     });
     if (!application) throw new NotFoundException({ code: 'APPLICATION_NOT_FOUND', message: 'Application not found' });
     const updated = await this.prisma.opportunityApplication.update({ where: { id: applicationId }, data: { status }, select: { id: true, learnerId: true, opportunityId: true, status: true, createdAt: true, updatedAt: true } });
+    const members = await this.prisma.organizationMember.findMany({ where: { organization: { opportunities: { some: { id: updated.opportunityId } } } }, select: { userId: true } });
+    const recipients = new Set([updated.learnerId, ...members.map((member) => member.userId)]);
+    for (const recipientId of recipients) {
+      this.realtime.publishForUser(recipientId, 'application.updated', { application: updated });
+    }
     await this.notifications.create({ userId: updated.learnerId, type: NotificationType.APPLICATION_STATUS, title: 'Application updated', body: `Your application status is now ${status.toLowerCase()}.`, data: { applicationId, opportunityId: updated.opportunityId, status } });
     await this.audit.record({ actorId: userId, action: 'recruiter.application.status_updated', target: applicationId, result: 'SUCCESS', metadata: { status } });
     return updated;
@@ -326,6 +388,11 @@ export class RecruiterService {
       data: { status: ApplicationStatus.SHORTLISTED },
       select: { id: true, learnerId: true, opportunityId: true, status: true, createdAt: true, updatedAt: true },
     });
+    const members = await this.prisma.organizationMember.findMany({ where: { organization: { opportunities: { some: { id: updated.opportunityId } } } }, select: { userId: true } });
+    const recipients = new Set([updated.learnerId, ...members.map((member) => member.userId)]);
+    for (const recipientId of recipients) {
+      this.realtime.publishForUser(recipientId, 'application.invited', { application: updated });
+    }
     await this.notifications.create({
       userId: updated.learnerId,
       type: NotificationType.PRACTICE_READY,
@@ -337,9 +404,12 @@ export class RecruiterService {
     return updated;
   }
 
-  publicOpportunities(limit = 50) {
+  publicOpportunities(limit = 50, search?: string) {
     return this.prisma.opportunity.findMany({
-      where: { status: OpportunityStatus.PUBLISHED },
+      where: {
+        status: OpportunityStatus.PUBLISHED,
+        ...(search?.trim() ? { OR: [{ title: { contains: search.trim(), mode: 'insensitive' } }, { description: { contains: search.trim(), mode: 'insensitive' } }, { location: { contains: search.trim(), mode: 'insensitive' } }] } : {}),
+      },
       orderBy: { publishedAt: 'desc' },
       take: Math.min(Math.max(limit, 1), 100),
       select: {
@@ -371,6 +441,11 @@ export class RecruiterService {
         select: { id: true, opportunityId: true, learnerId: true, status: true, createdAt: true, updatedAt: true },
       });
       const recruiters = await this.prisma.organizationMember.findMany({ where: { organizationId: opportunity.organizationId, userId: { not: userId } }, select: { userId: true } });
+      for (const recruiter of recruiters) {
+        this.realtime.publishForUser(recruiter.userId, 'application.created', {
+          application: { id: application.id, opportunityId: application.opportunityId, status: application.status },
+        });
+      }
       await this.notifications.createMany(recruiters.map((recruiter) => ({
         userId: recruiter.userId,
         type: NotificationType.SYSTEM,
@@ -412,24 +487,98 @@ export class RecruiterService {
   }
 
   async matchCv(userId: string, opportunityId: string, documentId: string) {
-    const [opportunity, document] = await Promise.all([
+    const [opportunity, document, settings] = await Promise.all([
       this.prisma.opportunity.findFirst({ where: { id: opportunityId, status: OpportunityStatus.PUBLISHED }, select: { id: true, title: true, description: true, requiredSkills: true, preferredSkills: true, requiredWeight: true, preferredWeight: true, contextWeight: true, matchThreshold: true, organization: { select: { id: true, name: true } } } }),
-      this.prisma.document.findFirst({ where: { id: documentId, ownerId: userId, kind: 'CV', extractionStatus: 'READY' }, select: { id: true, filename: true, extractionStatus: true, extractedText: true } }),
+      this.prisma.document.findFirst({ where: { id: documentId, ownerId: userId, kind: 'CV', extractionStatus: 'READY' }, select: { id: true, filename: true, extractionStatus: true, extractedText: true, updatedAt: true } }),
+      this.prisma.userSettings.findUnique({ where: { userId }, select: { geminiTextConsent: true, geminiTextConsentVersion: true } }),
     ]);
     if (!opportunity) throw new NotFoundException({ code: 'OPPORTUNITY_NOT_FOUND', message: 'Published opportunity not found' });
     if (!document?.extractedText?.trim()) throw new NotFoundException({ code: 'CV_NOT_READY', message: 'Upload and finish processing a CV before matching' });
+    const useGemini = (process.env.AI_PROVIDER ?? 'local-v1') === 'gemini' && settings?.geminiTextConsent === true && settings.geminiTextConsentVersion === 'external-text-ai.v1';
+    const assessmentVersion = createHash('sha256').update(JSON.stringify({
+      documentUpdatedAt: document.updatedAt.toISOString(),
+      title: opportunity.title,
+      description: opportunity.description,
+      requiredSkills: opportunity.requiredSkills,
+      preferredSkills: opportunity.preferredSkills,
+      weights: [opportunity.requiredWeight, opportunity.preferredWeight, opportunity.contextWeight],
+      promptVersion: 'cv-match.evidence.v1',
+      provider: useGemini ? 'gemini' : 'local-v1',
+      model: process.env.GEMINI_MODEL ?? 'gemini-3.8-flash',
+    })).digest('hex');
+    let assessment = await this.prisma.cvMatchAssessment.findUnique({ where: { documentId_opportunityId_assessmentVersion: { documentId, opportunityId, assessmentVersion } } });
+    if (assessment?.status === CvAssessmentStatus.SUCCEEDED || assessment?.status === CvAssessmentStatus.QUEUED || assessment?.status === CvAssessmentStatus.RUNNING) {
+      return this.formatCvMatchResult(assessment, document, opportunity);
+    }
+    if (assessment) {
+      assessment = await this.prisma.cvMatchAssessment.update({ where: { id: assessment.id }, data: { status: CvAssessmentStatus.QUEUED, errorCode: null } });
+    } else {
+      try {
+        assessment = await this.prisma.cvMatchAssessment.create({ data: { ownerId: userId, documentId, opportunityId, assessmentVersion, status: CvAssessmentStatus.QUEUED } });
+      } catch (error) {
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') throw error;
+        assessment = await this.prisma.cvMatchAssessment.findUnique({ where: { documentId_opportunityId_assessmentVersion: { documentId, opportunityId, assessmentVersion } } });
+        if (!assessment) throw error;
+      }
+    }
+    if (assessment.status === CvAssessmentStatus.QUEUED) {
+      try {
+        await this.jobs.enqueueCvMatch(
+          { assessmentId: assessment.id, ownerId: userId, documentId, opportunityId },
+          String(assessment.updatedAt.getTime()),
+        );
+      } catch {
+        await this.prisma.cvMatchAssessment.update({ where: { id: assessment.id }, data: { status: CvAssessmentStatus.FAILED, errorCode: 'CV_MATCH_QUEUE_UNAVAILABLE' } });
+        throw new ConflictException({ code: 'CV_MATCH_QUEUE_UNAVAILABLE', message: 'CV assessment could not be queued. Please retry.' });
+      }
+    }
+    return this.formatCvMatchResult(assessment, document, opportunity);
+  }
 
-    const compatibility = this.calculateCompatibility({ requiredSkills: opportunity.requiredSkills, preferredSkills: opportunity.preferredSkills, title: opportunity.title, description: opportunity.description, cvText: document.extractedText, requiredWeight: opportunity.requiredWeight, preferredWeight: opportunity.preferredWeight, contextWeight: opportunity.contextWeight });
+  async matchCvStatus(userId: string, opportunityId: string, assessmentId: string) {
+    const [opportunity, assessment] = await Promise.all([
+      this.prisma.opportunity.findFirst({ where: { id: opportunityId, status: OpportunityStatus.PUBLISHED }, select: { id: true, title: true, matchThreshold: true, requiredWeight: true, preferredWeight: true, contextWeight: true, organization: { select: { id: true, name: true } } } }),
+      this.prisma.cvMatchAssessment.findFirst({ where: { id: assessmentId, opportunityId, ownerId: userId }, include: { document: { select: { id: true, filename: true, extractionStatus: true } } } }),
+    ]);
+    if (!opportunity || !assessment) throw new NotFoundException({ code: 'CV_ASSESSMENT_NOT_FOUND', message: 'CV assessment not found' });
+    return this.formatCvMatchResult(assessment, assessment.document, opportunity);
+  }
+
+  private formatCvMatchResult(
+    assessment: { id: string; status: CvAssessmentStatus; score: number | null; matchedRequiredSkills: string[]; missingRequiredSkills: string[]; matchedPreferredSkills: string[]; scoreBreakdown: Prisma.JsonValue | null; evidence: Prisma.JsonValue | null; errorCode: string | null },
+    document: { id: string; filename: string; extractionStatus: string },
+    opportunity: { id: string; title: string; matchThreshold: number; requiredWeight: number; preferredWeight: number; contextWeight: number; organization: { id: string; name: string } },
+  ) {
+    const breakdown = assessment.scoreBreakdown && typeof assessment.scoreBreakdown === 'object' && !Array.isArray(assessment.scoreBreakdown)
+      ? assessment.scoreBreakdown as { requiredSkills?: number; preferredSkills?: number; roleContext?: number; weights?: { requiredSkills?: number; preferredSkills?: number; roleContext?: number } }
+      : null;
+    const evidence = assessment.evidence && typeof assessment.evidence === 'object' && !Array.isArray(assessment.evidence)
+      ? assessment.evidence as Record<string, unknown>
+      : {};
+    const readEvidence = (key: 'required' | 'preferred') => Array.isArray(evidence[key])
+      ? evidence[key].flatMap((item) => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return [];
+        const candidate = item as Record<string, unknown>;
+        return typeof candidate.skill === 'string' && typeof candidate.excerpt === 'string'
+          ? [{ skill: candidate.skill, excerpt: candidate.excerpt }]
+          : [];
+      })
+      : [];
     return {
+      assessmentId: assessment.id,
+      status: assessment.status,
+      errorCode: assessment.errorCode,
       document: { id: document.id, filename: document.filename, extractionStatus: document.extractionStatus },
       opportunity: { id: opportunity.id, title: opportunity.title, organization: opportunity.organization },
-      score: compatibility.score,
+      score: assessment.score,
       threshold: opportunity.matchThreshold,
-      eligibleForInterview: compatibility.score >= opportunity.matchThreshold,
-      matchedRequiredSkills: compatibility.matchedRequiredSkills,
-      missingRequiredSkills: compatibility.missingRequiredSkills,
-      matchedPreferredSkills: compatibility.matchedPreferredSkills,
-      scoreBreakdown: compatibility.scoreBreakdown,
+      eligibleForInterview: assessment.score != null && assessment.score >= opportunity.matchThreshold,
+      matchedRequiredSkills: assessment.matchedRequiredSkills,
+      missingRequiredSkills: assessment.missingRequiredSkills,
+      matchedPreferredSkills: assessment.matchedPreferredSkills,
+      evidence: { required: readEvidence('required'), preferred: readEvidence('preferred') },
+      scoreBreakdown: breakdown ?? { requiredSkills: null, preferredSkills: null, roleContext: null, weights: { requiredSkills: opportunity.requiredWeight, preferredSkills: opportunity.preferredWeight, roleContext: opportunity.contextWeight } },
+      weights: breakdown?.weights ?? { requiredSkills: opportunity.requiredWeight, preferredSkills: opportunity.preferredWeight, roleContext: opportunity.contextWeight },
       methodology: `required skills ${opportunity.requiredWeight}% · preferred skills ${opportunity.preferredWeight}% · role context ${opportunity.contextWeight}%`,
     };
   }

@@ -18,9 +18,9 @@ export class CreateUploadUrlDto {
   @Matches(/^application\/(pdf)$/)
   mime!: string;
 
-  @ApiProperty({ minimum: 1, maximum: 10485760, example: 245760 })
+  @ApiProperty({ minimum: 1, maximum: 20971520, example: 245760 })
   @IsInt()
   @Min(1)
-  @Max(10 * 1024 * 1024)
+  @Max(20 * 1024 * 1024)
   size!: number;
 }

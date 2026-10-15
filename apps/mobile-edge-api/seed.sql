@@ -1,0 +1,6 @@
+INSERT OR IGNORE INTO opportunities
+  (id, title, description, location, workplace, required_skills_json, preferred_skills_json, organization_name, organization_status, status, published_at, created_at)
+VALUES
+  ('demo-frontend', 'Flutter Mobile Developer Intern', 'Build accessible mobile experiences with Flutter and Dart. Work with a small product team on real features.', 'Ho Chi Minh City', 'HYBRID', '["Flutter","Dart","REST API"]', '["Firebase","Git"]', 'Demo Technology Company', 'VERIFIED', 'PUBLISHED', '2026-09-01T00:00:00.000Z', '2026-09-01T00:00:00.000Z'),
+  ('demo-backend', 'Backend Engineer Intern', 'Develop REST APIs, data models, and integrations for a product used by learners and recruiters.', 'Remote - Vietnam', 'REMOTE', '["TypeScript","Node.js","SQL"]', '["Cloudflare Workers","Docker"]', 'Demo Technology Company', 'VERIFIED', 'PUBLISHED', '2026-09-02T00:00:00.000Z', '2026-09-02T00:00:00.000Z'),
+  ('demo-product', 'AI Product Engineer', 'Prototype AI-assisted workflows, evaluate quality, and build polished user-facing product features.', 'Ho Chi Minh City', 'ONSITE', '["Python","REST API","Git"]', '["Flutter","Data analysis"]', 'Demo Product Studio', 'VERIFIED', 'PUBLISHED', '2026-09-03T00:00:00.000Z', '2026-09-03T00:00:00.000Z');

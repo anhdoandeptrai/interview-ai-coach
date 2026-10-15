@@ -1,9 +1,9 @@
-import type { AdminLearner, AnalyticsOverview, AuditLog, CoachingInsight, Document, DocumentKind, DocumentUpload, Health, LeaderboardEntry, Organization, OrganizationStatus, QuestionSet, Session, TranslationCatalog, UserProfile, UserSettings } from '@interview/contracts';
+import type { AdminLearner, AnalyticsActivityPoint, AnalyticsOverview, AuditLog, CoachingInsight, Document, DocumentKind, DocumentUpload, Health, LeaderboardEntry, Organization, OrganizationStatus, QuestionSet, Session, TranslationCatalog, UserProfile, UserSettings } from '@interview/contracts';
 
 export type AdminOrganization = Organization & { _count: { members: number; opportunities: number } };
 export type AdminTranslationCatalog = TranslationCatalog & { keyCount: number; isActive: boolean };
 
-const API_URL = import.meta.env.VITE_API_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:3000/api/v1' : 'https://interview-ai-coach-api.onrender.com/api/v1');
+const API_URL = import.meta.env.VITE_ADMIN_API_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:3000/api/v1' : 'https://interview-mobile-edge-api.doanda22.workers.dev/web/admin/v1');
 
 export class ApiError extends Error {
   constructor(public readonly status: number, message: string) {
@@ -115,13 +115,15 @@ export const api = {
   completeDocument: (token: string, id: string) => request<Document>(`/documents/${id}/complete`, { method: 'POST', body: JSON.stringify({}) }, token),
   document: (token: string, id: string) => request<Document>(`/documents/${id}`, {}, token),
   analytics: (token: string) => request<AnalyticsOverview>('/admin/analytics/overview', {}, token),
+  activity: (token: string, days = 30) => request<AnalyticsActivityPoint[]>(`/admin/analytics/activity?days=${days}`, {}, token),
+  exportOverview: (token: string, days = 30) => requestBlob(`/admin/analytics/overview/export?days=${days}`, token),
   learners: (token: string, search = '') => request<AdminLearner[]>(`/admin/analytics/learners?limit=100${search ? `&search=${encodeURIComponent(search)}` : ''}`, {}, token),
   exportLearners: async (token: string, search = '') => {
     const query = search ? `?limit=100&search=${encodeURIComponent(search)}` : '?limit=100';
     return requestBlob(`/admin/analytics/learners/export${query}`, token);
   },
   leaderboard: (token: string) => request<LeaderboardEntry[]>('/admin/analytics/leaderboard?limit=20', {}, token),
-  organizations: (token: string) => request<AdminOrganization[]>('/admin/analytics/organizations?limit=100', {}, token),
+  organizations: (token: string, status = '') => request<AdminOrganization[]>(`/admin/analytics/organizations?limit=100${status ? `&status=${status}` : ''}`, {}, token),
   updateOrganizationStatus: (token: string, id: string, status: OrganizationStatus) => request<Organization>(`/admin/analytics/organizations/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }, token),
   audit: (token: string) => request<AuditLog[]>('/admin/audit?limit=100', {}, token),
   translationCatalogs: (token: string) => request<AdminTranslationCatalog[]>('/admin/i18n/catalogs', {}, token),
@@ -150,6 +152,81 @@ export const sessionStore = {
   },
   clear() { sessionStorage.removeItem('interview.session'); },
 };
+
+export type RealtimeEvent = { id?: string; type: string; data: unknown };
+
+/**
+ * Subscribes to the API event stream and automatically reconnects. Screens
+ * still refetch through REST so missed events never make the UI inconsistent.
+ */
+export function connectRealtime(token: string, onEvent: (event: RealtimeEvent) => void): () => void {
+  let currentToken = token;
+  let stopped = false;
+  let controller: AbortController | null = null;
+  let retryTimer: number | undefined;
+
+  const scheduleReconnect = () => {
+    if (stopped || retryTimer !== undefined) return;
+    retryTimer = window.setTimeout(() => {
+      retryTimer = undefined;
+      void connect();
+    }, 3_000);
+  };
+
+  const connect = async () => {
+    if (stopped) return;
+    const requestController = new AbortController();
+    controller = requestController;
+    let handedOff = false;
+    try {
+      const response = await fetch(`${API_URL}/realtime/stream`, {
+        headers: { Accept: 'text/event-stream', Authorization: `Bearer ${currentToken}` },
+        signal: requestController.signal,
+      });
+      if (response.status === 401) {
+        const recoveredToken = await recoverAccessToken(currentToken);
+        if (recoveredToken && !stopped) {
+          currentToken = recoveredToken;
+          handedOff = true;
+          void connect();
+          return;
+        }
+      }
+      if (!response.ok || !response.body) throw new Error(`Realtime stream failed (${response.status})`);
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      while (!stopped) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buffer += decoder.decode(chunk.value, { stream: true });
+        const blocks = buffer.split(/\r?\n\r?\n/);
+        buffer = blocks.pop() ?? '';
+        for (const block of blocks) {
+          const id = block.match(/^id:\s*(.*)$/m)?.[1];
+          const eventName = block.match(/^event:\s*(.*)$/m)?.[1];
+          const dataLines = [...block.matchAll(/^data:\s?(.*)$/gm)].map(match => match[1]);
+          if (!dataLines.length) continue;
+          const parsed = JSON.parse(dataLines.join('\n')) as { type?: string; data?: unknown };
+          onEvent({ id, type: eventName ?? parsed.type ?? 'realtime.event', data: parsed.data ?? parsed });
+        }
+      }
+    } catch (error) {
+      if (!stopped && !(error instanceof DOMException && error.name === 'AbortError')) scheduleReconnect();
+    } finally {
+      if (controller === requestController) controller = null;
+      if (!stopped && !handedOff) scheduleReconnect();
+    }
+  };
+
+  void connect();
+  return () => {
+    stopped = true;
+    if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+    controller?.abort();
+  };
+}
 
 export async function uploadPdf(file: File, upload: DocumentUpload) {
   const response = await fetch(upload.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });

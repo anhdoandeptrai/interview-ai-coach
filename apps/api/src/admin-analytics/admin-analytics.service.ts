@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DocumentStatus, EvaluationStatus, NotificationType, OrganizationStatus, PracticeSessionStatus, RoleName, UserStatus } from '@prisma/client';
+import { CoachingStatus, DocumentStatus, EvaluationStatus, NotificationType, OrganizationStatus, PracticeSessionStatus, RoleName, UserStatus } from '@prisma/client';
 import { createHash } from 'node:crypto';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -24,7 +24,7 @@ export class AdminAnalyticsService {
   }
 
   async overview() {
-    const [activeLearners, completedSessions, documentsProcessed, evaluationsSucceeded, average, mediaCaptures, mediaAnalyzed, aiRuns, aiFailures, aiTelemetry] = await Promise.all([
+    const [activeLearners, completedSessions, documentsProcessed, evaluationsSucceeded, average, mediaCaptures, mediaAnalyzed, coachingSessions, coachingReady, aiRuns, aiFailures, aiTelemetry] = await Promise.all([
       this.prisma.user.count({ where: { status: UserStatus.ACTIVE, roles: { some: { role: RoleName.LEARNER } } } }),
       this.prisma.practiceSession.count({ where: { status: PracticeSessionStatus.COMPLETED } }),
       this.prisma.document.count({ where: { extractionStatus: DocumentStatus.READY } }),
@@ -32,6 +32,8 @@ export class AdminAnalyticsService {
       this.prisma.practiceEvaluation.aggregate({ where: { status: EvaluationStatus.SUCCEEDED }, _avg: { score: true } }),
       this.prisma.mediaCapture.count(),
       this.prisma.mediaCapture.count({ where: { status: 'ANALYZED' } }),
+      this.prisma.practiceSession.count({ where: { coachingStatus: { not: CoachingStatus.PENDING } } }),
+      this.prisma.practiceSession.count({ where: { coachingStatus: CoachingStatus.READY } }),
       this.prisma.aiRun.count(),
       this.prisma.aiRun.count({ where: { status: 'FAILED' } }),
       this.prisma.aiRun.aggregate({ _avg: { latencyMs: true }, _sum: { estimatedCostMicros: true } }),
@@ -43,12 +45,51 @@ export class AdminAnalyticsService {
       evaluationsSucceeded,
       mediaCaptures,
       mediaAnalyzed,
+      coachingSessions,
+      coachingReady,
       averageScore: average._avg.score === null ? null : Math.round(average._avg.score * 10) / 10,
       aiRuns,
       aiFailures,
       aiAverageLatencyMs: aiTelemetry._avg.latencyMs === null ? null : Math.round(aiTelemetry._avg.latencyMs),
       aiCostMicros: aiTelemetry._sum.estimatedCostMicros ?? 0,
     };
+  }
+
+  async activity(days = 30) {
+    const normalizedDays = Math.min(Math.max(days, 1), 90);
+    const start = new Date();
+    start.setUTCHours(0, 0, 0, 0);
+    start.setUTCDate(start.getUTCDate() - normalizedDays + 1);
+    const sessions = await this.prisma.practiceSession.findMany({
+      where: { updatedAt: { gte: start } },
+      select: { status: true, updatedAt: true, evaluation: { select: { status: true, score: true } } },
+    });
+    const points = new Map<string, { completedSessions: number; evaluationsSucceeded: number; scores: number[] }>();
+    for (let offset = 0; offset < normalizedDays; offset += 1) {
+      const date = new Date(start);
+      date.setUTCDate(start.getUTCDate() + offset);
+      points.set(date.toISOString().slice(0, 10), { completedSessions: 0, evaluationsSucceeded: 0, scores: [] });
+    }
+    for (const session of sessions) {
+      const point = points.get(session.updatedAt.toISOString().slice(0, 10));
+      if (!point) continue;
+      if (session.status === PracticeSessionStatus.COMPLETED) point.completedSessions += 1;
+      if (session.evaluation?.status === EvaluationStatus.SUCCEEDED) {
+        point.evaluationsSucceeded += 1;
+        if (typeof session.evaluation.score === 'number') point.scores.push(session.evaluation.score);
+      }
+    }
+    return [...points.entries()].map(([date, point]) => ({
+      date,
+      completedSessions: point.completedSessions,
+      evaluationsSucceeded: point.evaluationsSucceeded,
+      averageScore: point.scores.length ? Math.round((point.scores.reduce((sum, score) => sum + score, 0) / point.scores.length) * 10) / 10 : null,
+    }));
+  }
+
+  async exportOverviewCsv(days = 30) {
+    const rows = await this.activity(days);
+    return ['date,completedSessions,evaluationsSucceeded,averageScore', ...rows.map((row) => [row.date, row.completedSessions, row.evaluationsSucceeded, row.averageScore ?? ''].join(','))].join('\n') + '\n';
   }
 
   async learners(search?: string, limit = 50) {
@@ -67,6 +108,7 @@ export class AdminAnalyticsService {
         practiceSessions: {
           select: {
             status: true,
+            coachingStatus: true,
             createdAt: true,
             updatedAt: true,
             evaluation: { select: { status: true, score: true } },
@@ -87,6 +129,12 @@ export class AdminAnalyticsService {
 
     return learners.map((learner) => {
       const completed = learner.practiceSessions.filter((session) => session.status === PracticeSessionStatus.COMPLETED);
+      const coachingStatuses = learner.practiceSessions.map((session) => session.coachingStatus);
+      const coachingStatus = coachingStatuses.includes(CoachingStatus.READY)
+        ? CoachingStatus.READY
+        : coachingStatuses.includes(CoachingStatus.INSUFFICIENT_DATA)
+          ? CoachingStatus.INSUFFICIENT_DATA
+          : CoachingStatus.PENDING;
       const evaluations = completed
         .map((session) => session.evaluation)
         .filter((evaluation): evaluation is { status: EvaluationStatus; score: number | null } => evaluation?.status === EvaluationStatus.SUCCEEDED && evaluation.score !== null);
@@ -109,7 +157,10 @@ export class AdminAnalyticsService {
         confidence: scores.length >= 3 ? 0.9 : scores.length === 2 ? 0.78 : scores.length === 1 ? 0.62 : 0,
         mediaCaptures: learner.mediaCaptures.length,
         analyzedMedia,
-        mediaReadiness: readyMedia > 0 ? 'READY' : analyzedMedia > 0 ? 'INSUFFICIENT_DATA' : 'PENDING',
+        mediaReadiness: coachingStatus !== CoachingStatus.PENDING
+          ? coachingStatus
+          : readyMedia > 0 ? 'READY' : analyzedMedia > 0 ? 'INSUFFICIENT_DATA' : 'PENDING',
+        coachingStatus,
       };
     });
   }
@@ -117,11 +168,11 @@ export class AdminAnalyticsService {
   async exportLearnersCsv(search?: string, limit = 100) {
     const items = await this.learners(search, Math.min(limit, 100));
     const escape = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
-    const header = ['displayName', 'email', 'createdAt', 'lastActiveAt', 'sessions', 'completedSessions', 'averageScore', 'bestScore', 'confidence', 'mediaCaptures', 'analyzedMedia', 'mediaReadiness'];
+    const header = ['displayName', 'email', 'createdAt', 'lastActiveAt', 'sessions', 'completedSessions', 'averageScore', 'bestScore', 'confidence', 'mediaCaptures', 'analyzedMedia', 'mediaReadiness', 'coachingStatus'];
     const rows = items.map((item) => [
       item.displayName, item.email, item.createdAt.toISOString(), item.lastActiveAt.toISOString(), item.sessions,
       item.completedSessions, item.averageScore, item.bestScore, item.confidence, item.mediaCaptures,
-      item.analyzedMedia, item.mediaReadiness,
+      item.analyzedMedia, item.mediaReadiness, item.coachingStatus,
     ].map(escape).join(','));
     return [header.join(','), ...rows].join('\n');
   }

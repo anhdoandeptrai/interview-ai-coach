@@ -12,12 +12,20 @@ import { CreateMediaUploadDto } from './dto/create-media-upload.dto';
 @Injectable()
 export class MediaService {
   private readonly storage: S3Client;
+  private readonly publicStorage: S3Client;
   private readonly bucket: string;
 
   constructor(private readonly prisma: PrismaService, private readonly jobs: JobsService, config: ConfigService) {
     this.bucket = config.get<string>('S3_BUCKET', 'interview-coach-local');
+    const endpoint = config.get<string>('S3_ENDPOINT', 'http://localhost:9000');
     this.storage = new S3Client({
-      endpoint: config.get<string>('S3_ENDPOINT', 'http://localhost:9000'),
+      endpoint,
+      region: config.get<string>('S3_REGION', 'us-east-1'),
+      forcePathStyle: true,
+      credentials: { accessKeyId: config.getOrThrow<string>('S3_ACCESS_KEY'), secretAccessKey: config.getOrThrow<string>('S3_SECRET_KEY') },
+    });
+    this.publicStorage = new S3Client({
+      endpoint: config.get<string>('S3_PUBLIC_ENDPOINT', endpoint),
       region: config.get<string>('S3_REGION', 'us-east-1'),
       forcePathStyle: true,
       credentials: { accessKeyId: config.getOrThrow<string>('S3_ACCESS_KEY'), secretAccessKey: config.getOrThrow<string>('S3_SECRET_KEY') },
@@ -30,7 +38,7 @@ export class MediaService {
     if (session.status !== PracticeSessionStatus.IN_PROGRESS) throw new ConflictException({ code: 'SESSION_NOT_ACTIVE', message: 'Media can only be captured during an active session' });
     const objectKey = `users/${ownerId}/sessions/${sessionId}/media/${randomUUID()}`;
     const capture = await this.prisma.mediaCapture.create({ data: { ownerId, sessionId, modality: input.modality, objectKey, mime: input.mime, size: input.size, consentVersion: input.consentVersion, consentedAt: new Date(), retainRawMedia: input.retainRawMedia } });
-    const uploadUrl = await getSignedUrl(this.storage, new PutObjectCommand({ Bucket: this.bucket, Key: objectKey, ContentType: input.mime }), { expiresIn: 900 });
+    const uploadUrl = await getSignedUrl(this.publicStorage, new PutObjectCommand({ Bucket: this.bucket, Key: objectKey, ContentType: input.mime }), { expiresIn: 900 });
     return { captureId: capture.id, uploadUrl, expiresIn: 900, status: capture.status, modality: capture.modality, consentVersion: capture.consentVersion };
   }
 

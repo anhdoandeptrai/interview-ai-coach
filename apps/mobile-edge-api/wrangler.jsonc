@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "interview-mobile-edge-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-11",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "DEMO_MODE": "local-v1",
+    "WEB_API_ORIGIN": "https://interview-ai-coach-api.onrender.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "interview-mobile-demo",
+      "database_id": "39f75a43-d65a-4797-a010-10a22e92e968",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    { "binding": "FILES", "id": "2ee297a31e394affa67077de731b9205" }
+  ],
+  "queues": {
+    "producers": [
+      { "binding": "JOBS", "queue": "interview-mobile-jobs" }
+    ],
+    "consumers": [
+      {
+        "queue": "interview-mobile-jobs",
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_retries": 2
+      }
+    ]
+  },
+  "triggers": { "crons": ["17 3 * * *"] }
+}

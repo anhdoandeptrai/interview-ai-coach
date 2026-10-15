@@ -115,6 +115,12 @@ GET /api/v1/health/ready
 Use `/health/live` for liveness and `/health/ready` for traffic readiness.
 Readiness is healthy only when PostgreSQL and Redis respond.
 
+Realtime clients subscribe to `GET /api/v1/realtime/stream` with the same
+Bearer access token used by REST. The stream uses Redis pub/sub so events from
+the API and the worker reach all API instances. Redis remains required in
+production; when a client or proxy sleeps, it reconnects and refetches REST
+state, which is the source of truth.
+
 Do not run the demo seed in production. If an initial admin is required,
 create it through a one-time protected bootstrap procedure and immediately
 replace the password.
@@ -129,10 +135,27 @@ apps/recruiter-web
 ```
 
 Set the build command to `pnpm build` (or the platform equivalent for the
-selected workspace) and configure:
+selected workspace). Point both projects to the existing mobile edge Worker,
+using separate API prefixes for the two web applications:
 
 ```text
-VITE_API_URL=https://api.<your-domain>/api/v1
+Admin Vercel project:
+VITE_ADMIN_API_URL=https://interview-mobile-edge-api.doanda22.workers.dev/web/admin/v1
+
+Recruiter Vercel project:
+VITE_RECRUITER_API_URL=https://interview-mobile-edge-api.doanda22.workers.dev/web/recruiter/v1
+```
+
+Set each variable only in its matching Vercel project. The Worker forwards both
+prefixes to the shared Nest API and leaves the mobile `/api/v1` routes in place.
+Configure `WEB_API_ORIGIN` on the Worker to the HTTPS origin of the Nest API
+(currently `https://interview-ai-coach-api.onrender.com`). For local
+development, each app continues to use `http://localhost:3000/api/v1`.
+
+Deploy or update the existing Worker from the repository root with:
+
+```bash
+pnpm --dir apps/mobile-edge-api deploy
 ```
 
 Each app includes `vercel.json` so client-side routes resolve to `index.html`.

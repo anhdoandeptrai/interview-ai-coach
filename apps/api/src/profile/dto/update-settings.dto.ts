@@ -43,4 +43,14 @@ export class UpdateSettingsDto {
   @IsOptional()
   @IsBoolean()
   researchDataConsent?: boolean;
+
+  @ApiPropertyOptional({ description: 'Allow approved CV and practice text to be sent to the configured external AI provider for learner-requested coaching features' })
+  @IsOptional()
+  @IsBoolean()
+  geminiTextConsent?: boolean;
+
+  @ApiPropertyOptional({ description: 'Allow local on-device face direction, head pose and expression variation signals to contribute to practice and readiness scores' })
+  @IsOptional()
+  @IsBoolean()
+  facialScoringConsent?: boolean;
 }

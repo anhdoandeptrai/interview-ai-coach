@@ -26,3 +26,4 @@ data/processed/
 apps/*/vite.config.js
 apps/*/vite.config.d.ts
 design-system/**/pages/*.local.md
+.vercel

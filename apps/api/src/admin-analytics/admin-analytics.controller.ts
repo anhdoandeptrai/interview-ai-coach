@@ -19,6 +19,20 @@ export class AdminAnalyticsController {
     return this.analytics.overview();
   }
 
+  @Get('activity')
+  activity(@Req() request: AuthenticatedRequest, @Query('days', new DefaultValuePipe(30), ParseIntPipe) days?: number) {
+    if (!request.user.roles.includes('UNIVERSITY_ADMIN')) throw new ForbiddenException('University admin role required');
+    return this.analytics.activity(days);
+  }
+
+  @Get('overview/export')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('Content-Disposition', 'attachment; filename="interview-ai-overview.csv"')
+  exportOverview(@Req() request: AuthenticatedRequest, @Query('days', new DefaultValuePipe(30), ParseIntPipe) days?: number) {
+    if (!request.user.roles.includes('UNIVERSITY_ADMIN')) throw new ForbiddenException('University admin role required');
+    return this.analytics.exportOverviewCsv(days);
+  }
+
   @Get('learners')
   learners(
     @Req() request: AuthenticatedRequest,

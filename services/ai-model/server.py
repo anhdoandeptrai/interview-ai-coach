@@ -78,6 +78,7 @@ def text_features(text: str) -> np.ndarray:
 
 def evaluate_answer(payload: dict[str, Any]) -> dict[str, Any]:
     answers = payload.get("answers", [])
+    is_vietnamese = str(payload.get("language", "vi")).lower().startswith("vi")
     artifact = load_artifact("content.joblib")
     predictions: list[float] = []
     for answer in answers:
@@ -93,27 +94,52 @@ def evaluate_answer(payload: dict[str, Any]) -> dict[str, Any]:
             "score": 0,
             "scoreVersion": "learned-content.unavailable",
             "breakdown": [],
-            "summary": "A published content model is required before learned scoring is enabled.",
+            "summary": "Cần có model nội dung đã được kiểm định trước khi bật chấm điểm learned." if is_vietnamese else "A published content model is required before learned scoring is enabled.",
             "strengths": [],
-            "improvements": ["Collect and review labeled answers, then publish a validated model artifact."],
+            "improvements": ["Thu thập, rà soát câu trả lời có nhãn rồi phát hành model đã được kiểm định." if is_vietnamese else "Collect and review labeled answers, then publish a validated model artifact."],
         }
+    label = "Mô hình nội dung đã học" if is_vietnamese else "Learned content model"
+    evidence = (f"Dự đoán bởi {artifact['modelVersion']} từ {artifact['trainingExamples']} câu trả lời đã rà soát."
+                if is_vietnamese else
+                f"Predicted by {artifact['modelVersion']} from {artifact['trainingExamples']} reviewed examples.")
     return {
         "score": score,
         "scoreVersion": artifact["modelVersion"],
-        "breakdown": [{"key": "learned-content", "label": "Learned content model", "score": score, "weight": 100, "evidence": f"Predicted by {artifact['modelVersion']} from {artifact['trainingExamples']} reviewed examples."}],
-        "summary": f"Published model {artifact['modelVersion']} evaluated {len(answers)} answers.",
-        "strengths": ["The published model detected answer signals learned from reviewed examples."] if score >= 70 else [],
-        "improvements": ["Add specific evidence, structure and measurable outcomes."] if score < 70 else [],
+        "breakdown": [{"key": "learned-content", "label": label, "score": score, "weight": 100, "evidence": evidence}],
+        "summary": (f"Model {artifact['modelVersion']} đã đánh giá {len(answers)} câu trả lời."
+                    if is_vietnamese else
+                    f"Published model {artifact['modelVersion']} evaluated {len(answers)} answers."),
+        "strengths": (["Model đã nhận diện được các tín hiệu hữu ích từ dữ liệu đã rà soát."] if is_vietnamese else ["The published model detected answer signals learned from reviewed examples."]) if score >= 70 else [],
+        "improvements": (["Bổ sung bằng chứng cụ thể, cấu trúc và kết quả đo lường được."] if is_vietnamese else ["Add specific evidence, structure and measurable outcomes."]) if score < 70 else [],
     }
 
 
 def generate_questions(payload: dict[str, Any]) -> dict[str, Any]:
     context = " ".join(str(payload.get("context", "")).split())
     mode = str(payload.get("mode", "INTERVIEW"))
+    is_vietnamese = str(payload.get("language", "vi")).lower().startswith("vi")
     count = max(1, min(10, int(payload.get("count", 5))))
     words = [word.strip(".,;:()[]{}") for word in context.split() if len(word.strip(".,;:()[]{}")) >= 4]
-    focus = ", ".join(dict.fromkeys(words[:3])) or "your projects"
-    if mode == "PRESENTATION":
+    focus = ", ".join(dict.fromkeys(words[:3])) or ("các dự án của bạn" if is_vietnamese else "your projects")
+    if is_vietnamese and mode == "PRESENTATION":
+        prompts = [
+            (f"Hãy mở đầu bài thuyết trình về {focus} bằng một giá trị rõ ràng dành cho người nghe.", "mo-dau", "EASY"),
+            (f"Giải thích ý tưởng cốt lõi của {focus} bằng một ví dụ cụ thể và một điểm tựa trực quan.", "giai-thich", "MEDIUM"),
+            (f"Trình bày một đánh đổi khó trong {focus} và bảo vệ đề xuất trước khán giả không chuyên.", "ro-rang", "HARD"),
+            (f"Chuyển từ vấn đề sang giải pháp của {focus} trong dưới 30 giây.", "cau-truc", "MEDIUM"),
+            (f"Kết thúc bài thuyết trình {focus} bằng thông điệp đáng nhớ và hành động tiếp theo cụ thể.", "ket-thuc", "EASY"),
+            (f"Trả lời một câu hỏi hoài nghi về {focus} ngắn gọn, bình tĩnh và dựa trên bằng chứng.", "hoi-dap", "HARD"),
+        ]
+    elif is_vietnamese:
+        prompts = [
+            (f"Dựa trên kinh nghiệm với {focus}, hãy mô tả một quyết định quan trọng và bảo vệ đánh đổi bạn đã chọn.", "kinh-nghiem", "MEDIUM"),
+            (f"Hãy trình bày một vấn đề cụ thể liên quan đến {focus}: bối cảnh, hành động và kết quả.", "giai-quyet-van-de", "MEDIUM"),
+            (f"Bạn sẽ cải thiện độ tin cậy hoặc bảo mật của dự án {focus} như thế nào?", "kien-truc", "HARD"),
+            (f"Hãy kể về một phản hồi khó tiếp nhận trong công việc tương tự {focus}. Bạn đã thay đổi gì?", "hanh-vi", "EASY"),
+            (f"Chỉ số nào chứng minh rằng công việc của bạn với {focus} đã thành công?", "tac-dong", "MEDIUM"),
+            (f"Hãy giải thích một ý tưởng trong {focus} cho người không chuyên trong dưới hai phút.", "giao-tiep", "EASY"),
+        ]
+    elif mode == "PRESENTATION":
         prompts = [
             (f"Open a presentation about {focus} with a clear value proposition for the audience.", "opening", "EASY"),
             (f"Explain the core idea of {focus} with one concrete example and one visual anchor.", "storytelling", "MEDIUM"),

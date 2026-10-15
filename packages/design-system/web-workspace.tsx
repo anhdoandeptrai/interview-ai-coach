@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Box, Toolbar, Typography } from '@mui/material';
 import { WebSidebar, type WebNavItem } from './web-components';
+import { workspaceTokens } from './role-workspace';
 
 /**
  * The shared desktop composition used by the university and recruiter workspaces.
@@ -17,12 +18,12 @@ export function WebWorkspaceShell({
   toolbar?: ReactNode;
   children: ReactNode;
 }) {
-  return <Box className="workspace-shell" sx={{ minHeight: '100vh', display: 'flex', bgcolor: '#FFF9FB' }}>
+  return <Box className="workspace-shell" sx={{ minHeight: '100vh', display: 'flex', bgcolor: workspaceTokens.background, color: workspaceTokens.ink }}>
     <WebSidebar items={navigation} />
     <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Box component="header" sx={{ height: 64, bgcolor: '#fff', borderBottom: '1px solid #E9DDE4', display: 'flex', alignItems: 'center', px: { xs: 2, sm: 3 }, position: 'sticky', top: 0, zIndex: 10 }}>
+      <Box component="header" sx={{ height: 64, bgcolor: workspaceTokens.surface, borderBottom: '1px solid ' + workspaceTokens.border, display: 'flex', alignItems: 'center', px: { xs: 2, sm: 3 }, position: 'sticky', top: 0, zIndex: 10 }}>
         <Toolbar disableGutters sx={{ width: '100%', minHeight: '64px !important', gap: 2 }}>
-          <Typography variant="h6" sx={{ flex: 1, fontWeight: 800, color: '#2A1723' }}>{title}</Typography>
+          <Typography variant="h6" sx={{ flex: 1, fontWeight: 800, color: workspaceTokens.ink }}>{title}</Typography>
           {toolbar}
         </Toolbar>
       </Box>

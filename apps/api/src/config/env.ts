@@ -19,6 +19,10 @@ export function validateEnvironment(env: NodeJS.ProcessEnv) {
     throw new Error(`Missing production environment variables: ${missing.join(', ')}`);
   }
 
+  if ((env.AI_PROVIDER === 'gemini' || env.SCORING_PROVIDER === 'gemini') && !env.GEMINI_API_KEY?.trim()) {
+    throw new Error('GEMINI_API_KEY is required when a Gemini provider is enabled');
+  }
+
   for (const key of ['JWT_ACCESS_SECRET']) {
     if ((env[key] ?? '').length < 32) {
       throw new Error(`${key} must contain at least 32 characters in production`);

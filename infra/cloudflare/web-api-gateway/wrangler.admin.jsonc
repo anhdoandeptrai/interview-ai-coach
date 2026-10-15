@@ -1,0 +1,10 @@
+{
+  "name": "interview-admin-web-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-11",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "WEB_API_ORIGIN": "https://interview-ai-coach-api.onrender.com"
+  }
+}

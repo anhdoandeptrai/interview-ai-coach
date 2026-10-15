@@ -21,6 +21,22 @@ jobs:
       - run: pnpm contract:check
       - run: pnpm typecheck
       - run: pnpm test
+      - name: API end-to-end against the local Docker stack
+        run: pnpm infra:e2e
+        env:
+          DATABASE_URL: postgresql://app:app@127.0.0.1:55432/interview_coach?schema=public
+          REDIS_URL: redis://127.0.0.1:6379
+          S3_ENDPOINT: http://127.0.0.1:9000
+          S3_PUBLIC_ENDPOINT: http://127.0.0.1:9000
+          S3_REGION: us-east-1
+          S3_BUCKET: interview-coach-local
+          S3_ACCESS_KEY: local-access
+          S3_SECRET_KEY: local-secret
+          JWT_ACCESS_SECRET: ci-only-interview-secret-with-32-plus-characters
+          JWT_REFRESH_DAYS: '30'
+          AI_PROVIDER: local-v1
+          SCORING_PROVIDER: rubric.v1
+          MEDIA_ANALYZER: local-heuristic-v1
       - run: pnpm build
 
   flutter:
@@ -38,3 +54,19 @@ jobs:
         run: flutter analyze
       - working-directory: apps/learner
         run: flutter test
+      - working-directory: apps/learner
+        run: flutter build apk --debug
+
+  flutter-ios-build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.2'
+          channel: stable
+          cache: true
+      - working-directory: apps/learner
+        run: flutter pub get
+      - working-directory: apps/learner
+        run: flutter build ios --simulator --no-codesign

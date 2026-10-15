@@ -10,6 +10,18 @@ dependencies:
   flutter:
     sdk: flutter
 
+flutter:
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope.ttf
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono.ttf
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
