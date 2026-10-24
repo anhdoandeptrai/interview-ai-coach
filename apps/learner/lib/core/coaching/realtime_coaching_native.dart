@@ -36,27 +36,35 @@ class _NativeRealtimeCoachingEngine implements RealtimeCoachingEngine {
   final CameraController camera;
   final RealtimeFaceAnalyzer _faceAnalyzer;
   final RealtimeExpressionClassifier _expressionClassifier;
+  final FacialExpressionSmoother _expressionSmoother =
+      FacialExpressionSmoother();
   final RealtimeSpeechAnalyzer _speechAnalyzer;
   final CoachingMetricsAggregator _metrics;
   final CoachingEventBuffer _events = CoachingEventBuffer();
+  final StreamController<RealtimeFocusCue> _focusEvents =
+      StreamController<RealtimeFocusCue>.broadcast();
   final StreamController<FacialExpressionPrediction> _expressionEvents =
       StreamController<FacialExpressionPrediction>.broadcast();
-  final FacialExpressionSmoother _expressionSmoother =
-      FacialExpressionSmoother();
   DateTime _lastFrameAt = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _lastExpressionAt = DateTime.fromMillisecondsSinceEpoch(0);
   DateTime _lastFeedbackAt = DateTime.fromMillisecondsSinceEpoch(0);
   double? _previousYaw;
   double? _previousPitch;
+  RealtimeFocusCue? _lastFocusCue;
+  FacialExpression? _lastExpression;
+  bool _expressionEnabled = false;
   bool _running = false;
   bool _disposed = false;
   bool _frameInFlight = false;
-  bool _reportedClassificationError = false;
   bool _reportedFrameError = false;
   Future<void>? _starting;
   Future<void>? _disposing;
 
   @override
   Stream<String> get feedback => _events.feedback;
+
+  @override
+  Stream<RealtimeFocusCue> get focusCues => _focusEvents.stream;
 
   @override
   Stream<FacialExpressionPrediction> get expressions =>
@@ -78,20 +86,18 @@ class _NativeRealtimeCoachingEngine implements RealtimeCoachingEngine {
   }
 
   Future<void> _start() async {
-    try {
-      await _expressionClassifier.load();
-    } catch (exception) {
-      // Expression recognition is optional for the practice room. The face
-      // detector and speech coaching continue if the bundled model cannot load.
-      debugPrint('Could not load the on-device expression model: $exception');
-      _events.add('Không tải được model phân tích biểu cảm trên thiết bị.');
-    }
-    if (_disposed) {
-      await _expressionClassifier.dispose();
-      return;
-    }
+    if (_disposed) return;
     _running = true;
     try {
+      try {
+        await _expressionClassifier.load();
+        _expressionEnabled = true;
+      } catch (exception) {
+        _expressionEnabled = false;
+        debugPrint('Expression model is unavailable: $exception');
+      }
+      if (!_running || _disposed) return;
+      _publishExpression(_expressionSmoother.add(null));
       await camera.startImageStream(_onCameraImage);
     } catch (_) {
       _running = false;
@@ -109,26 +115,12 @@ class _NativeRealtimeCoachingEngine implements RealtimeCoachingEngine {
       _metrics.recordFrame();
       final face = await _faceAnalyzer.analyze(image);
       if (face == null) {
-        _publishExpression(null);
+        _publishFocusCue(RealtimeFocusCue.unavailable);
+        _publishExpression(_expressionSmoother.add(null));
         _maybeFeedback('Hãy đưa khuôn mặt vào giữa khung hình.', now);
         return;
       }
       _metrics.recordFace(face);
-      FacialExpressionPrediction prediction;
-      try {
-        prediction = await _expressionClassifier.classify(
-          image,
-          face.faceRegion,
-        );
-      } catch (exception) {
-        prediction = FacialExpressionPrediction.uncertain;
-        if (!_reportedClassificationError) {
-          _reportedClassificationError = true;
-          debugPrint('Could not classify the camera face crop: $exception');
-          _events.add('Không thể phân tích ảnh khuôn mặt trên thiết bị.');
-        }
-      }
-      _publishExpression(prediction);
       final facing = (1 - (face.yaw.abs() / 45)).clamp(0.0, 1.0) *
           (1 - (face.pitch.abs() / 35)).clamp(0.0, 1.0);
       final poseDelta = _previousYaw == null
@@ -139,13 +131,35 @@ class _NativeRealtimeCoachingEngine implements RealtimeCoachingEngine {
       final stability = (1 - (poseDelta / 20)).clamp(0.0, 1.0);
       _previousYaw = face.yaw;
       _previousPitch = face.pitch;
+      _publishFocusCue(
+        facing < 0.4
+            ? RealtimeFocusCue.turnedAway
+            : stability < 0.35
+                ? RealtimeFocusCue.postureUnsteady
+                : RealtimeFocusCue.cameraFacing,
+      );
+      if (_expressionEnabled &&
+          face.region != null &&
+          now.difference(_lastExpressionAt).inMilliseconds >= 500) {
+        _lastExpressionAt = now;
+        try {
+          final prediction =
+              await _expressionClassifier.classify(image, face.region);
+          _publishExpression(_expressionSmoother.add(prediction));
+        } catch (exception) {
+          _expressionEnabled = false;
+          _publishExpression(_expressionSmoother.add(null));
+          debugPrint('Could not classify a facial expression: $exception');
+        }
+      }
       if (facing < 0.4) {
-        _maybeFeedback('Hãy nhìn vào camera.', now);
+        _maybeFeedback('Hãy hướng mặt về camera khi trả lời.', now);
       } else if (stability < 0.35) {
-        _maybeFeedback('Giữ đầu ổn định hơn khi trình bày.', now);
+        _maybeFeedback('Giữ đầu ổn định khi trả lời.', now);
       }
     } catch (exception) {
-      _publishExpression(null);
+      _publishFocusCue(RealtimeFocusCue.unavailable);
+      _publishExpression(_expressionSmoother.add(null));
       if (!_reportedFrameError) {
         _reportedFrameError = true;
         debugPrint('Could not process a coaching camera frame: $exception');
@@ -156,10 +170,16 @@ class _NativeRealtimeCoachingEngine implements RealtimeCoachingEngine {
     }
   }
 
-  void _publishExpression(FacialExpressionPrediction? prediction) {
-    final smoothed = _expressionSmoother.add(prediction);
-    _metrics.recordFacialExpression(smoothed);
-    if (!_expressionEvents.isClosed) _expressionEvents.add(smoothed);
+  void _publishFocusCue(RealtimeFocusCue cue) {
+    if (_lastFocusCue == cue) return;
+    _lastFocusCue = cue;
+    if (!_focusEvents.isClosed) _focusEvents.add(cue);
+  }
+
+  void _publishExpression(FacialExpressionPrediction prediction) {
+    if (_lastExpression == prediction.expression) return;
+    _lastExpression = prediction.expression;
+    if (!_expressionEvents.isClosed) _expressionEvents.add(prediction);
   }
 
   void _maybeFeedback(String message, DateTime now) {
@@ -194,6 +214,8 @@ class _NativeRealtimeCoachingEngine implements RealtimeCoachingEngine {
     if (!_running) return;
     _running = false;
     await camera.stopImageStream();
+    _publishFocusCue(RealtimeFocusCue.unavailable);
+    _publishExpression(_expressionSmoother.add(null));
   }
 
   @override
@@ -212,8 +234,9 @@ class _NativeRealtimeCoachingEngine implements RealtimeCoachingEngine {
     } catch (exception) {
       debugPrint('Could not stop the coaching camera stream: $exception');
     }
-    await _expressionClassifier.dispose();
     await _faceAnalyzer.dispose();
+    await _expressionClassifier.dispose();
+    if (!_focusEvents.isClosed) await _focusEvents.close();
     if (!_expressionEvents.isClosed) await _expressionEvents.close();
     await _events.dispose();
   }
@@ -223,7 +246,7 @@ class _NativeRealtimeFaceAnalyzer implements RealtimeFaceAnalyzer {
   _NativeRealtimeFaceAnalyzer({required this.cameraDescription})
       : _detector = FaceDetector(
           options: FaceDetectorOptions(
-            enableClassification: true,
+            enableClassification: false,
             enableTracking: true,
             performanceMode: FaceDetectorMode.fast,
           ),
@@ -245,28 +268,23 @@ class _NativeRealtimeFaceAnalyzer implements RealtimeFaceAnalyzer {
     if (input == null) return null;
     final faces = await _detector.processImage(input);
     if (faces.isEmpty) return null;
-    final face = faces.first;
-    final rotationDegrees = cameraDescription.sensorOrientation % 360;
-    final rotatedWidth = rotationDegrees == 90 || rotationDegrees == 270
-        ? image.height
-        : image.width;
-    final rotatedHeight = rotationDegrees == 90 || rotationDegrees == 270
-        ? image.width
-        : image.height;
+    final face = faces.reduce((first, second) =>
+        first.boundingBox.width * first.boundingBox.height >=
+                second.boundingBox.width * second.boundingBox.height
+            ? first
+            : second);
+    final sideways = cameraDescription.sensorOrientation % 180 != 0;
+    final uprightWidth = (sideways ? image.height : image.width).toDouble();
+    final uprightHeight = (sideways ? image.width : image.height).toDouble();
     final bounds = face.boundingBox;
     return RealtimeFaceMetrics(
       yaw: face.headEulerAngleY ?? 0,
       pitch: face.headEulerAngleX ?? 0,
-      expression: ((face.smilingProbability ?? 0.5) +
-              ((face.leftEyeOpenProbability ?? 0.5) +
-                      (face.rightEyeOpenProbability ?? 0.5)) /
-                  2) /
-          2,
-      faceRegion: FaceRegion(
-        left: bounds.left / rotatedWidth,
-        top: bounds.top / rotatedHeight,
-        width: bounds.width / rotatedWidth,
-        height: bounds.height / rotatedHeight,
+      region: FaceRegion(
+        left: bounds.left / uprightWidth,
+        top: bounds.top / uprightHeight,
+        width: bounds.width / uprightWidth,
+        height: bounds.height / uprightHeight,
       ),
     );
   }
@@ -286,15 +304,21 @@ class _NativeRealtimeFaceAnalyzer implements RealtimeFaceAnalyzer {
       });
       if (result == null) return null;
       return RealtimeFaceMetrics(
-        yaw: (result['yaw'] as num?)?.toDouble() ?? 0,
-        pitch: (result['pitch'] as num?)?.toDouble() ?? 0,
-        expression: (result['expression'] as num?)?.toDouble() ?? 0.5,
-        faceRegion: FaceRegion(
-          left: (result['faceLeft'] as num?)?.toDouble() ?? 0,
-          top: (result['faceTop'] as num?)?.toDouble() ?? 0,
-          width: (result['faceWidth'] as num?)?.toDouble() ?? 0,
-          height: (result['faceHeight'] as num?)?.toDouble() ?? 0,
-        ),
+        yaw: ((result['yaw'] as num?)?.toDouble() ?? 0) *
+            180 /
+            3.141592653589793,
+        pitch: ((result['pitch'] as num?)?.toDouble() ?? 0) *
+            180 /
+            3.141592653589793,
+        region: switch (result['bounds']) {
+          final Map bounds => FaceRegion(
+              left: (bounds['left'] as num).toDouble(),
+              top: (bounds['top'] as num).toDouble(),
+              width: (bounds['width'] as num).toDouble(),
+              height: (bounds['height'] as num).toDouble(),
+            ),
+          _ => null,
+        },
       );
     } on MissingPluginException {
       return null;

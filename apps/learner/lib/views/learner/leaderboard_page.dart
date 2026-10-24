@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+
+import '../../core/api/api_client.dart';
+import '../../core/i18n/app_localizations.dart';
+import '../../viewmodels/learner_view_model.dart';
+import 'home_tab.dart';
+
+class LeaderboardPage extends StatelessWidget {
+  const LeaderboardPage({required this.viewModel, super.key});
+
+  final LearnerViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(context.tr('home-leaderboard-title'))),
+        body: SafeArea(
+          child: RefreshIndicator(
+            onRefresh: viewModel.loadPublicLeaderboard,
+            child: AnimatedBuilder(
+              animation: viewModel,
+              builder: (context, _) {
+                final entries = viewModel.publicLeaderboard;
+                if (viewModel.leaderboardLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (entries.isEmpty) {
+                  return ListView(
+                    padding: const EdgeInsets.all(24),
+                    children: [
+                      const SizedBox(height: 80),
+                      Icon(Icons.emoji_events_outlined,
+                          color: Theme.of(context).colorScheme.primary,
+                          size: 42),
+                      const SizedBox(height: 16),
+                      Text(context.tr('home-ranking-warming-up'),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      Text(context.tr('home-ranking-hint'),
+                          textAlign: TextAlign.center),
+                    ],
+                  );
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                  itemCount: entries.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 7),
+                  itemBuilder: (context, index) => _LeaderboardTile(
+                    entry: entries[index],
+                    onTap: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => PublicLearnerProfileDialog(
+                        viewModel: viewModel,
+                        entry: entries[index],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+}
+
+class _LeaderboardTile extends StatelessWidget {
+  const _LeaderboardTile({required this.entry, required this.onTap});
+  final PublicLeaderboardEntry entry;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surface,
+      borderRadius: BorderRadius.circular(15),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(15),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: scheme.outlineVariant),
+          ),
+          child: Row(children: [
+            SizedBox(
+              width: 32,
+              child: Text('#${entry.rank}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: scheme.primary,
+                  )),
+            ),
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: scheme.primaryContainer,
+              child: Text(entry.displayName.trim().isEmpty
+                  ? '?'
+                  : entry.displayName.trim()[0].toUpperCase()),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(entry.displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Text(
+                      context.tr(
+                          'home-sessions', {'count': entry.completedSessions}),
+                      style: TextStyle(
+                          color: scheme.onSurfaceVariant, fontSize: 12)),
+                ],
+              ),
+            ),
+            Text(
+                context
+                    .tr('home-points', {'value': entry.averageScore.round()}),
+                style: TextStyle(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12)),
+          ]),
+        ),
+      ),
+    );
+  }
+}

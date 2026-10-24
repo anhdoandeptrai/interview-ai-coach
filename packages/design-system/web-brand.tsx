@@ -2,7 +2,7 @@ import { Box } from '@mui/material';
 
 export const uefLogoPath = '/brand/logo-horizontal.png';
 
-/** Crops the university seal from the supplied full lockup for compact marks. */
+/** Shows the full university mark without clipping any part of the seal or wordmark. */
 export function UefLogoMark({
   height = 40,
   background = '#fff',
@@ -16,15 +16,17 @@ export function UefLogoMark({
   return (
     <Box
       role="img"
-      aria-label="Logo Trường Đại học Kinh tế - Tài chính Thành phố Hồ Chí Minh"
+      aria-label="UEF"
       sx={{
         width,
         height,
-        position: 'relative',
-        overflow: 'hidden',
+        display: 'grid',
+        placeItems: 'center',
+        boxSizing: 'border-box',
+        p: 0,
         flexShrink: 0,
         bgcolor: background,
-        borderRadius: background === 'transparent' ? 0 : 1,
+        borderRadius: 0,
       }}
     >
       <Box
@@ -32,13 +34,10 @@ export function UefLogoMark({
         src={src}
         alt=""
         sx={{
-          position: 'absolute',
-          width: height * 3.37,
-          maxWidth: 'none',
-          height: 'auto',
-          top: 0,
-          left: '50%',
-          transform: 'translateX(-50%)',
+          display: 'block',
+          width: '100%',
+          height: '100%',
+          objectFit: 'contain',
         }}
       />
     </Box>

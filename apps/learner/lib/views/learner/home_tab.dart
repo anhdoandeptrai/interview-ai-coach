@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:interview_mobile_ui/mobile_ui.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/i18n/app_localizations.dart';
@@ -11,7 +10,6 @@ class HomeTab extends StatelessWidget {
     required this.profile,
     required this.onStartInterview,
     required this.onStartPresentation,
-    required this.onStartQuickPractice,
     required this.onOpenPractice,
     required this.onOpenJobs,
     required this.onOpenProfile,
@@ -25,9 +23,6 @@ class HomeTab extends StatelessWidget {
   final UserProfile profile;
   final Future<void> Function() onStartInterview;
   final Future<void> Function() onStartPresentation;
-  final Future<void> Function(
-          PracticeMode mode, int questionCount, int durationSeconds)
-      onStartQuickPractice;
   final VoidCallback onOpenPractice;
   final VoidCallback onOpenJobs;
   final VoidCallback onOpenProfile;
@@ -37,16 +32,15 @@ class HomeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final firstName = profile.displayName.split(' ').first;
-    final completedSessions =
-        viewModel.history.where((item) => item.status == 'COMPLETED').toList();
-    final today = DateTime.now();
-    final monday = DateTime(today.year, today.month, today.day)
-        .subtract(Duration(days: today.weekday - 1));
-    final weekDays =
-        List.generate(7, (index) => monday.add(Duration(days: index)));
-    final activeDates = completedSessions
+    final firstName = profile.displayName.trim().split(RegExp(r'\s+')).first;
+    final completed = viewModel.history
+        .where((session) => session.status == 'COMPLETED')
+        .toList();
+    final now = DateTime.now();
+    final monday = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: now.weekday - 1));
+    final days = List.generate(7, (index) => monday.add(Duration(days: index)));
+    final activeDates = completed
         .where((session) => session.createdAt != null)
         .map((session) {
           final date = session.createdAt!.toLocal();
@@ -56,11 +50,17 @@ class HomeTab extends StatelessWidget {
             !date.isBefore(monday) &&
             date.isBefore(monday.add(const Duration(days: 7))))
         .toSet();
-    final activeDays = weekDays.where(activeDates.contains).length;
-    final topOpportunity = viewModel.visibleOpportunities.isEmpty
+    final weekSessions = completed.where((session) {
+      final date = session.createdAt?.toLocal();
+      return date != null &&
+          !date.isBefore(monday) &&
+          date.isBefore(monday.add(const Duration(days: 7)));
+    }).length;
+    final featured = viewModel.visibleOpportunities.isEmpty
         ? null
         : viewModel.visibleOpportunities.first;
-    final top = viewModel.publicLeaderboard.take(3).toList();
+    final topLearners = viewModel.publicLeaderboard.take(3).toList();
+
     return SafeArea(
       child: RefreshIndicator(
         onRefresh: () async => Future.wait([
@@ -71,166 +71,32 @@ class HomeTab extends StatelessWidget {
         ]),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: AppUi.pagePadding,
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 18),
           children: [
-            _PracticeHero(
+            _WelcomeCard(
               firstName: firstName,
               cvReady: viewModel.document?.status == 'READY',
               onStartInterview: onStartInterview,
               onStartPresentation: onStartPresentation,
             ),
-            const SizedBox(height: 12),
-            _SectionHeading(
-              title: context.tr('home-quick-drills'),
-              action: context.tr('common-see-all'),
-              onTap: onOpenPractice,
-            ),
             const SizedBox(height: 10),
-            SizedBox(
-              height: 100,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: _QuickDrillCard(
-                      icon: Icons.bolt_rounded,
-                      accent: scheme.primary,
-                      duration: context
-                          .tr('practice-duration-minutes', {'minutes': 3}),
-                      title: context.tr('home-drill-reflex'),
-                      onTap: () => onStartQuickPractice(
-                          PracticeMode.interview, 3, 3 * 60),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _QuickDrillCard(
-                      icon: Icons.psychology_alt_outlined,
-                      accent: scheme.secondary,
-                      duration: context
-                          .tr('practice-duration-minutes', {'minutes': 8}),
-                      title: context.tr('home-drill-focus'),
-                      onTap: () => onStartQuickPractice(
-                          PracticeMode.interview, 5, 8 * 60),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _QuickDrillCard(
-                      icon: Icons.slideshow_rounded,
-                      accent: scheme.tertiary,
-                      duration: context
-                          .tr('practice-duration-minutes', {'minutes': 5}),
-                      title: context.tr('home-drill-pitch'),
-                      onTap: () => onStartQuickPractice(
-                          PracticeMode.presentation, 3, 5 * 60),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            _WeekProgressCard(
-              weekDays: weekDays,
+            _WeeklyRhythm(
               activeDates: activeDates,
-              activeDays: activeDays,
-              completedThisWeek: completedSessions
-                  .where((session) =>
-                      session.createdAt != null &&
-                      !session.createdAt!.toLocal().isBefore(monday) &&
-                      session.createdAt!
-                          .toLocal()
-                          .isBefore(monday.add(const Duration(days: 7))))
-                  .length,
+              weekDays: days,
+              completedThisWeek: weekSessions,
             ),
-            const SizedBox(height: 20),
-            _SectionHeading(
-              title: context.tr('home-highlight-job'),
-              action: context.tr('common-see-all'),
-              onTap: onOpenJobs,
+            const SizedBox(height: 14),
+            _FeaturedOpportunity(
+              opportunity: featured,
+              onOpen: onOpenJobs,
+              onPractice: onStartInterview,
             ),
-            const SizedBox(height: 10),
-            if (topOpportunity == null)
-              Card.outlined(
-                child: ListTile(
-                  leading: const Icon(Icons.work_outline_rounded),
-                  title: Text(context.tr('home-no-new-roles')),
-                  subtitle: Text(context.tr('home-jobs-hint')),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenJobs,
-                ),
-              )
-            else
-              _FeaturedOpportunityCard(
-                opportunity: topOpportunity,
-                onTap: onOpenJobs,
-              ),
-            const SizedBox(height: 20),
-            _SectionHeading(
-                title: context.tr('home-public-ranking'),
-                action: context.tr('common-see-all'),
-                onTap: onOpenPractice),
-            const SizedBox(height: 10),
-            if (top.isEmpty)
-              Card.outlined(
-                  child: ListTile(
-                      leading: const Icon(Icons.emoji_events_outlined),
-                      title: Text(context.tr('home-ranking-warming-up')),
-                      subtitle: Text(context.tr('home-ranking-hint'))))
-            else
-              Card.outlined(
-                child: Column(
-                  children: top
-                      .map((entry) => InkWell(
-                            onTap: () => _showLearnerProfile(context, entry),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 10),
-                              child: Row(children: [
-                                CircleAvatar(
-                                    radius: 16,
-                                    backgroundColor: scheme.primaryContainer,
-                                    child: Text('#${entry.rank}',
-                                        style: TextStyle(
-                                            color: scheme.onPrimaryContainer,
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w800))),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                    child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                      Text(entry.displayName,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.w800)),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                          context.tr(
-                                              'home-completed-practices', {
-                                            'count': entry.completedSessions
-                                          }),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                  color:
-                                                      scheme.onSurfaceVariant)),
-                                    ])),
-                                Text(
-                                    context.tr('home-points',
-                                        {'value': entry.averageScore.round()}),
-                                    style: TextStyle(
-                                        color: scheme.primary,
-                                        fontWeight: FontWeight.w800)),
-                              ]),
-                            ),
-                          ))
-                      .toList(),
-                ),
-              ),
+            const SizedBox(height: 13),
+            _Leaderboard(
+              entries: topLearners,
+              onSeeAll: onOpenPractice,
+              onSelect: (entry) => _showLearnerProfile(context, entry),
+            ),
           ],
         ),
       ),
@@ -241,73 +107,198 @@ class HomeTab extends StatelessWidget {
       BuildContext context, PublicLeaderboardEntry entry) async {
     await showDialog<void>(
       context: context,
-      builder: (_) => _LearnerProfileDialog(viewModel: viewModel, entry: entry),
+      builder: (_) =>
+          PublicLearnerProfileDialog(viewModel: viewModel, entry: entry),
     );
   }
 }
 
-class _QuickDrillCard extends StatelessWidget {
-  const _QuickDrillCard({
-    required this.icon,
-    required this.accent,
-    required this.duration,
-    required this.title,
-    required this.onTap,
+class _WelcomeCard extends StatelessWidget {
+  const _WelcomeCard({
+    required this.firstName,
+    required this.cvReady,
+    required this.onStartInterview,
+    required this.onStartPresentation,
   });
 
-  final IconData icon;
-  final Color accent;
-  final String duration;
-  final String title;
-  final VoidCallback onTap;
+  final String firstName;
+  final bool cvReady;
+  final Future<void> Function() onStartInterview;
+  final Future<void> Function() onStartPresentation;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(9, 9, 9, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE9ECF2)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x080F172A),
+            blurRadius: 12,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
             children: [
-              Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: .08),
-                  borderRadius: BorderRadius.circular(8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.tr('home-brand-label'),
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            letterSpacing: .65,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      context.tr('home-greeting', {'name': firstName}),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontFamily: 'SpaceGrotesk',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ],
                 ),
-                child: Icon(icon, size: 16, color: accent),
               ),
-              const SizedBox(height: 5),
-              Text(title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
-                      )),
-              const Spacer(),
-              Row(
-                children: [
-                  Icon(Icons.schedule_rounded,
-                      size: 13, color: scheme.onSurfaceVariant),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(duration,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w700,
-                            )),
-                  ),
-                ],
+              _StatusChip(
+                icon: cvReady ? Icons.check_circle_rounded : Icons.info_outline,
+                label: cvReady
+                    ? context.tr('practice-flow-document-ready')
+                    : context.tr('home-add-cv'),
+                color: cvReady ? const Color(0xFF15803D) : scheme.primary,
+                background:
+                    cvReady ? const Color(0xFFECFDF3) : const Color(0xFFEFF4FF),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _ModeCard(
+                  title: context.tr('home-practice-interview-title'),
+                  subtitle: context.tr('home-practice-interview-subtitle'),
+                  icon: Icons.mic_none_rounded,
+                  onTap: onStartInterview,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _ModeCard(
+                  title: context.tr('home-practice-presentation'),
+                  subtitle: context.tr('home-practice-presentation-subtitle'),
+                  icon: Icons.co_present_outlined,
+                  onTap: onStartPresentation,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 9),
+          SizedBox(
+            width: double.infinity,
+            height: 42,
+            child: FilledButton(
+              onPressed: onStartInterview,
+              style: FilledButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(context.tr('practice-start-session')),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.arrow_forward_rounded, size: 17),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ModeCard extends StatelessWidget {
+  const _ModeCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Future<void> Function() onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: const Color(0xFFF7F8FA),
+      borderRadius: BorderRadius.circular(13),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(13),
+        child: SizedBox(
+          height: 76,
+          child: Padding(
+            padding: const EdgeInsets.all(9),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Icon(icon, size: 18, color: scheme.primary),
+                    const Spacer(),
+                    Icon(Icons.arrow_forward_rounded,
+                        size: 14, color: scheme.onSurfaceVariant),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: const Color(0xFF1F2937),
+                            fontSize: 11,
+                            height: 1.15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontSize: 9,
+                          ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -315,100 +306,230 @@ class _QuickDrillCard extends StatelessWidget {
   }
 }
 
-class _WeekProgressCard extends StatelessWidget {
-  const _WeekProgressCard({
-    required this.weekDays,
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.background,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(99),
+          border: Border.all(color: color.withValues(alpha: .12)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 12, color: color),
+            const SizedBox(width: 4),
+            Text(label,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: color,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    )),
+          ],
+        ),
+      );
+}
+
+class _WeeklyRhythm extends StatelessWidget {
+  const _WeeklyRhythm({
     required this.activeDates,
-    required this.activeDays,
+    required this.weekDays,
     required this.completedThisWeek,
   });
 
-  final List<DateTime> weekDays;
   final Set<DateTime> activeDates;
-  final int activeDays;
+  final List<DateTime> weekDays;
   final int completedThisWeek;
-
-  static const _labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final today = DateTime.now();
-    final todayDate = DateTime(today.year, today.month, today.day);
-    return Card(
+    final weekdayLabels = Localizations.localeOf(context).languageCode == 'en'
+        ? const ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+        : const ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE9ECF2)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: const Color(0xFFEFF4FF),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(Icons.calendar_today_rounded,
+                size: 16, color: scheme.primary),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.tr('home-week-title'),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
+                        )),
+                Text(
+                    context.tr('home-week-activity-count', {
+                      'count': completedThisWeek,
+                      'days': activeDates.length,
+                    }),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontSize: 9,
+                        )),
+              ],
+            ),
+          ),
+          const SizedBox(width: 3),
+          for (var index = 0; index < weekDays.length; index++) ...[
+            if (index > 0) const SizedBox(width: 3),
+            _DayDot(
+              label: weekdayLabels[index],
+              active: activeDates.contains(DateTime(weekDays[index].year,
+                  weekDays[index].month, weekDays[index].day)),
+              today: _sameDay(weekDays[index], DateTime.now()),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
+class _DayDot extends StatelessWidget {
+  const _DayDot(
+      {required this.label, required this.active, required this.today});
+
+  final String label;
+  final bool active;
+  final bool today;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        color: active ? scheme.primary : const Color(0xFFF1F3F6),
+        shape: BoxShape.circle,
+        border:
+            today ? Border.all(color: const Color(0xFFBFDBFE), width: 2) : null,
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: active ? Colors.white : scheme.onSurfaceVariant,
+              fontSize: 7,
+              fontWeight: FontWeight.w700,
+            ),
+      ),
+    );
+  }
+}
+
+class _FeaturedOpportunity extends StatelessWidget {
+  const _FeaturedOpportunity({
+    required this.opportunity,
+    required this.onOpen,
+    required this.onPractice,
+  });
+
+  final Opportunity? opportunity;
+  final VoidCallback onOpen;
+  final Future<void> Function() onPractice;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    if (opportunity == null) {
+      return _SimpleCard(
+        child: ListTile(
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
+          leading: const _CompanyMark(label: 'UEF'),
+          title: Text(context.tr('home-no-new-roles')),
+          subtitle: Text(context.tr('home-jobs-hint')),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: onOpen,
+        ),
+      );
+    }
+    final job = opportunity!;
+    final initials = job.organizationName.trim().isEmpty
+        ? 'U'
+        : job.organizationName.trim().substring(0, 1).toUpperCase();
+    return _SimpleCard(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(10, 9, 9, 9),
         child: Row(
           children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: scheme.secondaryContainer,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(Icons.calendar_today_rounded,
-                  size: 17, color: scheme.primary),
-            ),
+            _CompanyMark(label: initials),
             const SizedBox(width: 8),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(context.tr('home-week-title'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelLarge
-                          ?.copyWith(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 2),
-                  Text('$completedThisWeek phiên • $activeDays/7 ngày',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          )),
-                ],
+              child: InkWell(
+                onTap: onOpen,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(job.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            )),
+                    const SizedBox(height: 3),
+                    Text(job.organizationName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontSize: 9,
+                            )),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: 8),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(weekDays.length, (index) {
-                final day = weekDays[index];
-                final done = activeDates.contains(day);
-                final current = day == todayDate;
-                return Padding(
-                  padding: EdgeInsets.only(left: index == 0 ? 0 : 3),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: done
-                          ? scheme.primary
-                          : scheme.surfaceContainerHighest,
-                      shape: BoxShape.circle,
-                      border: current && !done
-                          ? Border.all(color: scheme.primary, width: 1.5)
-                          : null,
-                    ),
-                    child: Center(
-                      child: Text(
-                        _labels[index],
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: done ? scheme.onPrimary : scheme.outline,
-                              fontSize: 7,
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
-                    ),
-                  ),
-                );
-              }),
+            const SizedBox(width: 6),
+            TextButton.icon(
+              onPressed: onPractice,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(54, 34),
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                backgroundColor: const Color(0xFFEFF4FF),
+                foregroundColor: scheme.primary,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(9)),
+              ),
+              icon: const Icon(Icons.arrow_forward_rounded, size: 13),
+              label: Text(context.tr('nav-practice'),
+                  style: const TextStyle(fontSize: 10)),
             ),
           ],
         ),
@@ -417,91 +538,199 @@ class _WeekProgressCard extends StatelessWidget {
   }
 }
 
-class _FeaturedOpportunityCard extends StatelessWidget {
-  const _FeaturedOpportunityCard(
-      {required this.opportunity, required this.onTap});
-
-  final Opportunity opportunity;
-  final VoidCallback onTap;
+class _CompanyMark extends StatelessWidget {
+  const _CompanyMark({required this.label});
+  final String label;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(11),
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      alignment: Alignment.center,
+      child: Text(label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: scheme.primary,
+                fontWeight: FontWeight.w800,
+              )),
+    );
+  }
+}
+
+class _Leaderboard extends StatelessWidget {
+  const _Leaderboard({
+    required this.entries,
+    required this.onSeeAll,
+    required this.onSelect,
+  });
+
+  final List<PublicLeaderboardEntry> entries;
+  final VoidCallback onSeeAll;
+  final ValueChanged<PublicLeaderboardEntry> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return _SimpleCard(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(11, 10, 11, 7),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(context.tr('home-leaderboard-title'),
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11,
+                          )),
                 ),
-                child: Center(
-                  child: Text(
-                    opportunity.organizationName.trim().isEmpty
-                        ? '?'
-                        : opportunity.organizationName.trim()[0].toUpperCase(),
-                    style: TextStyle(
-                      color: scheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w800,
-                    ),
+                TextButton(
+                  onPressed: onSeeAll,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(44, 32),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                   ),
+                  child: Text(context.tr('home-leaderboard-view-all'),
+                      style: const TextStyle(fontSize: 10)),
                 ),
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(opportunity.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            )),
-                    const SizedBox(height: 2),
-                    Text(
-                      [
-                        opportunity.organizationName,
-                        if (opportunity.location?.isNotEmpty == true)
-                          opportunity.location!,
-                      ].join(' • '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
+              ],
+            ),
+            if (entries.isEmpty)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading:
+                    Icon(Icons.emoji_events_outlined, color: scheme.primary),
+                title: Text(context.tr('home-ranking-warming-up')),
+                subtitle: Text(context.tr('home-ranking-hint')),
+                dense: true,
+              )
+            else
+              for (var index = 0; index < entries.length; index++)
+                _LeaderboardRow(
+                  entry: entries[index],
+                  index: index,
+                  onTap: () => onSelect(entries[index]),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Icon(Icons.arrow_forward_rounded,
-                  size: 18, color: scheme.primary),
-            ],
-          ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _LearnerProfileDialog extends StatefulWidget {
-  const _LearnerProfileDialog({required this.viewModel, required this.entry});
+class _LeaderboardRow extends StatelessWidget {
+  const _LeaderboardRow({
+    required this.entry,
+    required this.index,
+    required this.onTap,
+  });
+
+  final PublicLeaderboardEntry entry;
+  final int index;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = switch (index) {
+      0 => const Color(0xFFD99B21),
+      1 => const Color(0xFF7B8794),
+      _ => const Color(0xFF9C6B45),
+    };
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 18,
+              child:
+                  Icon(Icons.workspace_premium_rounded, size: 15, color: color),
+            ),
+            const SizedBox(width: 6),
+            CircleAvatar(
+              radius: 14,
+              backgroundColor: const Color(0xFFE9EEF8),
+              child: Text(
+                entry.displayName.trim().isEmpty
+                    ? '?'
+                    : entry.displayName.trim()[0].toUpperCase(),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+            ),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Text(entry.displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      )),
+            ),
+            Text(
+              context.tr('home-points', {'value': entry.averageScore.round()}),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: scheme.primary,
+                    fontFamily: 'JetBrainsMono',
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SimpleCard extends StatelessWidget {
+  const _SimpleCard({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE9ECF2)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x070F172A),
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: child,
+      );
+}
+
+class PublicLearnerProfileDialog extends StatefulWidget {
+  const PublicLearnerProfileDialog(
+      {required this.viewModel, required this.entry, super.key});
   final LearnerViewModel viewModel;
   final PublicLeaderboardEntry entry;
 
   @override
-  State<_LearnerProfileDialog> createState() => _LearnerProfileDialogState();
+  State<PublicLearnerProfileDialog> createState() =>
+      _PublicLearnerProfileDialogState();
 }
 
-class _LearnerProfileDialogState extends State<_LearnerProfileDialog> {
+class _PublicLearnerProfileDialogState
+    extends State<PublicLearnerProfileDialog> {
   late final Future<PublicLearnerProfile> _profile;
 
   @override
@@ -529,304 +758,64 @@ class _LearnerProfileDialogState extends State<_LearnerProfileDialog> {
               final profile = snapshot.data!;
               return SingleChildScrollView(
                 child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(spacing: 8, runSpacing: 8, children: [
-                        Chip(
-                            label:
-                                Text('#${profile.rank ?? widget.entry.rank}')),
-                        Chip(
-                            label: Text(context.tr('home-points', {
-                          'value': (profile.averageScore ??
-                                  widget.entry.averageScore)
-                              .round()
-                        }))),
-                        Chip(
-                            label: Text(context.tr('home-sessions',
-                                {'count': profile.completedSessions}))),
-                      ]),
-                      if (profile.bio?.trim().isNotEmpty == true) ...[
-                        const SizedBox(height: 16),
-                        Text(context.tr('common-about'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 4),
-                        Text(profile.bio!),
-                      ],
-                      if (profile.email != null) ...[
-                        const SizedBox(height: 16),
-                        Text(context.tr('common-contact'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 4),
-                        SelectableText(profile.email!),
-                      ],
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(spacing: 8, runSpacing: 8, children: [
+                      Chip(
+                          label: Text('#${profile.rank ?? widget.entry.rank}')),
+                      Chip(
+                          label: Text(context.tr('home-points', {
+                        'value':
+                            (profile.averageScore ?? widget.entry.averageScore)
+                                .round()
+                      }))),
+                      Chip(
+                          label: Text(context.tr('home-sessions',
+                              {'count': profile.completedSessions}))),
+                    ]),
+                    if (profile.bio?.trim().isNotEmpty == true) ...[
                       const SizedBox(height: 16),
-                      Text(context.tr('profile-public-cv'),
+                      Text(context.tr('common-about'),
                           style: Theme.of(context)
                               .textTheme
                               .titleSmall
                               ?.copyWith(fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 6),
-                      if (profile.cv == null)
-                        Text(context.tr('profile-no-public-cv'))
-                      else
-                        Card.outlined(
-                            child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(children: [
-                                        const Icon(
-                                            Icons.picture_as_pdf_outlined),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                            child: Text(profile.cv!.filename,
-                                                style: const TextStyle(
-                                                    fontWeight:
-                                                        FontWeight.w700),
-                                                overflow:
-                                                    TextOverflow.ellipsis))
-                                      ]),
-                                      if (profile.cv!.extractedText
-                                              ?.trim()
-                                              .isNotEmpty ==
-                                          true) ...[
-                                        const SizedBox(height: 10),
-                                        Text(profile.cv!.extractedText!,
-                                            maxLines: 16,
-                                            overflow: TextOverflow.fade),
-                                      ],
-                                    ]))),
-                    ]),
+                      const SizedBox(height: 4),
+                      Text(profile.bio!),
+                    ],
+                    if (profile.email != null) ...[
+                      const SizedBox(height: 16),
+                      Text(context.tr('common-contact'),
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      SelectableText(profile.email!),
+                    ],
+                    const SizedBox(height: 16),
+                    Text(context.tr('profile-public-cv'),
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 6),
+                    if (profile.cv == null)
+                      Text(context.tr('profile-no-public-cv'))
+                    else
+                      Text(profile.cv!.filename,
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ],
+                ),
               );
             },
           ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(context.tr('common-close')))
+            onPressed: () => Navigator.pop(context),
+            child: Text(context.tr('common-close')),
+          ),
         ],
       );
-}
-
-class _PracticeHero extends StatelessWidget {
-  const _PracticeHero({
-    required this.firstName,
-    required this.cvReady,
-    required this.onStartInterview,
-    required this.onStartPresentation,
-  });
-
-  final String firstName;
-  final bool cvReady;
-  final Future<void> Function() onStartInterview;
-  final Future<void> Function() onStartPresentation;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('ĐẠI HỌC UEF',
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: .8,
-                                  )),
-                      const SizedBox(height: 3),
-                      Text(context.tr('home-greeting', {'name': firstName}),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleLarge
-                              ?.copyWith(fontWeight: FontWeight.w800)),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: cvReady
-                        ? scheme.tertiaryContainer
-                        : scheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(
-                        cvReady
-                            ? Icons.check_circle_rounded
-                            : Icons.description_outlined,
-                        size: 13,
-                        color: cvReady
-                            ? scheme.onTertiaryContainer
-                            : scheme.onSurfaceVariant),
-                    const SizedBox(width: 4),
-                    Text(cvReady ? 'Sẵn sàng' : 'Tải CV',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: cvReady
-                                  ? scheme.onTertiaryContainer
-                                  : scheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w800,
-                            )),
-                  ]),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(context.tr('home-confidence-dashboard'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    )),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _PracticeModeTile(
-                    icon: Icons.mic_none_rounded,
-                    title: 'Luyện phỏng vấn AI',
-                    subtitle: 'Mô phỏng 1:1 STAR',
-                    selected: true,
-                    onTap: onStartInterview,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _PracticeModeTile(
-                    icon: Icons.co_present_outlined,
-                    title: context.tr('practice-presentation-studio'),
-                    subtitle: 'Pitching dự án',
-                    selected: false,
-                    onTap: onStartPresentation,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              height: 42,
-              child: FilledButton.icon(
-                onPressed: onStartInterview,
-                icon: const Icon(Icons.arrow_forward_rounded, size: 17),
-                label: const Text('Bắt đầu luyện tập ngay'),
-                style: FilledButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PracticeModeTile extends StatelessWidget {
-  const _PracticeModeTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: selected ? scheme.primary : scheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(13),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(13),
-        child: SizedBox(
-          height: 66,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Icon(icon,
-                    size: 17,
-                    color: selected ? scheme.onPrimary : scheme.primary),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            Theme.of(context).textTheme.labelMedium?.copyWith(
-                                  color: selected
-                                      ? scheme.onPrimary
-                                      : scheme.onSurface,
-                                  fontWeight: FontWeight.w800,
-                                )),
-                    Text(subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: selected
-                                  ? scheme.onPrimary.withValues(alpha: .78)
-                                  : scheme.onSurfaceVariant,
-                              fontSize: 9,
-                            )),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading(
-      {required this.title, required this.action, required this.onTap});
-  final String title;
-  final String action;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Row(children: [
-        Expanded(
-            child: Text(title,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w800))),
-        TextButton(onPressed: onTap, child: Text(action))
-      ]);
 }

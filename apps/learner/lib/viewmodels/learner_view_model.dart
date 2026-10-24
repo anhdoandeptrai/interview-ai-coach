@@ -114,6 +114,7 @@ class LearnerViewModel extends ChangeNotifier {
   StreamSubscription<RealtimeEvent>? _realtimeSubscription;
   bool _disposed = false;
   bool _appPaused = false;
+  bool _viewingConversation = false;
   late final AppLifecycleListener _lifecycleListener;
 
   String get accessToken =>
@@ -157,7 +158,9 @@ class LearnerViewModel extends ChangeNotifier {
     if (_disposed || _appPaused || _realtimeSubscription != null) return;
     _realtimeRetryTimer?.cancel();
     _realtimeSubscription = _api.realtimeEvents(accessToken).listen(
-      (event) => unawaited(_handleRealtime(event)),
+      (event) {
+        unawaited(_handleRealtime(event));
+      },
       onError: (_, __) {
         _realtimeSubscription = null;
         _scheduleRealtimeReconnect();
@@ -194,6 +197,17 @@ class LearnerViewModel extends ChangeNotifier {
   Future<void> _handleRealtime(RealtimeEvent event) async {
     if (_disposed) return;
     switch (event.type) {
+      case 'realtime.connected':
+        await Future.wait([
+          loadHistory(),
+          loadPublicLeaderboard(),
+          loadOpportunities(),
+          loadApplications(),
+          loadConversations(),
+          loadNotifications(),
+          loadDocuments(),
+        ]);
+        break;
       case 'message.created':
       case 'conversation.created':
       case 'conversation.read':
@@ -217,6 +231,7 @@ class LearnerViewModel extends ChangeNotifier {
       case 'application.created':
       case 'application.updated':
       case 'application.invited':
+      case 'application.status.updated':
         await loadApplications();
         break;
       case 'document.ready':
@@ -252,10 +267,9 @@ class LearnerViewModel extends ChangeNotifier {
       cvDocuments = documents.where((item) => item.kind == 'CV').toList();
       presentationDocuments =
           documents.where((item) => item.kind == 'PRESENTATION').toList();
-      if (cvDocuments.isNotEmpty) document = cvDocuments.first;
-      if (presentationDocuments.isNotEmpty) {
-        presentationDocument = presentationDocuments.first;
-      }
+      document = cvDocuments.isEmpty ? null : cvDocuments.first;
+      presentationDocument =
+          presentationDocuments.isEmpty ? null : presentationDocuments.first;
     } catch (exception) {
       error = exception.toString();
     } finally {
@@ -335,6 +349,17 @@ class LearnerViewModel extends ChangeNotifier {
         ...cvDocuments.where((item) => item.id != current.id),
       ];
     }
+  }
+
+  Future<void> deletePracticeDocument(String id) async {
+    await _api.deleteDocument(accessToken, id);
+    cvDocuments = cvDocuments.where((item) => item.id != id).toList();
+    presentationDocuments =
+        presentationDocuments.where((item) => item.id != id).toList();
+    document = cvDocuments.isEmpty ? null : cvDocuments.first;
+    presentationDocument =
+        presentationDocuments.isEmpty ? null : presentationDocuments.first;
+    notifyListeners();
   }
 
   List<Opportunity> get visibleOpportunities {
@@ -535,6 +560,7 @@ class LearnerViewModel extends ChangeNotifier {
   Future<void> loadMessages(String conversationId) async {
     final requestVersion = ++_messageRequestVersion;
     activeConversationId = conversationId;
+    _viewingConversation = true;
     messagesLoading = true;
     notifyListeners();
     try {
@@ -544,7 +570,9 @@ class LearnerViewModel extends ChangeNotifier {
         return;
       }
       activeMessages = loaded;
-      await _api.markConversationRead(accessToken, conversationId);
+      if (_viewingConversation && !_appPaused) {
+        await _api.markConversationRead(accessToken, conversationId);
+      }
     } catch (exception) {
       if (requestVersion != _messageRequestVersion) return;
       error = exception.toString();
@@ -558,20 +586,43 @@ class LearnerViewModel extends ChangeNotifier {
 
   Future<void> refreshActiveMessages() async {
     final conversationId = activeConversationId;
-    if (conversationId == null || messagesLoading) return;
+    if (conversationId == null ||
+        !_viewingConversation ||
+        _appPaused ||
+        messagesLoading) {
+      return;
+    }
     try {
       final latest = await _api.messages(
         accessToken,
         conversationId,
         since: activeMessages.isEmpty ? null : activeMessages.last.createdAt,
       );
-      if (activeConversationId != conversationId) return;
+      if (activeConversationId != conversationId ||
+          !_viewingConversation ||
+          _appPaused) {
+        return;
+      }
       if (latest.isEmpty) return;
-      final known = activeMessages.map((message) => message.id).toSet();
-      final incoming = latest.where((message) => !known.contains(message.id));
-      if (incoming.isNotEmpty) {
-        activeMessages = [...activeMessages, ...incoming];
-        await _api.markConversationRead(accessToken, conversationId);
+      final merged = [...activeMessages];
+      var changed = false;
+      var hasIncoming = false;
+      for (final message in latest) {
+        final index = merged.indexWhere((item) => item.id == message.id);
+        if (index < 0) {
+          merged.add(message);
+          changed = true;
+          hasIncoming = true;
+        } else if (merged[index].readAt != message.readAt) {
+          merged[index] = message;
+          changed = true;
+        }
+      }
+      if (changed) {
+        activeMessages = merged;
+        if (hasIncoming && !_appPaused && _viewingConversation) {
+          await _api.markConversationRead(accessToken, conversationId);
+        }
         notifyListeners();
       }
     } catch (exception) {
@@ -580,11 +631,41 @@ class LearnerViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> sendMessage(String conversationId, String body) async {
-    if (body.trim().isEmpty) return;
+  void closeConversation(String conversationId) {
+    if (activeConversationId != conversationId) return;
+    activeConversationId = null;
+    _viewingConversation = false;
+    _messageRequestVersion++;
+    messagesLoading = false;
+    activeMessages = const [];
+    notifyListeners();
+  }
+
+  Future<MessageAttachment> uploadConversationImage(
+    String conversationId, {
+    required String filename,
+    required List<int> bytes,
+  }) =>
+      _api.uploadConversationImage(
+        accessToken,
+        conversationId,
+        filename: filename,
+        bytes: bytes,
+      );
+
+  Future<void> sendMessage(
+    String conversationId,
+    String body, {
+    List<MessageAttachment> attachments = const [],
+  }) async {
+    if (body.trim().isEmpty && attachments.isEmpty) return;
     try {
-      final message =
-          await _api.sendMessage(accessToken, conversationId, body.trim());
+      final message = await _api.sendMessage(
+        accessToken,
+        conversationId,
+        body.trim(),
+        attachments: attachments,
+      );
       if (activeConversationId == conversationId) {
         activeMessages = [...activeMessages, message];
         notifyListeners();
@@ -593,6 +674,7 @@ class LearnerViewModel extends ChangeNotifier {
     } catch (exception) {
       error = exception.toString();
       notifyListeners();
+      rethrow;
     }
   }
 
@@ -625,12 +707,12 @@ class LearnerViewModel extends ChangeNotifier {
   /// Re-reads the authoritative session/evaluation state from the BE.
   /// Workers can finish asynchronously after the camera room has closed, so
   /// the Practice tab uses this to show when the score is actually available.
-  Future<void> refreshPracticeStatus() async {
-    final current = practiceSession;
-    if (current == null) return;
+  Future<PracticeSession?> refreshPracticeStatus({String? sessionId}) async {
+    final current = _practiceSessionById(sessionId);
+    if (current == null) return null;
     try {
       final refreshed = await _api.practice(accessToken, current.id);
-      practiceSession = refreshed;
+      _storePracticeSession(refreshed);
       if (refreshed.status == 'COMPLETED' &&
           refreshed.evaluation?.status == 'SUCCEEDED') {
         coachingInsight = await _api.coaching(accessToken, refreshed.id);
@@ -643,14 +725,16 @@ class LearnerViewModel extends ChangeNotifier {
         practicePhase = PracticeFlowPhase.inProgress;
       }
       notifyListeners();
+      return refreshed;
     } catch (exception) {
       error = exception.toString();
       notifyListeners();
+      return current;
     }
   }
 
-  Future<void> refreshMediaStatus() async {
-    final current = practiceSession;
+  Future<void> refreshMediaStatus({String? sessionId}) async {
+    final current = _practiceSessionById(sessionId);
     if (current == null) return;
     // Realtime coaching sessions intentionally have no MediaCapture. Avoid
     // touching the legacy media endpoint once an aggregate summary exists.
@@ -675,6 +759,31 @@ class LearnerViewModel extends ChangeNotifier {
     }
   }
 
+  PracticeSession? _practiceSessionById(String? sessionId) {
+    if (sessionId == null || practiceSession?.id == sessionId) {
+      return practiceSession;
+    }
+    for (final session in history) {
+      if (session.id == sessionId) return session;
+    }
+    return null;
+  }
+
+  void _storePracticeSession(PracticeSession session) {
+    if (practiceSession?.id == session.id) {
+      practiceSession = session;
+      return;
+    }
+    final index = history.indexWhere((item) => item.id == session.id);
+    if (index >= 0) {
+      history = [
+        ...history.take(index),
+        session,
+        ...history.skip(index + 1),
+      ];
+    }
+  }
+
   Future<void> generatePractice(String filename,
       {required PracticeConfig config}) async {
     generating = true;
@@ -696,7 +805,7 @@ class LearnerViewModel extends ChangeNotifier {
       var questionSet = await _api.generateQuestionSet(
         accessToken,
         documentId: currentDocument.id,
-        title: '${filename.replaceAll('.pdf', '')} luyện tập',
+        title: filename.replaceAll('.pdf', ''),
         questionCount: config.questionCount,
         mode: config.mode.apiValue,
         language: config.language,
@@ -861,21 +970,27 @@ class LearnerViewModel extends ChangeNotifier {
           sessionId: session.id,
           idempotencyKey: idempotencyKey,
           summary: coaching));
-      error = 'Không thể gửi dữ liệu coaching realtime. Vui lòng thử lại.';
+      error = 'Could not submit real-time coaching data. Please try again.';
       notifyListeners();
       rethrow;
     }
   }
 
-  Future<void> retryEvaluation() async {
-    final session = practiceSession;
+  Future<void> retryEvaluation({String? sessionId}) async {
+    final session = _practiceSessionById(sessionId);
     if (session == null || session.status != 'COMPLETED') return;
     evaluating = true;
     practicePhase = PracticeFlowPhase.evaluating;
     clearError(notify: false);
     notifyListeners();
     try {
-      practiceSession = await _api.evaluatePractice(accessToken, session.id);
+      final refreshed = await _api.evaluatePractice(accessToken, session.id);
+      _storePracticeSession(refreshed);
+      practicePhase = refreshed.evaluation?.status == 'FAILED'
+          ? PracticeFlowPhase.failed
+          : refreshed.evaluation?.status == 'SUCCEEDED'
+              ? PracticeFlowPhase.completed
+              : PracticeFlowPhase.evaluating;
     } catch (exception) {
       error = exception.toString();
       practicePhase = PracticeFlowPhase.failed;
@@ -958,6 +1073,15 @@ class LearnerViewModel extends ChangeNotifier {
   void clearError({bool notify = true}) {
     error = null;
     if (notify) notifyListeners();
+  }
+
+  @override
+  void notifyListeners() {
+    // Network, queue, and picker futures can finish after the owning page has
+    // disposed this view model. Ignore those late notifications instead of
+    // throwing from ChangeNotifier and interrupting the current native UI.
+    if (_disposed) return;
+    super.notifyListeners();
   }
 
   @override

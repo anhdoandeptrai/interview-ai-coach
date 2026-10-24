@@ -218,6 +218,24 @@ void main() {
       expect(summaries, isEmpty);
       expect(find.text('home'), findsOneWidget);
     });
+
+    testWidgets('discards an unsaved spoken transcript on confirmed exit',
+        (tester) async {
+      final callbacks = <String>[];
+      await _showCameraRoom(tester, callbacks,
+          summaries: [], completeResults: []);
+
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('I led a project.'), findsOneWidget);
+      expect(find.byIcon(Icons.videocam_off_outlined), findsNothing);
+      await tester.tap(find.byTooltip('close'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('leave practice'));
+      await tester.pumpAndSettle();
+
+      expect(callbacks, isEmpty);
+      expect(find.text('home'), findsOneWidget);
+    });
   });
 }
 
@@ -332,7 +350,7 @@ Future<void> _showCameraRoom(
 }
 
 Future<void> _finish(WidgetTester tester) async {
-  final finish = find.text('finish practice');
+  final finish = find.byTooltip('finish practice');
   await tester.tap(finish);
   await tester.pumpAndSettle();
 }
@@ -394,6 +412,10 @@ class _TestLocalizationsDelegate
               'Could not complete the practice. Try again.',
           'live-camera-empty-answer': 'answer required',
           'common-close': 'close',
+          'live-camera-exit-title': 'leave practice?',
+          'live-camera-exit-action': 'leave practice',
+          'live-camera-exit-message': 'Your progress is saved.',
+          'common-cancel': 'cancel',
         }),
       );
 

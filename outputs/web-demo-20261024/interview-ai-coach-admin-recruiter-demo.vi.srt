@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:22,000
+Nhà tuyển dụng đăng ký tài khoản. Tài khoản mới ở trạng thái chờ duyệt và chưa vào được không gian làm việc.
+
+2
+00:00:22,000 --> 00:00:44,000
+Admin nhận thấy hồ sơ đang chờ. Chỉ quản trị viên trường có quyền kích hoạt Recruiter.
+
+3
+00:00:44,000 --> 00:01:06,000
+Admin kích hoạt tài khoản. Thay đổi được ghi audit và gửi sự kiện realtime tới tài khoản Recruiter.
+
+4
+00:01:06,000 --> 00:01:28,000
+Recruiter đăng nhập sau khi được duyệt và bắt đầu thiết lập hồ sơ tổ chức.
+
+5
+00:01:28,000 --> 00:01:50,000
+Recruiter tạo tổ chức. Trạng thái tổ chức chờ xác minh, nên chưa thể đăng tin tuyển dụng.
+
+6
+00:01:50,000 --> 00:02:12,000
+Admin xác minh tổ chức. Recruiter nhận cập nhật trạng thái qua WebSocket rồi tải dữ liệu mới từ API.
+
+7
+00:02:12,000 --> 00:02:34,000
+Sau khi tổ chức được xác minh, Recruiter tạo bản nháp vị trí Flutter và bổ sung kỹ năng cần thiết.
+
+8
+00:02:34,000 --> 00:02:56,000
+Recruiter đăng tin. Cổng Admin đang mở sẵn trang kiểm duyệt và tự tải lại tin mới qua sự kiện realtime.
+
+9
+00:02:56,000 --> 00:03:18,000
+Hai cổng hiển thị cùng lúc: tin vừa đăng xuất hiện bên Admin mà không cần tải lại trang thủ công.
+
+10
+00:03:18,000 --> 00:03:40,000
+Recruiter mở hồ sơ ứng tuyển mẫu. Ứng viên chưa công khai CV nên hệ thống chưa hiển thị điểm phù hợp.
+
+11
+00:03:40,000 --> 00:04:02,000
+Recruiter đưa ứng viên vào danh sách ưu tiên. Toàn bộ hành trình đăng ký, xác minh, đăng tin và xử lý hồ sơ đã hoàn tất.

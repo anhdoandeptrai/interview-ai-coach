@@ -61,25 +61,15 @@ import Vision
         result(nil)
         return
       }
-      var expression = 0.5
-      if let lips = face.landmarks?.outerLips {
-        let points = lips.normalizedPoints
-        if let first = points.first, let last = points.last {
-          let width = max(abs(last.x - first.x), CGFloat(0.001))
-          let minY = points.map(\.y).min() ?? 0
-          let maxY = points.map(\.y).max() ?? 0
-          expression = Double(min(max(((maxY - minY) / width) * 4, 0), 1))
-        }
-      }
-      let faceBounds = face.boundingBox
       result([
         "yaw": face.yaw?.doubleValue ?? 0,
         "pitch": face.pitch?.doubleValue ?? 0,
-        "expression": expression,
-        "faceLeft": faceBounds.origin.x,
-        "faceTop": 1 - faceBounds.origin.y - faceBounds.height,
-        "faceWidth": faceBounds.width,
-        "faceHeight": faceBounds.height,
+        "bounds": [
+          "left": face.boundingBox.origin.x,
+          "top": 1 - face.boundingBox.origin.y - face.boundingBox.height,
+          "width": face.boundingBox.width,
+          "height": face.boundingBox.height,
+        ],
       ])
     }
     let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: .right, options: [:])

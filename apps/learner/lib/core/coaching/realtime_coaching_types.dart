@@ -4,6 +4,13 @@ import 'package:camera/camera.dart';
 
 import 'facial_expression.dart';
 
+enum RealtimeFocusCue {
+  unavailable,
+  cameraFacing,
+  turnedAway,
+  postureUnsteady,
+}
+
 class RealtimeCoachingSummary {
   const RealtimeCoachingSummary({
     required this.featureSetVersion,
@@ -13,7 +20,6 @@ class RealtimeCoachingSummary {
     required this.confidence,
     this.voice,
     this.nonVerbal,
-    this.facialExpressions,
   });
 
   final String featureSetVersion;
@@ -23,7 +29,6 @@ class RealtimeCoachingSummary {
   final double confidence;
   final Map<String, double?>? voice;
   final Map<String, double?>? nonVerbal;
-  final FacialExpressionSummary? facialExpressions;
 
   Map<String, dynamic> toJson() => {
         'featureSetVersion': featureSetVersion,
@@ -33,26 +38,20 @@ class RealtimeCoachingSummary {
         'confidence': confidence,
         'voice': voice,
         'nonVerbal': nonVerbal,
-        'facialExpressions': facialExpressions?.toJson(),
       };
 }
 
-/// Normalized, observable face signals. These are deliberately not emotion
-/// labels in this class: the server gets pose, eye-contact approximation and
-/// an aggregate seven-class distribution after practice to derive expression
-/// variation for delivery scoring.
+/// Normalized, observable face signals used only for gaze and head-pose cues.
 class RealtimeFaceMetrics {
   const RealtimeFaceMetrics({
     required this.yaw,
     required this.pitch,
-    required this.expression,
-    this.faceRegion,
+    this.region,
   });
 
   final double yaw;
   final double pitch;
-  final double expression;
-  final FaceRegion? faceRegion;
+  final FaceRegion? region;
 }
 
 abstract interface class RealtimeFaceAnalyzer {
@@ -172,7 +171,6 @@ class DefaultRealtimeSpeechAnalyzer implements RealtimeSpeechAnalyzer {
 abstract interface class CoachingMetricsAggregator {
   void recordFrame();
   void recordFace(RealtimeFaceMetrics metrics);
-  void recordFacialExpression(FacialExpressionPrediction prediction);
   void recordSpeech(RealtimeSpeechMetrics metrics);
   RealtimeCoachingSummary summary({required int durationMs});
 }
@@ -182,15 +180,8 @@ class DefaultCoachingMetricsAggregator implements CoachingMetricsAggregator {
   int _validFrames = 0;
   double _eyeContactTotal = 0;
   double _headStabilityTotal = 0;
-  double _minExpression = 1;
-  double _maxExpression = 0;
   double? _previousYaw;
   double? _previousPitch;
-  final Map<FacialExpression, int> _expressionCounts = {
-    for (final expression in FacialExpression.values) expression: 0,
-  };
-  double _expressionConfidenceTotal = 0;
-  int _expressionSampleCount = 0;
   RealtimeSpeechMetrics _speech = const RealtimeSpeechMetrics(
     transcript: '',
     words: 0,
@@ -217,23 +208,8 @@ class DefaultCoachingMetricsAggregator implements CoachingMetricsAggregator {
     final stability = (1 - (poseDelta / 20)).clamp(0.0, 1.0);
     _eyeContactTotal += facing;
     _headStabilityTotal += stability;
-    _minExpression = _minExpression < metrics.expression
-        ? _minExpression
-        : metrics.expression;
-    _maxExpression = _maxExpression > metrics.expression
-        ? _maxExpression
-        : metrics.expression;
     _previousYaw = metrics.yaw;
     _previousPitch = metrics.pitch;
-  }
-
-  @override
-  void recordFacialExpression(FacialExpressionPrediction prediction) {
-    if (!prediction.isConfident) return;
-    _expressionCounts[prediction.expression!] =
-        (_expressionCounts[prediction.expression!] ?? 0) + 1;
-    _expressionConfidenceTotal += prediction.confidence;
-    _expressionSampleCount += 1;
   }
 
   @override
@@ -249,7 +225,7 @@ class DefaultCoachingMetricsAggregator implements CoachingMetricsAggregator {
         : (_speech.words / activeMinutes).clamp(0.0, 240.0);
     return RealtimeCoachingSummary(
       featureSetVersion: 'realtime-coaching.v2',
-      modelVersion: 'on-device-coaching.v2-fer7-fer2013-v1',
+      modelVersion: 'on-device-coaching.v2-gaze-posture-v1',
       durationMs: safeDurationMs,
       framesAnalyzed: _framesAnalyzed,
       confidence: _validFrames == 0
@@ -268,22 +244,7 @@ class DefaultCoachingMetricsAggregator implements CoachingMetricsAggregator {
           : {
               'eyeContactRatio': _eyeContactTotal / valid,
               'headPoseStability': _headStabilityTotal / valid,
-              'expressionRange':
-                  (_maxExpression - _minExpression).clamp(0.0, 1.0),
             },
-      facialExpressions: _expressionSampleCount == 0
-          ? null
-          : FacialExpressionSummary(
-              distribution: {
-                for (final expression in FacialExpression.values)
-                  expression: (_expressionCounts[expression] ?? 0) /
-                      _expressionSampleCount,
-              },
-              sampleCount: _expressionSampleCount,
-              meanConfidence:
-                  _expressionConfidenceTotal / _expressionSampleCount,
-              modelVersion: 'fer-fer2013-quantized.v1',
-            ),
     );
   }
 
@@ -319,6 +280,7 @@ class DefaultCoachingMetricsAggregator implements CoachingMetricsAggregator {
 
 abstract class RealtimeCoachingEngine {
   Stream<String> get feedback;
+  Stream<RealtimeFocusCue> get focusCues;
   Stream<FacialExpressionPrediction> get expressions;
   bool get isRunning;
   Future<void> start();

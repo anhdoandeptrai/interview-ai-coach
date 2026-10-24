@@ -11,11 +11,13 @@ class PracticeResultPage extends StatefulWidget {
   const PracticeResultPage({
     required this.viewModel,
     required this.session,
+    this.onStartAnotherPractice,
     super.key,
   });
 
   final LearnerViewModel viewModel;
   final PracticeSession session;
+  final Future<void> Function()? onStartAnotherPractice;
 
   @override
   State<PracticeResultPage> createState() => _PracticeResultPageState();
@@ -25,12 +27,21 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
   Timer? _poller;
   final TextEditingController _chatController = TextEditingController();
   bool _refreshing = false;
+  String? _loadedChatSessionId;
+
+  PracticeSession get _currentSession {
+    final active = widget.viewModel.practiceSession;
+    if (active?.id == widget.session.id) return active!;
+    for (final item in widget.viewModel.history) {
+      if (item.id == widget.session.id) return item;
+    }
+    return widget.session;
+  }
 
   @override
   void initState() {
     super.initState();
     unawaited(_refresh());
-    unawaited(_loadChat());
     _startPolling();
   }
 
@@ -44,17 +55,24 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
   Future<void> _loadChat() async {
     try {
       await widget.viewModel.loadPracticeChat(widget.session.id);
+      _loadedChatSessionId = widget.session.id;
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Chưa tải được lịch sử hỏi đáp. Hãy thử tải lại.'),
-        ));
+        final l10n = AppLocalizations.of(context);
+        await showUefNoticeDialog(
+          context,
+          title: l10n.t('common-error'),
+          message: l10n.t('practice-chat-load-error'),
+          actionLabel: l10n.t('common-close'),
+          tone: UefNoticeTone.error,
+        );
       }
     }
   }
 
-  Future<void> _sendChatMessage() async {
-    final message = _chatController.text.trim();
+  Future<void> _sendChatMessage([String? prompt]) async {
+    if (prompt != null) _chatController.text = prompt;
+    final message = (prompt ?? _chatController.text).trim();
     if (message.isEmpty || widget.viewModel.practiceChatSending) return;
     try {
       await widget.viewModel
@@ -62,27 +80,32 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
       _chatController.clear();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Chưa gửi được câu hỏi. Bạn có thể thử lại.'),
-        ));
+        final l10n = AppLocalizations.of(context);
+        await showUefNoticeDialog(
+          context,
+          title: l10n.t('common-error'),
+          message: l10n.t('practice-chat-send-error'),
+          actionLabel: l10n.t('common-close'),
+          tone: UefNoticeTone.error,
+        );
       }
     }
   }
 
   Future<void> _deleteChat() async {
+    final l10n = AppLocalizations.of(context);
     final accepted = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Xóa lịch sử hỏi đáp?'),
-            content: const Text(
-                'Tin nhắn của buổi luyện này sẽ bị xóa khỏi tài khoản của bạn.'),
+            title: Text(l10n.t('practice-chat-delete-title')),
+            content: Text(l10n.t('practice-chat-delete-description')),
             actions: [
               TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: const Text('Hủy')),
+                  child: Text(l10n.t('common-cancel'))),
               FilledButton(
                   onPressed: () => Navigator.of(dialogContext).pop(true),
-                  child: const Text('Xóa')),
+                  child: Text(l10n.t('common-delete'))),
             ],
           ),
         ) ??
@@ -92,9 +115,13 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
       await widget.viewModel.deletePracticeChat(widget.session.id);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Không thể xóa lịch sử hỏi đáp.'),
-        ));
+        await showUefNoticeDialog(
+          context,
+          title: l10n.t('common-error'),
+          message: l10n.t('practice-chat-delete-error'),
+          actionLabel: l10n.t('common-close'),
+          tone: UefNoticeTone.error,
+        );
       }
     }
   }
@@ -103,11 +130,16 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
     if (_refreshing) return;
     _refreshing = true;
     try {
-      await widget.viewModel.refreshPracticeStatus();
-      await widget.viewModel.refreshMediaStatus();
-      final current = widget.viewModel.practiceSession;
-      if (current?.evaluation?.status == 'SUCCEEDED' ||
-          current?.evaluation?.status == 'FAILED') {
+      await widget.viewModel
+          .refreshPracticeStatus(sessionId: widget.session.id);
+      await widget.viewModel.refreshMediaStatus(sessionId: widget.session.id);
+      final current = _currentSession;
+      if (current.evaluation?.status == 'SUCCEEDED' &&
+          _loadedChatSessionId != current.id) {
+        await _loadChat();
+      }
+      if (current.evaluation?.status == 'SUCCEEDED' ||
+          current.evaluation?.status == 'FAILED') {
         _poller?.cancel();
       }
       if (mounted) setState(() {});
@@ -118,7 +150,15 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
 
   Future<void> _retryEvaluation() async {
     _startPolling();
-    await widget.viewModel.retryEvaluation();
+    await widget.viewModel.retryEvaluation(sessionId: widget.session.id);
+  }
+
+  Future<void> _startAnotherPractice() async {
+    final callback = widget.onStartAnotherPractice;
+    final route = ModalRoute.of(context);
+    Navigator.of(context).pop();
+    if (route != null) await route.completed;
+    if (callback != null) await callback();
   }
 
   @override
@@ -127,7 +167,7 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
         child: AnimatedBuilder(
           animation: widget.viewModel,
           builder: (context, _) {
-            final session = widget.viewModel.practiceSession ?? widget.session;
+            final session = _currentSession;
             final evaluation = session.evaluation;
             final ready = evaluation?.status == 'SUCCEEDED';
             final failed = evaluation?.status == 'FAILED';
@@ -142,11 +182,11 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
                     icon: const Icon(Icons.refresh_rounded),
                   ),
                 ],
-                bottom: const TabBar(
+                bottom: TabBar(
                   tabs: [
-                    Tab(text: 'Tổng quan'),
-                    Tab(text: 'Chi tiết'),
-                    Tab(text: 'Hỏi AI'),
+                    const Tab(text: 'Tổng quan'),
+                    const Tab(text: 'Chi tiết'),
+                    Tab(text: context.tr('practice-result-coach-tab')),
                   ],
                 ),
               ),
@@ -181,7 +221,7 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
         onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: AppUi.pagePadding,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
             _ResultHero(
               ready: ready,
@@ -216,16 +256,28 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
             if (widget.viewModel.error != null) ...[
               const SizedBox(height: 8),
               Text(
-                widget.viewModel.error!,
+                AppLocalizations.of(context)
+                    .errorMessage(widget.viewModel.error),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
+            if (widget.onStartAnotherPractice != null) ...[
+              SizedBox(
+                height: 52,
+                child: FilledButton.icon(
+                  onPressed: _startAnotherPractice,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(context.tr('practice-result-new-session')),
+                ),
+              ),
+              const SizedBox(height: 7),
+            ],
             SizedBox(
               height: 48,
-              child: FilledButton(
+              child: OutlinedButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(context.tr('practice-result-back-to-practice')),
               ),
@@ -243,7 +295,7 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
         onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: AppUi.pagePadding,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
             if (evaluation?.breakdown.isNotEmpty == true)
               _BreakdownCard(dimensions: evaluation!.breakdown),
@@ -254,42 +306,65 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
                 confidence: evaluation.confidence,
               ),
             ],
+            if (session.questionSet.questions.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              _AnswerReviewCard(
+                questions: session.questionSet.questions,
+                answers: session.answers,
+              ),
+            ],
             const SizedBox(height: 10),
             _MediaStatusCard(
               captures: widget.viewModel.mediaCaptures,
               coaching: widget.viewModel.coachingInsight,
             ),
-            if (session.coachingSummary?.facialExpressions != null) ...[
+            if (session.coachingSummary?.nonVerbal != null) ...[
               const SizedBox(height: 10),
-              _FacialExpressionSummaryCard(
-                summary: session.coachingSummary!.facialExpressions!,
+              _InterviewPresenceSummaryCard(
+                summary: session.coachingSummary!,
               ),
             ],
           ],
         ),
       );
 
-  Widget _buildChat(BuildContext context, {required PracticeSession session}) =>
-      RefreshIndicator(
+  Widget _buildChat(BuildContext context, {required PracticeSession session}) {
+    if (session.status == 'COMPLETED' &&
+        session.evaluation?.status == 'SUCCEEDED') {
+      return _PracticeChatCard(
+        sessionScore: session.evaluation?.score,
+        messages: widget.viewModel.practiceChatMessages,
+        loading: widget.viewModel.practiceChatLoading,
+        sending: widget.viewModel.practiceChatSending,
+        controller: _chatController,
+        onSend: _sendChatMessage,
+        onDelete: _deleteChat,
         onRefresh: _loadChat,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: AppUi.pagePadding,
-          children: [
-            if (session.status == 'COMPLETED')
-              _PracticeChatCard(
-                messages: widget.viewModel.practiceChatMessages,
-                loading: widget.viewModel.practiceChatLoading,
-                sending: widget.viewModel.practiceChatSending,
-                controller: _chatController,
-                onSend: _sendChatMessage,
-                onDelete: _deleteChat,
-              )
-            else
-              const Text('Hoàn thành buổi luyện để hỏi AI về kết quả.'),
-          ],
-        ),
       );
+    }
+    final content = session.status != 'COMPLETED'
+        ? _ChatAvailabilityCard(
+            message: context.tr('practice-result-chat-after-complete'),
+          )
+        : session.evaluation?.status == 'FAILED'
+            ? _ChatAvailabilityCard(
+                message: context.tr('practice-result-chat-evaluation-failed'),
+                failed: true,
+                onRetry: widget.viewModel.evaluating ? null : _retryEvaluation,
+              )
+            : _ChatAvailabilityCard(
+                message: context.tr('practice-result-chat-waiting'),
+                loading: true,
+              );
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: [content],
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -299,127 +374,306 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
   }
 }
 
-class _PracticeChatCard extends StatelessWidget {
-  const _PracticeChatCard({
-    required this.messages,
-    required this.loading,
-    required this.sending,
-    required this.controller,
-    required this.onSend,
-    required this.onDelete,
+class _ChatAvailabilityCard extends StatelessWidget {
+  const _ChatAvailabilityCard({
+    required this.message,
+    this.loading = false,
+    this.failed = false,
+    this.onRetry,
   });
 
-  final List<PracticeChatMessage> messages;
+  final String message;
   final bool loading;
-  final bool sending;
-  final TextEditingController controller;
-  final VoidCallback onSend;
-  final VoidCallback onDelete;
+  final bool failed;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Card.outlined(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (loading) ...[
+              const LinearProgressIndicator(),
+              const SizedBox(height: 14),
+            ],
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.forum_outlined, color: scheme.primary),
+                Icon(
+                  failed ? Icons.error_outline_rounded : Icons.forum_outlined,
+                  color: failed ? scheme.error : scheme.primary,
+                ),
                 const SizedBox(width: 10),
+                Expanded(child: Text(message)),
+              ],
+            ),
+            if (onRetry != null) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text(context.tr('common-retry')),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PracticeChatCard extends StatelessWidget {
+  const _PracticeChatCard({
+    required this.sessionScore,
+    required this.messages,
+    required this.loading,
+    required this.sending,
+    required this.controller,
+    required this.onSend,
+    required this.onDelete,
+    required this.onRefresh,
+  });
+
+  final int? sessionScore;
+  final List<PracticeChatMessage> messages;
+  final bool loading;
+  final bool sending;
+  final TextEditingController controller;
+  final Future<void> Function([String? prompt]) onSend;
+  final VoidCallback onDelete;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final prompts = [
+      (
+        context.tr('practice-result-coach-prompt-score'),
+        'practice-result-coach-prompt-score',
+      ),
+      (
+        context.tr('practice-result-coach-prompt-star'),
+        'practice-result-coach-prompt-star',
+      ),
+      (
+        context.tr('practice-result-coach-prompt-practice'),
+        'practice-result-coach-prompt-practice',
+      ),
+    ];
+    return SafeArea(
+      top: false,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 14, 12),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: scheme.primaryContainer,
+                  child: Icon(Icons.auto_awesome_rounded,
+                      color: scheme.primary, size: 21),
+                ),
+                const SizedBox(width: 11),
                 Expanded(
-                  child: Text('Hỏi đáp sau buổi luyện',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.tr('practice-result-coach-title'),
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      Text(
+                        sessionScore == null
+                            ? context.tr('practice-result-coach-context')
+                            : '${context.tr('practice-result-coach-context')} · $sessionScore/100',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(color: scheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
                 ),
                 IconButton(
-                  tooltip: 'Xóa lịch sử hỏi đáp',
+                  tooltip: context.tr('practice-result-chat-delete'),
                   onPressed: messages.isEmpty ? null : onDelete,
                   icon: const Icon(Icons.delete_outline_rounded),
                 ),
               ],
             ),
-            Text(
-              'Hỏi về điểm số hoặc cách cải thiện. Lịch sử được lưu theo buổi luyện; lựa chọn Gemini nằm trong cài đặt hồ sơ.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-            ),
-            const SizedBox(height: 12),
-            if (loading)
-              const Center(
-                  child: Padding(
-                padding: EdgeInsets.all(20),
-                child: CircularProgressIndicator(),
-              ))
-            else if (messages.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 18),
-                child: Text('Ví dụ: “Tôi nên cải thiện câu trả lời nào trước?”',
-                    style: Theme.of(context).textTheme.bodyMedium),
-              )
-            else
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 300),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: messages.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final message = messages[index];
-                    final isUser = message.role == 'user';
-                    return Align(
-                      alignment:
-                          isUser ? Alignment.centerRight : Alignment.centerLeft,
-                      child: Semantics(
-                        label: isUser ? 'Bạn' : 'Trợ lý luyện tập',
-                        child: Container(
-                          constraints: const BoxConstraints(maxWidth: 560),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: isUser
-                                ? scheme.primaryContainer
-                                : scheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Text(message.text),
+          ),
+          Divider(height: 1, color: scheme.outlineVariant),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: onRefresh,
+              child: loading
+                  ? ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: const [
+                        SizedBox(
+                          height: 240,
+                          child: Center(child: CircularProgressIndicator()),
                         ),
-                      ),
-                    );
-                  },
+                      ],
+                    )
+                  : ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+                      itemCount: messages.isEmpty ? 1 : messages.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        if (messages.isEmpty) {
+                          return const _CoachWelcome();
+                        }
+                        final message = messages[index];
+                        final isUser = message.role == 'user';
+                        return Align(
+                          alignment: isUser
+                              ? Alignment.centerRight
+                              : Alignment.centerLeft,
+                          child: Semantics(
+                            label: isUser
+                                ? context.tr('common-you')
+                                : context.tr('practice-result-coach-title'),
+                            child: Container(
+                              constraints: const BoxConstraints(maxWidth: 320),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 11),
+                              decoration: BoxDecoration(
+                                color: isUser
+                                    ? scheme.primaryContainer
+                                    : scheme.surfaceContainerLow,
+                                borderRadius: BorderRadius.circular(16),
+                                border: isUser
+                                    ? null
+                                    : Border.all(color: scheme.outlineVariant),
+                              ),
+                              child: Text(
+                                message.text,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(height: 1.4),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ),
+          if (messages.isEmpty && !loading)
+            SizedBox(
+              height: 48,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                scrollDirection: Axis.horizontal,
+                itemCount: prompts.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, index) => ActionChip(
+                  label: Text(prompts[index].$1),
+                  onPressed: () => onSend(context.tr(prompts[index].$2)),
                 ),
               ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              minLines: 1,
-              maxLines: 3,
-              maxLength: 3000,
-              textInputAction: TextInputAction.send,
-              onSubmitted: (_) => onSend(),
-              decoration: InputDecoration(
-                labelText: 'Nhập câu hỏi',
-                border: const OutlineInputBorder(),
-                suffixIcon: IconButton(
-                  tooltip: 'Gửi câu hỏi',
-                  onPressed: sending ? null : onSend,
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 9, 16, 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    minLines: 1,
+                    maxLines: 4,
+                    maxLength: 3000,
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => onSend(),
+                    decoration: InputDecoration(
+                      hintText: context.tr('practice-result-coach-input'),
+                      counterText: '',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  tooltip: context.tr('practice-result-chat-send'),
+                  onPressed: sending ? null : () => onSend(),
                   icon: sending
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
+                      ? const SizedBox.square(
+                          dimension: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.send_rounded),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _CoachWelcome extends StatelessWidget {
+  const _CoachWelcome();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: scheme.outlineVariant),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.auto_awesome_rounded,
+                      size: 17, color: scheme.primary),
+                  const SizedBox(width: 7),
+                  Text(context.tr('practice-result-coach-title'),
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelLarge
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                context.tr('practice-result-coach-empty'),
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyMedium
+                    ?.copyWith(height: 1.4),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -433,15 +687,29 @@ class _ResultHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = failed
-        ? scheme.error
+    final gradient = failed
+        ? const [Color(0xFF991B1B), Color(0xFFDC2626)]
         : ready
-            ? scheme.primary
-            : scheme.tertiary;
+            ? const [Color(0xFF1E40AF), Color(0xFF2563EB)]
+            : const [Color(0xFF334155), Color(0xFF475569)];
     final progress =
         score == null ? null : score!.clamp(0, 100).toDouble() / 100;
-    return Card.outlined(
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: gradient,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x181E40AF),
+            blurRadius: 15,
+            offset: Offset(0, 5),
+          ),
+        ],
+      ),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Row(
@@ -454,7 +722,7 @@ class _ResultHero extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: color.withValues(alpha: .1),
+                      color: Colors.white.withValues(alpha: .14),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Row(
@@ -467,7 +735,7 @@ class _ResultHero extends StatelessWidget {
                                   ? Icons.verified_rounded
                                   : Icons.hourglass_top_rounded,
                           size: 15,
-                          color: color,
+                          color: Colors.white,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -480,7 +748,8 @@ class _ResultHero extends StatelessWidget {
                               .textTheme
                               .labelSmall
                               ?.copyWith(
-                                  color: color, fontWeight: FontWeight.w800),
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800),
                         ),
                       ],
                     ),
@@ -488,10 +757,10 @@ class _ResultHero extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     context.tr('practice-result-title'),
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
                   ),
                 ],
               ),
@@ -506,8 +775,8 @@ class _ResultHero extends StatelessWidget {
                   CircularProgressIndicator(
                     value: progress,
                     strokeWidth: 7,
-                    backgroundColor: scheme.surfaceContainerHighest,
-                    color: color,
+                    backgroundColor: Colors.white.withValues(alpha: .24),
+                    color: Colors.white,
                     strokeCap: StrokeCap.round,
                   ),
                   if (score != null)
@@ -520,14 +789,15 @@ class _ResultHero extends StatelessWidget {
                               .textTheme
                               .headlineMedium
                               ?.copyWith(
-                                  color: color, fontWeight: FontWeight.w800),
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800),
                         ),
                         Text(
                           '/100',
                           style: Theme.of(context)
                               .textTheme
                               .labelSmall
-                              ?.copyWith(color: scheme.onSurfaceVariant),
+                              ?.copyWith(color: Colors.white70),
                         ),
                       ],
                     )
@@ -536,7 +806,7 @@ class _ResultHero extends StatelessWidget {
                       failed
                           ? Icons.error_outline_rounded
                           : Icons.hourglass_top_rounded,
-                      color: color,
+                      color: Colors.white,
                       size: 28,
                     ),
                 ],
@@ -677,6 +947,7 @@ class _CompositionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final contentWeight = composition['contentWeight'] ?? 0;
     final deliveryWeight = composition['deliveryWeight'] ?? 0;
     final targetContentWeight = composition['targetContentWeight'];
@@ -692,24 +963,36 @@ class _CompositionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Cấu phần điểm',
+            Text(l10n.t('practice-result-score-composition'),
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
                     ?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            Text(weightsDiffer
-                ? 'Nội dung $contentWeight%  •  Cách trình bày $deliveryWeight% (mục tiêu $targetContentWeight/$targetDeliveryWeight%)'
-                : 'Nội dung $contentWeight%  •  Cách trình bày $deliveryWeight%'),
+            Text(
+              '${l10n.t('practice-result-content-weight', {
+                    'weight': contentWeight
+                  })}  •  ${l10n.t('practice-result-delivery-weight', {
+                    'weight': deliveryWeight
+                  })}',
+            ),
+            if (weightsDiffer)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(l10n.t('practice-result-target-weight', {
+                  'content': targetContentWeight,
+                  'delivery': targetDeliveryWeight,
+                })),
+              ),
             if (confidence != null && confidence! > 0) ...[
               const SizedBox(height: 4),
-              Text(
-                  'Tỷ lệ khung hình nhận diện được khuôn mặt: ${(confidence! * 100).round()}%'),
+              Text(l10n.t('practice-result-face-detection-confidence', {
+                'percent': (confidence! * 100).round(),
+              })),
             ],
             if (insufficient) ...[
               const SizedBox(height: 8),
-              Text(
-                  'Dữ liệu cách trình bày chưa đủ; điểm hiện tại chỉ tính nội dung.'),
+              Text(l10n.t('practice-result-insufficient-content-only')),
             ],
           ],
         ),
@@ -744,6 +1027,101 @@ class _BulletList extends StatelessWidget {
                   ],
                 ),
               )),
+        ],
+      );
+}
+
+class _AnswerReviewCard extends StatelessWidget {
+  const _AnswerReviewCard({
+    required this.questions,
+    required this.answers,
+  });
+
+  final List<Question> questions;
+  final List<SessionAnswer> answers;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card.outlined(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 15, 16, 5),
+            child: Text(
+              context.tr('practice-review-written'),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+          for (var index = 0; index < questions.length; index++)
+            _AnswerReviewTile(
+              index: index,
+              question: questions[index],
+              answer: answers.cast<SessionAnswer?>().firstWhere(
+                    (answer) => answer?.questionId == questions[index].id,
+                    orElse: () => null,
+                  ),
+              color: scheme.primary,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AnswerReviewTile extends StatelessWidget {
+  const _AnswerReviewTile({
+    required this.index,
+    required this.question,
+    required this.answer,
+    required this.color,
+  });
+
+  final int index;
+  final Question question;
+  final SessionAnswer? answer;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+        initiallyExpanded: index == 0,
+        leading: CircleAvatar(
+          radius: 15,
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          child: Text('${index + 1}',
+              style: TextStyle(
+                  color: color, fontSize: 12, fontWeight: FontWeight.w800)),
+        ),
+        title: Text(
+          question.prompt,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context)
+              .textTheme
+              .bodyMedium
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(context.tr(answer == null
+            ? 'practice-result-answer-missing'
+            : 'practice-result-answer-saved')),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              answer?.response ??
+                  context.tr('practice-result-answer-missing-hint'),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(height: 1.45),
+            ),
+          ),
         ],
       );
 }
@@ -805,23 +1183,33 @@ class _MediaStatusCard extends StatelessWidget {
   }
 }
 
-class _FacialExpressionSummaryCard extends StatelessWidget {
-  const _FacialExpressionSummaryCard({required this.summary});
+class _InterviewPresenceSummaryCard extends StatelessWidget {
+  const _InterviewPresenceSummaryCard({required this.summary});
 
-  final FacialExpressionInsight summary;
+  final CoachingSummary summary;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    const expressions = [
-      'neutral',
-      'happy',
-      'sad',
-      'angry',
-      'fear',
-      'surprise',
-      'disgust',
+    final metrics = summary.nonVerbal ?? const <String, double?>{};
+    final indicators = [
+      (
+        'eyeContactRatio',
+        'practice-result-focus-good',
+        'practice-result-focus-work',
+        .65,
+      ),
+      (
+        'headPoseStability',
+        'practice-result-posture-good',
+        'practice-result-posture-work',
+        .65,
+      ),
     ];
+    final availableIndicators =
+        indicators.where((indicator) => metrics[indicator.$1] != null).toList();
+    if (availableIndicators.isEmpty) return const SizedBox.shrink();
+
     return Card.outlined(
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -829,7 +1217,7 @@ class _FacialExpressionSummaryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              context.tr('practice-result-expression-title'),
+              context.tr('practice-result-presence-title'),
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
@@ -837,32 +1225,36 @@ class _FacialExpressionSummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: 5),
             Text(
-              context.tr('practice-result-expression-hint'),
+              context.tr('practice-result-presence-hint'),
               style: Theme.of(context)
                   .textTheme
                   .bodySmall
                   ?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
-            for (final expression in expressions) ...[
+            for (final indicator in availableIndicators) ...[
               Padding(
                 padding: const EdgeInsets.only(bottom: 9),
                 child: Row(
                   children: [
-                    SizedBox(
-                      width: 112,
-                      child: Text(context.tr('expression-$expression')),
+                    Expanded(
+                      child: Text(
+                        context.tr(metrics[indicator.$1]! >= indicator.$4
+                            ? indicator.$2
+                            : indicator.$3),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     Expanded(
                       child: LinearProgressIndicator(
-                        value: (summary.distribution[expression] ?? 0)
-                            .clamp(0.0, 1.0),
+                        value: metrics[indicator.$1]!.clamp(0.0, 1.0),
                       ),
                     ),
                     SizedBox(
                       width: 48,
                       child: Text(
-                        '${((summary.distribution[expression] ?? 0) * 100).round()}%',
+                        '${(metrics[indicator.$1]!.clamp(0.0, 1.0) * 100).round()}%',
                         textAlign: TextAlign.end,
                       ),
                     ),
@@ -870,17 +1262,6 @@ class _FacialExpressionSummaryCard extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 2),
-            Text(
-              context.tr('practice-result-expression-confidence', {
-                'samples': summary.sampleCount,
-                'confidence': (summary.meanConfidence * 100).round(),
-              }),
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-            ),
           ],
         ),
       ),

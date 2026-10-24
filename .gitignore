@@ -1,11 +1,14 @@
 node_modules/
 dist/
 coverage/
+test-results/
+playwright-report/
 .env
 .env.*
 !.env.example
 !.env.production.example
 !.env.free.example
+apps/learner/tool/env/production.firebase.json
 .next/
 .turbo/
 *.log
@@ -15,6 +18,8 @@ apps/learner/.flutter-plugins
 apps/learner/.flutter-plugins-dependencies
 apps/learner/.packages
 apps/learner/pubspec.lock
+apps/*/.wrangler/
+apps/mobile-edge-api/.dev.vars
 **/.dart_tool/
 **/build/
 *.tsbuildinfo

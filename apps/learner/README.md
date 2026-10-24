@@ -2,47 +2,31 @@
 
 Flutter learner client for Interview AI Coach.
 
-## Run locally
+## Run the learner app
 
-The API must be running on port `3000`.
+Flutter uses the deployed Cloudflare Worker API by default, including debug
+builds. The checked-in iOS simulator and Android device configurations also
+point to that Worker:
 
 ```bash
 flutter pub get
-flutter run -d chrome --dart-define-from-file=tool/env/local.json
-```
-
-For an Android emulator, the same command works: Android maps the configured
-`localhost` API URL to `10.0.2.2` automatically. For a physical device, pass
-the host machine's LAN address explicitly:
-
-```bash
-flutter run -d <device> \
-  --dart-define=API_BASE_URL=http://<host-lan-ip>:3000/api/v1
-```
-
-For this workspace, the Mac LAN address is currently `192.168.1.41`, so the
-ready-to-use configuration is:
-
-```bash
-flutter run -d ios --dart-define=API_BASE_URL=http://127.0.0.1:3000/api/v1
-flutter run -d <android-device> --dart-define=API_BASE_URL=http://192.168.1.41:3000/api/v1
-```
-
-Or use the checked-in environment files:
-
-```bash
+flutter run -d chrome
 flutter run -d ios --dart-define-from-file=tool/env/ios-simulator.json
 flutter run -d <android-device> --dart-define-from-file=tool/env/android-device.json
 ```
 
-For a production build, copy `tool/env/production.example.json` to a local
-file, replace the domain, and pass it to Flutter. Production must use the
-public HTTPS API; never ship a LAN IP or `localhost` in a release build.
+To use a local NestJS API on port `3000` instead, override the API URL. Use
+`127.0.0.1` on the iOS simulator, `10.0.2.2` on the Android emulator, or the
+computer's LAN IP on a physical device:
 
-Both devices must be able to reach the Mac. For Android physical devices,
-keep the phone and Mac on the same Wi-Fi and allow incoming connections for
-Node when macOS Firewall asks. Do not use `localhost` for a physical Android
-device; it points to the phone itself.
+```bash
+flutter run -d ios --dart-define=API_BASE_URL=http://127.0.0.1:3000/api/v1
+flutter run -d <android-emulator> --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
+flutter run -d <android-device> --dart-define=API_BASE_URL=http://<host-lan-ip>:3000/api/v1
+```
+
+`tool/env/local.json` remains available for local backend development. Never
+ship a LAN IP or `localhost` in a release build.
 
 ## MVVM structure
 

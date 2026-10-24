@@ -70,6 +70,14 @@ export type DocumentUpload = {
 };
 
 export type OrganizationStatus = 'PENDING' | 'VERIFIED' | 'SUSPENDED';
+export type RecruiterAccountStatus = 'PENDING' | 'ACTIVE';
+export type RecruiterAccount = {
+  id: string;
+  email: string;
+  displayName: string;
+  status: RecruiterAccountStatus;
+  createdAt: string;
+};
 export type OpportunityStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED';
 export type ApplicationStatus = 'APPLIED' | 'SHORTLISTED' | 'REJECTED' | 'WITHDRAWN';
 export type Organization = {
@@ -121,8 +129,10 @@ export type CvMatchResult = {
   matchedRequiredSkills: string[];
   missingRequiredSkills: string[];
   matchedPreferredSkills: string[];
-  evidence: { required: { skill: string; excerpt: string }[]; preferred: { skill: string; excerpt: string }[] };
+  evidence: { required: { skill: string; excerpt: string }[]; preferred: { skill: string; excerpt: string }[]; context?: { skill: string; excerpt: string }[] };
   scoreBreakdown: { requiredSkills: number; preferredSkills: number; roleContext: number; weights: { requiredSkills: number; preferredSkills: number; roleContext: number } };
+  weights: { requiredSkills: number; preferredSkills: number; roleContext: number };
+  configuredWeights: { requiredSkills: number; preferredSkills: number; roleContext: number };
   methodology: string;
 };
 
@@ -167,7 +177,7 @@ export type RecruiterPracticeEvidence = {
 
 export type RecruiterApplication = OpportunityApplication & {
   rank: number;
-  learner: { id: string; displayName: string; email: string; bio: string | null };
+  learner: { id: string; displayName: string; email: string | null; bio: string | null; allowRecruiterMessages: boolean };
   practiceSummary: { completedSessions: number; evaluatedSessions: number; averageScore: number | null; bestScore: number | null };
   practiceEvidence: RecruiterPracticeEvidence[];
   readinessScore: number | null;
@@ -187,11 +197,12 @@ export type Conversation = {
   createdAt: string;
   updatedAt: string;
   participants: Array<{ userId: string; user: { id: string; displayName: string } }>;
-  messages: Array<{ id: string; senderId: string; body: string; createdAt: string; readAt: string | null }>;
+  messages: Array<{ id: string; senderId: string; body: string; createdAt: string; readAt: string | null; attachments?: MessageAttachment[] }>;
   application?: { id: string; status: ApplicationStatus; opportunity: { id: string; title: string; organization: { name: string } } } | null;
 };
-export type Message = { id: string; conversationId: string; senderId: string; body: string; createdAt: string; readAt: string | null; sender: { id: string; displayName: string } };
-export type NotificationType = 'MESSAGE' | 'APPLICATION_STATUS' | 'ORGANIZATION_STATUS' | 'PRACTICE_READY' | 'SYSTEM';
+export type MessageAttachment = { type: 'image'; url: string; thumbnailUrl?: string };
+export type Message = { id: string; conversationId: string; senderId: string; body: string; createdAt: string; readAt: string | null; attachments?: MessageAttachment[]; sender: { id: string; displayName: string } };
+export type NotificationType = 'MESSAGE' | 'APPLICATION_STATUS' | 'APPLICATION_CREATED' | 'ORGANIZATION_STATUS' | 'PRACTICE_READY' | 'SYSTEM' | 'WELCOME';
 export type Notification = { id: string; userId: string; type: NotificationType; title: string; body: string; data: Record<string, unknown> | null; readAt: string | null; createdAt: string };
 export type AuditLog = { id: string; actorId: string | null; action: string; target: string | null; requestId: string | null; result: string | null; metadata: Record<string, unknown> | null; createdAt: string; actor?: { id: string; email: string; displayName: string } | null };
 
@@ -405,7 +416,9 @@ export type AnalyticsOverview = {
   aiRuns: number;
   aiFailures: number;
   aiAverageLatencyMs: number | null;
-  aiCostMicros: number;
+  aiCostMicros: number | null;
+  researchExamples: number;
+  mediaLabelQueueSize: number;
 };
 
 export type AnalyticsActivityPoint = {
@@ -425,7 +438,7 @@ export type AdminLearner = {
   completedSessions: number;
   averageScore: number | null;
   bestScore: number | null;
-  confidence: number;
+  confidence: number | null;
   mediaCaptures: number;
   analyzedMedia: number;
   mediaReadiness: 'PENDING' | 'INSUFFICIENT_DATA' | 'READY';

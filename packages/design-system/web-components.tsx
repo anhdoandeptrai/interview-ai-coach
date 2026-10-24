@@ -31,11 +31,11 @@ export function BrandLockup({ src = uefLogoPath, label = 'UEF', width = 260 }: {
 export function WebAuthShell({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return <Box className="auth-shell" sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: { xs: 2, sm: 3, md: 4 }, bgcolor: 'background.default' }}>
     <Card sx={{ width: '100%', maxWidth: 1080, overflow: 'hidden', borderRadius: { xs: 4, sm: 5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '0.9fr 1.1fr' }, minHeight: { sm: 610 } }}>
-      <Box sx={{ display: { xs: 'none', sm: 'flex' }, position: 'relative', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden', p: { sm: 4, md: 6 }, color: '#fff', background: 'linear-gradient(155deg, #0B1D3A 0%, #57183c 54%, #1D4ED8 100%)' }}>
+      <Box sx={{ display: { xs: 'none', sm: 'flex' }, position: 'relative', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden', p: { sm: 4, md: 6 }, color: '#fff', background: `linear-gradient(145deg, ${workspaceTokens.navy} 0%, ${workspaceTokens.primaryHover} 58%, ${workspaceTokens.primary} 100%)` }}>
         <Box sx={{ position: 'relative', zIndex: 1 }}>
           <Stack direction="row" alignItems="center" spacing={1.25}>
-            <UefLogoMark height={52} />
-            <Box><Typography fontWeight={850} sx={{ lineHeight: 1 }}>UEF Coach</Typography><Typography fontWeight={850} sx={{ lineHeight: 1, color: '#93C5FD' }}>AI</Typography></Box>
+            <UefLogoMark height={64} />
+          <Box><Typography fontWeight={850} sx={{ lineHeight: 1 }}>UEF Coach</Typography><Typography fontWeight={850} sx={{ lineHeight: 1, color: workspaceTokens.primaryTint }}>AI</Typography></Box>
           </Stack>
           <Typography variant="h3" fontWeight={850} sx={{ mt: 11, maxWidth: 370, lineHeight: 1.05 }}>{title}</Typography>
           <Typography sx={{ mt: 2, maxWidth: 360, color: 'rgba(255,255,255,.76)', fontSize: 18 }}>{description}</Typography>
@@ -49,17 +49,25 @@ export function WebAuthShell({ title, description, children }: { title: string; 
 
 /** Shared responsive sidebar used by every desktop workspace. */
 export function WebSidebar({ items, label = 'Main navigation', brandSrc = uefLogoPath, brandLabel = 'UEF Coach AI' }: { items: WebNavItem[]; label?: string; brandSrc?: string; brandLabel?: string }) {
-  return <Box component="nav" aria-label={label} sx={{ width: { xs: 72, sm: 248 }, minHeight: 'calc(100vh - 65px)', bgcolor: workspaceTokens.navy, color: '#fff', flexShrink: 0, boxShadow: '8px 0 24px rgba(15,23,42,.08)' }}>
-    <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: { xs: 1, sm: 2 }, py: 2.25, minHeight: 76 }}>
-      {brandSrc === uefLogoPath ? (
-        <UefLogoMark height={38} src={brandSrc} />
-      ) : (
+  return <Box component="nav" aria-label={label} sx={{ width: { xs: 64, sm: 248 }, minHeight: 'calc(100vh - 65px)', bgcolor: workspaceTokens.navSurface, color: workspaceTokens.ink, borderRight: '1px solid ' + workspaceTokens.border, flexShrink: 0 }}>
+    {brandSrc === uefLogoPath ? (
+      <>
+        <Stack alignItems="center" spacing={0.75} sx={{ display: { xs: 'none', sm: 'flex' }, px: 2, py: 2.1, minHeight: 148 }}>
+          <UefLogoMark height={100} src={brandSrc} background="transparent" />
+          <Typography variant="subtitle2" fontWeight={850} sx={{ lineHeight: 1.15, color: workspaceTokens.navy }}>{brandLabel}</Typography>
+        </Stack>
+        <Box sx={{ display: { xs: 'flex', sm: 'none' }, justifyContent: 'center', px: 1, py: 1.4 }}>
+          <UefLogoMark height={34} src={brandSrc} background="transparent" />
+        </Box>
+      </>
+    ) : (
+      <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: { xs: 1, sm: 2 }, py: 2.25, minHeight: 76 }}>
         <Box component="img" src={brandSrc} alt={brandLabel} sx={{ width: 38, height: 38, objectFit: 'contain', flexShrink: 0 }} />
-      )}
-      <Typography variant="subtitle2" fontWeight={850} sx={{ display: { xs: 'none', sm: 'block' }, lineHeight: 1.15, color: '#fff' }}>{brandLabel}</Typography>
-    </Stack>
-    <List sx={{ p: 1 }}>
-      {items.map((item) => <ListItemButton key={item.id} selected={item.active} onClick={item.onClick} aria-label={item.ariaLabel ?? item.label} sx={{ minHeight: 46, mb: .5, borderRadius: 2, color: 'rgba(255,255,255,.78)', '&.Mui-selected': { bgcolor: workspaceTokens.primary, color: '#fff', '&:hover': { bgcolor: '#1D4ED8' } }, '&:hover': { bgcolor: 'rgba(255,255,255,.08)' } }}>
+        <Typography variant="subtitle2" fontWeight={850} sx={{ display: { xs: 'none', sm: 'block' }, lineHeight: 1.15, color: '#fff' }}>{brandLabel}</Typography>
+      </Stack>
+    )}
+      <List sx={{ p: 1 }}>
+      {items.map((item) => <ListItemButton key={item.id} selected={item.active} onClick={item.onClick} aria-label={item.ariaLabel ?? item.label} sx={{ minHeight: 46, mb: .5, borderRadius: 2, color: workspaceTokens.muted, '&.Mui-selected': { bgcolor: workspaceTokens.primary, color: '#fff', '&:hover': { bgcolor: workspaceTokens.primaryHover } }, '&:hover': { bgcolor: workspaceTokens.primarySoft } }}>
         <ListItemIcon sx={{ minWidth: { xs: 48, sm: 40 }, color: 'inherit' }}>{item.icon}</ListItemIcon>
         <ListItemText primary={item.label} sx={{ display: { xs: 'none', sm: 'block' } }} />
       </ListItemButton>)}
@@ -68,9 +76,9 @@ export function WebSidebar({ items, label = 'Main navigation', brandSrc = uefLog
 }
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
-  return <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} gap={2} sx={{ mb: 3 }}>
-    <Box><Typography variant="h4" component="h1" fontWeight={800}>{title}</Typography>{description && <Typography color="text.secondary" sx={{ mt: .5 }}>{description}</Typography>}</Box>
-    {actions && <Stack direction="row" spacing={1} flexWrap="wrap">{actions}</Stack>}
+  return <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} gap={2} sx={{ mb: 3, minWidth: 0 }}>
+    <Box sx={{ minWidth: 0, flex: 1 }}><Typography variant="h4" component="h1" fontWeight={800} sx={{ overflowWrap: 'anywhere' }}>{title}</Typography>{description && <Typography color="text.secondary" sx={{ mt: .5, maxWidth: 850 }}>{description}</Typography>}</Box>
+    {actions && <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" justifyContent={{ xs: 'stretch', sm: 'flex-end' }} sx={{ minWidth: 0, '& > *': { flexShrink: 0 } }}>{actions}</Stack>}
   </Stack>;
 }
 

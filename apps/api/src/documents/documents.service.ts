@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentStatus } from '@prisma/client';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -65,5 +65,13 @@ export class DocumentsService {
     const document = await this.prisma.document.findFirst({ where: { id, ownerId } });
     if (!document) throw new NotFoundException({ code: 'DOCUMENT_NOT_FOUND', message: 'Document not found' });
     return document;
+  }
+
+  async remove(ownerId: string, id: string) {
+    const document = await this.prisma.document.findFirst({ where: { id, ownerId } });
+    if (!document) throw new NotFoundException({ code: 'DOCUMENT_NOT_FOUND', message: 'Document not found' });
+    await this.storage.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: document.objectKey }));
+    await this.prisma.document.delete({ where: { id: document.id } });
+    return { id: document.id, deleted: true };
   }
 }

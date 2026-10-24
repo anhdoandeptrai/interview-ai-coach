@@ -5,9 +5,13 @@ import '../../core/i18n/app_localizations.dart';
 
 class NotificationsSheet extends StatefulWidget {
   const NotificationsSheet(
-      {required this.viewModel, this.onOpenJobs, super.key});
+      {required this.viewModel,
+      this.onOpenJobs,
+      this.onOpenConversation,
+      super.key});
   final LearnerViewModel viewModel;
   final VoidCallback? onOpenJobs;
+  final Future<void> Function(String conversationId)? onOpenConversation;
 
   @override
   State<NotificationsSheet> createState() => _NotificationsSheetState();
@@ -30,18 +34,26 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
             return true;
           }).toList();
           final filters = [
-            ('all', 'Tất cả', viewModel.notifications.length),
-            ('unread', 'Chưa đọc', viewModel.unreadNotificationCount),
+            (
+              'all',
+              context.tr('notifications-filter-all'),
+              viewModel.notifications.length
+            ),
+            (
+              'unread',
+              context.tr('notifications-filter-unread'),
+              viewModel.unreadNotificationCount
+            ),
             (
               'jobs',
-              'Tuyển dụng',
+              context.tr('notifications-filter-jobs'),
               viewModel.notifications
                   .where((item) => _isJobNotification(item.type))
                   .length
             ),
             (
               'practice',
-              'Luyện tập',
+              context.tr('notifications-filter-practice'),
               viewModel.notifications
                   .where((item) => item.type == 'PRACTICE_READY')
                   .length
@@ -51,21 +63,10 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
             child: SizedBox(
               height: MediaQuery.sizeOf(context).height * .76,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Center(
-                      child: Container(
-                        width: 36,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.outlineVariant,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
                     Row(children: [
                       Expanded(
                         child: Text(context.tr('common-notifications'),
@@ -113,55 +114,71 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                       viewModel.notifications.isEmpty
                                           ? 'notifications-caught-up'
                                           : 'notifications-no-matches')))
-                              : ListView.separated(
-                                  padding: const EdgeInsets.only(top: 4),
-                                  itemCount: visible.length,
-                                  separatorBuilder: (_, __) =>
-                                      const SizedBox(height: 8),
-                                  itemBuilder: (context, index) {
-                                    final notification = visible[index];
-                                    final unread = notification.readAt == null;
-                                    return Card.outlined(
-                                      child: ListTile(
-                                        leading: Icon(
-                                          _iconFor(notification.type),
-                                          color: unread
-                                              ? Theme.of(context)
-                                                  .colorScheme
-                                                  .primary
-                                              : Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurfaceVariant,
-                                        ),
-                                        title: Text(notification.title,
-                                            style: const TextStyle(
-                                                fontWeight: FontWeight.w700)),
-                                        subtitle: Text(notification.body),
-                                        trailing: unread
-                                            ? Icon(Icons.circle,
-                                                size: 9,
-                                                color: Theme.of(context)
+                              : RefreshIndicator(
+                                  onRefresh: viewModel.loadNotifications,
+                                  child: ListView.separated(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    itemCount: visible.length,
+                                    separatorBuilder: (_, __) =>
+                                        const SizedBox(height: 8),
+                                    itemBuilder: (context, index) {
+                                      final notification = visible[index];
+                                      final unread =
+                                          notification.readAt == null;
+                                      return Card.outlined(
+                                        child: ListTile(
+                                          leading: Icon(
+                                            _iconFor(notification.type),
+                                            color: unread
+                                                ? Theme.of(context)
                                                     .colorScheme
-                                                    .primary)
-                                            : null,
-                                        onTap: unread
-                                            ? () async {
-                                                await viewModel
-                                                    .markNotificationRead(
-                                                        notification.id);
-                                                if (!context.mounted) return;
-                                                if (notification
-                                                            .data?['action'] ==
-                                                        'INTERVIEW_INVITE' &&
-                                                    widget.onOpenJobs != null) {
-                                                  Navigator.of(context).pop();
-                                                  widget.onOpenJobs!();
-                                                }
-                                              }
-                                            : null,
-                                      ),
-                                    );
-                                  },
+                                                    .primary
+                                                : Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                          ),
+                                          title: Text(notification.title,
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.w700)),
+                                          subtitle: Text(notification.body),
+                                          trailing: unread
+                                              ? Icon(Icons.circle,
+                                                  size: 9,
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .primary)
+                                              : null,
+                                          onTap: () async {
+                                            if (unread) {
+                                              await viewModel
+                                                  .markNotificationRead(
+                                                      notification.id);
+                                            }
+                                            if (!context.mounted) return;
+                                            final conversationId = notification
+                                                .data?['conversationId'];
+                                            if (notification.type ==
+                                                    'MESSAGE' &&
+                                                conversationId is String &&
+                                                widget.onOpenConversation !=
+                                                    null) {
+                                              Navigator.of(context).pop();
+                                              await widget.onOpenConversation!(
+                                                  conversationId);
+                                            } else if (notification
+                                                        .data?['action'] ==
+                                                    'INTERVIEW_INVITE' &&
+                                                widget.onOpenJobs != null) {
+                                              Navigator.of(context).pop();
+                                              widget.onOpenJobs!();
+                                            }
+                                          },
+                                        ),
+                                      );
+                                    },
+                                  ),
                                 ),
                     ),
                   ],

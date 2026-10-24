@@ -1,5 +1,7 @@
 # AI training and scoring boundary
 
+> **Phạm vi tài liệu:** quy trình huấn luyện mô hình đã học, provider `learned-*` và các điểm nối sâu dưới đây thuộc backend NestJS/BullMQ và dịch vụ nghiên cứu. Production đi qua Cloudflare Worker; Worker có Gemini tùy chọn cho sinh câu, chấm nội dung và chat cùng rubric cục bộ, nhưng chưa dùng mô hình đã huấn luyện hoặc pipeline media trong tài liệu này. Xem [kiến trúc hệ thống](wiki/architecture.md), [tình trạng tính năng](wiki/feature-status.md) và [cấu hình Gemini Worker](GEMINI_DEPLOYMENT.md).
+
 ## Product decision
 
 The platform owns the score. External LLM APIs are auxiliary providers for question generation, transcript cleanup and natural-language feedback. A provider must never silently become the source of truth for ranking or certification.

@@ -1,10 +1,72 @@
-import { useEffect, useState } from 'react';
-import { Alert, Avatar, Box, Button, Card, CardContent, Chip, Divider, Drawer, IconButton, InputAdornment, MenuItem, Paper, Select, Stack, Tab, Tabs, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
-import { AssessmentOutlined, Close, DownloadOutlined, FileUploadOutlined, FilterListOutlined, LanguageOutlined, MemoryOutlined, PeopleAltOutlined, Search, ShieldOutlined } from '@mui/icons-material';
-import type { AdminLearner, AnalyticsOverview, LeaderboardEntry, UserProfile, UserSettings } from '@interview/contracts';
-import { WorkspaceKpi, WorkspaceLoading, workspaceTokens } from '@interview/design-system';
-import { api } from '../../infrastructure/apiClient';
 import { useTranslation } from '../../i18n';
-const { primary, border, ink } = workspaceTokens;
-const softBlue = '#EFF6FF';
-export function Governance({ token }: { token: string }) { const [analytics, setAnalytics] = useState<AnalyticsOverview | null>(null); const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); useEffect(() => { api.analytics(token).then(setAnalytics); }, [token]); async function download(kind: 'research' | 'labels') { setBusy(true); try { const blob = kind === 'research' ? await api.exportResearchDataset(token) : await api.exportMediaLabelQueue(token); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = kind + '-dataset.csv'; a.click(); URL.revokeObjectURL(url); setMessage('Đã tạo file dữ liệu.'); } catch (cause) { setMessage(cause instanceof Error ? cause.message : 'Không thể xuất dữ liệu.'); } finally { setBusy(false); } } return <Stack spacing={2.5}><Box><Typography variant="h4" fontWeight={850}>AI & Dataset governance</Typography><Typography color="text.secondary" sx={{ mt: .6 }}>Theo dõi model, dữ liệu media và cổng phát hành có kiểm soát.</Typography></Box>{message && <Alert severity="info">{message}</Alert>}<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2 }}>{[['Voice / Vision model', 'PENDING', 'Chưa phát hành tới production. Không tạo điểm giả khi thiếu dữ liệu phù hợp.'], ['Research dataset', String(analytics?.aiRuns ?? 0), 'Chỉ gồm dữ liệu có consent, phục vụ nghiên cứu và đánh giá.'], ['Media label queue', String(analytics?.mediaCaptures ?? 0), 'Hàng đợi nhãn cảm xúc, giọng nói và ánh mắt theo schema.']].map((card, index) => <Card key={card[0]} sx={{ border: '1px solid ' + border, boxShadow: 'none' }}><CardContent><Stack direction="row" justifyContent="space-between"><MemoryOutlined sx={{ color: primary }} /><Chip size="small" label={card[1]} sx={{ bgcolor: index === 0 ? '#FFF0D9' : '#E4F6ED', fontWeight: 750 }} /></Stack><Typography fontWeight={850} sx={{ mt: 2 }}>{card[0]}</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: .7 }}>{card[2]}</Typography><Button onClick={() => index === 2 ? download('labels') : index === 1 ? download('research') : undefined} disabled={busy || index === 0} sx={{ mt: 2 }} fullWidth variant={index === 2 ? 'contained' : 'outlined'} startIcon={<DownloadOutlined />} >{index === 0 ? 'Chờ dữ liệu đã review' : index === 1 ? 'Xuất dataset' : 'Xuất label queue'}</Button></CardContent></Card>)}</Box><Card sx={{ border: '1px solid ' + border, boxShadow: 'none' }}><CardContent><Typography fontWeight={850}>Release checklist</Typography><Stack spacing={1.4} sx={{ mt: 2 }}>{['Có consent và policy version', 'Media thật đã capture đủ schema', 'Không dùng RAVDESS làm nhãn chất lượng phỏng vấn', 'Model evaluation đạt ngưỡng trước khi publish'].map((label, index) => <Stack key={label} direction="row" spacing={1.2} alignItems="center"><Box sx={{ width: 23, height: 23, borderRadius: '50%', bgcolor: index < 2 ? '#E4F6ED' : '#FFF0D9', color: index < 2 ? '#24754C' : '#976019', display: 'grid', placeItems: 'center', fontSize: 12 }}>{index < 2 ? '✓' : '!'}</Box><Typography variant="body2">{label}</Typography></Stack>)}</Stack></CardContent></Card></Stack>; }
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Box, Button, Card, CardContent, Chip, Stack, Typography } from '@mui/material';
+import { DownloadOutlined, MemoryOutlined } from '@mui/icons-material';
+import type { AnalyticsOverview } from '@interview/contracts';
+import { useWorkspaceRefreshListener, WorkspaceKpi, WorkspaceLoading, workspaceTokens } from '@interview/design-system';
+import { api } from '../../infrastructure/apiClient';
+
+const { primary, border } = workspaceTokens;
+
+export function Governance({ token }: { token: string }) {
+  const { t } = useTranslation();
+
+  const [analytics, setAnalytics] = useState<AnalyticsOverview | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+
+  const load = useCallback(() => {
+    api.analytics(token).then(setAnalytics)
+      .catch((cause) => setError(cause instanceof Error ? cause.message : t('admin-ai-load-error')));
+  }, [t, token]);
+  useEffect(() => { load(); }, [load]);
+  useWorkspaceRefreshListener(load);
+
+  async function download(kind: 'research' | 'labels') {
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const blob = kind === 'research' ? await api.exportResearchDataset(token) : await api.exportMediaLabelQueue(token);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = kind === 'research' ? 'interview-ai-research-v1.ndjson' : 'interview-ai-media-label-queue.ndjson';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMessage(kind === 'research' ? t('admin-research-exported') : t('admin-media-exported'));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t('admin-data-export-error'));
+    } finally { setBusy(false); }
+  }
+
+  if (!analytics && !error) return <WorkspaceLoading />;
+  const cost = analytics?.aiCostMicros == null ? t('admin-cost-unknown') : `${(analytics.aiCostMicros / 1_000_000).toFixed(4)} USD`;
+
+  return <Stack spacing={2.5}>
+    <Box><Typography variant="h4" fontWeight={850}>{t('web-ui-039')}</Typography><Typography color="text.secondary" sx={{ mt: .6 }}>{t('web-ui-040')}</Typography></Box>
+    {error && <Alert severity="error">{error}</Alert>}{message && <Alert severity="success">{message}</Alert>}
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', xl: 'repeat(4, 1fr)' }, gap: 1.8 }}>
+      <WorkspaceKpi icon={<MemoryOutlined />} label={t('web-ui-041')} value={analytics?.aiRuns ?? 0} trend={t('admin-governance-recorded-runs')} color="#DBEAFE" />
+      <WorkspaceKpi icon={<MemoryOutlined />} label={t('web-ui-042')} value={analytics?.aiFailures ?? 0} trend={t('admin-governance-failed-runs')} color="#FFF0D9" />
+      <WorkspaceKpi icon={<MemoryOutlined />} label={t('web-ui-043')} value={analytics?.aiAverageLatencyMs == null ? '—' : `${analytics.aiAverageLatencyMs} ms`} trend={t('admin-governance-worker-telemetry')} color="#E0F2FE" />
+      <WorkspaceKpi icon={<MemoryOutlined />} label={t('web-ui-044')} value={cost} trend={t('admin-governance-hide-unknown-cost')} color="#E3F5EE" />
+    </Box>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
+      <Card sx={{ border: '1px solid ' + border, boxShadow: 'none' }}><CardContent>
+        <Stack direction="row" justifyContent="space-between" alignItems="center"><Typography fontWeight={850}>{t('web-ui-045')}</Typography><Chip size="small" label={t('admin-research-example-count', { count: analytics?.researchExamples ?? 0 })} sx={{ bgcolor: '#E4F6ED', fontWeight: 750 }} /></Stack>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{t('web-ui-046')}</Typography>
+        <Button onClick={() => void download('research')} disabled={busy} fullWidth variant="outlined" startIcon={<DownloadOutlined />} sx={{ mt: 2, color: primary }}>{t('web-ui-047')}</Button>
+      </CardContent></Card>
+      <Card sx={{ border: '1px solid ' + border, boxShadow: 'none' }}><CardContent>
+        <Stack direction="row" justifyContent="space-between" alignItems="center"><Typography fontWeight={850}>{t('web-ui-048')}</Typography><Chip size="small" label={t('admin-media-queue-count', { count: analytics?.mediaLabelQueueSize ?? 0 })} sx={{ bgcolor: '#E4F6ED', fontWeight: 750 }} /></Stack>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{t('web-ui-049')}</Typography>
+        <Button onClick={() => void download('labels')} disabled={busy} fullWidth variant="contained" startIcon={<DownloadOutlined />} sx={{ mt: 2, bgcolor: primary }}>{t('web-ui-050')}</Button>
+      </CardContent></Card>
+    </Box>
+    <Card sx={{ border: '1px solid ' + border, boxShadow: 'none' }}><CardContent>
+      <Typography fontWeight={850}>{t('web-ui-051')}</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: .8 }}>{t('web-ui-052')}</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: .8 }}>{t('web-ui-053')}</Typography>
+    </CardContent></Card>
+  </Stack>;
+}

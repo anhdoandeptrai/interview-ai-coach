@@ -2,6 +2,8 @@
 
 Foundation workspace for the backend migration and frontend clients described in `PLAN_V2_BE_FE_MATERIAL.md`.
 
+> **Tài liệu hệ thống hiện tại:** [`docs/wiki/index.md`](docs/wiki/index.md) là wiki được duy trì để mô tả mã nguồn và môi trường triển khai hiện có trong kho mã này. Danh sách mốc bên dưới và các báo cáo kiểm tra cũ ghi lại những giai đoạn trước, có thể không khớp với production hiện tại. Đặc biệt, ứng dụng mobile và hai cổng web production dùng Cloudflare Worker; NestJS/BullMQ là backend local/song song riêng.
+
 ## Start the full local stack
 
 ```bash
@@ -136,7 +138,7 @@ flutter run -d chrome --dart-define-from-file=tool/env/local.json
 - Admin AI observability slice: overview analytics now expose AI run count, failure count, average latency and estimated cost micros for research monitoring.
 - Validation checkpoint: typecheck, OpenAPI, Prisma migration deploy, API e2e (including recruiter flow and audit CSV), worker tests, Admin production build, mobile UI tests, Flutter analyze and debug APK build pass.
 
-For zero-cost/local operation, the worker defaults to `AI_PROVIDER=local-v1`, `SCORING_PROVIDER=rubric.v1` and `MEDIA_ANALYZER=local-heuristic-v1`. External text providers require the current learner consent version; face direction, head pose and expression variation require a separate current consent. See [Gemini rollout and data handling](docs/GEMINI_DEPLOYMENT.md) and [practice flow details](docs/PRACTICE_FLOW.md).
+The NestJS/BullMQ worker defaults to local providers: `AI_PROVIDER=local-v1`, `SCORING_PROVIDER=rubric.v1` and `MEDIA_ANALYZER=local-heuristic-v1`. The production Cloudflare Worker has its own optional Gemini configuration (`GEMINI_API_KEY`, `GEMINI_MODEL`) and requires current learner text consent; face direction, head pose and expression variation require separate current consent. See [Gemini rollout and data handling](docs/GEMINI_DEPLOYMENT.md), [practice flow details](docs/PRACTICE_FLOW.md) and [the system wiki](docs/wiki/index.md).
 
 The generated UI Pro Max source of truth is at `design-system/interview-ai-coach/MASTER.md`; implementation tokens are at `packages/design-system/tokens.json`.
 

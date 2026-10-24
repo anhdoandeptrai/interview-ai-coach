@@ -188,6 +188,9 @@ describe('Practice session', () => {
     await request(app.getHttpServer()).put(`/api/v1/practice/sessions/${sessionId}/answers/${questionId}`).set('Authorization', `Bearer ${accessToken}`).send({ ...mutation, idempotencyKey: `${runId}-practice-answer-002`, response: 'stale', revision: 0 }).expect(409);
     const completed = await request(app.getHttpServer()).post(`/api/v1/practice/sessions/${sessionId}/complete`).set('Authorization', `Bearer ${accessToken}`).expect(201);
     expect(completed.body.status).toBe('COMPLETED');
+    await request(app.getHttpServer()).get(`/api/v1/practice/sessions/${sessionId}/chat/messages`).set('Authorization', `Bearer ${accessToken}`).expect(409).expect((response) => {
+      expect(response.body.code).toBe('PRACTICE_EVALUATION_NOT_READY');
+    });
     const evaluation = await request(app.getHttpServer()).post(`/api/v1/practice/sessions/${sessionId}/evaluate`).set('Authorization', `Bearer ${accessToken}`).expect(201);
     expect(evaluation.body.evaluation.status).toBe('QUEUED');
     await request(app.getHttpServer()).post(`/api/v1/practice/sessions/${sessionId}/evaluate`).set('Authorization', `Bearer ${accessToken}`).expect(201).expect((response) => {

@@ -73,11 +73,12 @@ export class PracticeService {
         owner: { select: { displayName: true } },
         questionSet: { select: { title: true, mode: true, language: true } },
         answers: { include: { question: { select: { prompt: true } } }, orderBy: { updatedAt: 'asc' } },
-        evaluation: { select: { score: true, feedback: true } },
+        evaluation: { select: { status: true, score: true, feedback: true } },
       },
     });
     if (!session) throw new NotFoundException({ code: 'SESSION_NOT_FOUND', message: 'Practice session not found' });
     if (session.status !== PracticeSessionStatus.COMPLETED) throw new ConflictException({ code: 'PRACTICE_NOT_COMPLETED', message: 'Post-practice chat is available after the practice session is completed' });
+    if (session.evaluation?.status !== 'SUCCEEDED') throw new ConflictException({ code: 'PRACTICE_EVALUATION_NOT_READY', message: 'Post-practice chat is available after the score is ready' });
     return session;
   }
 

@@ -1,19 +1,14 @@
 import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from 'react';
-import { translate, type TranslationEntries } from '@interview/i18n';
+import { DEFAULT_WEB_CATALOGS, translate, type TranslationEntries } from '@interview/i18n';
 import { API_URL } from './infrastructure/apiClient';
 const LOCALE_STORAGE_KEY = 'interview.locale';
-const UI_FALLBACKS: TranslationEntries = {
-  'recruiter-dashboard-activity': 'Recruiter activity',
-  'recruiter-dashboard-activity-description': 'Keep your hiring pipeline moving with clear signals.',
-  'recruiter-dashboard-opportunity-list': 'Active opportunities',
-  'recruiter-published': 'Published',
-  'recruiter-drafts': 'Drafts',
-};
-type I18nContextValue = { locale: string; loading: boolean; setLocale: (locale: string) => void; t: (key: string, values?: Record<string, string | number>) => string };
-const I18nContext = createContext<I18nContextValue>({ locale: 'en', loading: false, setLocale: () => undefined, t: (key) => key });
+const normalizeLocale = (value: string) => value.toLowerCase().startsWith('vi') ? 'vi' : 'en';
+type I18nContextValue = { locale: string; loading: boolean; setLocale: (locale: string) => void; refreshCatalog: () => void; t: (key: string, values?: Record<string, string | number>) => string };
+const I18nContext = createContext<I18nContextValue>({ locale: 'vi', loading: false, setLocale: () => undefined, refreshCatalog: () => undefined, t: (key) => key });
 
 export function I18nProvider({ children }: PropsWithChildren) {
-  const [locale, setLocaleState] = useState(() => localStorage.getItem(LOCALE_STORAGE_KEY) ?? 'en');
+  const [locale, setLocaleState] = useState(() => normalizeLocale(localStorage.getItem(LOCALE_STORAGE_KEY) ?? 'vi'));
+  const [catalogRevision, setCatalogRevision] = useState(0);
   const [entries, setEntries] = useState<TranslationEntries>({});
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -27,8 +22,8 @@ export function I18nProvider({ children }: PropsWithChildren) {
       .catch(() => { if (!cancelled) setEntries({}); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [locale]);
-  const value = useMemo<I18nContextValue>(() => ({ locale, loading, setLocale: (next) => { localStorage.setItem(LOCALE_STORAGE_KEY, next); setLocaleState(next); }, t: (key, values) => translate(entries[key] ? entries : UI_FALLBACKS, key, values) }), [entries, loading, locale]);
+  }, [catalogRevision, locale]);
+  const value = useMemo<I18nContextValue>(() => ({ locale, loading, setLocale: (next) => { const normalized = normalizeLocale(next); localStorage.setItem(LOCALE_STORAGE_KEY, normalized); setLocaleState(normalized); }, refreshCatalog: () => setCatalogRevision((revision) => revision + 1), t: (key, values) => translate({ ...(locale === 'vi' ? DEFAULT_WEB_CATALOGS.vi : DEFAULT_WEB_CATALOGS.en), ...entries }, key, values) }), [entries, loading, locale]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

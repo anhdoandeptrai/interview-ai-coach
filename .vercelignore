@@ -1,0 +1,13 @@
+# This Vercel project is the Recruiter web portal. Exclude other app trees and
+# local datasets/artifacts from the monorepo upload.
+apps/api/
+apps/learner/
+apps/mobile-edge-api/
+apps/worker/
+data/
+docs/
+models/
+scripts/
+services/
+.venv-ai/
+packages/mobile_ui/

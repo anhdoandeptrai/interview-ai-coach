@@ -10,6 +10,7 @@ class OpportunitiesTab extends StatelessWidget {
   const OpportunitiesTab({
     required this.viewModel,
     required this.onPracticeReady,
+    required this.onStartPractice,
     required this.onOpenNotifications,
     required this.unreadNotificationCount,
     required this.initials,
@@ -18,6 +19,7 @@ class OpportunitiesTab extends StatelessWidget {
   });
   final LearnerViewModel viewModel;
   final Future<void> Function() onPracticeReady;
+  final Future<void> Function() onStartPractice;
   final Future<void> Function() onOpenNotifications;
   final int unreadNotificationCount;
   final String initials;
@@ -26,81 +28,126 @@ class OpportunitiesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
         child: RefreshIndicator(
-          onRefresh: viewModel.loadOpportunities,
+          onRefresh: () async => Future.wait([
+            viewModel.loadOpportunities(),
+            viewModel.loadApplications(),
+          ]),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: AppUi.pagePadding,
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
             children: [
-              const SizedBox(height: 8),
+              Text(
+                context.tr('jobs-page-title'),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontFamily: 'SpaceGrotesk',
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                context.tr('jobs-page-description'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+              const SizedBox(height: 12),
               TextField(
                 onChanged: viewModel.searchOpportunities,
                 decoration: InputDecoration(
                   hintText: context.tr('jobs-search-placeholder'),
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: IconButton(
-                      tooltip: context.tr('common-filter'),
-                      onPressed: () =>
-                          _showOpportunityFilters(context, viewModel),
-                      icon: const Icon(Icons.tune_rounded)),
+                    tooltip: context.tr('common-filter'),
+                    onPressed: () =>
+                        _showOpportunityFilters(context, viewModel),
+                    icon: const Icon(Icons.tune_rounded),
+                  ),
+                  fillColor: Colors.white,
+                  filled: true,
                 ),
               ),
-              const SizedBox(height: 10),
-              Wrap(spacing: 8, children: [
-                ChoiceChip(
-                    label: Text(context.tr('jobs-filter-all')),
-                    selected: viewModel.opportunityCategory.isEmpty,
-                    onSelected: (_) => viewModel.setOpportunityCategory('')),
-                ChoiceChip(
-                    label: Text(context.tr('jobs-filter-marketing')),
-                    selected: viewModel.opportunityCategory == 'marketing',
-                    onSelected: (_) =>
-                        viewModel.setOpportunityCategory('marketing')),
-                ChoiceChip(
-                    label: Text(context.tr('jobs-filter-technology')),
-                    selected: viewModel.opportunityCategory == 'technology',
-                    onSelected: (_) =>
-                        viewModel.setOpportunityCategory('technology')),
-                ChoiceChip(
-                    label: Text(context.tr('jobs-filter-business')),
-                    selected: viewModel.opportunityCategory == 'business',
-                    onSelected: (_) =>
-                        viewModel.setOpportunityCategory('business')),
-              ]),
-              const SizedBox(height: 16),
-              if (viewModel.applications.isNotEmpty) ...[
-                Card.outlined(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(context.tr('jobs-my-applications'),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 10),
-                          ...viewModel.applications.take(3).map((application) =>
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: const Icon(
-                                    Icons.assignment_turned_in_outlined),
-                                title: Text(application.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis),
-                                subtitle: Text(application.organizationName),
-                                trailing: Chip(label: Text(application.status)),
-                              )),
-                        ]),
-                  ),
+              const SizedBox(height: 9),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _OpportunityFilterChip(
+                      label: context.tr('jobs-filter-all'),
+                      selected: viewModel.opportunityCategory.isEmpty,
+                      onTap: () => viewModel.setOpportunityCategory(''),
+                    ),
+                    _OpportunityFilterChip(
+                      label: context.tr('jobs-filter-marketing'),
+                      selected: viewModel.opportunityCategory == 'marketing',
+                      onTap: () =>
+                          viewModel.setOpportunityCategory('marketing'),
+                    ),
+                    _OpportunityFilterChip(
+                      label: context.tr('jobs-filter-technology'),
+                      selected: viewModel.opportunityCategory == 'technology',
+                      onTap: () =>
+                          viewModel.setOpportunityCategory('technology'),
+                    ),
+                    _OpportunityFilterChip(
+                      label: context.tr('jobs-filter-business'),
+                      selected: viewModel.opportunityCategory == 'business',
+                      onTap: () => viewModel.setOpportunityCategory('business'),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.tr('jobs-matches-title'),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEFF4FF),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.bolt_rounded,
+                            size: 14,
+                            color: Theme.of(context).colorScheme.primary),
+                        const SizedBox(width: 3),
+                        Text(context.tr('jobs-ai-analysis'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                )),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (viewModel.applications.isNotEmpty) ...[
+                const SizedBox(height: 9),
+                _ApplicationsSummary(applications: viewModel.applications),
               ],
+              const SizedBox(height: 9),
               if (viewModel.opportunitiesLoading)
-                const Center(child: CircularProgressIndicator())
-              else if (viewModel.opportunities.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 42),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (viewModel.opportunities.isEmpty ||
+                  viewModel.visibleOpportunities.isEmpty)
                 AppEmptyState(
-                  icon: Icons.work_outline,
+                  icon: Icons.work_outline_rounded,
                   title: context.tr('jobs-empty-title'),
                   message: context.tr('jobs-empty-message'),
                 )
@@ -112,13 +159,15 @@ class OpportunitiesTab extends StatelessWidget {
                           applied: viewModel.appliedOpportunityIds
                               .contains(opportunity.id),
                           onPracticeReady: onPracticeReady,
+                          onStartPractice: onStartPractice,
                         )),
               if (viewModel.error != null) ...[
                 const SizedBox(height: 12),
                 AppErrorState(
                   title: context.tr('common-something-went-wrong'),
                   retryLabel: context.tr('common-retry'),
-                  message: viewModel.error!,
+                  message: AppLocalizations.of(context)
+                      .errorMessage(viewModel.error),
                   onRetry: viewModel.loadOpportunities,
                 ),
               ],
@@ -126,6 +175,100 @@ class OpportunitiesTab extends StatelessWidget {
           ),
         ),
       );
+}
+
+class _OpportunityFilterChip extends StatelessWidget {
+  const _OpportunityFilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(right: 7),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        onSelected: (_) => onTap(),
+        backgroundColor: Colors.white,
+        selectedColor: scheme.primary,
+        side: BorderSide(
+          color: selected ? scheme.primary : const Color(0xFFE2E8F0),
+        ),
+        labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: selected ? Colors.white : const Color(0xFF475569),
+              fontWeight: FontWeight.w700,
+            ),
+        visualDensity: VisualDensity.compact,
+      ),
+    );
+  }
+}
+
+class _ApplicationsSummary extends StatelessWidget {
+  const _ApplicationsSummary({required this.applications});
+  final List<LearnerApplication> applications;
+
+  @override
+  Widget build(BuildContext context) {
+    final application = applications.first;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.task_alt_rounded,
+              size: 19, color: Color(0xFF15803D)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.tr('jobs-my-applications'),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 9,
+                        )),
+                Text(application.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        )),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0FDF4),
+              borderRadius: BorderRadius.circular(99),
+            ),
+            child: Text(application.status,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: const Color(0xFF15803D),
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                    )),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 Future<void> _showOpportunityFilters(
@@ -136,54 +279,38 @@ Future<void> _showOpportunityFilters(
     (context.tr('jobs-filter-technology'), 'technology'),
     (context.tr('jobs-filter-business'), 'business'),
   ];
-  await showModalBottomSheet<void>(
+  await showDialog<void>(
     context: context,
-    useSafeArea: true,
-    builder: (sheetContext) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      child: Column(
+    builder: (dialogContext) => AlertDialog(
+      title: Text(context.tr('common-filter')),
+      contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      content: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.tr('common-filter'),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800),
-                ),
-              ),
-              IconButton(
-                tooltip: context.tr('common-close'),
-                onPressed: () => Navigator.of(sheetContext).pop(),
-                icon: const Icon(Icons.close_rounded),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          ...options.map((option) {
-            final selected = viewModel.opportunityCategory == option.$2;
-            return ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppUi.controlRadius)),
-              selected: selected,
-              leading: Icon(selected
-                  ? Icons.radio_button_checked_rounded
-                  : Icons.radio_button_unchecked_rounded),
-              title: Text(option.$1),
-              trailing: selected ? const Icon(Icons.check_rounded) : null,
-              onTap: () {
-                viewModel.setOpportunityCategory(option.$2);
-                Navigator.of(sheetContext).pop();
-              },
-            );
-          }),
-        ],
+        children: options.map((option) {
+          final selected = viewModel.opportunityCategory == option.$2;
+          return ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppUi.controlRadius)),
+            selected: selected,
+            leading: Icon(selected
+                ? Icons.radio_button_checked_rounded
+                : Icons.radio_button_unchecked_rounded),
+            title: Text(option.$1),
+            trailing: selected ? const Icon(Icons.check_rounded) : null,
+            onTap: () {
+              viewModel.setOpportunityCategory(option.$2);
+              Navigator.of(dialogContext).pop();
+            },
+          );
+        }).toList(),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(context.tr('common-close')),
+        ),
+      ],
     ),
   );
 }
@@ -193,110 +320,264 @@ class _OpportunityCard extends StatelessWidget {
       {required this.opportunity,
       required this.viewModel,
       required this.applied,
-      required this.onPracticeReady});
+      required this.onPracticeReady,
+      required this.onStartPractice});
   final Opportunity opportunity;
   final LearnerViewModel viewModel;
   final bool applied;
   final Future<void> Function() onPracticeReady;
+  final Future<void> Function() onStartPractice;
 
-  @override
-  Widget build(BuildContext context) => Card.outlined(
-        margin: const EdgeInsets.only(bottom: 12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppUi.cardRadius),
-          onTap: () => showModalBottomSheet<void>(
-            context: context,
-            isScrollControlled: true,
-            useSafeArea: true,
-            builder: (_) => _OpportunityDetailSheet(
-              opportunity: opportunity,
-              viewModel: viewModel,
-              applied: applied,
-              onPracticeReady: onPracticeReady,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                CircleAvatar(
-                  backgroundColor:
-                      Theme.of(context).colorScheme.primaryContainer,
-                  child: Text(opportunity.organizationName
-                      .substring(0, 1)
-                      .toUpperCase()),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(opportunity.title,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 4),
-                      Text(opportunity.organizationName,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant)),
-                    ])),
-                const Icon(Icons.chevron_right_rounded),
-              ]),
-              const SizedBox(height: 12),
-              Text(opportunity.description,
-                  maxLines: 2, overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 12),
-              Wrap(spacing: 6, runSpacing: 6, children: [
-                if (opportunity.workplace != null)
-                  AppStatusChip(
-                      label: opportunity.workplace!, icon: Icons.laptop_mac),
-                if (opportunity.location != null)
-                  AppStatusChip(
-                      label: opportunity.location!,
-                      icon: Icons.location_on_outlined),
-                ...opportunity.requiredSkills
-                    .take(3)
-                    .map((skill) => AppStatusChip(label: skill)),
-              ]),
-              const SizedBox(height: 12),
-              Text(
-                  applied
-                      ? context.tr('jobs-applied-hint')
-                      : context.tr('jobs-open-details-hint'),
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w700)),
-            ]),
+  Future<void> _openDetails(BuildContext context, {bool matchNow = false}) =>
+      Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => _OpportunityDetailPage(
+            opportunity: opportunity,
+            viewModel: viewModel,
+            applied: applied,
+            onPracticeReady: onPracticeReady,
+            onStartPractice: onStartPractice,
+            matchOnOpen: matchNow,
           ),
         ),
       );
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final organization = opportunity.organizationName.trim();
+    final initial = organization.isEmpty ? 'U' : organization[0].toUpperCase();
+    return Container(
+      margin: const EdgeInsets.only(bottom: 9),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x060F172A),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(11, 11, 11, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => _openDetails(context),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(initial,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w800,
+                            )),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(opportunity.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                )),
+                        const SizedBox(height: 3),
+                        Text(organization,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    )),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(Icons.chevron_right_rounded,
+                      color: scheme.onSurfaceVariant, size: 20),
+                ],
+              ),
+            ),
+            if (opportunity.location != null ||
+                opportunity.workplace != null) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 5,
+                children: [
+                  if (opportunity.location != null)
+                    _JobMeta(
+                        icon: Icons.location_on_outlined,
+                        text: opportunity.location!),
+                  if (opportunity.workplace != null)
+                    _JobMeta(
+                        icon: Icons.laptop_mac_outlined,
+                        text: opportunity.workplace!),
+                ],
+              ),
+            ],
+            if (opportunity.requiredSkills.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 5,
+                children: opportunity.requiredSkills
+                    .take(3)
+                    .map((skill) => Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(skill,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelSmall
+                                  ?.copyWith(
+                                    color: const Color(0xFF475569),
+                                    fontSize: 9,
+                                  )),
+                        ))
+                    .toList(),
+              ),
+            ],
+            const SizedBox(height: 10),
+            if (applied)
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.verified_rounded,
+                        size: 16, color: Color(0xFF15803D)),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(context.tr('jobs-applied-hint'),
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: const Color(0xFF15803D),
+                                    fontWeight: FontWeight.w700,
+                                  )),
+                    ),
+                  ],
+                ),
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _openDetails(context, matchNow: true),
+                      icon: const Icon(Icons.analytics_outlined, size: 16),
+                      label: Text(context.tr('jobs-add-cv-match')),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 38),
+                        padding: const EdgeInsets.symmetric(horizontal: 7),
+                        textStyle: const TextStyle(fontSize: 10),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: onStartPractice,
+                      icon: const Icon(Icons.psychology_alt_rounded, size: 16),
+                      label: Text(context.tr('practice-start-session')),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 38),
+                        padding: const EdgeInsets.symmetric(horizontal: 7),
+                        textStyle: const TextStyle(fontSize: 10),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _OpportunityDetailSheet extends StatefulWidget {
-  const _OpportunityDetailSheet(
+class _JobMeta extends StatelessWidget {
+  const _JobMeta({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon,
+              size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          const SizedBox(width: 3),
+          Text(text,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 9,
+                  )),
+        ],
+      );
+}
+
+class _OpportunityDetailPage extends StatefulWidget {
+  const _OpportunityDetailPage(
       {required this.opportunity,
       required this.viewModel,
       required this.applied,
-      required this.onPracticeReady});
+      required this.onPracticeReady,
+      required this.onStartPractice,
+      this.matchOnOpen = false});
   final Opportunity opportunity;
   final LearnerViewModel viewModel;
   final bool applied;
   final Future<void> Function() onPracticeReady;
+  final Future<void> Function() onStartPractice;
+  final bool matchOnOpen;
 
   @override
-  State<_OpportunityDetailSheet> createState() =>
-      _OpportunityDetailSheetState();
+  State<_OpportunityDetailPage> createState() => _OpportunityDetailPageState();
 }
 
-class _OpportunityDetailSheetState extends State<_OpportunityDetailSheet> {
+class _OpportunityDetailPageState extends State<_OpportunityDetailPage> {
   bool _matching = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.matchOnOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _matchCv();
+      });
+    }
+  }
 
   Future<void> _matchCv() async {
     setState(() => _matching = true);
@@ -305,11 +586,15 @@ class _OpportunityDetailSheetState extends State<_OpportunityDetailSheet> {
     setState(() => _matching = false);
     if (result == null) return;
     if (result.status != 'SUCCEEDED' || result.score == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(result.status == 'FAILED'
+      await showUefNoticeDialog(
+        context,
+        title: context.tr('common-error'),
+        message: result.status == 'FAILED'
             ? 'Chưa thể phân tích CV. Hãy thử lại sau.'
-            : 'CV vẫn đang được phân tích. Hãy mở lại và thử lại sau ít phút.'),
-      ));
+            : 'CV vẫn đang được phân tích. Hãy mở lại và thử lại sau ít phút.',
+        actionLabel: context.tr('common-close'),
+        tone: UefNoticeTone.error,
+      );
       return;
     }
     final shouldPractice = await showDialog<bool>(
@@ -337,114 +622,210 @@ class _OpportunityDetailSheetState extends State<_OpportunityDetailSheet> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-        child: SingleChildScrollView(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Center(
-              child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                      color: scheme.outlineVariant,
-                      borderRadius: BorderRadius.circular(8)))),
-          const SizedBox(height: 20),
-          Text(widget.opportunity.title,
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 6),
-          Text(widget.opportunity.organizationName,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: scheme.primary, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 16),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            if (widget.opportunity.workplace != null)
-              AppStatusChip(
-                  label: widget.opportunity.workplace!, icon: Icons.laptop_mac),
-            if (widget.opportunity.location != null)
-              AppStatusChip(
-                  label: widget.opportunity.location!,
-                  icon: Icons.location_on_outlined),
-          ]),
-          const SizedBox(height: 22),
-          Text(context.tr('jobs-about-role'),
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          Text(widget.opportunity.description,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyLarge
-                  ?.copyWith(height: 1.45)),
-          const SizedBox(height: 22),
-          Text(context.tr('jobs-required-skills'),
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          if (widget.opportunity.requiredSkills.isEmpty)
-            Text(context.tr('jobs-no-required-skills'))
-          else
-            Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: widget.opportunity.requiredSkills
-                    .map((skill) => Chip(
-                        avatar: const Icon(Icons.check, size: 16),
-                        label: Text(skill)))
-                    .toList()),
-          if (widget.opportunity.preferredSkills.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            Text(context.tr('jobs-preferred-skills'),
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
-            Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: widget.opportunity.preferredSkills
-                    .map((skill) => Chip(label: Text(skill)))
-                    .toList()),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(context.tr('jobs-detail-title')),
+      ),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: scheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            widget.opportunity.organizationName.isEmpty
+                                ? 'U'
+                                : widget.opportunity.organizationName[0]
+                                    .toUpperCase(),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                          ),
+                        ),
+                        const SizedBox(width: 11),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                widget.opportunity.title,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(fontWeight: FontWeight.w800),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(widget.opportunity.organizationName,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(color: scheme.primary)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Wrap(spacing: 8, runSpacing: 8, children: [
+                      if (widget.opportunity.workplace != null)
+                        AppStatusChip(
+                            label: widget.opportunity.workplace!,
+                            icon: Icons.laptop_mac),
+                      if (widget.opportunity.location != null)
+                        AppStatusChip(
+                            label: widget.opportunity.location!,
+                            icon: Icons.location_on_outlined),
+                    ]),
+                    const SizedBox(height: 20),
+                    Text(context.tr('jobs-about-role'),
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 8),
+                    Text(widget.opportunity.description,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(height: 1.5)),
+                    const SizedBox(height: 20),
+                    Text(context.tr('jobs-required-skills'),
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 8),
+                    if (widget.opportunity.requiredSkills.isEmpty)
+                      Text(context.tr('jobs-no-required-skills'))
+                    else
+                      Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: widget.opportunity.requiredSkills
+                              .map((skill) => Chip(
+                                  avatar: const Icon(Icons.check, size: 16),
+                                  label: Text(skill)))
+                              .toList()),
+                    if (widget.opportunity.preferredSkills.isNotEmpty) ...[
+                      const SizedBox(height: 18),
+                      Text(context.tr('jobs-preferred-skills'),
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 8),
+                      Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: widget.opportunity.preferredSkills
+                              .map((skill) => Chip(label: Text(skill)))
+                              .toList()),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+              decoration: BoxDecoration(
+                color: scheme.surface,
+                border: Border(top: BorderSide(color: scheme.outlineVariant)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 50,
+                          child: OutlinedButton.icon(
+                            onPressed: _matching ? null : _matchCv,
+                            icon: _matching
+                                ? const SizedBox(
+                                    width: 17,
+                                    height: 17,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
+                                  )
+                                : const Icon(Icons.analytics_outlined,
+                                    size: 19),
+                            label: Text(
+                              context.tr(_matching
+                                  ? 'jobs-matching'
+                                  : 'jobs-match-cv-short'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: SizedBox(
+                          height: 50,
+                          child: FilledButton.icon(
+                            onPressed: () async {
+                              Navigator.of(context).pop();
+                              await widget.onStartPractice();
+                            },
+                            icon: const Icon(Icons.psychology_alt_rounded),
+                            label: Text(context.tr('jobs-practice-short')),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  if (widget.applied)
+                    SizedBox(
+                      width: double.infinity,
+                      height: 42,
+                      child: TextButton.icon(
+                        onPressed: null,
+                        icon: const Icon(Icons.check_rounded, size: 18),
+                        label: Text(context.tr('jobs-application-sent')),
+                      ),
+                    )
+                  else
+                    SizedBox(
+                      width: double.infinity,
+                      height: 42,
+                      child: TextButton.icon(
+                        onPressed: () async {
+                          await widget.viewModel
+                              .applyToOpportunity(widget.opportunity.id);
+                          if (!context.mounted) return;
+                          Navigator.of(context).pop();
+                        },
+                        icon: const Icon(Icons.send_outlined, size: 17),
+                        label: Text(context.tr('jobs-apply-without-interview')),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ],
-          const SizedBox(height: 26),
-          FilledButton.icon(
-            onPressed: _matching ? null : _matchCv,
-            icon: _matching
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.analytics_outlined),
-            label: Text(
-                context.tr(_matching ? 'jobs-matching' : 'jobs-add-cv-match')),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-              width: double.infinity,
-              child: widget.applied
-                  ? OutlinedButton.icon(
-                      onPressed: null,
-                      icon: const Icon(Icons.check),
-                      label: Text(context.tr('jobs-application-sent')))
-                  : OutlinedButton.icon(
-                      onPressed: () async {
-                        await widget.viewModel
-                            .applyToOpportunity(widget.opportunity.id);
-                        if (!context.mounted) return;
-                        Navigator.of(context).pop();
-                      },
-                      icon: const Icon(Icons.send_outlined),
-                      label: Text(context.tr('jobs-apply-without-interview')))),
-        ])),
+        ),
       ),
     );
   }

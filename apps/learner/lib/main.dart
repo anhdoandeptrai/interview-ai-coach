@@ -4,10 +4,15 @@ import 'package:interview_mobile_ui/mobile_ui.dart';
 
 import 'core/api/api_client.dart';
 import 'core/i18n/app_localizations.dart';
+import 'core/notifications/push_notification_service.dart';
 import 'core/storage/token_store.dart';
 import 'views/auth/auth_gate.dart';
 
-void main() => runApp(const InterviewApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await PushNotificationService.instance.initialize();
+  runApp(const InterviewApp());
+}
 
 class InterviewApp extends StatefulWidget {
   const InterviewApp({super.key});
@@ -37,9 +42,6 @@ class _InterviewAppState extends State<InterviewApp> {
       supportedLocales: const [
         Locale('vi'),
         Locale('en'),
-        Locale('ja'),
-        Locale('ko'),
-        Locale('zh'),
       ],
       localizationsDelegates: [
         AppLocalizationsDelegate(_api),
@@ -57,9 +59,7 @@ class _InterviewAppState extends State<InterviewApp> {
 
   Future<void> _restoreLocale() async {
     final saved = await _store.readLocale();
-    if (saved != null &&
-        const ['vi', 'en', 'ja', 'ko', 'zh'].contains(saved) &&
-        mounted) {
+    if (saved != null && const ['vi', 'en'].contains(saved) && mounted) {
       setState(() => _locale = Locale(saved));
     }
   }

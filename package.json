@@ -12,6 +12,9 @@
     "lint": "pnpm --filter @interview/ai-provider build && pnpm -r lint",
     "typecheck": "pnpm --filter @interview/ai-provider build && pnpm -r typecheck",
     "test": "pnpm --filter @interview/ai-provider build && pnpm -r test",
+    "test:system": "node scripts/test-system.mjs",
+    "test:e2e": "node scripts/test-e2e.mjs",
+    "test:system:device": "cd apps/learner && flutter test integration_test",
     "migration:dry-run": "node scripts/migration/dry-run.mjs",
     "ai:train:baseline": "node scripts/ai/train-learned-model.mjs",
     "ai:validate:dataset": "node scripts/ai/validate-labeled-dataset.mjs",
@@ -23,6 +26,10 @@
     "infra:logs": "node scripts/local-stack.mjs logs",
     "infra:e2e": "node scripts/local-stack.mjs e2e",
     "infra:reset": "node scripts/local-stack.mjs reset",
-    "contract:check": "node scripts/check-openapi.mjs"
+    "contract:check": "node scripts/check-openapi.mjs",
+    "demo:record": "node scripts/record-admin-recruiter-demo.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1"
   }
 }

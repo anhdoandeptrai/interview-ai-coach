@@ -1,14 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:interview_mobile_ui/mobile_ui.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/i18n/app_localizations.dart';
+import '../../core/notifications/push_notification_service.dart';
 import '../../viewmodels/learner_view_model.dart';
 import 'home_tab.dart';
+import 'home_dashboard_tab.dart';
+import 'leaderboard_page.dart';
 import 'practice_tab.dart';
 import 'practice_camera_page.dart';
+import 'practice_device_check_page.dart';
 import 'practice_result_page.dart';
 import 'practice_setup_sheet.dart';
 import 'profile_tab.dart';
@@ -43,22 +48,115 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
   late UserProfile _profile;
   late UserSettings _settings;
   int _selectedTab = 0;
-  Timer? _inboxSyncTimer;
+  bool _appPaused = false;
+  bool _syncInFlight = false;
+  late final AppLifecycleListener _lifecycleListener;
+  late final StreamSubscription<void> _pushForegroundSubscription;
+  late final StreamSubscription<Map<String, dynamic>> _pushOpenedSubscription;
   bool _startingPractice = false;
   bool _openingPracticeRoom = false;
 
   @override
   void initState() {
     super.initState();
+    unawaited(_clearLegacyPracticeSetupCache());
     _profile = widget.profile;
     _settings = widget.settings;
     _viewModel = LearnerViewModel(api: widget.api, session: widget.session)
       ..initialize();
-    _inboxSyncTimer = Timer.periodic(const Duration(seconds: 10), (_) {
-      _viewModel.loadConversations();
-      _viewModel.loadNotifications();
-      _viewModel.refreshPracticeStatus();
-    });
+    final pushNotifications = PushNotificationService.instance;
+    _pushForegroundSubscription = pushNotifications.onForegroundMessage.listen(
+      (_) => unawaited(_viewModel.loadNotifications()),
+    );
+    _pushOpenedSubscription = pushNotifications.onOpenedMessage.listen(
+      (data) => unawaited(_handlePushOpen(data)),
+    );
+    unawaited(_registerPushNotifications());
+    _lifecycleListener = AppLifecycleListener(
+      onPause: () {
+        _appPaused = true;
+      },
+      onResume: () {
+        _appPaused = false;
+        unawaited(_refreshActiveTab());
+      },
+    );
+  }
+
+  Future<void> _clearLegacyPracticeSetupCache() async {
+    final userId = widget.session.user['id'] as String? ?? 'learner';
+    try {
+      await const FlutterSecureStorage().delete(key: 'practice.setup.$userId');
+    } catch (_) {
+      // Secure storage may be unavailable in tests or unsupported environments.
+    }
+  }
+
+  Future<void> _registerPushNotifications() async {
+    final push = PushNotificationService.instance;
+    await push.initialize();
+    final initialMessage = push.takeInitialMessage();
+    if (initialMessage != null) unawaited(_handlePushOpen(initialMessage));
+    await push.registerForUser(
+      api: widget.api,
+      accessToken: widget.session.accessToken,
+      notificationsEnabled: _settings.notificationsEnabled,
+    );
+  }
+
+  Future<void> _handlePushOpen(Map<String, dynamic> data) async {
+    if (!mounted) return;
+    final type = data['type']?.toString();
+    final conversationId = data['conversationId']?.toString();
+    if (type == 'MESSAGE' &&
+        conversationId != null &&
+        conversationId.isNotEmpty) {
+      await _openConversationFromNotification(conversationId);
+      return;
+    }
+    await _openNotifications();
+  }
+
+  Future<void> _signOut() async {
+    await PushNotificationService.instance.unregisterForUser();
+    await widget.onSignOut();
+  }
+
+  Future<void> _refreshActiveTab() async {
+    if (!mounted || _syncInFlight || _appPaused) return;
+    _syncInFlight = true;
+    try {
+      final tasks = <Future<void>>[_viewModel.loadNotifications()];
+      switch (_selectedTab) {
+        case 0:
+          tasks.addAll([
+            _viewModel.loadHistory(),
+            _viewModel.loadPublicLeaderboard(),
+            _viewModel.loadOpportunities(),
+            _viewModel.loadApplications(),
+          ]);
+          break;
+        case 1:
+          tasks.addAll([_viewModel.loadHistory(), _viewModel.loadDocuments()]);
+          break;
+        case 2:
+          tasks.addAll(
+              [_viewModel.loadOpportunities(), _viewModel.loadApplications()]);
+          break;
+        case 3:
+          tasks.add(_viewModel.loadConversations());
+          await Future.wait(tasks);
+          if (!mounted) return;
+          await _viewModel.refreshActiveMessages();
+          return;
+        case 4:
+          tasks.add(_viewModel.loadDocuments());
+          break;
+      }
+      await Future.wait(tasks);
+    } finally {
+      _syncInFlight = false;
+    }
   }
 
   Future<void> _updatePrivacy(String field, bool value) async {
@@ -89,12 +187,56 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     if (mounted) setState(() => _profile = next);
   }
 
+  Future<void> _deleteDocument(DocumentStatus document) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(l10n.t('document-delete-title')),
+            content: Text(l10n.t('document-delete-confirm', {
+              'filename': document.filename,
+            })),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(l10n.t('common-cancel')),
+              ),
+              FilledButton.tonal(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: Text(l10n.t('common-delete')),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!confirmed) return;
+    try {
+      await _viewModel.deletePracticeDocument(document.id);
+    } catch (error) {
+      await _showError(error.toString());
+    }
+  }
+
+  Future<void> _showError(String message) async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    await showUefNoticeDialog(
+      context,
+      title: l10n.t('common-error'),
+      message: l10n.errorMessage(message),
+      actionLabel: l10n.t('common-close'),
+      tone: UefNoticeTone.error,
+    );
+  }
+
   Future<void> _configureAndGenerate({
     PracticeMode mode = PracticeMode.interview,
     int? questionCount,
     int? durationSeconds,
+    PracticeConfig? initialConfig,
   }) async {
     if (_startingPractice) return;
+    final l10n = AppLocalizations.of(context);
     _startingPractice = true;
     try {
       final appLanguage = Localizations.localeOf(context).languageCode;
@@ -112,35 +254,57 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
       if (document == null || document.status != 'READY') {
         if (!mounted) return;
         if (_viewModel.error != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(_viewModel.error!)),
-          );
+          await _showError(_viewModel.error!);
         }
         return;
       }
       if (!mounted) return;
       final selectedDocument = document;
-      final config = await Navigator.of(context).push<PracticeConfig>(
-        MaterialPageRoute(
-          builder: (_) => PracticeSetupSheet(
-            document: selectedDocument,
-            interviewDocument: _viewModel.document,
-            presentationDocument: _viewModel.presentationDocument,
-            initialMode: mode,
-            initialLanguage: practiceLanguage,
-            initialQuestionCount: questionCount ?? 5,
-            initialDurationSeconds: durationSeconds ?? 900,
+      Future<PracticeConfig?> showSetup({PracticeConfig? previous}) {
+        final setupDocument = previous?.mode == PracticeMode.presentation
+            ? (_viewModel.presentationDocument ?? selectedDocument)
+            : (_viewModel.document ?? selectedDocument);
+        return Navigator.of(context).push<PracticeConfig>(
+          MaterialPageRoute(
+            builder: (_) => PracticeSetupSheet(
+              document: setupDocument,
+              interviewDocument: _viewModel.document,
+              presentationDocument: _viewModel.presentationDocument,
+              initialMode: previous?.mode ?? mode,
+              initialLanguage: previous?.language ?? practiceLanguage,
+              initialQuestionCount:
+                  previous?.questionCount ?? questionCount ?? 5,
+              initialDurationSeconds:
+                  previous?.durationSeconds ?? durationSeconds ?? 900,
+            ),
           ),
-        ),
-      );
+        );
+      }
+
+      var config = await showSetup(previous: initialConfig);
       if (config == null || !mounted) return;
+      while (mounted) {
+        final deviceResult =
+            await Navigator.of(context).push<PracticeDeviceCheckResult>(
+          MaterialPageRoute(builder: (_) => const PracticeDeviceCheckPage()),
+        );
+        if (!mounted) return;
+        if (deviceResult == PracticeDeviceCheckResult.ready) break;
+        if (deviceResult != PracticeDeviceCheckResult.backToSetup) return;
+        config = await showSetup(previous: config);
+        if (config == null || !mounted) return;
+      }
+      if (config == null) return;
       final configuredDocument = config.documentKind == 'PRESENTATION'
           ? _viewModel.presentationDocument
           : _viewModel.document;
       if (configuredDocument == null || configuredDocument.status != 'READY') {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Tài liệu cho hình thức này chưa sẵn sàng.')),
+        await showUefNoticeDialog(
+          context,
+          title: l10n.t('common-error'),
+          message: l10n.t('practice-document-not-ready'),
+          actionLabel: l10n.t('common-close'),
+          tone: UefNoticeTone.error,
         );
         return;
       }
@@ -166,25 +330,24 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
       }
       if (!mounted) return;
       if (_viewModel.practiceSession != null) {
-        await _openCameraRoom();
+        // The camera/result routes can stay open until the user leaves them.
+        // Release the creation guard before that wait so the result screen can
+        // start a second session without silently ignoring the action.
+        _startingPractice = false;
+        await _openCameraRoom(skipDeviceCheck: true);
       } else if (_viewModel.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_viewModel.error!)),
-        );
+        await _showError(_viewModel.error!);
       }
     } catch (exception) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(exception.toString())),
-        );
-      }
+      await _showError(exception.toString());
     } finally {
       _startingPractice = false;
     }
   }
 
-  Future<void> _openCameraRoom() async {
+  Future<void> _openCameraRoom({bool skipDeviceCheck = false}) async {
     if (_openingPracticeRoom) return;
+    final l10n = AppLocalizations.of(context);
     final session = _viewModel.practiceSession;
     if (session == null) return;
     if (session.status == 'COMPLETED') {
@@ -193,15 +356,48 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     }
     if (session.status != 'IN_PROGRESS' ||
         session.questionSet.questions.isEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Buổi luyện tập chưa sẵn sàng.')),
-        );
-      }
+      await showUefNoticeDialog(
+        context,
+        title: l10n.t('common-error'),
+        message: l10n.t('practice-session-not-ready'),
+        actionLabel: l10n.t('common-close'),
+        tone: UefNoticeTone.error,
+      );
       return;
     }
     _openingPracticeRoom = true;
     try {
+      if (!skipDeviceCheck) {
+        final devicesReady =
+            await Navigator.of(context).push<PracticeDeviceCheckResult>(
+          MaterialPageRoute(
+            builder: (_) => const PracticeDeviceCheckPage(),
+          ),
+        );
+        if (!mounted) return;
+        if (devicesReady == PracticeDeviceCheckResult.backToSetup) {
+          _openingPracticeRoom = false;
+          final previousMode = session.questionSet.mode == 'PRESENTATION'
+              ? PracticeMode.presentation
+              : PracticeMode.interview;
+          await _configureAndGenerate(
+            mode: previousMode,
+            initialConfig: PracticeConfig(
+              mode: previousMode,
+              documentKind: previousMode == PracticeMode.presentation
+                  ? 'PRESENTATION'
+                  : 'CV',
+              questionCount: session.questionSet.questions.length,
+              durationSeconds: session.questionSet.durationSeconds,
+              language: session.questionSet.language,
+            ),
+          );
+          return;
+        }
+        if (devicesReady != PracticeDeviceCheckResult.ready) {
+          return;
+        }
+      }
       _viewModel.preparePracticeResume();
       await Navigator.of(context).push(
         MaterialPageRoute(
@@ -219,6 +415,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
       if (!mounted) return;
       final completed = _viewModel.practiceSession;
       if (completed?.status == 'COMPLETED') {
+        _openingPracticeRoom = false;
         await _openPracticeResult(completed!);
       }
     } finally {
@@ -232,65 +429,101 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
         builder: (_) => PracticeResultPage(
           viewModel: _viewModel,
           session: session,
+          onStartAnotherPractice: () => _configureAndGenerate(
+            mode: session.questionSet.mode == 'PRESENTATION'
+                ? PracticeMode.presentation
+                : PracticeMode.interview,
+          ),
+        ),
+      ),
+    );
+    if (mounted) setState(() => _selectedTab = 1);
+  }
+
+  Future<void> _openNotifications() async {
+    await _viewModel.loadNotifications();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => Dialog(
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          width: 560,
+          height: MediaQuery.sizeOf(context).height * .78,
+          child: NotificationsSheet(
+            viewModel: _viewModel,
+            onOpenConversation: _openConversationFromNotification,
+            onOpenJobs: () {
+              if (mounted) setState(() => _selectedTab = 2);
+            },
+          ),
         ),
       ),
     );
   }
 
-  Future<void> _openNotifications() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => NotificationsSheet(
+  Future<void> _openConversationFromNotification(String conversationId) async {
+    await _viewModel.loadConversations();
+    Conversation? conversation;
+    for (final item in _viewModel.conversations) {
+      if (item.id == conversationId) {
+        conversation = item;
+        break;
+      }
+    }
+    if (!mounted || conversation == null) return;
+    setState(() => _selectedTab = 3);
+    await Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => ConversationPage(
         viewModel: _viewModel,
-        onOpenJobs: () {
-          if (mounted) setState(() => _selectedTab = 2);
-        },
+        conversation: conversation!,
       ),
-    );
+    ));
+    if (mounted) await _viewModel.loadConversations();
   }
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: _viewModel,
         builder: (context, _) => Scaffold(
-          appBar: AppBar(
-            toolbarHeight: 76,
-            automaticallyImplyLeading: false,
-            titleSpacing: 16,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            surfaceTintColor: Colors.transparent,
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-            title: AppHeader(
-              initials: _initials(_profile.displayName),
-              onOpenNotifications: _openNotifications,
-              unreadNotificationCount: _viewModel.unreadNotificationCount,
-              onOpenProfile: () => setState(() => _selectedTab = 4),
-            ),
-          ),
+          extendBody: true,
+          appBar: _selectedTab == 0
+              ? AppBar(
+                  toolbarHeight: 64,
+                  automaticallyImplyLeading: false,
+                  titleSpacing: 16,
+                  elevation: 0,
+                  scrolledUnderElevation: 0,
+                  surfaceTintColor: Colors.transparent,
+                  backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                  title: AppHeader(
+                    initials: _initials(_profile.displayName),
+                    onOpenNotifications: _openNotifications,
+                    unreadNotificationCount: _viewModel.unreadNotificationCount,
+                    onOpenProfile: () => setState(() => _selectedTab = 4),
+                  ),
+                )
+              : null,
           body: IndexedStack(
             index: _selectedTab,
             children: [
-              HomeTab(
+              HomeDashboardTab(
                 viewModel: _viewModel,
                 profile: _profile,
-                onStartInterview: () =>
+                onInterview: () =>
                     _configureAndGenerate(mode: PracticeMode.interview),
-                onStartPresentation: () =>
-                    _configureAndGenerate(mode: PracticeMode.presentation),
-                onStartQuickPractice: (mode, questionCount, durationSeconds) =>
-                    _configureAndGenerate(
-                        mode: mode,
-                        questionCount: questionCount,
-                        durationSeconds: durationSeconds),
-                onOpenPractice: () => setState(() => _selectedTab = 1),
-                onOpenJobs: () => setState(() => _selectedTab = 2),
-                onOpenProfile: () => setState(() => _selectedTab = 4),
-                onOpenNotifications: _openNotifications,
-                unreadNotificationCount: _viewModel.unreadNotificationCount,
-                initials: _initials(_profile.displayName),
+                onResume: _openCameraRoom,
+                onJobs: () => setState(() => _selectedTab = 2),
+                onLeaderboard: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => LeaderboardPage(viewModel: _viewModel),
+                  ),
+                ),
+                onLearner: (entry) => showDialog<void>(
+                  context: context,
+                  builder: (_) => PublicLearnerProfileDialog(
+                      viewModel: _viewModel, entry: entry),
+                ),
               ),
               PracticeTab(
                 viewModel: _viewModel,
@@ -298,14 +531,22 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
                 unreadNotificationCount: _viewModel.unreadNotificationCount,
                 initials: _initials(_profile.displayName),
                 onOpenProfile: () => setState(() => _selectedTab = 4),
-                onStartPractice: (mode) => _configureAndGenerate(mode: mode),
+                onStartPractice: (mode, questionCount, durationSeconds) =>
+                    _configureAndGenerate(
+                  mode: mode,
+                  questionCount: questionCount,
+                  durationSeconds: durationSeconds,
+                ),
                 onUploadDocument: (kind) =>
                     _viewModel.uploadPracticeDocument(kind: kind),
+                onDeleteDocument: _deleteDocument,
                 onOpenCamera: _openCameraRoom,
                 onOpenResult: _openPracticeResult,
               ),
               OpportunitiesTab(
                 viewModel: _viewModel,
+                onStartPractice: () =>
+                    _configureAndGenerate(mode: PracticeMode.interview),
                 onOpenNotifications: _openNotifications,
                 unreadNotificationCount: _viewModel.unreadNotificationCount,
                 initials: _initials(_profile.displayName),
@@ -341,9 +582,10 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
                 cvDocuments: _viewModel.cvDocuments,
                 uploadingCv: _viewModel.uploading,
                 onUploadCv: _viewModel.uploadProfileCv,
+                onDeleteCv: _deleteDocument,
                 onUpdatePrivacy: _updatePrivacy,
                 onUpdateProfile: _updateProfile,
-                onSignOut: widget.onSignOut,
+                onSignOut: _signOut,
               ),
             ],
           ),
@@ -392,7 +634,9 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
 
   @override
   void dispose() {
-    _inboxSyncTimer?.cancel();
+    _lifecycleListener.dispose();
+    unawaited(_pushForegroundSubscription.cancel());
+    unawaited(_pushOpenedSubscription.cancel());
     _viewModel.dispose();
     super.dispose();
   }

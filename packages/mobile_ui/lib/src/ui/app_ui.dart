@@ -1,12 +1,150 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppUi {
-  static const pagePadding = EdgeInsets.fromLTRB(16, 16, 16, 32);
-  static const cardRadius = 16.0;
+  static const pagePadding = EdgeInsets.fromLTRB(14, 12, 14, 24);
+  static const cardRadius = 18.0;
   static const controlRadius = 12.0;
-  static const sectionGap = SizedBox(height: 16);
+  static const sectionGap = SizedBox(height: 14);
   static const dataFontFamily = 'JetBrainsMono';
-  static const brandRed = Color(0xFFB91C1C);
+  static const brandRed = Color(0xFFC4161C);
+}
+
+enum UefNoticeTone { info, success, warning, error }
+
+Future<void> showUefNoticeDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String actionLabel,
+  UefNoticeTone tone = UefNoticeTone.info,
+}) =>
+    showDialog<void>(
+      context: context,
+      barrierColor: const Color(0x990B1220),
+      builder: (_) => UefNoticeDialog(
+        title: title,
+        message: message,
+        actionLabel: actionLabel,
+        tone: tone,
+      ),
+    );
+
+class UefNoticeDialog extends StatelessWidget {
+  const UefNoticeDialog({
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    this.tone = UefNoticeTone.info,
+    super.key,
+  });
+
+  final String title;
+  final String message;
+  final String actionLabel;
+  final UefNoticeTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final (icon, accent, tint) = switch (tone) {
+      UefNoticeTone.info => (
+          Icons.info_outline_rounded,
+          scheme.primary,
+          scheme.primaryContainer
+        ),
+      UefNoticeTone.success => (
+          Icons.check_circle_outline_rounded,
+          const Color(0xFF13795B),
+          const Color(0xFFE3F5EE)
+        ),
+      UefNoticeTone.warning => (
+          Icons.warning_amber_rounded,
+          const Color(0xFF9A6700),
+          const Color(0xFFFFF3D2)
+        ),
+      UefNoticeTone.error => (
+          Icons.error_outline_rounded,
+          const Color(0xFFC4161C),
+          const Color(0xFFFCE8E8)
+        ),
+    };
+
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: Material(
+            color: scheme.surface,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: tint,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(icon, color: accent, size: 25),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              height: 1.4,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                Divider(height: 1, color: scheme.outlineVariant),
+                Semantics(
+                  button: true,
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: accent,
+                        shape: const RoundedRectangleBorder(),
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(
+                        actionLabel,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class AppTopBar extends StatelessWidget {
@@ -255,63 +393,91 @@ class AppHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const actionsWidth = 86.0;
-        final brandWidth = (constraints.maxWidth - actionsWidth)
-            .clamp(170.0, 220.0)
-            .toDouble();
-        return SizedBox(
-          height: 76,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+    return SizedBox(
+      height: 66,
+      child: Row(
+        children: [
+          Image.asset(
+            'assets/brand/logo-horizontal.png',
+            width: 74,
+            height: 54,
+            fit: BoxFit.contain,
+            semanticLabel: 'Logo UEF',
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    SizedBox(width: brandWidth),
-                    const Spacer(),
-                    IconButton(
-                      tooltip: 'Thông báo',
-                      onPressed: onOpenNotifications,
-                      icon: Badge(
-                        isLabelVisible: unreadNotificationCount > 0,
-                        label: Text('$unreadNotificationCount'),
-                        child: const Icon(Icons.notifications_none_rounded),
-                      ),
+                    Text(
+                      'UEF Coach',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontFamily: 'SpaceGrotesk',
+                            fontWeight: FontWeight.w700,
+                            color: scheme.onSurface,
+                          ),
                     ),
                     const SizedBox(width: 4),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(24),
-                      onTap: onOpenProfile,
-                      child: CircleAvatar(
-                        radius: 17,
-                        backgroundColor: scheme.primary,
-                        child: Text(
-                          initials,
-                          style: TextStyle(
-                            color: scheme.onPrimary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ),
+                    Text('AI',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: AppUi.brandRed,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            )),
                   ],
                 ),
-              ),
-              Positioned(
-                left: 0,
-                top: 0,
-                width: brandWidth,
-                height: 76,
-                child: AppBrand(width: brandWidth, height: 76),
-              ),
-            ],
+                Text(
+                  'Cổng phát triển sự nghiệp',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 11,
+                        height: 1.2,
+                      ),
+                ),
+              ],
+            ),
           ),
-        );
-      },
+          IconButton(
+            tooltip: 'Thông báo',
+            onPressed: onOpenNotifications,
+            visualDensity: VisualDensity.compact,
+            icon: Badge(
+              backgroundColor: AppUi.brandRed,
+              isLabelVisible: unreadNotificationCount > 0,
+              label: unreadNotificationCount > 9
+                  ? const Text('9+')
+                  : Text('$unreadNotificationCount'),
+              child: Icon(Icons.notifications_none_rounded,
+                  size: 21, color: scheme.onSurface),
+            ),
+          ),
+          const SizedBox(width: 3),
+          Semantics(
+            button: true,
+            label: 'Mở hồ sơ',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(24),
+              onTap: onOpenProfile,
+              child: CircleAvatar(
+                radius: 16,
+                backgroundColor: const Color(0xFFE9EEF8),
+                child: Text(
+                  initials,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -345,69 +511,34 @@ class AppNavigationBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return SafeArea(
       top: false,
-      child: LayoutBuilder(
-        builder: (context, constraints) => SizedBox(
-          height: 72,
-          child: Stack(
-            clipBehavior: Clip.none,
+      minimum: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          height: 62,
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: scheme.surface,
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x1A0F172A),
+                blurRadius: 22,
+                offset: Offset(0, 7),
+              ),
+            ],
+          ),
+          child: Row(
             children: [
-              Positioned.fill(
-                child: ColoredBox(
-                  color: Theme.of(context).scaffoldBackgroundColor,
-                ),
-              ),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: PhysicalShape(
-                  clipper: const _CenterNotchClipper(),
-                  color: scheme.surface,
-                  elevation: 4,
-                  shadowColor: Colors.black.withValues(alpha: .10),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              Positioned.fill(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var index = 0; index < destinations.length; index++)
-                      Expanded(
-                        child: index == 2
-                            ? _CenterNavigationItem(
-                                destination: destinations[index],
-                                selected: selectedIndex == index,
-                                onTap: () => onDestinationSelected(index),
-                                color: scheme.primary,
-                                inactiveColor: scheme.onSurfaceVariant,
-                              )
-                            : _NavigationItem(
-                                destination: destinations[index],
-                                selected: selectedIndex == index,
-                                onTap: () => onDestinationSelected(index),
-                                color: scheme.primary,
-                                inactiveColor: scheme.onSurfaceVariant,
-                              ),
-                      ),
-                  ],
-                ),
-              ),
-              if (destinations.length > 2)
-                Positioned(
-                  top: -4,
-                  left: (constraints.maxWidth - 58) / 2,
-                  width: 58,
-                  height: 58,
-                  child: _HomeNavigationButton(
-                    destination: destinations[2],
-                    selected: selectedIndex == 2,
-                    onTap: () => onDestinationSelected(2),
+              for (var index = 0; index < destinations.length; index++)
+                Expanded(
+                  child: _NavigationItem(
+                    destination: destinations[index],
+                    selected: selectedIndex == index,
+                    onTap: () => onDestinationSelected(index),
                     color: scheme.primary,
                     inactiveColor: scheme.onSurfaceVariant,
-                    surfaceColor: scheme.surface,
-                    borderColor: scheme.outlineVariant,
+                    selectedBackground: scheme.primaryContainer,
                   ),
                 ),
             ],
@@ -425,6 +556,7 @@ class _NavigationItem extends StatelessWidget {
     required this.onTap,
     required this.color,
     required this.inactiveColor,
+    required this.selectedBackground,
   });
 
   final AppNavigationDestination destination;
@@ -432,6 +564,7 @@ class _NavigationItem extends StatelessWidget {
   final VoidCallback onTap;
   final Color color;
   final Color inactiveColor;
+  final Color selectedBackground;
 
   @override
   Widget build(BuildContext context) {
@@ -442,26 +575,36 @@ class _NavigationItem extends StatelessWidget {
       label: destination.label,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.only(top: 25, bottom: 9),
+        borderRadius: BorderRadius.circular(24),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          decoration: BoxDecoration(
+            color: selected ? selectedBackground : Colors.transparent,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconTheme(
-                data: IconThemeData(color: itemColor, size: 22),
+                data: IconThemeData(color: itemColor, size: 21),
                 child: selected ? destination.selectedIcon : destination.icon,
               ),
               const SizedBox(height: 2),
-              Text(
-                destination.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 160),
+                style: Theme.of(context).textTheme.labelSmall!.copyWith(
                       color: itemColor,
-                      fontSize: 11,
+                      fontSize: 9.5,
                       height: 1.1,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
                     ),
+                child: Text(
+                  destination.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
@@ -469,146 +612,6 @@ class _NavigationItem extends StatelessWidget {
       ),
     );
   }
-}
-
-class _CenterNavigationItem extends StatelessWidget {
-  const _CenterNavigationItem({
-    required this.destination,
-    required this.selected,
-    required this.onTap,
-    required this.color,
-    required this.inactiveColor,
-  });
-
-  final AppNavigationDestination destination;
-  final bool selected;
-  final VoidCallback onTap;
-  final Color color;
-  final Color inactiveColor;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        selected: selected,
-        label: destination.label,
-        child: InkWell(
-          onTap: onTap,
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Text(
-                destination.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: selected ? color : inactiveColor,
-                      fontSize: 11,
-                      height: 1.1,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    ),
-              ),
-            ),
-          ),
-        ),
-      );
-}
-
-class _HomeNavigationButton extends StatelessWidget {
-  const _HomeNavigationButton({
-    required this.destination,
-    required this.selected,
-    required this.onTap,
-    required this.color,
-    required this.inactiveColor,
-    required this.surfaceColor,
-    required this.borderColor,
-  });
-
-  final AppNavigationDestination destination;
-  final bool selected;
-  final VoidCallback onTap;
-  final Color color;
-  final Color inactiveColor;
-  final Color surfaceColor;
-  final Color borderColor;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: destination.label,
-        child: Material(
-          color: surfaceColor,
-          shape: const CircleBorder(),
-          elevation: 5,
-          shadowColor: Colors.black.withValues(alpha: .16),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: selected ? color : surfaceColor,
-                  shape: BoxShape.circle,
-                  border: selected
-                      ? null
-                      : Border.all(color: borderColor.withValues(alpha: .65)),
-                ),
-                child: Center(
-                  child: IconTheme(
-                    data: IconThemeData(
-                      color: selected ? Colors.white : inactiveColor,
-                      size: 25,
-                    ),
-                    child:
-                        selected ? destination.selectedIcon : destination.icon,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-}
-
-class _CenterNotchClipper extends CustomClipper<Path> {
-  const _CenterNotchClipper();
-
-  @override
-  Path getClip(Size size) {
-    final center = size.width / 2;
-    final notchHalfWidth = size.width * .148;
-    final edgeY = size.height * .18;
-    final archY = size.height * .02;
-    final path = Path()
-      ..moveTo(0, edgeY)
-      ..lineTo(center - notchHalfWidth, edgeY)
-      ..cubicTo(
-        center - notchHalfWidth * .71,
-        edgeY,
-        center - notchHalfWidth * .568,
-        archY,
-        center,
-        archY,
-      )
-      ..cubicTo(
-        center + notchHalfWidth * .568,
-        archY,
-        center + notchHalfWidth * .71,
-        edgeY,
-        center + notchHalfWidth,
-        edgeY,
-      )
-      ..lineTo(size.width, edgeY)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    return path;
-  }
-
-  @override
-  bool shouldReclip(covariant _CenterNotchClipper oldClipper) => false;
 }
 
 class AppSectionHeader extends StatelessWidget {
@@ -652,6 +655,72 @@ class AppSectionHeader extends StatelessWidget {
             TextButton(onPressed: onAction, child: Text(actionLabel!)),
         ],
       );
+}
+
+class AppFlowSteps extends StatelessWidget {
+  const AppFlowSteps({
+    required this.labels,
+    required this.currentStep,
+    super.key,
+  });
+
+  final List<String> labels;
+  final int currentStep;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final activeStep = currentStep.clamp(0, labels.length - 1);
+    const stepIcons = [
+      Icons.description_outlined,
+      Icons.tune_rounded,
+      Icons.videocam_outlined,
+    ];
+    return Semantics(
+      label:
+          'Step ${activeStep + 1} of ${labels.length}: ${labels[activeStep]}',
+      child: Row(
+        children: [
+          for (var index = 0; index < labels.length; index++) ...[
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: index <= activeStep
+                    ? scheme.primary
+                    : scheme.surfaceContainerHighest,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: index < activeStep
+                    ? Icon(Icons.check_rounded,
+                        size: 14, color: scheme.onPrimary)
+                    : Icon(
+                        index < stepIcons.length
+                            ? stepIcons[index]
+                            : Icons.circle_outlined,
+                        size: 13,
+                        color: index == activeStep
+                            ? scheme.onPrimary
+                            : scheme.onSurfaceVariant,
+                      ),
+              ),
+            ),
+            if (index < labels.length - 1)
+              Expanded(
+                child: Container(
+                  height: 2,
+                  margin: const EdgeInsets.symmetric(horizontal: 6),
+                  color: index < activeStep
+                      ? scheme.primary
+                      : scheme.outlineVariant,
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class AppStatusChip extends StatelessWidget {

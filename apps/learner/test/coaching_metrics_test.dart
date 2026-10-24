@@ -14,13 +14,11 @@ void main() {
     aggregator.recordFace(const RealtimeFaceMetrics(
       yaw: 0,
       pitch: 0,
-      expression: 0.2,
     ));
     aggregator.recordFrame();
     aggregator.recordFace(const RealtimeFaceMetrics(
       yaw: 10,
       pitch: 5,
-      expression: 0.8,
     ));
 
     final summary = aggregator.summary(durationMs: 500);
@@ -30,7 +28,7 @@ void main() {
     expect(summary.confidence, 1);
     expect(summary.nonVerbal?['eyeContactRatio'], greaterThan(0.7));
     expect(summary.nonVerbal?['headPoseStability'], greaterThan(0.7));
-    expect(summary.nonVerbal?['expressionRange'], closeTo(0.6, 0.001));
+    expect(summary.nonVerbal?.containsKey('expressionRange'), isFalse);
   });
 
   test('speech analyzer tracks pauses and technical words without filtering',
@@ -176,30 +174,6 @@ void main() {
     expect(smoother.add(neutral).expression, FacialExpression.neutral);
     expect(smoother.add(null).expression, isNull);
     expect(smoother.add(neutral).expression, FacialExpression.neutral);
-  });
-
-  test('summary includes only confident expression predictions', () {
-    final aggregator = DefaultCoachingMetricsAggregator();
-    aggregator.recordFrame();
-    aggregator.recordFace(const RealtimeFaceMetrics(
-      yaw: 0,
-      pitch: 0,
-      expression: 0.5,
-    ));
-    aggregator.recordFacialExpression(const FacialExpressionPrediction(
-      expression: FacialExpression.happy,
-      confidence: 0.8,
-    ));
-    aggregator.recordFacialExpression(const FacialExpressionPrediction(
-      expression: null,
-      confidence: 0.54,
-    ));
-
-    final expressions = aggregator.summary(durationMs: 500).facialExpressions!;
-    expect(expressions.sampleCount, 1);
-    expect(expressions.meanConfidence, 0.8);
-    expect(expressions.distribution[FacialExpression.happy], 1);
-    expect(expressions.distribution[FacialExpression.neutral], 0);
   });
 
   test('model-not-loaded and invalid face return uncertain instead of throwing',

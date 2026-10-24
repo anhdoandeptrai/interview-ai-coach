@@ -1,13 +1,17 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
+import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
 import 'package:cryptography/cryptography.dart' as cryptography;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_pdf_text/flutter_pdf_text.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import 'package:pdfx/pdfx.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 class ApiException implements Exception {
   ApiException(this.message, [this.statusCode]);
@@ -114,7 +118,8 @@ class UserSettings {
       publicBio: json['publicBio'] as bool? ?? true,
       publicCv: json['publicCv'] as bool? ?? true,
       allowRecruiterMessages: json['allowRecruiterMessages'] as bool? ?? true,
-      researchDataConsent: json['researchDataConsent'] as bool? ?? false,
+      researchDataConsent: json['researchDataConsent'] == true &&
+          json['researchConsentVersion'] == 'research.v1',
       researchConsentVersion: json['researchConsentVersion'] as String?,
       researchConsentedAt: json['researchConsentedAt'] == null
           ? null
@@ -729,18 +734,43 @@ class MessagePreview {
       {required this.senderId,
       required this.body,
       required this.createdAt,
-      this.readAt});
+      this.readAt,
+      this.attachments = const []});
   final String senderId;
   final String body;
   final DateTime createdAt;
   final DateTime? readAt;
+  final List<MessageAttachment> attachments;
   factory MessagePreview.fromJson(Map<String, dynamic> json) => MessagePreview(
       senderId: json['senderId'] as String,
       body: json['body'] as String,
       createdAt: DateTime.parse(json['createdAt'] as String),
       readAt: json['readAt'] == null
           ? null
-          : DateTime.tryParse(json['readAt'] as String));
+          : DateTime.tryParse(json['readAt'] as String),
+      attachments: (json['attachments'] as List? ?? const [])
+          .map((item) => MessageAttachment.fromJson(
+              Map<String, dynamic>.from(item as Map)))
+          .toList());
+}
+
+class MessageAttachment {
+  const MessageAttachment({required this.url, this.thumbnailUrl});
+
+  final String url;
+  final String? thumbnailUrl;
+
+  Map<String, dynamic> toJson() => {
+        'type': 'image',
+        'url': url,
+        if (thumbnailUrl != null) 'thumbnailUrl': thumbnailUrl,
+      };
+
+  factory MessageAttachment.fromJson(Map<String, dynamic> json) =>
+      MessageAttachment(
+        url: json['url'] as String,
+        thumbnailUrl: json['thumbnailUrl'] as String?,
+      );
 }
 
 class ConversationMessage {
@@ -750,13 +780,15 @@ class ConversationMessage {
       required this.senderName,
       required this.body,
       required this.createdAt,
-      this.readAt});
+      this.readAt,
+      this.attachments = const []});
   final String id;
   final String senderId;
   final String senderName;
   final String body;
   final DateTime createdAt;
   final DateTime? readAt;
+  final List<MessageAttachment> attachments;
   factory ConversationMessage.fromJson(Map<String, dynamic> json) {
     final sender = Map<String, dynamic>.from(json['sender'] as Map);
     return ConversationMessage(
@@ -767,7 +799,11 @@ class ConversationMessage {
         createdAt: DateTime.parse(json['createdAt'] as String),
         readAt: json['readAt'] == null
             ? null
-            : DateTime.tryParse(json['readAt'] as String));
+            : DateTime.tryParse(json['readAt'] as String),
+        attachments: (json['attachments'] as List? ?? const [])
+            .map((item) => MessageAttachment.fromJson(
+                Map<String, dynamic>.from(item as Map)))
+            .toList());
   }
 }
 
@@ -1109,11 +1145,7 @@ class ApiClient {
     }
     const cloudflareApi =
         'https://interview-mobile-edge-api.doanda22.workers.dev/api/v1';
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return cloudflareApi;
-    }
-    if (kReleaseMode) return cloudflareApi;
-    return 'http://localhost:3000/api/v1';
+    return cloudflareApi;
   }
 
   Future<dynamic> _request(String path,
@@ -1163,48 +1195,118 @@ class ApiClient {
     return json;
   }
 
-  Stream<RealtimeEvent> realtimeEvents(String token) async* {
-    var cursor = 0;
-    var retrySeconds = 3;
-    while (true) {
-      dynamic response;
+  Stream<RealtimeEvent> realtimeEvents(String token) {
+    final controller = StreamController<RealtimeEvent>();
+    WebSocketChannel? channel;
+    StreamSubscription<dynamic>? socketSubscription;
+    Timer? reconnectTimer;
+    Timer? heartbeatTimer;
+    var stopped = false;
+    var failures = 0;
+    late Future<void> Function() connect;
+
+    void scheduleReconnect() {
+      if (stopped || reconnectTimer != null) return;
+      failures += 1;
+      final seconds = math.min(30, 1 << math.min(failures - 1, 5));
+      reconnectTimer = Timer(Duration(seconds: seconds), () {
+        reconnectTimer = null;
+        unawaited(connect());
+      });
+    }
+
+    connect = () async {
+      if (stopped) return;
       try {
-        response = await _request('/realtime/poll?after=$cursor', token: token);
-        retrySeconds = 3;
+        final currentToken = _session?.accessToken ?? token;
+        final ticketResponse = Map<String, dynamic>.from(
+          await _request('/realtime/ticket',
+              token: currentToken, method: 'POST', body: const {}) as Map,
+        );
+        if (stopped) return;
+        final base = Uri.parse(baseUrl);
+        final basePath = base.path.replaceFirst(RegExp(r'/+$'), '');
+        final socketUri = base.replace(
+          scheme: base.scheme == 'https' ? 'wss' : 'ws',
+          path: '$basePath/realtime/socket',
+          queryParameters: {'ticket': ticketResponse['ticket'] as String},
+        );
+        final candidate = WebSocketChannel.connect(socketUri);
+        await candidate.ready.timeout(const Duration(seconds: 15));
+        if (stopped) {
+          await candidate.sink.close();
+          return;
+        }
+
+        channel = candidate;
+        failures = 0;
+        controller.add(RealtimeEvent(
+            id: null, type: 'realtime.connected', data: const {}));
+        heartbeatTimer?.cancel();
+        heartbeatTimer = Timer.periodic(const Duration(seconds: 25), (_) {
+          try {
+            candidate.sink.add('ping');
+          } catch (_) {
+            scheduleReconnect();
+          }
+        });
+        socketSubscription = candidate.stream.listen(
+          (message) {
+            if (message == 'pong' || message is! String) return;
+            try {
+              final payload =
+                  Map<String, dynamic>.from(jsonDecode(message) as Map);
+              final data = payload['data'] is Map
+                  ? Map<String, dynamic>.from(payload['data'] as Map)
+                  : <String, dynamic>{};
+              final type = payload['type'] as String?;
+              if (type != null) {
+                controller.add(RealtimeEvent(
+                  id: payload['id']?.toString(),
+                  type: type,
+                  data: data,
+                ));
+              }
+            } catch (_) {
+              // Ignore malformed pushes and keep the connection alive.
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            debugPrint('Realtime WebSocket disconnected: $error');
+            scheduleReconnect();
+          },
+          onDone: scheduleReconnect,
+          cancelOnError: true,
+        );
       } on ApiException catch (exception) {
+        if (stopped) return;
         final status = exception.statusCode;
         if (status != null && status >= 400 && status < 500 && status != 429) {
-          rethrow;
+          controller.addError(exception);
+          await controller.close();
+          return;
         }
-        debugPrint(
-            'Realtime poll failed ($status); retrying in ${retrySeconds}s.');
-        await Future<void>.delayed(Duration(seconds: retrySeconds));
-        retrySeconds = (retrySeconds * 2).clamp(3, 60).toInt();
-        continue;
+        debugPrint('Realtime ticket request failed: $exception');
+        scheduleReconnect();
       } on Exception catch (exception) {
-        debugPrint(
-            'Realtime poll unavailable; retrying in ${retrySeconds}s: $exception');
-        await Future<void>.delayed(Duration(seconds: retrySeconds));
-        retrySeconds = (retrySeconds * 2).clamp(3, 60).toInt();
-        continue;
+        if (stopped) return;
+        debugPrint('Realtime connection unavailable: $exception');
+        scheduleReconnect();
       }
-      final json = response;
-      final events = (json as Map)['events'] as List? ?? const [];
-      for (final item in events.whereType<Map>()) {
-        final event = Map<String, dynamic>.from(item);
-        final eventId = event['id']?.toString();
-        final parsedId = int.tryParse(eventId ?? '');
-        if (parsedId != null && parsedId > cursor) cursor = parsedId;
-        final data = event['data'] is Map
-            ? Map<String, dynamic>.from(event['data'] as Map)
-            : <String, dynamic>{};
-        yield RealtimeEvent(
-            id: eventId,
-            type: event['type'] as String? ?? 'realtime.event',
-            data: data);
-      }
-      await Future<void>.delayed(const Duration(seconds: 5));
-    }
+    };
+
+    controller.onCancel = () {
+      stopped = true;
+      reconnectTimer?.cancel();
+      heartbeatTimer?.cancel();
+      unawaited(socketSubscription?.cancel());
+      unawaited(channel?.sink.close());
+      socketSubscription = null;
+      channel = null;
+    };
+
+    unawaited(connect());
+    return controller.stream;
   }
 
   Future<Session> _refreshSession() {
@@ -1257,7 +1359,8 @@ class ApiClient {
     required String displayName,
   }) async {
     final normalizedEmail = email.trim().toLowerCase();
-    final salt = List<int>.generate(16, (_) => Random.secure().nextInt(256));
+    final salt =
+        List<int>.generate(16, (_) => math.Random.secure().nextInt(256));
     final saltEncoded = _encodeBase64Url(salt);
     final verifier = await _derivePasswordVerifier(password, saltEncoded,
         iterations: 600000);
@@ -1310,17 +1413,71 @@ class ApiClient {
       pdfFile = temporaryFile;
     }
     try {
-      final document = await PDFDoc.fromFile(pdfFile);
-      final text = (await document.text).trim();
+      var text = '';
+      try {
+        final document = await PDFDoc.fromFile(pdfFile);
+        text = (await document.text).trim();
+      } catch (_) {
+        // Some scanned PDFs have no text layer. Try local on-device OCR below.
+      }
+      if (text.length < 10) text = await _recognizeScannedPdf(bytes);
+      text = text.trim();
       if (text.length < 10) {
         throw ApiException(
-            'Không trích xuất được chữ từ PDF. Hãy dùng PDF có thể chọn/copy văn bản.');
+            'Không nhận dạng được chữ trong PDF. Hãy chọn bản rõ nét hơn hoặc PDF có thể chọn/copy văn bản.');
       }
       return text.length > 200000 ? text.substring(0, 200000) : text;
     } finally {
       if (temporaryFile != null && await temporaryFile.exists()) {
         await temporaryFile.delete();
       }
+    }
+  }
+
+  Future<String> _recognizeScannedPdf(List<int> bytes) async {
+    PdfDocument? document;
+    TextRecognizer? recognizer;
+    try {
+      document = await PdfDocument.openData(Uint8List.fromList(bytes));
+      if (document.pagesCount > 100) {
+        throw ApiException(
+            'PDF scan có quá nhiều trang để nhận dạng trên thiết bị (tối đa 100 trang).');
+      }
+      recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+      final directory = await getTemporaryDirectory();
+      final pages = <String>[];
+      for (var number = 1; number <= document.pagesCount; number += 1) {
+        final page = await document.getPage(number);
+        try {
+          final largestSide = math.max(page.width, page.height);
+          final scale = math.min(2.0, 2400 / largestSide);
+          final image = await page.render(
+            width: page.width * scale,
+            height: page.height * scale,
+            format: PdfPageImageFormat.jpeg,
+            backgroundColor: '#FFFFFF',
+            quality: 88,
+          );
+          if (image == null) continue;
+          final imageFile = File(
+              '${directory.path}/interview-ocr-${DateTime.now().microsecondsSinceEpoch}-$number.jpg');
+          try {
+            await imageFile.writeAsBytes(image.bytes, flush: true);
+            final recognized = await recognizer
+                .processImage(InputImage.fromFilePath(imageFile.path));
+            final pageText = recognized.text.trim();
+            if (pageText.isNotEmpty) pages.add(pageText);
+          } finally {
+            if (await imageFile.exists()) await imageFile.delete();
+          }
+        } finally {
+          await page.close();
+        }
+      }
+      return pages.join('\n\n');
+    } finally {
+      await recognizer?.close();
+      await document?.close();
     }
   }
 
@@ -1391,6 +1548,10 @@ class ApiClient {
           body: {'extractedText': extractedText}));
   Future<DocumentStatus> document(String token, String id) async =>
       DocumentStatus.fromJson(await _request('/documents/$id', token: token));
+  Future<void> deleteDocument(String token, String id) async {
+    await _request('/documents/$id', token: token, method: 'DELETE');
+  }
+
   Future<QuestionSet> generateQuestionSet(String token,
           {required String documentId,
           required String title,
@@ -1642,12 +1803,76 @@ class ApiClient {
   }
 
   Future<ConversationMessage> sendMessage(
-          String token, String conversationId, String body) async =>
+          String token, String conversationId, String body,
+          {List<MessageAttachment> attachments = const []}) async =>
       ConversationMessage.fromJson(Map<String, dynamic>.from(await _request(
           '/conversations/$conversationId/messages',
           token: token,
           method: 'POST',
-          body: {'body': body}) as Map));
+          body: {
+            'body': body,
+            'attachments': attachments.map((item) => item.toJson()).toList(),
+          }) as Map));
+
+  Future<MessageAttachment> uploadConversationImage(
+    String token,
+    String conversationId, {
+    required String filename,
+    required List<int> bytes,
+  }) async {
+    try {
+      return await _uploadConversationImageOnce(
+        token,
+        conversationId,
+        filename: filename,
+        bytes: bytes,
+      );
+    } on ApiException catch (exception) {
+      final canRefresh =
+          exception.statusCode == 401 && _session?.accessToken == token;
+      if (!canRefresh) rethrow;
+      final refreshed = await _refreshSession();
+      return _uploadConversationImageOnce(
+        refreshed.accessToken,
+        conversationId,
+        filename: filename,
+        bytes: bytes,
+      );
+    }
+  }
+
+  Future<MessageAttachment> _uploadConversationImageOnce(
+    String token,
+    String conversationId, {
+    required String filename,
+    required List<int> bytes,
+  }) async {
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse('$baseUrl/conversations/$conversationId/images'),
+    )
+      ..headers['Accept'] = 'application/json'
+      ..headers['Authorization'] = 'Bearer $token'
+      ..files.add(http.MultipartFile.fromBytes(
+        'image',
+        bytes,
+        filename: filename,
+      ));
+    final streamed = await _http.send(request);
+    final response = await http.Response.fromStream(streamed);
+    dynamic json = <String, dynamic>{};
+    if (response.body.isNotEmpty) {
+      try {
+        json = jsonDecode(response.body);
+      } catch (_) {}
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final message = json is Map ? json['message'] : null;
+      throw ApiException(
+          message?.toString() ?? 'Image upload failed', response.statusCode);
+    }
+    return MessageAttachment.fromJson(Map<String, dynamic>.from(json as Map));
+  }
 
   Future<void> markConversationRead(String token, String conversationId) async {
     await _request('/conversations/$conversationId/read',
@@ -1672,6 +1897,20 @@ class ApiClient {
 
   Future<void> markAllNotificationsRead(String token) async {
     await _request('/notifications/read-all', token: token, method: 'PATCH');
+  }
+
+  Future<void> registerPushToken(String token,
+      {required String accessToken, required String platform}) async {
+    await _request('/push-tokens',
+        token: accessToken,
+        method: 'PUT',
+        body: {'token': token, 'platform': platform});
+  }
+
+  Future<void> unregisterPushToken(String token,
+      {required String accessToken}) async {
+    await _request('/push-tokens/unregister',
+        token: accessToken, method: 'POST', body: {'token': token});
   }
 
   Future<void> logout(Session session) async {

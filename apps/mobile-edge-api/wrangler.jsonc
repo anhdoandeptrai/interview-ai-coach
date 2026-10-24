@@ -4,11 +4,22 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-10-11",
   "workers_dev": true,
-  "observability": { "enabled": true },
-  "vars": {
-    "DEMO_MODE": "local-v1",
-    "WEB_API_ORIGIN": "https://interview-ai-coach-api.onrender.com"
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
   },
+  "vars": {
+    "DEMO_MODE": "local-v1"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "REALTIME", "class_name": "RealtimeHub" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["RealtimeHub"] }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

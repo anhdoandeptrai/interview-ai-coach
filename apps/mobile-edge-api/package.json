@@ -7,16 +7,20 @@
     "dev": "wrangler dev --local",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "db:local:migrate": "wrangler d1 migrations apply interview-mobile-demo --local",
     "db:remote:migrate": "wrangler d1 migrations apply interview-mobile-demo --remote",
     "db:remote:seed": "wrangler d1 execute interview-mobile-demo --remote --file=./seed.sql"
   },
   "dependencies": {
+    "@interview/i18n": "workspace:*",
     "hono": "^4.10.3"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.4.4",
     "@cloudflare/workers-types": "^5.20261011.1",
     "typescript": "^5.7.3",
+    "vitest": "^4.1.12",
     "wrangler": "^4.42.0"
   }
 }

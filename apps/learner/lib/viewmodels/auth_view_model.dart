@@ -20,6 +20,12 @@ class AuthViewModel extends ChangeNotifier {
   bool submitting = false;
   String? error;
 
+  void clearError() {
+    if (error == null) return;
+    error = null;
+    notifyListeners();
+  }
+
   Future<void> restoreSession() async {
     final saved = await _store.read();
     if (saved != null) {
