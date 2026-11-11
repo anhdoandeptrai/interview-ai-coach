@@ -13,9 +13,7 @@ import 'home_dashboard_tab.dart';
 import 'leaderboard_page.dart';
 import 'practice_tab.dart';
 import 'practice_camera_page.dart';
-import 'practice_device_check_page.dart';
 import 'practice_result_page.dart';
-import 'practice_setup_sheet.dart';
 import 'profile_tab.dart';
 import 'opportunities_tab.dart';
 import 'inbox_tab.dart';
@@ -229,11 +227,79 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     );
   }
 
+  Future<DocumentStatus?> _choosePracticeSource(String kind) async {
+    final l10n = AppLocalizations.of(context);
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.folder_open_rounded),
+              title: Text(l10n.t('practice-source-my-documents')),
+              subtitle: Text(l10n.t('practice-source-my-documents-helper')),
+              onTap: () => Navigator.of(sheetContext).pop('library'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.upload_file_rounded),
+              title: Text(l10n.t('practice-source-device')),
+              subtitle: Text(l10n.t('practice-source-device-helper')),
+              onTap: () => Navigator.of(sheetContext).pop('device'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return null;
+    if (choice == 'device') {
+      await _viewModel.uploadPracticeDocument(kind: kind);
+      return kind == 'PRESENTATION'
+          ? _viewModel.presentationDocument
+          : _viewModel.document;
+    }
+
+    final documents = kind == 'PRESENTATION'
+        ? _viewModel.presentationDocuments
+        : _viewModel.cvDocuments;
+    final selected = await showModalBottomSheet<DocumentStatus>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.only(bottom: 16),
+          children: [
+            for (final item in documents)
+              ListTile(
+                leading: const Icon(Icons.picture_as_pdf_outlined),
+                title: Text(item.filename,
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text(l10n.t(item.status == 'READY'
+                    ? 'practice-flow-document-ready'
+                    : item.status == 'FAILED'
+                        ? 'practice-flow-document-failed'
+                        : 'practice-flow-document-processing')),
+                enabled: item.status == 'READY',
+                onTap: () => Navigator.of(sheetContext).pop(item),
+              ),
+            if (documents.isEmpty)
+              ListTile(title: Text(l10n.t('practice-source-no-documents'))),
+          ],
+        ),
+      ),
+    );
+    if (selected != null) _viewModel.selectPracticeDocument(selected);
+    return selected;
+  }
+
   Future<void> _configureAndGenerate({
     PracticeMode mode = PracticeMode.interview,
     int? questionCount,
     int? durationSeconds,
-    PracticeConfig? initialConfig,
+    String? language,
   }) async {
     if (_startingPractice) return;
     final l10n = AppLocalizations.of(context);
@@ -246,10 +312,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
           ? _viewModel.presentationDocument
           : _viewModel.document;
       if (document?.status != 'READY') {
-        await _viewModel.uploadPracticeDocument(kind: kind);
-        document = kind == 'PRESENTATION'
-            ? _viewModel.presentationDocument
-            : _viewModel.document;
+        document = await _choosePracticeSource(kind);
       }
       if (document == null || document.status != 'READY') {
         if (!mounted) return;
@@ -259,42 +322,13 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
         return;
       }
       if (!mounted) return;
-      final selectedDocument = document;
-      Future<PracticeConfig?> showSetup({PracticeConfig? previous}) {
-        final setupDocument = previous?.mode == PracticeMode.presentation
-            ? (_viewModel.presentationDocument ?? selectedDocument)
-            : (_viewModel.document ?? selectedDocument);
-        return Navigator.of(context).push<PracticeConfig>(
-          MaterialPageRoute(
-            builder: (_) => PracticeSetupSheet(
-              document: setupDocument,
-              interviewDocument: _viewModel.document,
-              presentationDocument: _viewModel.presentationDocument,
-              initialMode: previous?.mode ?? mode,
-              initialLanguage: previous?.language ?? practiceLanguage,
-              initialQuestionCount:
-                  previous?.questionCount ?? questionCount ?? 5,
-              initialDurationSeconds:
-                  previous?.durationSeconds ?? durationSeconds ?? 900,
-            ),
-          ),
-        );
-      }
-
-      var config = await showSetup(previous: initialConfig);
-      if (config == null || !mounted) return;
-      while (mounted) {
-        final deviceResult =
-            await Navigator.of(context).push<PracticeDeviceCheckResult>(
-          MaterialPageRoute(builder: (_) => const PracticeDeviceCheckPage()),
-        );
-        if (!mounted) return;
-        if (deviceResult == PracticeDeviceCheckResult.ready) break;
-        if (deviceResult != PracticeDeviceCheckResult.backToSetup) return;
-        config = await showSetup(previous: config);
-        if (config == null || !mounted) return;
-      }
-      if (config == null) return;
+      final config = PracticeConfig(
+        mode: mode,
+        questionCount: questionCount ?? 5,
+        durationSeconds: durationSeconds ?? 15 * 60,
+        language: language ?? practiceLanguage,
+        documentKind: kind,
+      );
       final configuredDocument = config.documentKind == 'PRESENTATION'
           ? _viewModel.presentationDocument
           : _viewModel.document;
@@ -319,6 +353,9 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
       );
       final processing = processingNavigator.push<void>(processingRoute);
       try {
+        if (_viewModel.practiceSession?.status == 'IN_PROGRESS') {
+          await _viewModel.cancelPractice();
+        }
         _viewModel.clearError(notify: false);
         await _viewModel.generatePractice(configuredDocument.filename,
             config: config);
@@ -334,7 +371,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
         // Release the creation guard before that wait so the result screen can
         // start a second session without silently ignoring the action.
         _startingPractice = false;
-        await _openCameraRoom(skipDeviceCheck: true);
+        await _openCameraRoom();
       } else if (_viewModel.error != null) {
         await _showError(_viewModel.error!);
       }
@@ -345,7 +382,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     }
   }
 
-  Future<void> _openCameraRoom({bool skipDeviceCheck = false}) async {
+  Future<void> _openCameraRoom() async {
     if (_openingPracticeRoom) return;
     final l10n = AppLocalizations.of(context);
     final session = _viewModel.practiceSession;
@@ -367,37 +404,6 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     }
     _openingPracticeRoom = true;
     try {
-      if (!skipDeviceCheck) {
-        final devicesReady =
-            await Navigator.of(context).push<PracticeDeviceCheckResult>(
-          MaterialPageRoute(
-            builder: (_) => const PracticeDeviceCheckPage(),
-          ),
-        );
-        if (!mounted) return;
-        if (devicesReady == PracticeDeviceCheckResult.backToSetup) {
-          _openingPracticeRoom = false;
-          final previousMode = session.questionSet.mode == 'PRESENTATION'
-              ? PracticeMode.presentation
-              : PracticeMode.interview;
-          await _configureAndGenerate(
-            mode: previousMode,
-            initialConfig: PracticeConfig(
-              mode: previousMode,
-              documentKind: previousMode == PracticeMode.presentation
-                  ? 'PRESENTATION'
-                  : 'CV',
-              questionCount: session.questionSet.questions.length,
-              durationSeconds: session.questionSet.durationSeconds,
-              language: session.questionSet.language,
-            ),
-          );
-          return;
-        }
-        if (devicesReady != PracticeDeviceCheckResult.ready) {
-          return;
-        }
-      }
       _viewModel.preparePracticeResume();
       await Navigator.of(context).push(
         MaterialPageRoute(
@@ -406,6 +412,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
             onSaveAnswer: _viewModel.saveAnswer,
             onSubmitCoachingSummary: _viewModel.submitCoachingSummary,
             onCompletePractice: _viewModel.completePractice,
+            onCancelPractice: _viewModel.cancelPractice,
           ),
         ),
       );
@@ -510,8 +517,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
               HomeDashboardTab(
                 viewModel: _viewModel,
                 profile: _profile,
-                onInterview: () =>
-                    _configureAndGenerate(mode: PracticeMode.interview),
+                onInterview: () => setState(() => _selectedTab = 1),
                 onResume: _openCameraRoom,
                 onJobs: () => setState(() => _selectedTab = 2),
                 onLeaderboard: () => Navigator.of(context).push(
@@ -531,16 +537,15 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
                 unreadNotificationCount: _viewModel.unreadNotificationCount,
                 initials: _initials(_profile.displayName),
                 onOpenProfile: () => setState(() => _selectedTab = 4),
-                onStartPractice: (mode, questionCount, durationSeconds) =>
-                    _configureAndGenerate(
-                  mode: mode,
-                  questionCount: questionCount,
-                  durationSeconds: durationSeconds,
+                onStartPractice: (config) => _configureAndGenerate(
+                  mode: config.mode,
+                  questionCount: config.questionCount,
+                  durationSeconds: config.durationSeconds,
+                  language: config.language,
                 ),
                 onUploadDocument: (kind) =>
                     _viewModel.uploadPracticeDocument(kind: kind),
                 onDeleteDocument: _deleteDocument,
-                onOpenCamera: _openCameraRoom,
                 onOpenResult: _openPracticeResult,
               ),
               OpportunitiesTab(
@@ -574,10 +579,6 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
               ProfileTab(
                 profile: _profile,
                 settings: _settings,
-                onOpenNotifications: _openNotifications,
-                unreadNotificationCount: _viewModel.unreadNotificationCount,
-                initials: _initials(_profile.displayName),
-                onOpenProfile: () => setState(() => _selectedTab = 4),
                 onLocaleChanged: widget.onLocaleChanged,
                 cvDocuments: _viewModel.cvDocuments,
                 uploadingCv: _viewModel.uploading,

@@ -233,7 +233,7 @@ void main() {
       await tester.tap(find.text('leave practice'));
       await tester.pumpAndSettle();
 
-      expect(callbacks, isEmpty);
+      expect(callbacks, ['cancel']);
       expect(find.text('home'), findsOneWidget);
     });
   });
@@ -334,6 +334,7 @@ Future<void> _showCameraRoom(
                         callbacks.add('complete');
                         return completeResults[completionAttempt++];
                       },
+                      onCancelPractice: () async => callbacks.add('cancel'),
                     ),
                   ),
                 ),
@@ -414,7 +415,7 @@ class _TestLocalizationsDelegate
           'common-close': 'close',
           'live-camera-exit-title': 'leave practice?',
           'live-camera-exit-action': 'leave practice',
-          'live-camera-exit-message': 'Your progress is saved.',
+          'live-camera-exit-message': 'Answers are deleted when you leave.',
           'common-cancel': 'cancel',
         }),
       );

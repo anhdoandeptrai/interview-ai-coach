@@ -155,6 +155,7 @@ void main() {
                         onSubmitCoachingSummary: (summary) async =>
                             coachingSummary = summary,
                         onCompletePractice: () async => true,
+                        onCancelPractice: () async {},
                       ),
                     )),
                     child: const Text('Open live room'),

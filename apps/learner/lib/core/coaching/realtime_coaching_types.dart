@@ -78,6 +78,50 @@ class RealtimeSpeechMetrics {
   final DateTime? startedAt;
   final DateTime? lastSpeechAt;
 
+  int get fillerCount {
+    final words = transcript
+        .toLowerCase()
+        .replaceAll(RegExp(r'[.,!?;:()\[\]{}"“”‘’…]'), ' ')
+        .split(RegExp(r'\s+'))
+        .where((item) => item.isNotEmpty)
+        .toList();
+    const fillers = {
+      'ừ',
+      'ừm',
+      'ờ',
+      'à',
+      'um',
+      'uh',
+      'uhm',
+      'hmm',
+      'well',
+    };
+    const fillerPhrases = {
+      'kiểu như',
+      'như là',
+      'you know',
+      'sort of',
+      'kind of',
+    };
+    var count = 0;
+    for (var index = 0; index < words.length; index += 1) {
+      if (index + 1 < words.length &&
+          fillerPhrases.contains('${words[index]} ${words[index + 1]}')) {
+        count += 1;
+        index += 1;
+      } else if (fillers.contains(words[index])) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  double? get fillerRate => words == 0 ? null : fillerCount / words;
+
+  double? get speakingRateWpm => words == 0 || activeSpeechMs < 1000
+      ? null
+      : (words / (activeSpeechMs / 60000)).clamp(0.0, 240.0);
+
   double? get pauseRatio {
     final total = activeSpeechMs + pauseDurationMs;
     return total == 0 ? null : pauseDurationMs / total;
@@ -88,6 +132,7 @@ abstract interface class RealtimeSpeechAnalyzer {
   void recordTranscript(String transcript, {DateTime? at});
   void beginResponse();
   RealtimeSpeechMetrics snapshot();
+  RealtimeSpeechMetrics currentSnapshot();
 }
 
 class DefaultRealtimeSpeechAnalyzer implements RealtimeSpeechAnalyzer {
@@ -98,11 +143,15 @@ class DefaultRealtimeSpeechAnalyzer implements RealtimeSpeechAnalyzer {
   String _currentTranscript = '';
   DateTime? _startedAt;
   DateTime? _lastSpeechAt;
+  DateTime? _currentStartedAt;
   int _completedWords = 0;
   int _currentWords = 0;
   int _pauseCount = 0;
   int _activeSpeechMs = 0;
   int _pauseDurationMs = 0;
+  int _currentPauseCount = 0;
+  int _currentActiveSpeechMs = 0;
+  int _currentPauseDurationMs = 0;
 
   int _wordCount(String value) => value
       .trim()
@@ -118,6 +167,10 @@ class DefaultRealtimeSpeechAnalyzer implements RealtimeSpeechAnalyzer {
     }
     _currentTranscript = '';
     _currentWords = 0;
+    _currentStartedAt = null;
+    _currentPauseCount = 0;
+    _currentActiveSpeechMs = 0;
+    _currentPauseDurationMs = 0;
     // The gap between prompts is not a speaking pause.
     _lastSpeechAt = null;
   }
@@ -133,6 +186,7 @@ class DefaultRealtimeSpeechAnalyzer implements RealtimeSpeechAnalyzer {
     if (addedWords > 0) {
       if (_lastSpeechAt == null) {
         _startedAt ??= now;
+        _currentStartedAt ??= now;
       } else {
         final gapMs = now
             .difference(_lastSpeechAt!)
@@ -140,9 +194,12 @@ class DefaultRealtimeSpeechAnalyzer implements RealtimeSpeechAnalyzer {
             .clamp(0, _maxGapMs)
             .toInt();
         _activeSpeechMs += gapMs.clamp(0, _pauseThresholdMs).toInt();
+        _currentActiveSpeechMs += gapMs.clamp(0, _pauseThresholdMs).toInt();
         if (gapMs > _pauseThresholdMs) {
           _pauseCount += 1;
           _pauseDurationMs += gapMs - _pauseThresholdMs;
+          _currentPauseCount += 1;
+          _currentPauseDurationMs += gapMs - _pauseThresholdMs;
         }
       }
       _lastSpeechAt = now;
@@ -166,6 +223,17 @@ class DefaultRealtimeSpeechAnalyzer implements RealtimeSpeechAnalyzer {
         startedAt: _startedAt,
         lastSpeechAt: _lastSpeechAt);
   }
+
+  @override
+  RealtimeSpeechMetrics currentSnapshot() => RealtimeSpeechMetrics(
+        transcript: _currentTranscript.trim(),
+        words: _currentWords,
+        pauseCount: _currentPauseCount,
+        activeSpeechMs: _currentActiveSpeechMs,
+        pauseDurationMs: _currentPauseDurationMs,
+        startedAt: _currentStartedAt,
+        lastSpeechAt: _lastSpeechAt,
+      );
 }
 
 abstract interface class CoachingMetricsAggregator {
@@ -219,10 +287,6 @@ class DefaultCoachingMetricsAggregator implements CoachingMetricsAggregator {
   RealtimeCoachingSummary summary({required int durationMs}) {
     final valid = _validFrames < 1 ? 1 : _validFrames;
     final safeDurationMs = durationMs < 1000 ? 1000 : durationMs;
-    final activeMinutes = _speech.activeSpeechMs / 60000;
-    final rate = _speech.words == 0 || _speech.activeSpeechMs < 1000
-        ? null
-        : (_speech.words / activeMinutes).clamp(0.0, 240.0);
     return RealtimeCoachingSummary(
       featureSetVersion: 'realtime-coaching.v2',
       modelVersion: 'on-device-coaching.v2-gaze-posture-v1',
@@ -235,9 +299,9 @@ class DefaultCoachingMetricsAggregator implements CoachingMetricsAggregator {
       voice: _speech.transcript.trim().isEmpty
           ? null
           : {
-              'speakingRateWpm': rate,
+              'speakingRateWpm': _speech.speakingRateWpm,
               'pauseRatio': _speech.pauseRatio,
-              'fillerRate': _fillerRate(_speech.transcript),
+              'fillerRate': _speech.fillerRate,
             },
       nonVerbal: _validFrames == 0
           ? null
@@ -247,35 +311,6 @@ class DefaultCoachingMetricsAggregator implements CoachingMetricsAggregator {
             },
     );
   }
-
-  double _fillerRate(String text) {
-    final words = text
-        .toLowerCase()
-        .replaceAll(RegExp(r'[.,!?;:()\[\]{}"“”‘’]'), ' ')
-        .split(RegExp(r'\s+'))
-        .where((item) => item.isNotEmpty)
-        .toList();
-    if (words.isEmpty) return 0;
-    const fillers = {'ừm', 'ờ', 'à', 'um', 'uh', 'uhm', 'well'};
-    const fillerPhrases = {
-      'kiểu như',
-      'như là',
-      'you know',
-      'sort of',
-      'kind of',
-    };
-    var fillerCount = 0;
-    for (var index = 0; index < words.length; index += 1) {
-      if (index + 1 < words.length &&
-          fillerPhrases.contains('${words[index]} ${words[index + 1]}')) {
-        fillerCount += 1;
-        index += 1;
-      } else if (fillers.contains(words[index])) {
-        fillerCount += 1;
-      }
-    }
-    return fillerCount / words.length;
-  }
 }
 
 abstract class RealtimeCoachingEngine {
@@ -283,6 +318,7 @@ abstract class RealtimeCoachingEngine {
   Stream<RealtimeFocusCue> get focusCues;
   Stream<FacialExpressionPrediction> get expressions;
   bool get isRunning;
+  RealtimeSpeechMetrics get speechMetrics;
   Future<void> start();
   Future<void> stop();
   void recordTranscript(String transcript);

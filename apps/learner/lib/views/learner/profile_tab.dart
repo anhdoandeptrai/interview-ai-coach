@@ -7,10 +7,6 @@ class ProfileTab extends StatefulWidget {
   const ProfileTab({
     required this.profile,
     required this.settings,
-    required this.initials,
-    required this.onOpenNotifications,
-    required this.unreadNotificationCount,
-    required this.onOpenProfile,
     required this.cvDocuments,
     required this.uploadingCv,
     required this.onUploadCv,
@@ -24,10 +20,6 @@ class ProfileTab extends StatefulWidget {
 
   final UserProfile profile;
   final UserSettings settings;
-  final String initials;
-  final Future<void> Function() onOpenNotifications;
-  final int unreadNotificationCount;
-  final VoidCallback onOpenProfile;
   final List<DocumentStatus> cvDocuments;
   final bool uploadingCv;
   final Future<void> Function() onUploadCv;
@@ -177,8 +169,16 @@ class _ProfileTabState extends State<ProfileTab> {
         : widget.cvDocuments.first.filename;
 
     return SafeArea(
+      bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 20),
+        // The scaffold extends its body behind the floating navigation bar.
+        // Keep enough scrollable space for the last profile controls to clear it.
+        padding: EdgeInsets.fromLTRB(
+          14,
+          10,
+          14,
+          88 + MediaQuery.viewPaddingOf(context).bottom,
+        ),
         children: [
           Container(
             padding: const EdgeInsets.all(14),
@@ -455,7 +455,7 @@ class _ProfileTabState extends State<ProfileTab> {
         key: key,
         initiallyExpanded: false,
         tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
         title: Text(
           title,

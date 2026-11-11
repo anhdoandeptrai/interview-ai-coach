@@ -72,25 +72,6 @@ class _LoginPageState extends State<LoginPage> {
                           : () => _setAuthMode(true),
                     ),
                     const SizedBox(height: 20),
-                    if (_showRegister) ...[
-                      Text(
-                        context.tr('auth-start-practice-journey'),
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        context.tr('auth-register-description'),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
                     if (error != null) ...[
                       _AuthError(message: error),
                       const SizedBox(height: 16),
@@ -230,10 +211,6 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ),
-                    if (!_showRegister) ...[
-                      const SizedBox(height: 16),
-                      const _PrivacyNotice(),
-                    ],
                   ],
                 ),
               ),
@@ -334,50 +311,6 @@ class _AuthModeOption extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _PrivacyNotice extends StatelessWidget {
-  const _PrivacyNotice();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer.withValues(alpha: .46),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: scheme.primary.withValues(alpha: .08)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.shield_outlined, color: scheme.primary, size: 19),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.tr('auth-privacy-title'),
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                Text(
-                  context.tr('auth-privacy-description'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        height: 1.35,
-                      ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

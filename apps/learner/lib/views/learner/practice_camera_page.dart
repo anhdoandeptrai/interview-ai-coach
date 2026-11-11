@@ -8,6 +8,7 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/coaching/live_expression_labels.dart';
 import '../../core/coaching/realtime_coaching.dart';
 import '../../core/i18n/app_localizations.dart';
 
@@ -19,6 +20,7 @@ class PracticeCameraPage extends StatefulWidget {
     required this.onSaveAnswer,
     required this.onSubmitCoachingSummary,
     required this.onCompletePractice,
+    required this.onCancelPractice,
     super.key,
   });
 
@@ -30,6 +32,7 @@ class PracticeCameraPage extends StatefulWidget {
   /// Returns true once the session itself is complete. Evaluation may still be
   /// queued or failed and is handled from the result page.
   final Future<bool> Function() onCompletePractice;
+  final Future<void> Function() onCancelPractice;
 
   @override
   State<PracticeCameraPage> createState() => _PracticeCameraPageState();
@@ -41,7 +44,6 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
   final TextEditingController _transcriptController = TextEditingController();
   CameraController? _camera;
   RealtimeCoachingEngine? _coaching;
-  StreamSubscription<String>? _coachingFeedback;
   StreamSubscription<RealtimeFocusCue>? _coachingFocusCues;
   StreamSubscription<FacialExpressionPrediction>? _coachingExpressions;
   Timer? _timer;
@@ -58,7 +60,6 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
   bool _savedDuringRoom = false;
   bool _preparingRoom = false;
   bool _leaving = false;
-  String? _liveFeedback;
   RealtimeFocusCue _liveFocusCue = RealtimeFocusCue.unavailable;
   FacialExpressionPrediction _liveExpression =
       FacialExpressionPrediction.uncertain;
@@ -176,16 +177,10 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
           preparingCamera = null;
           _coaching = createRealtimeCoachingEngine(
               camera: controller, cameraDescription: description);
-          _coachingFeedback = _coaching!.feedback.listen((message) {
-            if (mounted) setState(() => _liveFeedback = message);
-          });
           _coachingFocusCues = _coaching!.focusCues.listen((cue) {
             if (!mounted || cue == _liveFocusCue) return;
             setState(() {
               _liveFocusCue = cue;
-              if (cue == RealtimeFocusCue.cameraFacing) {
-                _liveFeedback = null;
-              }
             });
           });
           _coachingExpressions = _coaching!.expressions.listen((prediction) {
@@ -292,11 +287,11 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
         : words.isEmpty
             ? _recognizedPrefix
             : '$_recognizedPrefix $words';
+    _coaching?.recordTranscript(transcript);
     _transcriptController.value = TextEditingValue(
       text: transcript,
       selection: TextSelection.collapsed(offset: transcript.length),
     );
-    _coaching?.recordTranscript(transcript);
   }
 
   Future<void> _stopListening() async {
@@ -339,9 +334,9 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
           _error = null;
           _answerSaved = false;
         });
+        _coaching?.beginResponse();
         _transcriptController.clear();
         _recognizedPrefix = '';
-        _coaching?.beginResponse();
       } else {
         setState(() => _saving = false);
       }
@@ -458,6 +453,7 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
     try {
       await _coaching?.stop();
     } catch (_) {}
+    await widget.onCancelPractice();
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -466,6 +462,7 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
     final scheme = Theme.of(context).colorScheme;
     final questionCount = _questions.length;
     final progress = (_questionIndex + 1) / questionCount;
+    final isLastQuestion = _questionIndex == questionCount - 1;
     final presentation = widget.session.questionSet.mode == 'PRESENTATION';
     final camera = _camera;
     final cameraReady = camera?.value.isInitialized == true;
@@ -530,6 +527,41 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
                               ],
                             ),
                           ),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: .6),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 6),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 7,
+                                    height: 7,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF65D49B),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    context.tr(cameraReady
+                                        ? 'live-camera-live'
+                                        : 'live-camera-camera-pending'),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
                           const Icon(Icons.timer_outlined,
                               size: 17, color: Colors.white),
                           const SizedBox(width: 4),
@@ -600,20 +632,24 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
                             child: FilledButton.icon(
                           onPressed: _saving || _finishing || _leaving
                               ? null
-                              : _submitAnswer,
-                          icon: _saving
+                              : isLastQuestion
+                                  ? _finish
+                                  : _submitAnswer,
+                          icon: _saving || _finishing
                               ? const SizedBox.square(
                                   dimension: 18,
                                   child:
                                       CircularProgressIndicator(strokeWidth: 2))
-                              : const Icon(Icons.arrow_forward_rounded,
-                                  size: 19),
+                              : Icon(
+                                  isLastQuestion
+                                      ? Icons.check_rounded
+                                      : Icons.arrow_forward_rounded,
+                                  size: 19,
+                                ),
                           label: Text(
-                              context.tr(presentation
-                                  ? 'live-camera-submit-answer'
-                                  : (_questionIndex == questionCount - 1
-                                      ? 'live-camera-save-answer'
-                                      : 'live-camera-submit-answer')),
+                              context.tr(isLastQuestion
+                                  ? 'live-camera-finish'
+                                  : 'live-camera-submit-answer'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis),
                           style: FilledButton.styleFrom(
@@ -694,36 +730,6 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: .6),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                              color: cameraReady
-                                  ? const Color(0xFF65D49B)
-                                  : Colors.white54,
-                              shape: BoxShape.circle)),
-                      const SizedBox(width: 6),
-                      Text(
-                          context.tr(cameraReady
-                              ? 'live-camera-live'
-                              : 'live-camera-camera-pending'),
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800)),
-                    ]),
-                  ),
-                ),
-                const SizedBox(height: 10),
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
@@ -792,16 +798,6 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
                     ]),
                   ),
                 if (cameraReady) _buildFocusIndicator(),
-                if (_liveFeedback != null) ...[
-                  const SizedBox(height: 6),
-                  Text(_liveFeedback!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: Color(0xFFD8E5FF),
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600)),
-                ],
                 const SizedBox(height: 8),
                 Container(
                   width: double.infinity,
@@ -813,50 +809,90 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: Colors.white24),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(children: [
-                        const Icon(Icons.graphic_eq_rounded,
-                            size: 15, color: Colors.white),
-                        const SizedBox(width: 5),
-                        Expanded(
-                            child: Text(
-                                context.tr('live-camera-transcript-title'),
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800))),
-                        if (_isListening)
-                          Text(context.tr('live-camera-listening'),
-                              style: const TextStyle(
-                                  color: Color(0xFF82E7B6),
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800))
-                        else if (_answerSaved)
-                          const Icon(Icons.check_circle_rounded,
-                              size: 15, color: Color(0xFF82E7B6)),
-                      ]),
-                      const SizedBox(height: 6),
-                      ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: _transcriptController,
-                        builder: (context, value, _) => Text(
-                          value.text.trim().isEmpty
-                              ? context.tr('live-camera-transcript-tap-mic')
-                              : value.text.trim(),
-                          maxLines: 5,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: value.text.trim().isEmpty
-                                ? Colors.white70
-                                : Colors.white,
-                            fontSize: 12,
-                            height: 1.3,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _transcriptController,
+                    builder: (context, value, _) {
+                      final metrics = _coaching?.speechMetrics;
+                      final hasTranscript =
+                          metrics?.transcript.trim().isNotEmpty ?? false;
+                      final fillerCount =
+                          hasTranscript ? '${metrics!.fillerCount}' : '—';
+                      final rate = metrics?.speakingRateWpm?.round();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(children: [
+                            const Icon(Icons.graphic_eq_rounded,
+                                size: 15, color: Colors.white),
+                            const SizedBox(width: 5),
+                            Expanded(
+                                child: Text(
+                                    context.tr('live-camera-transcript-title'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800))),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  context.tr('live-camera-filler-count', {
+                                    'count': fillerCount,
+                                  }),
+                                  maxLines: 1,
+                                  style: const TextStyle(
+                                      color: Color(0xFFD8E5FF),
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w700),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  context.tr('live-camera-speech-rate', {
+                                    'rate': rate?.toString() ?? '—',
+                                  }),
+                                  maxLines: 1,
+                                  style: const TextStyle(
+                                      color: Color(0xFFD8E5FF),
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w700),
+                                ),
+                                if (_isListening) ...[
+                                  const SizedBox(width: 4),
+                                  Tooltip(
+                                    message:
+                                        context.tr('live-camera-listening'),
+                                    child: const Icon(Icons.mic_rounded,
+                                        size: 13, color: Color(0xFF82E7B6)),
+                                  ),
+                                ] else if (_answerSaved) ...[
+                                  const SizedBox(width: 5),
+                                  const Icon(Icons.check_circle_rounded,
+                                      size: 14, color: Color(0xFF82E7B6)),
+                                ],
+                              ],
+                            ),
+                          ]),
+                          const SizedBox(height: 6),
+                          Text(
+                            value.text.trim().isEmpty
+                                ? context.tr('live-camera-transcript-tap-mic')
+                                : value.text.trim(),
+                            maxLines: 5,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: value.text.trim().isEmpty
+                                  ? Colors.white70
+                                  : Colors.white,
+                              fontSize: 12,
+                              height: 1.3,
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
+                        ],
+                      );
+                    },
                   ),
                 ),
               ],
@@ -881,58 +917,55 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
       RealtimeFocusCue.postureUnsteady => Icons.accessibility_new_rounded,
     };
 
-    final expression = context.tr(switch (_liveExpression.expression) {
-      FacialExpression.angry => 'live-camera-expression-uncertain',
-      FacialExpression.disgust => 'live-camera-expression-uncertain',
-      FacialExpression.fear => 'live-camera-expression-uncertain',
-      FacialExpression.happy => 'live-camera-expression-happy',
-      FacialExpression.sad => 'live-camera-expression-uncertain',
-      FacialExpression.surprise => 'live-camera-expression-surprise',
-      FacialExpression.neutral => 'live-camera-expression-neutral',
-      null => 'live-camera-expression-uncertain',
-    });
+    final expression =
+        context.tr(liveExpressionLabelKey(_liveExpression.expression));
     final expressionLabel =
         '${context.tr('live-camera-expression-prefix')} $expression';
     return Semantics(
       liveRegion: true,
       label: '$label. $expressionLabel',
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: .72),
-          borderRadius: BorderRadius.circular(9),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(children: [
-              Icon(icon, size: 12, color: Colors.white),
-              const SizedBox(width: 5),
-              Expanded(
-                  child: Text(label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700))),
-            ]),
-            const SizedBox(height: 3),
-            Row(children: [
-              const Icon(Icons.sentiment_satisfied_alt_rounded,
-                  size: 12, color: Colors.white),
-              const SizedBox(width: 5),
-              Expanded(
-                  child: Text(expressionLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700))),
-            ]),
-          ],
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: .72),
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(icon, size: 12, color: Colors.white),
+                const SizedBox(width: 5),
+                Flexible(
+                    fit: FlexFit.loose,
+                    child: Text(label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700))),
+              ]),
+              const SizedBox(height: 3),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.sentiment_satisfied_alt_rounded,
+                    size: 12, color: Colors.white),
+                const SizedBox(width: 5),
+                Flexible(
+                    fit: FlexFit.loose,
+                    child: Text(expressionLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700))),
+              ]),
+            ],
+          ),
         ),
       ),
     );
@@ -942,8 +975,6 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
-    final feedback = _coachingFeedback?.cancel();
-    if (feedback != null) unawaited(_ignoreCleanupFailure(feedback));
     final focusCues = _coachingFocusCues?.cancel();
     if (focusCues != null) unawaited(_ignoreCleanupFailure(focusCues));
     final expressions = _coachingExpressions?.cancel();

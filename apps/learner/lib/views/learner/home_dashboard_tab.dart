@@ -18,7 +18,7 @@ class HomeDashboardTab extends StatelessWidget {
 
   final LearnerViewModel viewModel;
   final UserProfile profile;
-  final Future<void> Function() onInterview;
+  final VoidCallback onInterview;
   final Future<void> Function() onResume;
   final VoidCallback onJobs;
   final VoidCallback onLeaderboard;
@@ -52,6 +52,7 @@ class HomeDashboardTab extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return SafeArea(
+      bottom: false,
       child: RefreshIndicator(
         onRefresh: () async => Future.wait([
           viewModel.loadHistory(),

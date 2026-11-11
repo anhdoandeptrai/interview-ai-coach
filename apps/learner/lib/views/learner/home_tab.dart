@@ -75,7 +75,8 @@ class HomeTab extends StatelessWidget {
           children: [
             _WelcomeCard(
               firstName: firstName,
-              cvReady: viewModel.document?.status == 'READY',
+              cvReady:
+                  viewModel.cvDocuments.any((item) => item.status == 'READY'),
               onStartInterview: onStartInterview,
               onStartPresentation: onStartPresentation,
             ),

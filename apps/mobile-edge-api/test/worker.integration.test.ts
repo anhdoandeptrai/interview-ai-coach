@@ -111,6 +111,36 @@ describe('Cloudflare Worker API integration', () => {
     expect((await request(`/documents/${uploadBody.documentId}`, 'GET', undefined, other.accessToken)).status).toBe(404);
   });
 
+  it('deletes an owned document and its PDF while keeping other accounts safe', async () => {
+    const ownerCredential = credentials();
+    await request('/auth/register', 'POST', {
+      email: 'delete-owner@example.test', displayName: 'Owner Learner', ...ownerCredential,
+    });
+    const { session: owner } = await login('delete-owner@example.test', ownerCredential.verifier);
+    const { documentId } = await uploadReadyDocument(owner.accessToken);
+    const stored = await testEnv.DB.prepare('SELECT object_key FROM documents WHERE id = ?')
+      .bind(documentId)
+      .first<{ object_key: string }>();
+    expect(stored).not.toBeNull();
+    expect(await testEnv.FILES.get(stored!.object_key, 'arrayBuffer')).not.toBeNull();
+
+    const otherCredential = credentials();
+    await request('/auth/register', 'POST', {
+      email: 'delete-other@example.test', displayName: 'Other Learner', ...otherCredential,
+    });
+    const { session: other } = await login('delete-other@example.test', otherCredential.verifier);
+    expect((await request(`/documents/${documentId}`, 'DELETE', undefined, other.accessToken)).status).toBe(404);
+    expect(await testEnv.FILES.get(stored!.object_key, 'arrayBuffer')).not.toBeNull();
+
+    const deleted = await request(`/documents/${documentId}`, 'DELETE', undefined, owner.accessToken);
+    expect(deleted.status).toBe(200);
+    expect(await deleted.json()).toMatchObject({ id: documentId, deleted: true });
+    expect(await testEnv.DB.prepare('SELECT id FROM documents WHERE id = ?').bind(documentId).first()).toBeNull();
+    expect(await testEnv.DB.prepare('SELECT id FROM upload_tokens WHERE id = ?').bind(documentId).first()).toBeNull();
+    expect(await testEnv.FILES.get(stored!.object_key, 'arrayBuffer')).toBeNull();
+    expect((await request(`/documents/${documentId}`, 'GET', undefined, owner.accessToken)).status).toBe(404);
+  });
+
   it('generates questions locally, saves an idempotent answer, evaluates and chats without Gemini', async () => {
     const credential = credentials();
     await request('/auth/register', 'POST', { email: 'practice@example.test', displayName: 'Practice Learner', ...credential });
@@ -139,10 +169,27 @@ describe('Cloudflare Worker API integration', () => {
       revision: 1, idempotencyKey: 'answer-save-1',
     }, session.accessToken);
     expect(savedAnswer.status).toBe(200);
+    const savedPayload = await savedAnswer.json() as {
+      answer: { questionId: string; response: string; answeredAt: string };
+      session: { currentQuestionOrder: number };
+    };
+    expect(savedPayload.answer).toMatchObject({
+      questionId: readySet.questions[0]!.id,
+      response: 'I led a Flutter migration. We reduced startup time by 35% and measured the result.',
+    });
+    expect(Date.parse(savedPayload.answer.answeredAt)).not.toBeNaN();
+    expect(savedPayload.session.currentQuestionOrder).toBe(1);
     const repeated = await request(answerPath, 'PUT', {
       response: 'duplicate mutation should not overwrite', idempotencyKey: 'answer-save-1',
     }, session.accessToken);
-    expect(await repeated.json()).toMatchObject({ answer: { revision: 1 } });
+    expect(await repeated.json()).toMatchObject({
+      answer: {
+        questionId: readySet.questions[0]!.id,
+        response: 'I led a Flutter migration. We reduced startup time by 35% and measured the result.',
+        revision: 1,
+      },
+      session: { currentQuestionOrder: 1 },
+    });
 
     await request(`/practice/sessions/${practice.id}/complete`, 'POST', {}, session.accessToken);
     await request(`/practice/sessions/${practice.id}/evaluate`, 'POST', {}, session.accessToken);
@@ -160,6 +207,42 @@ describe('Cloudflare Worker API integration', () => {
     expect(await chat.json()).toMatchObject({ messages: expect.arrayContaining([
       expect.objectContaining({ role: 'ASSISTANT' }),
     ]) });
+  });
+
+  it('discards saved answers when an active practice session is canceled', async () => {
+    const credential = credentials();
+    await request('/auth/register', 'POST', {
+      email: 'cancel-practice@example.test', displayName: 'Practice Learner', ...credential,
+    });
+    const { session } = await login('cancel-practice@example.test', credential.verifier);
+    const { documentId } = await uploadReadyDocument(session.accessToken);
+    const generated = await request('/question-sets/generate', 'POST', {
+      documentId, title: 'Practice to cancel', questionCount: 1, language: 'vi',
+    }, session.accessToken);
+    const set = await generated.json() as { id: string };
+    await processJob(testEnv, {
+      type: 'generate_questions',
+      ownerId: await currentUserId('cancel-practice@example.test'),
+      questionSetId: set.id,
+      questionCount: 1,
+    });
+    const ready = await request(`/question-sets/${set.id}`, 'GET', undefined, session.accessToken);
+    const readySet = await ready.json() as { questions: Array<{ id: string }> };
+    await request(`/question-sets/${set.id}/publish`, 'POST', {}, session.accessToken);
+    const created = await request('/practice/sessions', 'POST', { questionSetId: set.id }, session.accessToken);
+    const practice = await created.json() as { id: string };
+    await request(`/practice/sessions/${practice.id}/answers/${readySet.questions[0]!.id}`, 'PUT', {
+      response: 'This answer is removed when I leave the session.',
+      revision: 1,
+      idempotencyKey: 'cancel-practice-answer',
+    }, session.accessToken);
+
+    const canceled = await request(`/practice/sessions/${practice.id}/cancel`, 'POST', {}, session.accessToken);
+    expect(canceled.status).toBe(200);
+    expect(await canceled.json()).toMatchObject({ status: 'CANCELLED', answers: [] });
+    expect(await testEnv.DB.prepare('SELECT id FROM session_answers WHERE session_id = ?')
+      .bind(practice.id)
+      .first()).toBeNull();
   });
 
   it('returns public locale catalogs and rejects malformed realtime cursors', async () => {

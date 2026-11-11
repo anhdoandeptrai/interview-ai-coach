@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 abstract final class AppUi {
@@ -511,37 +513,51 @@ class AppNavigationBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-      child: Material(
-        color: Colors.transparent,
-        child: Container(
-          height: 62,
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            borderRadius: BorderRadius.circular(32),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x1A0F172A),
-                blurRadius: 22,
-                offset: Offset(0, 7),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              for (var index = 0; index < destinations.length; index++)
-                Expanded(
-                  child: _NavigationItem(
-                    destination: destinations[index],
-                    selected: selectedIndex == index,
-                    onTap: () => onDestinationSelected(index),
-                    color: scheme.primary,
-                    inactiveColor: scheme.onSurfaceVariant,
-                    selectedBackground: scheme.primaryContainer,
-                  ),
+      minimum: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      child: Container(
+        height: 62,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1A0F172A),
+              blurRadius: 22,
+              offset: Offset(0, 7),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              color: scheme.surface.withValues(alpha: .5),
+              foregroundDecoration: BoxDecoration(
+                border: Border.all(
+                  color: scheme.surface.withValues(alpha: .56),
+                  width: 1,
                 ),
-            ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: Row(
+                  children: [
+                    for (var index = 0; index < destinations.length; index++)
+                      Expanded(
+                        child: _NavigationItem(
+                          destination: destinations[index],
+                          selected: selectedIndex == index,
+                          onTap: () => onDestinationSelected(index),
+                          color: scheme.primary,
+                          inactiveColor: scheme.onSurfaceVariant,
+                          selectedBackground: scheme.primaryContainer,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -580,7 +596,9 @@ class _NavigationItem extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOut,
           decoration: BoxDecoration(
-            color: selected ? selectedBackground : Colors.transparent,
+            color: selected
+                ? selectedBackground.withValues(alpha: .82)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(24),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),

@@ -420,6 +420,22 @@ api.get('/documents', async (c) => {
   return c.json(rows.results.map(documentJson));
 });
 
+api.delete('/documents/:id', async (c) => {
+  const documentId = c.req.param('id');
+  const userId = c.get('userId');
+  const row = await c.env.DB.prepare('SELECT * FROM documents WHERE id = ? AND owner_id = ?')
+    .bind(documentId, userId)
+    .first<DocumentRow>();
+  if (!row) return fail(c, 404, 'Document not found');
+
+  await c.env.FILES.delete(row.object_key);
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM upload_tokens WHERE id = ? AND owner_id = ?').bind(documentId, userId),
+    c.env.DB.prepare('DELETE FROM documents WHERE id = ? AND owner_id = ?').bind(documentId, userId),
+  ]);
+  return c.json({ id: documentId, deleted: true });
+});
+
 api.post('/documents/upload-url', async (c) => {
   const body = await readBody(c);
   const filename = String(body.filename ?? 'document.pdf').slice(0, 255);
@@ -639,8 +655,8 @@ api.put('/practice/sessions/:id/answers/:questionId', async (c) => {
   if (!question) return fail(c, 404, 'Question not found');
   const key = String(body.idempotencyKey ?? '');
   if (!key) return fail(c, 400, 'Idempotency key is required');
-  const prior = await c.env.DB.prepare('SELECT a.id, a.revision FROM answer_mutations m JOIN session_answers a ON a.id = m.answer_id WHERE m.session_id = ? AND m.idempotency_key = ?').bind(sessionId, key).first<{ id: string; revision: number }>();
-  if (prior) return c.json({ answer: { id: prior.id, revision: prior.revision }, session: { currentQuestionOrder: session.current_question_order } });
+  const prior = await c.env.DB.prepare('SELECT a.id, a.question_id, a.response, a.revision, a.answered_at, s.current_question_order FROM answer_mutations m JOIN session_answers a ON a.id = m.answer_id JOIN practice_sessions s ON s.id = m.session_id WHERE m.session_id = ? AND m.idempotency_key = ?').bind(sessionId, key).first<{ id: string; question_id: string; response: string; revision: number; answered_at: string; current_question_order: number }>();
+  if (prior) return c.json({ answer: { id: prior.id, questionId: prior.question_id, response: prior.response, revision: prior.revision, answeredAt: prior.answered_at }, session: { currentQuestionOrder: prior.current_question_order } });
   const existing = await c.env.DB.prepare('SELECT id, revision FROM session_answers WHERE session_id = ? AND question_id = ?').bind(sessionId, questionId).first<{ id: string; revision: number }>();
   const answerId = existing?.id ?? id();
   const revision = Math.max(existing ? existing.revision + 1 : 1, Number(body.revision ?? 1));
@@ -655,7 +671,16 @@ api.put('/practice/sessions/:id/answers/:questionId', async (c) => {
     c.env.DB.prepare('UPDATE practice_sessions SET current_question_order = MAX(current_question_order, ?), updated_at = ? WHERE id = ?').bind(question.question_order + 1, now, sessionId),
   ]);
   const currentQuestionOrder = Math.max(session.current_question_order, question.question_order + 1);
-  return c.json({ answer: { id: answerId, revision }, session: { currentQuestionOrder } });
+  return c.json({
+    answer: {
+      id: answerId,
+      questionId,
+      response,
+      revision,
+      answeredAt: now,
+    },
+    session: { currentQuestionOrder },
+  });
 });
 
 api.post('/practice/sessions/:id/coaching-summary', async (c) => {
@@ -696,8 +721,13 @@ api.post('/practice/sessions/:id/complete', async (c) => {
 api.post('/practice/sessions/:id/cancel', async (c) => {
   const ownerId = c.get('userId');
   const sessionId = c.req.param('id');
-  const result = await c.env.DB.prepare("UPDATE practice_sessions SET status = 'CANCELLED', updated_at = ? WHERE id = ? AND owner_id = ? AND status = 'IN_PROGRESS'").bind(nowIso(), sessionId, ownerId).run();
-  if (!result.meta.changes) return fail(c, 404, 'Active practice session not found');
+  const results = await c.env.DB.batch([
+    c.env.DB.prepare("UPDATE practice_sessions SET status = 'CANCELLED', updated_at = ? WHERE id = ? AND owner_id = ? AND status = 'IN_PROGRESS'").bind(nowIso(), sessionId, ownerId),
+    c.env.DB.prepare(`DELETE FROM session_answers WHERE session_id = ? AND EXISTS (
+      SELECT 1 FROM practice_sessions WHERE id = ? AND owner_id = ? AND status = 'CANCELLED'
+    )`).bind(sessionId, sessionId, ownerId),
+  ]);
+  if (!results[0]?.meta.changes) return fail(c, 404, 'Active practice session not found');
   return c.json(await getPracticeSession(c.env.DB, ownerId, sessionId));
 });
 

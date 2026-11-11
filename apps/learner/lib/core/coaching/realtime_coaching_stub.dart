@@ -15,9 +15,10 @@ class _StubRealtimeCoachingEngine implements RealtimeCoachingEngine {
       StreamController<RealtimeFocusCue>.broadcast();
   final StreamController<FacialExpressionPrediction> _expressions =
       StreamController<FacialExpressionPrediction>.broadcast();
+  final DefaultRealtimeSpeechAnalyzer _speechAnalyzer =
+      DefaultRealtimeSpeechAnalyzer();
   bool _running = false;
   bool _disposed = false;
-  String _transcript = '';
 
   @override
   Stream<String> get feedback => _events.feedback;
@@ -32,6 +33,9 @@ class _StubRealtimeCoachingEngine implements RealtimeCoachingEngine {
   bool get isRunning => _running;
 
   @override
+  RealtimeSpeechMetrics get speechMetrics => _speechAnalyzer.currentSnapshot();
+
+  @override
   Future<void> start() async {
     if (_disposed) return;
     _running = true;
@@ -44,22 +48,17 @@ class _StubRealtimeCoachingEngine implements RealtimeCoachingEngine {
   Future<void> stop() async => _running = false;
 
   @override
-  void recordTranscript(String transcript) => _transcript = transcript;
+  void recordTranscript(String transcript) =>
+      _speechAnalyzer.recordTranscript(transcript);
 
   @override
-  void beginResponse() => _transcript = '';
+  void beginResponse() => _speechAnalyzer.beginResponse();
 
   @override
   RealtimeCoachingSummary summary({required int durationMs}) =>
-      RealtimeCoachingSummary(
-        featureSetVersion: 'realtime-coaching.v2',
-        modelVersion: 'on-device-coaching.v2-gaze-posture-v1',
-        durationMs: durationMs < 1000 ? 1000 : durationMs,
-        framesAnalyzed: 0,
-        confidence: 0,
-        voice: _transcript.trim().isEmpty ? null : const {},
-        nonVerbal: null,
-      );
+      (DefaultCoachingMetricsAggregator()
+            ..recordSpeech(_speechAnalyzer.snapshot()))
+          .summary(durationMs: durationMs);
 
   @override
   Future<void> dispose() async {

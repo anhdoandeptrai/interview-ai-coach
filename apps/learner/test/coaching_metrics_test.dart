@@ -3,10 +3,41 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:interview_learner/core/coaching/facial_expression.dart';
+import 'package:interview_learner/core/coaching/live_expression_labels.dart';
 import 'package:interview_learner/core/coaching/local_expression_classifier.dart';
 import 'package:interview_learner/core/coaching/realtime_coaching_types.dart';
+import 'package:interview_learner/core/i18n/local_vietnamese.dart';
 
 void main() {
+  test('live expression labels use interview-friendly Vietnamese wording', () {
+    const expectedKeys = {
+      FacialExpression.angry: 'live-camera-expression-angry',
+      FacialExpression.disgust: 'live-camera-expression-disgust',
+      FacialExpression.fear: 'live-camera-expression-fear',
+      FacialExpression.happy: 'live-camera-expression-happy',
+      FacialExpression.sad: 'live-camera-expression-sad',
+      FacialExpression.surprise: 'live-camera-expression-surprise',
+      FacialExpression.neutral: 'live-camera-expression-neutral',
+    };
+
+    for (final entry in expectedKeys.entries) {
+      expect(liveExpressionLabelKey(entry.key), entry.value);
+      expect(localVietnameseCatalog[entry.value], isNotNull);
+    }
+    expect(
+      liveExpressionLabelKey(null),
+      'live-camera-expression-uncertain',
+    );
+    expect(
+      localVietnameseCatalog['live-camera-expression-neutral'],
+      'Tập trung',
+    );
+    expect(
+      localVietnameseCatalog['live-camera-expression-uncertain'],
+      'chưa nhận diện rõ',
+    );
+  });
+
   test('aggregator normalizes realtime face metrics and confidence', () {
     final aggregator = DefaultCoachingMetricsAggregator();
 
@@ -106,6 +137,23 @@ void main() {
       englishSummary.summary(durationMs: 5000).voice?['fillerRate'],
       0,
     );
+  });
+
+  test('live speech metrics count Vietnamese fillers and expose speaking rate',
+      () {
+    final speech = DefaultRealtimeSpeechAnalyzer();
+    final start = DateTime(2026, 1, 1, 10);
+    speech.recordTranscript('Ờ, ừ... mình sẽ trả lời', at: start);
+    speech.recordTranscript(
+      'Ờ, ừ... mình sẽ trả lời câu hỏi',
+      at: start.add(const Duration(seconds: 2)),
+    );
+
+    final metrics = speech.snapshot();
+
+    expect(metrics.fillerCount, 2);
+    expect(metrics.fillerRate, closeTo(2 / 8, 0.001));
+    expect(metrics.speakingRateWpm, greaterThan(0));
   });
 
   test('voice summary is available when camera frames are unavailable', () {

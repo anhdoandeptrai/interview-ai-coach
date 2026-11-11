@@ -11,6 +11,7 @@ import 'package:interview_learner/viewmodels/learner_view_model.dart';
 import 'package:interview_learner/views/learner/home_dashboard_tab.dart';
 import 'package:interview_learner/views/learner/learner_home_page.dart';
 import 'package:interview_learner/views/learner/opportunities_tab.dart';
+import 'package:interview_learner/views/learner/practice_tab.dart';
 import 'package:interview_learner/views/learner/profile_tab.dart';
 import 'package:interview_mobile_ui/mobile_ui.dart';
 
@@ -67,6 +68,50 @@ void main() {
     expect(find.text('Welcome, Demo'), findsOneWidget);
 
     api.dispose();
+  });
+
+  testWidgets('practice start opens setup before starting a session',
+      (tester) async {
+    final client = MockClient((_) async => _jsonResponse([], 200));
+    final api =
+        ApiClient(baseUrl: 'https://mobile.test/api/v1', client: client);
+    final document = DocumentStatus(
+      id: 'cv-1',
+      filename: 'Resume.pdf',
+      status: 'READY',
+    );
+    final viewModel = LearnerViewModel(api: api, session: _session())
+      ..documentsLoading = false
+      ..document = document
+      ..cvDocuments = [document];
+    PracticeMode? startedMode;
+
+    await tester.pumpWidget(_app(PracticeTab(
+      viewModel: viewModel,
+      onOpenNotifications: () async {},
+      unreadNotificationCount: 0,
+      initials: 'DL',
+      onOpenProfile: () {},
+      onStartPractice: (config) async => startedMode = config.mode,
+      onUploadDocument: (_) async {},
+      onDeleteDocument: (_) async {},
+      onOpenResult: (_) async {},
+    )));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Practice workspace'), findsOneWidget);
+    expect(find.text('Your practice progress'), findsNothing);
+    expect(find.text('Practice setup'), findsNothing);
+    await tester.tap(find.text('Start practice'));
+    await tester.pumpAndSettle();
+    expect(find.text('Practice setup'), findsOneWidget);
+    expect(find.text('Number of questions'), findsOneWidget);
+    expect(find.text('Session length'), findsOneWidget);
+    expect(startedMode, isNull);
+
+    viewModel.dispose();
+    api.dispose();
+    client.close();
   });
 
   testWidgets('home opens the full leaderboard', (tester) async {
@@ -174,10 +219,6 @@ void main() {
     await tester.pumpWidget(_app(ProfileTab(
       profile: _profile(),
       settings: _settings(),
-      initials: 'DL',
-      onOpenNotifications: () async {},
-      unreadNotificationCount: 0,
-      onOpenProfile: () {},
       cvDocuments: const [],
       uploadingCv: false,
       onUploadCv: () async {},

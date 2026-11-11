@@ -37,6 +37,7 @@ class _InboxTabState extends State<InboxTab> {
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
     return SafeArea(
+      bottom: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -123,7 +124,7 @@ class _InboxTabState extends State<InboxTab> {
     if (conversations.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(14, 28, 14, 28),
+                      padding: const EdgeInsets.fromLTRB(14, 28, 14, 28),
         children: [
           AppEmptyState(
             icon: viewModel.conversations.isEmpty

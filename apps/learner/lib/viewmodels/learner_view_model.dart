@@ -264,12 +264,22 @@ class LearnerViewModel extends ChangeNotifier {
   Future<void> loadDocuments() async {
     try {
       final documents = await _api.documents(accessToken);
+      final selectedCvId = document?.id;
+      final selectedPresentationId = presentationDocument?.id;
       cvDocuments = documents.where((item) => item.kind == 'CV').toList();
       presentationDocuments =
           documents.where((item) => item.kind == 'PRESENTATION').toList();
-      document = cvDocuments.isEmpty ? null : cvDocuments.first;
+      // Retain an explicit choice across refreshes; never infer one from the
+      // first or most recent item in the library.
+      document = cvDocuments.cast<DocumentStatus?>().firstWhere(
+            (item) => item?.id == selectedCvId,
+            orElse: () => null,
+          );
       presentationDocument =
-          presentationDocuments.isEmpty ? null : presentationDocuments.first;
+          presentationDocuments.cast<DocumentStatus?>().firstWhere(
+                (item) => item?.id == selectedPresentationId,
+                orElse: () => null,
+              );
     } catch (exception) {
       error = exception.toString();
     } finally {
@@ -279,6 +289,19 @@ class LearnerViewModel extends ChangeNotifier {
   }
 
   Future<void> uploadProfileCv() => uploadPracticeDocument(kind: 'CV');
+
+  void selectPracticeDocument(DocumentStatus selected) {
+    if (selected.kind == 'PRESENTATION') {
+      presentationDocument = selected;
+    } else if (selected.kind == 'CV') {
+      document = selected;
+    } else {
+      throw ArgumentError.value(
+          selected.kind, 'selected.kind', 'Unsupported practice document');
+    }
+    clearError(notify: false);
+    notifyListeners();
+  }
 
   Future<void> uploadPracticeDocument({required String kind}) async {
     if (kind != 'CV' && kind != 'PRESENTATION') {
@@ -337,17 +360,17 @@ class LearnerViewModel extends ChangeNotifier {
 
   void _setPracticeDocument(DocumentStatus current) {
     if (current.kind == 'PRESENTATION') {
-      presentationDocument = current;
       presentationDocuments = [
         current,
         ...presentationDocuments.where((item) => item.id != current.id),
       ];
+      presentationDocument = current;
     } else {
-      document = current;
       cvDocuments = [
         current,
         ...cvDocuments.where((item) => item.id != current.id),
       ];
+      document = current;
     }
   }
 
@@ -356,9 +379,8 @@ class LearnerViewModel extends ChangeNotifier {
     cvDocuments = cvDocuments.where((item) => item.id != id).toList();
     presentationDocuments =
         presentationDocuments.where((item) => item.id != id).toList();
-    document = cvDocuments.isEmpty ? null : cvDocuments.first;
-    presentationDocument =
-        presentationDocuments.isEmpty ? null : presentationDocuments.first;
+    if (document?.id == id) document = null;
+    if (presentationDocument?.id == id) presentationDocument = null;
     notifyListeners();
   }
 
@@ -1055,11 +1077,15 @@ class LearnerViewModel extends ChangeNotifier {
     final session = practiceSession;
     if (session == null || session.status != 'IN_PROGRESS') return;
     try {
-      practiceSession = await _api.cancelPractice(accessToken, session.id);
-      practicePhase = PracticeFlowPhase.idle;
-      await loadHistory();
+      await _api.cancelPractice(accessToken, session.id);
     } catch (exception) {
       error = exception.toString();
+    } finally {
+      practiceSession = null;
+      practicePhase = PracticeFlowPhase.idle;
+      answerRevision = 0;
+      pendingIdempotencyKey = null;
+      history = history.where((item) => item.id != session.id).toList();
       notifyListeners();
     }
   }

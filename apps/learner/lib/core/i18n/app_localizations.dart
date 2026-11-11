@@ -31,13 +31,24 @@ class AppLocalizations {
     'practice-room-title': 'AI practice room',
     'practice-room-description':
         'Practice interviews and presentations with your own profile.',
-    'practice-mode-helper': 'Choose what you want to work on today.',
+    'practice-mode-helper': 'Choose a format, then select a document.',
     'practice-mode-interview-short-title': 'Interview',
     'practice-mode-interview-short': 'Based on your CV',
     'practice-mode-presentation-short-title': 'Presentation',
     'practice-mode-presentation-short': 'Practice delivery',
     'practice-source-heading': 'Practice document',
-    'practice-source-helper': 'Replace or remove the PDF at any time.',
+    'practice-source-choose': 'Choose CV/PDF',
+    'practice-source-helper':
+        'Choose a saved PDF or pick one from your device.',
+    'practice-source-pick-helper': 'Where would you like to get the PDF?',
+    'practice-source-my-documents': 'My CV/PDF',
+    'practice-source-my-documents-helper':
+        'Choose a document already saved here',
+    'practice-source-device': 'Choose from device',
+    'practice-source-device-helper': 'Select a PDF from your phone or tablet',
+    'practice-source-no-documents':
+        'No saved PDFs yet. Choose a file from your device.',
+    'practice-start-button': 'Start practice',
     'practice-flow-upload-presentation-hint':
         'Choose a presentation PDF to start practicing.',
     'practice-live-label': 'IN PROGRESS',
@@ -105,13 +116,10 @@ class AppLocalizations {
     'auth-email': 'Email address',
     'auth-password': 'Password',
     'auth-password-minimum': 'Password must be at least 6 characters.',
-    'auth-register-description':
-        'Create an account to save your profile, practice sessions, and progress.',
     'auth-show-password': 'Show password',
     'auth-creating-account': 'Creating account…',
     'auth-sign-in': 'Sign in',
     'auth-signing-in': 'Signing in…',
-    'auth-start-practice-journey': 'Start practicing',
     'common-about': 'About',
     'common-cancel': 'Cancel',
     'common-close': 'Close',
@@ -179,7 +187,7 @@ class AppLocalizations {
     'live-camera-empty-answer': 'Answer the question before continuing.',
     'live-camera-exit-action': 'Leave practice',
     'live-camera-exit-message':
-        'Saved answers will be kept. Any unsaved response will be deleted when you leave.',
+        'Leaving ends this practice session and deletes its answers.',
     'live-camera-exit-title': 'Leave this practice session?',
     'live-camera-transcript-hint':
         'Review and edit the recognized text before saving.',
@@ -253,14 +261,11 @@ class AppLocalizations {
     'home-resume-title': 'Resume practice',
     'home-resume-description': 'Return to your current question.',
     'home-resume-action': 'Resume practice',
-    'home-interview-action': 'Start interview practice',
+    'home-interview-action': 'Start',
     'home-week-empty': 'Start a session to mark your first practice day.',
     'home-jobs-title': 'Jobs for you',
     'practice-document-not-ready': 'This document is not ready yet.',
     'practice-session-not-ready': 'This practice session is not ready yet.',
-    'auth-privacy-title': 'AI and privacy, clearly explained',
-    'auth-privacy-description':
-        'Your CV and answers are saved to your account for practice. Text is sent to Gemini only if you agree. Camera and microphone access are requested when you start a practice session.',
     'practice-chat-load-error': 'Could not load chat history. Try again.',
     'practice-chat-send-error': 'Could not send your message. Try again.',
     'practice-chat-delete-title': 'Delete chat history?',
@@ -289,15 +294,17 @@ class AppLocalizations {
     'live-camera-focus-good': 'Facing the camera',
     'live-camera-focus-away': 'Try facing the camera',
     'live-camera-focus-posture': 'Head movement is high',
-    'live-camera-expression-prefix': 'Estimated expression:',
-    'live-camera-expression-uncertain': 'unclear',
-    'live-camera-expression-angry': 'angry',
+    'live-camera-expression-prefix': 'Expression:',
+    'live-camera-expression-uncertain': 'not recognized clearly',
+    'live-camera-expression-angry': 'tense',
     'live-camera-expression-disgust': 'uncomfortable',
     'live-camera-expression-fear': 'anxious',
     'live-camera-expression-happy': 'happy',
-    'live-camera-expression-sad': 'sad',
+    'live-camera-expression-sad': 'subdued',
     'live-camera-expression-surprise': 'surprised',
-    'live-camera-expression-neutral': 'neutral',
+    'live-camera-expression-neutral': 'focused',
+    'live-camera-filler-count': 'Fillers {count}',
+    'live-camera-speech-rate': '{rate} wpm',
     'live-camera-transcript-tap-mic':
         'Tap the microphone to start transcribing.',
     'live-camera-tap-to-speak': 'Tap to speak',
@@ -322,7 +329,7 @@ class AppLocalizations {
     'live-camera-model-pending': 'Preparing on-device analysis…',
     'practice-flow-title': 'Practice with AI',
     'practice-flow-description':
-        'Add your CV, choose a session and practice one-on-one.',
+        'Choose a CV or PDF, then practice one-on-one.',
     'practice-flow-step-document': 'CV',
     'practice-flow-step-settings': 'Setup',
     'practice-flow-step-practice': 'Practice',
@@ -332,7 +339,7 @@ class AppLocalizations {
     'practice-flow-document-failed': 'Could not read this file',
     'practice-flow-document-empty': 'No document selected',
     'practice-flow-document-processing': 'Analyzing document',
-    'practice-flow-change-document': 'Replace',
+    'practice-flow-change-document': 'Replace PDF',
     'practice-flow-select-document': 'Choose a file',
     'practice-flow-configure': 'Set up an interview',
     'practice-flow-upload-and-start': 'Upload a CV to get started',
@@ -472,6 +479,7 @@ class AppLocalizations {
     }
     if (normalized.contains('invalid credentials') ||
         normalized.contains('invalid email or password') ||
+        normalized.contains('email or password is incorrect') ||
         normalized.contains('wrong password')) {
       return t('errors-login');
     }

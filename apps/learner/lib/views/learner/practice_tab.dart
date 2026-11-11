@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+ 
 import '../../core/api/api_client.dart';
 import '../../core/i18n/app_localizations.dart';
 import '../../viewmodels/learner_view_model.dart';
+import 'practice_setup_sheet.dart';
 
 class PracticeTab extends StatefulWidget {
   const PracticeTab({
@@ -14,7 +17,6 @@ class PracticeTab extends StatefulWidget {
     required this.onStartPractice,
     required this.onUploadDocument,
     required this.onDeleteDocument,
-    required this.onOpenCamera,
     required this.onOpenResult,
     super.key,
   });
@@ -24,12 +26,9 @@ class PracticeTab extends StatefulWidget {
   final int unreadNotificationCount;
   final String initials;
   final VoidCallback onOpenProfile;
-  final Future<void> Function(
-          PracticeMode mode, int questionCount, int durationSeconds)
-      onStartPractice;
+  final Future<void> Function(PracticeConfig config) onStartPractice;
   final Future<void> Function(String kind) onUploadDocument;
   final Future<void> Function(DocumentStatus document) onDeleteDocument;
-  final Future<void> Function() onOpenCamera;
   final Future<void> Function(PracticeSession session) onOpenResult;
 
   @override
@@ -66,10 +65,6 @@ class _PracticeTabState extends State<PracticeTab> {
         ? viewModel.presentationDocument
         : viewModel.document;
     final kind = _mode == PracticeMode.presentation ? 'PRESENTATION' : 'CV';
-    final ready = document?.status == 'READY';
-    final current = viewModel.practiceSession;
-    final hasQuestions = current?.questionSet.questions.isNotEmpty == true;
-    final canResume = current?.status == 'IN_PROGRESS' && hasQuestions;
     final recentSessions = viewModel.history
         .where((item) => item.status == 'COMPLETED')
         .take(2)
@@ -77,6 +72,7 @@ class _PracticeTabState extends State<PracticeTab> {
     final scheme = Theme.of(context).colorScheme;
 
     return SafeArea(
+      bottom: false,
       child: RefreshIndicator(
         onRefresh: () async => Future.wait([
           viewModel.loadHistory(),
@@ -90,35 +86,34 @@ class _PracticeTabState extends State<PracticeTab> {
               context.tr('practice-flow-title'),
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontFamily: 'SpaceGrotesk',
-                    fontSize: 24,
+                    fontSize: 27,
                     fontWeight: FontWeight.w800,
-                    height: 1.12,
+                    height: 1.08,
                   ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Text(
               context.tr('practice-flow-description'),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
-                    height: 1.3,
+                    height: 1.4,
                   ),
             ),
-            const SizedBox(height: 15),
-            _ActivePracticeCard(canResume: canResume, current: current),
-            const SizedBox(height: 15),
+            const SizedBox(height: 22),
             _PracticeSectionHeading(
               title: context.tr('practice-choose-format'),
               subtitle: context.tr('practice-mode-helper'),
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
                   child: _PracticeModeOption(
                     mode: PracticeMode.interview,
-                    selected: _mode == PracticeMode.interview,
                     icon: Icons.mic_none_rounded,
                     subtitle: context.tr('practice-mode-interview-short'),
+                    selected: _mode == PracticeMode.interview,
+                    enabled: !viewModel.generating && !viewModel.uploading,
                     onTap: () => setState(() => _mode = PracticeMode.interview),
                   ),
                 ),
@@ -126,9 +121,10 @@ class _PracticeTabState extends State<PracticeTab> {
                 Expanded(
                   child: _PracticeModeOption(
                     mode: PracticeMode.presentation,
-                    selected: _mode == PracticeMode.presentation,
                     icon: Icons.co_present_outlined,
                     subtitle: context.tr('practice-mode-presentation-short'),
+                    selected: _mode == PracticeMode.presentation,
+                    enabled: !viewModel.generating && !viewModel.uploading,
                     onTap: () =>
                         setState(() => _mode = PracticeMode.presentation),
                   ),
@@ -140,16 +136,33 @@ class _PracticeTabState extends State<PracticeTab> {
               title: context.tr('practice-source-heading'),
               subtitle: context.tr('practice-source-helper'),
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: 10),
             _SourceDocumentCard(
               kind: kind,
               document: document,
               loading: viewModel.documentsLoading,
               uploading: viewModel.uploading,
-              onUpload: () => widget.onUploadDocument(kind),
+              onUpload: () => _showDocumentChoices(kind),
               onDelete: document == null
                   ? null
                   : () => widget.onDeleteDocument(document),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 48,
+              child: Builder(builder: (context) {
+                final selectedDocument = document;
+                final canStart = selectedDocument?.status == 'READY' &&
+                    !viewModel.generating &&
+                    !viewModel.uploading;
+                return FilledButton.icon(
+                  onPressed: canStart
+                      ? () => unawaited(_configurePractice(selectedDocument!))
+                      : null,
+                  icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                  label: Text(context.tr('practice-start-button')),
+                );
+              }),
             ),
             if (viewModel.error != null) ...[
               const SizedBox(height: 8),
@@ -169,37 +182,8 @@ class _PracticeTabState extends State<PracticeTab> {
                 loading: true,
               ),
             ],
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 52,
-              child: FilledButton.icon(
-                onPressed: viewModel.generating || viewModel.uploading
-                    ? null
-                    : canResume
-                        ? widget.onOpenCamera
-                        : ready
-                            ? () => widget.onStartPractice(_mode, 5, 15 * 60)
-                            : () => widget.onUploadDocument(kind),
-                icon: Icon(
-                  canResume
-                      ? Icons.play_arrow_rounded
-                      : ready
-                          ? Icons.auto_awesome_rounded
-                          : Icons.upload_file_rounded,
-                ),
-                label: Text(
-                  canResume
-                      ? context.tr('practice-resume-session')
-                      : ready
-                          ? context.tr('practice-start-session')
-                          : _mode == PracticeMode.presentation
-                              ? context.tr('practice-upload-presentation')
-                              : context.tr('practice-upload-cv'),
-                ),
-              ),
-            ),
             if (recentSessions.isNotEmpty) ...[
-              const SizedBox(height: 18),
+              const SizedBox(height: 24),
               Row(
                 children: [
                   Expanded(
@@ -219,7 +203,7 @@ class _PracticeTabState extends State<PracticeTab> {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
               for (final session in recentSessions)
                 _RecentSessionTile(
                   session: session,
@@ -230,6 +214,123 @@ class _PracticeTabState extends State<PracticeTab> {
         ),
       ),
     );
+  }
+
+  Future<void> _configurePractice(DocumentStatus document) async {
+    final locale = Localizations.localeOf(context).languageCode;
+    final config = await Navigator.of(context).push<PracticeConfig>(
+      MaterialPageRoute<PracticeConfig>(
+        builder: (_) => PracticeSetupSheet(
+          document: document,
+          interviewDocument: widget.viewModel.document,
+          presentationDocument: widget.viewModel.presentationDocument,
+          initialMode: _mode,
+          initialLanguage: locale == 'en' ? 'en' : 'vi',
+        ),
+      ),
+    );
+    if (config == null || !mounted) return;
+    setState(() => _mode = config.mode);
+    await widget.onStartPractice(config);
+  }
+
+  Future<void> _showDocumentChoices(String kind) async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.tr('practice-source-heading'),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                context.tr('practice-source-pick-helper'),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+              const SizedBox(height: 16),
+              _DocumentChoiceTile(
+                icon: Icons.folder_open_rounded,
+                title: context.tr('practice-source-my-documents'),
+                subtitle: context.tr('practice-source-my-documents-helper'),
+                onTap: () => Navigator.of(sheetContext).pop('library'),
+              ),
+              const SizedBox(height: 9),
+              _DocumentChoiceTile(
+                icon: Icons.upload_file_rounded,
+                title: context.tr('practice-source-device'),
+                subtitle: context.tr('practice-source-device-helper'),
+                onTap: () => Navigator.of(sheetContext).pop('device'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice == 'device') {
+      await widget.onUploadDocument(kind);
+      return;
+    }
+
+    final documents = kind == 'PRESENTATION'
+        ? widget.viewModel.presentationDocuments
+        : widget.viewModel.cvDocuments;
+    final selected = await showModalBottomSheet<DocumentStatus>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+              child: Text(
+                context.tr('practice-source-my-documents'),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+            ),
+            if (documents.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(context.tr('practice-source-no-documents')),
+              ),
+            for (final item in documents)
+              ListTile(
+                leading: const Icon(Icons.picture_as_pdf_outlined),
+                title: Text(item.filename,
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text(context.tr(item.status == 'READY'
+                    ? 'practice-flow-document-ready'
+                    : item.status == 'FAILED'
+                        ? 'practice-flow-document-failed'
+                        : 'practice-flow-document-processing')),
+                trailing: item.status == 'READY'
+                    ? const Icon(Icons.check_circle_outline_rounded)
+                    : null,
+                enabled: item.status == 'READY',
+                onTap: () => Navigator.of(sheetContext).pop(item),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (selected != null && mounted) {
+      widget.viewModel.selectPracticeDocument(selected);
+    }
   }
 }
 
@@ -250,128 +351,72 @@ class _PracticeSectionHeading extends StatelessWidget {
                 .titleSmall
                 ?.copyWith(fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-          ),
+          if (subtitle.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(
+              subtitle,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ],
         ],
       );
 }
 
-class _ActivePracticeCard extends StatelessWidget {
-  const _ActivePracticeCard({required this.canResume, required this.current});
+class _DocumentChoiceTile extends StatelessWidget {
+  const _DocumentChoiceTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
 
-  final bool canResume;
-  final PracticeSession? current;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final total = current?.questionSet.questions.length ?? 0;
-    final completed = current?.currentQuestionOrder ?? 0;
-    final progress =
-        total == 0 ? 0.0 : (completed / total).clamp(0.0, 1.0).toDouble();
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1E40AF), Color(0xFF2563EB)],
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x191E40AF),
-            blurRadius: 16,
-            offset: Offset(0, 6),
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Ink(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: scheme.outlineVariant),
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+          child: Row(
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  canResume ? Icons.play_arrow_rounded : Icons.auto_awesome,
-                  color: Colors.white,
-                  size: 23,
-                ),
-              ),
-              const SizedBox(width: 11),
+              Icon(icon, color: scheme.primary),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      context.tr(canResume
-                          ? 'practice-progress-title'
-                          : 'practice-room-title'),
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      canResume && current != null
-                          ? context.tr('practice-resume-progress', {
-                              'current':
-                                  (current?.currentQuestionOrder ?? 0) + 1,
-                              'total': total,
-                            })
-                          : context.tr('practice-room-description'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.white.withValues(alpha: .82),
-                          ),
-                    ),
+                    Text(title,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 3),
+                    Text(subtitle,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            )),
                   ],
                 ),
               ),
-              if (canResume)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .14),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    context.tr('practice-live-label'),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                        ),
-                  ),
-                ),
+              const Icon(Icons.chevron_right_rounded),
             ],
           ),
-          if (canResume) ...[
-            const SizedBox(height: 13),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 5,
-                backgroundColor: Colors.white.withValues(alpha: .24),
-                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -380,36 +425,44 @@ class _ActivePracticeCard extends StatelessWidget {
 class _PracticeModeOption extends StatelessWidget {
   const _PracticeModeOption({
     required this.mode,
-    required this.selected,
     required this.icon,
     required this.subtitle,
+    required this.selected,
+    required this.enabled,
     required this.onTap,
   });
 
   final PracticeMode mode;
-  final bool selected;
   final IconData icon;
   final String subtitle;
+  final bool selected;
+  final bool enabled;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final color = selected ? scheme.primary : scheme.outlineVariant;
+    final surface = selected
+        ? scheme.primaryContainer.withValues(alpha: .3)
+        : scheme.surface;
+    final title = context.tr(mode == PracticeMode.interview
+        ? 'practice-mode-interview-short-title'
+        : 'practice-mode-presentation-short-title');
+
     return Material(
-      color: selected
-          ? scheme.primaryContainer.withValues(alpha: .72)
-          : scheme.surface,
+      color: surface,
       borderRadius: BorderRadius.circular(17),
       child: InkWell(
-        onTap: onTap,
+        onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(17),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 84),
-          padding: const EdgeInsets.fromLTRB(12, 11, 10, 11),
+          constraints: const BoxConstraints(minHeight: 82),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(17),
             border: Border.all(
-              color: selected ? scheme.primary : scheme.outlineVariant,
+              color: color.withValues(alpha: selected ? .78 : .7),
               width: selected ? 1.5 : 1,
             ),
           ),
@@ -419,23 +472,19 @@ class _PracticeModeOption extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: selected ? scheme.primary : scheme.surfaceContainerLow,
+                  color: scheme.primaryContainer.withValues(alpha: .72),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon,
-                    size: 19,
-                    color: selected ? scheme.onPrimary : scheme.primary),
+                child: Icon(icon, size: 19, color: scheme.primary),
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      context.tr(mode == PracticeMode.interview
-                          ? 'practice-mode-interview-short-title'
-                          : 'practice-mode-presentation-short-title'),
+                      title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -455,11 +504,15 @@ class _PracticeModeOption extends StatelessWidget {
                   ],
                 ),
               ),
-              if (selected) ...[
-                const SizedBox(width: 5),
-                Icon(Icons.check_circle_rounded,
-                    size: 18, color: scheme.primary),
-              ],
+              const SizedBox(width: 3),
+              if (!selected)
+                Icon(
+                  enabled
+                      ? Icons.arrow_forward_rounded
+                      : Icons.hourglass_top_rounded,
+                  size: 18,
+                  color: scheme.primary,
+                ),
             ],
           ),
         ),
@@ -516,11 +569,18 @@ class _SourceDocumentCard extends StatelessWidget {
     final busy = loading || uploading;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: scheme.surface,
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .62)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x080F172A),
+            blurRadius: 16,
+            offset: Offset(0, 5),
+          ),
+        ],
       ),
       child: Column(
         children: [
@@ -564,11 +624,12 @@ class _SourceDocumentCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              _DocumentStatusPill(
-                label: busy ? context.tr('common-processing') : state,
-                color: busy ? scheme.onSurfaceVariant : stateColor,
-                loading: busy,
-              ),
+              if (document != null || uploading)
+                _DocumentStatusPill(
+                  label: busy ? context.tr('common-processing') : state,
+                  color: busy ? scheme.onSurfaceVariant : stateColor,
+                  loading: busy,
+                ),
             ],
           ),
           const SizedBox(height: 12),
@@ -579,7 +640,7 @@ class _SourceDocumentCard extends StatelessWidget {
               child: FilledButton.tonalIcon(
                 onPressed: busy ? null : onUpload,
                 icon: const Icon(Icons.upload_file_rounded, size: 18),
-                label: Text(context.tr('practice-flow-select-document')),
+                label: Text(context.tr('practice-source-choose')),
               ),
             )
           else
@@ -599,21 +660,19 @@ class _SourceDocumentCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Tooltip(
-                  message: context.tr('common-delete'),
-                  child: IconButton.filledTonal(
-                    onPressed: busy ? null : onDelete,
-                    style: IconButton.styleFrom(
-                      foregroundColor: scheme.error,
-                      backgroundColor:
-                          scheme.errorContainer.withValues(alpha: .5),
-                      minimumSize: const Size(44, 44),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(13),
-                      ),
+                TextButton.icon(
+                  key: const ValueKey('practice-delete-document'),
+                  onPressed: busy ? null : onDelete,
+                  style: TextButton.styleFrom(
+                    foregroundColor: scheme.error,
+                    minimumSize: const Size(72, 42),
+                    padding: const EdgeInsets.symmetric(horizontal: 11),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
                     ),
-                    icon: const Icon(Icons.delete_outline_rounded, size: 19),
                   ),
+                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                  label: Text(context.tr('common-delete')),
                 ),
               ],
             ),

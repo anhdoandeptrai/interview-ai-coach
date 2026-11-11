@@ -37,7 +37,8 @@ void main() {
       }
       return _jsonResponse({'message': 'Unexpected test request'}, 500);
     });
-    final api = ApiClient(baseUrl: 'https://integration.test/api/v1', client: client);
+    final api =
+        ApiClient(baseUrl: 'https://integration.test/api/v1', client: client);
     final viewModel = AuthViewModel(api: api, store: const TokenStore());
 
     await tester.pumpWidget(MaterialApp(
@@ -46,9 +47,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'learner@example.test');
+    await tester.enterText(
+        find.byType(TextFormField).at(0), 'learner@example.test');
     await tester.enterText(find.byType(TextFormField).at(1), 'wrong-password');
-    await tester.tap(find.text('Sign in'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
 
     expect(requests, [
@@ -81,13 +83,12 @@ class _TestLocalizationsDelegate
         AppLocalizations(locale, const {
           'auth-email': 'Email',
           'auth-password': 'Password',
-          'auth-password-minimum': 'Password must contain at least 6 characters',
+          'auth-password-minimum':
+              'Password must contain at least 6 characters',
           'auth-show-password': 'Show password',
           'auth-sign-in': 'Sign in',
           'auth-signing-in': 'Signing in',
           'auth-register': 'Register',
-          'auth-privacy-title': 'Privacy',
-          'auth-privacy-body': 'Your account data is protected.',
         }),
       );
 

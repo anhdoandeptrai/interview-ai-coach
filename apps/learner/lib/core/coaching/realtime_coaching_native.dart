@@ -74,6 +74,9 @@ class _NativeRealtimeCoachingEngine implements RealtimeCoachingEngine {
   bool get isRunning => _running;
 
   @override
+  RealtimeSpeechMetrics get speechMetrics => _speechAnalyzer.currentSnapshot();
+
+  @override
   Future<void> start() {
     if (_running || _disposed) return Future<void>.value();
     final pending = _starting;
@@ -117,7 +120,6 @@ class _NativeRealtimeCoachingEngine implements RealtimeCoachingEngine {
       if (face == null) {
         _publishFocusCue(RealtimeFocusCue.unavailable);
         _publishExpression(_expressionSmoother.add(null));
-        _maybeFeedback('Hãy đưa khuôn mặt vào giữa khung hình.', now);
         return;
       }
       _metrics.recordFace(face);
