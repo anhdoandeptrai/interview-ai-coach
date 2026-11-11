@@ -106,6 +106,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Practice setup'), findsOneWidget);
     expect(find.text('Number of questions'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Session length'),
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Session length'), findsOneWidget);
     expect(startedMode, isNull);
 

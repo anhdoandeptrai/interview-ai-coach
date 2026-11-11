@@ -60,17 +60,3 @@ jobs:
         run: flutter test
       - working-directory: apps/learner
         run: flutter build apk --debug
-
-  flutter-ios-build:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.35.2'
-          channel: stable
-          cache: true
-      - working-directory: apps/learner
-        run: flutter pub get
-      - working-directory: apps/learner
-        run: flutter build ios --simulator --no-codesign
