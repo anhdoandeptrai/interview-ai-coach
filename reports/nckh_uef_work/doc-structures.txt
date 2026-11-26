@@ -1,0 +1,216 @@
+FILE D:\interview-ai-coach\reports\nckh_cap_thanh_pho\Bao_Cao_NCKH_Cap_Thanh_Pho.docx sections 4 paras 518 tables 15 inline_shapes 36
+  Heading 1: MỤC LỤC
+  toc 1: TÀI LIỆU THAM KHẢO 73
+  Heading 1: DANH MỤC CÁC TỪ VIẾT TẮT
+  Heading 1: DANH MỤC CÁC BẢNG
+  table of figures: Bảng 1.1. Khung phân loại mức độ kiểm chứng bằng chứng áp dụng trong toàn báo cáo 5
+  table of figures: Bảng 2.1. Phân tích so sánh các nhóm nghiên cứu và giải pháp liên quan 9
+  table of figures: Bảng 2.2. Bảng tổng hợp kiểm kê công nghệ, phiên bản và trạng thái sử dụng trong toàn hệ thống 11
+  table of figures: Bảng 3.1. Danh mục kiểm kê đầy đủ tính năng phân hệ Người học (Ứng dụng di động Flutter) 17
+  table of figures: Bảng 3.2. Danh mục kiểm kê đầy đủ tính năng phân hệ Nhà tuyển dụng (Cổng web React/Vite) 19
+  table of figures: Bảng 3.3. Danh mục kiểm kê đầy đủ tính năng phân hệ Quản trị viên đại học (Cổng web React/Vite) 20
+  table of figures: Bảng 3.4. Danh mục kiểm kê các tính năng nền, tiến trình máy chủ và nhánh song song 21
+  table of figures: Bảng 4.1. Đối chiếu kiến trúc giữa nhánh vận hành thực tế và nhánh song song cục bộ 46
+  table of figures: Bảng 4.2. Tổng hợp 28 bảng cơ sở dữ liệu D1 theo 6 cụm nghiệp vụ và tiến trình migration 47
+  table of figures: Bảng 4.3. Phân nhóm 95 tuyến API trên Cloudflare Worker theo miền nghiệp vụ và kiểm soát truy cập 49
+  table of figures: Bảng 6.1. Tổng hợp kết quả kiểm thử tự động thực nghiệm trên snapshot commit a60c4f9 (20/11/2026) 62
+  table of figures: Bảng 6.2. Tổng hợp các chỉ báo và luồng đã kiểm chứng trực tiếp trên môi trường Production và Android thật 65
+  table of figures: Bảng 7.1. Bảng đối chiếu câu hỏi nghiên cứu với bằng chứng thực tế và mức độ giải quyết 68
+  Heading 1: DANH MỤC CÁC BIỂU ĐỒ, ĐỒ THỊ, SƠ ĐỒ, HÌNH ẢNH
+  table of figures: Hình 3.1. Giao diện Đăng nhập (a) và Tạo tài khoản (b) trên ứng dụng di động Người học 23
+  table of figures: Hình 3.2. Màn hình Trang chủ (a, b) và Bảng xếp hạng năng lực Top 50 (c) trên ứng dụng Người học 24
+  table of figures: Hình 3.3. Luồng chọn chế độ và tải tài liệu CV/PDF trên tab Luyện tập cùng AI (a, b, c) 25
+  table of figures: Hình 3.4. Thiết lập buổi luyện (a) và Phòng luyện phỏng vấn tích hợp Camera, ML Kit, TFLite và STT (b, c) 26
+  table of figures: Hình 3.5. Màn hình Kết quả luyện tập: Tổng quan (a), Chi tiết Rubric & tỷ trọng (b) và Trợ lý luyện tập AI (c) 27
+  table of figures: Hình 3.6. Danh sách Cơ hội việc làm (a), Chi tiết vị trí tuyển dụng (b) và Kết quả đối chiếu CV đạt 95% (c) 28
+  table of figures: Hình 3.7. Đối chiếu CV chưa đạt hiển thị kỹ năng cần bổ sung (a) và Trạng thái đã ứng tuyển (b) 29
+  table of figures: Hình 3.8. Hộp thư hội thoại (a), Trao đổi tin nhắn kèm ảnh đính kèm (b) và Bảng Thông báo lời mời phỏng vấn (c) 30
+  table of figures: Hình 3.9. Màn hình Hồ sơ quản lý CV (a) và Chi tiết 7 công tắc Quyền riêng tư – Đồng ý AI (b) 31
+  table of figures: Hình 3.10. Giao diện Đăng ký tài khoản trên cổng Nhà tuyển dụng (Recruiter Web) 32
+  table of figures: Hình 3.11. Thông báo trạng thái tài khoản nhà tuyển dụng chờ quản trị viên kích hoạt sau khi đăng ký 32
+  table of figures: Hình 3.12. Trang Tổng quan tuyển dụng (Dashboard) trên cổng Nhà tuyển dụng 33
+  table of figures: Hình 3.13. Popover Thông báo thời gian thực trên cổng Nhà tuyển dụng 33
+  table of figures: Hình 3.14. Trang quản lý danh sách Tin tuyển dụng trên cổng Nhà tuyển dụng 34
+  table of figures: Hình 3.15. Trang xem xét và xếp hạng Ứng viên theo vị trí tuyển dụng (FE developer) 35
+  table of figures: Hình 3.16. Giao diện Hộp thư trao đổi tin nhắn và đính kèm hình ảnh với ứng viên trên Recruiter Web 36
+  table of figures: Hình 3.17. Trang Cài đặt – tab Doanh nghiệp hiển thị hồ sơ tổ chức đang chờ xác minh 36
+  table of figures: Hình 3.18. Màn hình Đăng nhập quản trị viên đại học trên cổng Admin Web 37
+  table of figures: Hình 3.19. Trang Tổng quan hệ thống với biểu đồ hoạt động 30 ngày và KPI từ D1 trên Admin Web 38
+  table of figures: Hình 3.20. Trang quản lý danh sách Người học, bộ lọc trạng thái AI và xuất dữ liệu CSV 38
+  table of figures: Hình 3.21. Trang theo dõi Bảng xếp hạng công khai toàn hệ thống trên cổng Quản trị 39
+  table of figures: Hình 3.22. Trang quản lý và kích hoạt Tài khoản nhà tuyển dụng đang chờ duyệt trên Admin Web 40
+  table of figures: Hình 3.23. Trang Xác minh tổ chức doanh nghiệp (chờ đánh giá → Xác minh / Tạm ngưng) 40
+  table of figures: Hình 3.24. Hộp thoại xem chi tiết tin tuyển dụng trong trang Kiểm duyệt tin tuyển dụng 41
+  table of figures: Hình 3.25. Hộp thoại xác nhận thao tác Đăng tin tuyển dụng trên trang Kiểm duyệt của Admin Web 41
+  table of figures: Hình 3.26. Trang Báo cáo và lịch sử thao tác hỗ trợ xuất 3 nhóm dữ liệu CSV trên Admin Web 42
+  table of figures: Hình 3.27. Trang Quản lý AI và dữ liệu hiển thị telemetry ai_runs và xuất NDJSON theo chính sách đồng ý 42
+  table of figures: Hình 3.28. Trang Cài đặt tài khoản, ngôn ngữ (nhập catalog i18n) và thông báo trên Admin Web 43
+  table of figures: Hình 4.1. Kiến trúc tổng thể hệ thống Interview AI Coach / UEF Coach AI và ranh giới hai nhánh triển khai 46
+  table of figures: Hình 4.2. Sơ đồ 6 cụm thực thể gồm 28 bảng của cơ sở dữ liệu Cloudflare D1 47
+  table of figures: Hình 4.3. Sơ đồ cơ chế xác thực Challenge-Response PBKDF2/HMAC và quản trị đồng ý dữ liệu có phiên bản 52
+  table of figures: Hình 5.1. Sơ đồ luồng xử lý đầu-cuối chức năng luyện tập và tích hợp AI có kiểm soát 55
+  table of figures: Hình 5.2. Biểu đồ cấu trúc trọng số Rubric đa tín hiệu và cơ chế co giãn khi khuyết dữ liệu 59
+  table of figures: Hình 6.1. Biểu đồ kết quả kiểm thử tự động thực nghiệm trên snapshot commit a60c4f9 63
+  Heading 1: TÓM TẮT
+  Heading 1: PHẦN 1. MỞ ĐẦU
+  Heading 1: CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI VÀ PHƯƠNG PHÁP NGHIÊN CỨU
+  Heading 2: 1.1. Đặt vấn đề và tính cấp thiết của đề tài
+  Heading 2: 1.2. Lý do lựa chọn đề tài và bối cảnh triển khai tại UEF
+  Heading 2: 1.3. Mục tiêu và câu hỏi nghiên cứu
+  Heading 3: 1.3.1. Mục tiêu chung
+  Heading 3: 1.3.2. Mục tiêu cụ thể
+  Heading 3: 1.3.3. Các câu hỏi nghiên cứu
+  Heading 2: 1.4. Đối tượng, phạm vi nghiên cứu và ranh giới ba phân hệ
+  Heading 2: 1.5. Phương pháp nghiên cứu và khung phân loại bằng chứng
+  Normal: Bảng 1.1. Khung phân loại mức độ kiểm chứng bằng chứng áp dụng trong toàn báo cáo
+  Heading 2: 1.6. Đóng góp dự kiến có điều kiện và kết cấu báo cáo
+  Heading 1: PHẦN 2. KẾT QUẢ NGHIÊN CỨU VÀ PHÂN TÍCH KẾT QUẢ
+  Heading 1: CHƯƠNG 2. CƠ SỞ LÝ THUYẾT, NGHIÊN CỨU LIÊN QUAN VÀ CÔNG NGHỆ SỬ DỤNG
+  Heading 2: 2.1. Cơ sở lý thuyết nền tảng
+  Heading 3: 2.1.1. Phỏng vấn có cấu trúc và đánh giá theo bộ tiêu chí (Rubric)
+  Heading 3: 2.1.2. Lý thuyết phản hồi hình thành trong học tập
+  Heading 3: 2.1.3. Giới hạn khoa học của suy luận cảm xúc từ khuôn mặt và tín hiệu giọng nói
+  Heading 3: 2.1.4. AI có trách nhiệm, chấp nhận của ứng viên và hành lang pháp lý về dữ liệu cá nhân
+  Heading 2: 2.2. Tổng quan phân tích các nghiên cứu liên quan và khoảng trống nghiên cứu
+  Normal: Bảng 2.1. Phân tích so sánh các nhóm nghiên cứu và giải pháp liên quan
+  Heading 2: 2.3. Công nghệ, nền tảng và công cụ sử dụng trong hệ thống
+  Normal: Bảng 2.2. Bảng tổng hợp kiểm kê công nghệ, phiên bản và trạng thái sử dụng trong toàn hệ thống
+  Heading 3: 2.3.1. Phân tích lựa chọn nền tảng di động và xử lý AI trên thiết bị (Flutter, ML Kit, TFLite)
+  Heading 3: 2.3.2. Phân tích nền tảng Web dùng chung (React 18, TypeScript, Vite, Material UI)
+  Heading 3: 2.3.3. Phân tích trục máy chủ biên Cloudflare (Hono, Workers, D1, KV, Queues, Durable Objects)
+  Heading 3: 2.3.4. Phân tích nhánh máy chủ song song và dịch vụ ML độc lập (NestJS, Prisma, FastAPI)
+  Heading 1: CHƯƠNG 3. PHÂN TÍCH BÀI TOÁN, YÊU CẦU VÀ NGHIỆP VỤ TOÀN HỆ THỐNG
+  Heading 2: 3.1. Phân tích bài toán nghiệp vụ và các nhóm tác nhân
+  Heading 2: 3.2. Bảng kiểm kê toàn bộ tính năng theo từng phân hệ
+  Normal: Bảng 3.1. Danh mục kiểm kê đầy đủ tính năng phân hệ Người học (Ứng dụng di động Flutter)
+  Normal: Bảng 3.2. Danh mục kiểm kê đầy đủ tính năng phân hệ Nhà tuyển dụng (Cổng web React/Vite)
+  Normal: Bảng 3.3. Danh mục kiểm kê đầy đủ tính năng phân hệ Quản trị viên đại học (Cổng web React/Vite)
+  Normal: Bảng 3.4. Danh mục kiểm kê các tính năng nền, tiến trình máy chủ và nhánh song song
+  Heading 2: 3.3. Phân tích chi tiết luồng nghiệp vụ phân hệ Người học (Mobile)
+  Heading 3: 3.3.1. Xác thực tài khoản, Trang chủ và Bảng xếp hạng năng lực
+  Normal: Hình 3.1. Giao diện Đăng nhập (a) và Tạo tài khoản (b) trên ứng dụng di động Người học
+  Normal: Hình 3.2. Màn hình Trang chủ (a, b) và Bảng xếp hạng năng lực Top 50 (c) trên ứng dụng Người học
+  Heading 3: 3.3.2. Chu trình tải tài liệu PDF, thiết lập phiên và phòng luyện camera/giọng nói
+  Normal: Hình 3.3. Luồng chọn chế độ và tải tài liệu CV/PDF trên tab Luyện tập cùng AI (a, b, c)
+  Normal: Hình 3.4. Thiết lập buổi luyện (a) và Phòng luyện phỏng vấn tích hợp Camera, ML Kit, TFLite và STT (b, c)
+  Heading 3: 3.3.3. Kết quả đánh giá Rubric đa tín hiệu và Trợ lý luyện tập AI
+  Normal: Hình 3.5. Màn hình Kết quả luyện tập: Tổng quan (a), Chi tiết Rubric & tỷ trọng (b) và Trợ lý luyện tập AI (c)
+  Heading 3: 3.3.4. Cơ hội việc làm, đối chiếu CV giải thích được và ứng tuyển
+  Normal: Hình 3.6. Danh sách Cơ hội việc làm (a), Chi tiết vị trí tuyển dụng (b) và Kết quả đối chiếu CV đạt 95% (c)
+  Normal: Hình 3.7. Đối chiếu CV chưa đạt hiển thị kỹ năng cần bổ sung (a) và Trạng thái đã ứng tuyển (b)
+  Heading 3: 3.3.5. Hộp thư trao đổi, Thông báo và Quản lý Hồ sơ – Quyền riêng tư
+  Normal: Hình 3.8. Hộp thư hội thoại (a), Trao đổi tin nhắn kèm ảnh đính kèm (b) và Bảng Thông báo lời mời phỏng vấn (c)
+  Normal: Hình 3.9. Màn hình Hồ sơ quản lý CV (a) và Chi tiết 7 công tắc Quyền riêng tư – Đồng ý AI (b)
+  Heading 2: 3.4. Phân tích chi tiết luồng nghiệp vụ phân hệ Nhà tuyển dụng (Recruiter Web)
+  Normal: Hình 3.10. Giao diện Đăng ký tài khoản trên cổng Nhà tuyển dụng (Recruiter Web)
+  Normal: Hình 3.11. Thông báo trạng thái tài khoản nhà tuyển dụng chờ quản trị viên kích hoạt sau khi đăng ký
+  Normal: Hình 3.12. Trang Tổng quan tuyển dụng (Dashboard) trên cổng Nhà tuyển dụng
+  Normal: Hình 3.13. Popover Thông báo thời gian thực trên cổng Nhà tuyển dụng
+  Normal: Hình 3.14. Trang quản lý danh sách Tin tuyển dụng trên cổng Nhà tuyển dụng
+  Normal: Hình 3.15. Trang xem xét và xếp hạng Ứng viên theo vị trí tuyển dụng (FE developer)
+  Normal: Hình 3.16. Giao diện Hộp thư trao đổi tin nhắn và đính kèm hình ảnh với ứng viên trên Recruiter Web
+  Normal: Hình 3.17. Trang Cài đặt – tab Doanh nghiệp hiển thị hồ sơ tổ chức đang chờ xác minh
+  Heading 2: 3.5. Phân tích chi tiết luồng nghiệp vụ phân hệ Quản trị viên (Admin Web)
+  Normal: Hình 3.18. Màn hình Đăng nhập quản trị viên đại học trên cổng Admin Web
+  Normal: Hình 3.19. Trang Tổng quan hệ thống với biểu đồ hoạt động 30 ngày và KPI từ D1 trên Admin Web
+  Normal: Hình 3.20. Trang quản lý danh sách Người học, bộ lọc trạng thái AI và xuất dữ liệu CSV
+  Normal: Hình 3.21. Trang theo dõi Bảng xếp hạng công khai toàn hệ thống trên cổng Quản trị
+  Normal: Hình 3.22. Trang quản lý và kích hoạt Tài khoản nhà tuyển dụng đang chờ duyệt trên Admin Web
+  Normal: Hình 3.23. Trang Xác minh tổ chức doanh nghiệp (chờ đánh giá → Xác minh / Tạm ngưng)
+  Normal: Hình 3.24. Hộp thoại xem chi tiết tin tuyển dụng trong trang Kiểm duyệt tin tuyển dụng
+  Normal: Hình 3.25. Hộp thoại xác nhận thao tác Đăng tin tuyển dụng trên trang Kiểm duyệt của Admin Web
+  Normal: Hình 3.26. Trang Báo cáo và lịch sử thao tác hỗ trợ xuất 3 nhóm dữ liệu CSV trên Admin Web
+  Normal: Hình 3.27. Trang Quản lý AI và dữ liệu hiển thị telemetry ai_runs và xuất NDJSON theo chính sách đồng ý
+  Normal: Hình 3.28. Trang Cài đặt tài khoản, ngôn ngữ (nhập catalog i18n) và thông báo trên Admin Web
+  Heading 2: 3.6. Yêu cầu phi chức năng, quản lý trạng thái giao diện và ánh xạ truy vết
+  Heading 1: CHƯƠNG 4. THIẾT KẾ KIẾN TRÚC, CƠ SỞ DỮ LIỆU, GIAO DIỆN API VÀ BẢO MẬT
+  Heading 2: 4.1. Kiến trúc tổng thể và ranh giới giữa hai nhánh triển khai
+  Normal: Hình 4.1 mô tả kiến trúc tổng thể của hệ thống, phân định rõ ranh giới giữa nhánh vận hành thực tế (khung nét liền phía trên) và nhánh thử nghiệm cục bộ (khung nét đứt phía dưới). 
+  Normal: Hình 4.1. Kiến trúc tổng thể hệ thống Interview AI Coach / UEF Coach AI và ranh giới hai nhánh triển khai
+  Normal: Bảng 4.1. Đối chiếu kiến trúc giữa nhánh vận hành thực tế và nhánh song song cục bộ
+  Heading 2: 4.2. Thiết kế cơ sở dữ liệu Cloudflare D1 và đối chiếu lược đồ Prisma
+  Normal: Hình 4.2. Sơ đồ 6 cụm thực thể gồm 28 bảng của cơ sở dữ liệu Cloudflare D1
+  Normal: Bảng 4.2. Tổng hợp 28 bảng cơ sở dữ liệu D1 theo 6 cụm nghiệp vụ và tiến trình migration
+  Heading 2: 4.3. Thiết kế giao diện lập trình ứng dụng (95 tuyến Worker và 74 thao tác OpenAPI)
+  Normal: Bảng 4.3. Phân nhóm 95 tuyến API trên Cloudflare Worker theo miền nghiệp vụ và kiểm soát truy cập
+  Heading 2: 4.4. Kiến trúc hàng đợi bất đồng bộ, đồng bộ thời gian thực và thông báo đẩy
+  Heading 2: 4.5. Thiết kế bảo mật, xác thực Challenge–Response, phân quyền và quản trị đồng ý
+  Normal: Hình 4.3. Sơ đồ cơ chế xác thực Challenge-Response PBKDF2/HMAC và quản trị đồng ý dữ liệu có phiên bản
+  Heading 2: 4.6. Các quyết định thiết kế, ưu – nhược điểm và giới hạn kiến trúc
+  Heading 1: CHƯƠNG 5. XÂY DỰNG, TRIỂN KHAI VÀ TÍCH HỢP TRÍ TUỆ NHÂN TẠO
+  Heading 2: 5.1. Tổ chức mã nguồn monorepo và các gói dùng chung
+  Heading 2: 5.2. Quy trình trích xuất văn bản PDF và nhận dạng chữ cục bộ (OCR)
+  Heading 2: 5.3. Cơ chế sinh câu hỏi thích ứng, che PII và nhánh dự phòng cục bộ
+  Normal: Hình 5.1 minh họa xuyên suốt chu trình năm bước từ lúc tải tài liệu PDF đến khi sinh câu hỏi, thực hành trong phòng camera, chấm điểm rubric và trò chuyện với Trợ lý AI, cùng hai d
+  Normal: Hình 5.1. Sơ đồ luồng xử lý đầu-cuối chức năng luyện tập và tích hợp AI có kiểm soát
+  Heading 2: 5.4. Phân tích tín hiệu camera và giọng nói trên thiết bị cùng giới hạn diễn giải
+  Heading 2: 5.5. Thuật toán chấm điểm Rubric đa tín hiệu và cơ chế co giãn tỷ trọng
+  Normal: Hình 5.2. Biểu đồ cấu trúc trọng số Rubric đa tín hiệu và cơ chế co giãn khi khuyết dữ liệu
+  Heading 2: 5.6. Thuật toán đối chiếu CV – vị trí tuyển dụng và Trợ lý AI sau buổi luyện
+  Heading 2: 5.7. Hiện thực các tính năng nền, quản trị dữ liệu nghiên cứu và trạng thái triển khai
+  Heading 1: CHƯƠNG 6. KIỂM THỬ, THỰC NGHIỆM VÀ ĐÁNH GIÁ HỆ THỐNG
+  Heading 2: 6.1. Môi trường kiểm thử, mốc mã nguồn và nguyên tắc an toàn thực nghiệm
+  Heading 2: 6.2. Kết quả kiểm chứng hợp đồng, biên dịch kiểu và kiểm thử tự động
+  Normal: Bảng 6.1 tổng hợp đầy đủ kết quả thực thi thực tế của 9 nhóm lệnh kiểm chứng trên cả nhánh vận hành thực tế (Cloudflare Worker, hai cổng Web và ứng dụng Flutter) lẫn nhánh song son
+  Normal: Bảng 6.1. Tổng hợp kết quả kiểm thử tự động thực nghiệm trên snapshot commit a60c4f9 (20/11/2026)
+  Normal: Hình 6.1. Biểu đồ kết quả kiểm thử tự động thực nghiệm trên snapshot commit a60c4f9
+  Heading 2: 6.3. Phân tích nguyên nhân các ca kiểm thử không đạt và bị chặn
+  Heading 2: 6.4. Kiểm chứng vận hành thực tế trên môi trường Production và thiết bị Android thật
+  Normal: Bảng 6.2. Tổng hợp các chỉ báo và luồng đã kiểm chứng trực tiếp trên môi trường Production và Android thật
+  Heading 2: 6.5. Các giới hạn thực nghiệm và nội dung chưa đủ bằng chứng để kết luận
+  Heading 1: CHƯƠNG 7. THẢO LUẬN KẾT QUẢ
+  Heading 2: 7.1. Đối chiếu kết quả đạt được với các câu hỏi nghiên cứu
+  Normal: Bảng 7.1. Bảng đối chiếu câu hỏi nghiên cứu với bằng chứng thực tế và mức độ giải quyết
+  Heading 2: 7.2. Đánh giá các lựa chọn công nghệ và kiến trúc trong bối cảnh đại học
+  Heading 2: 7.3. Đóng góp thực tiễn và điều kiện áp dụng tại môi trường đào tạo
+  Heading 2: 7.4. Thảo luận rủi ro về độ tin cậy, thiên lệch, quyền riêng tư và hướng phát triển
+  Heading 1: PHẦN 3. KẾT LUẬN VÀ KIẾN NGHỊ
+  Heading 2: 1. Kết luận
+  Heading 2: 2. Kiến nghị
+  Heading 1: TÀI LIỆU THAM KHẢO
+  Normal: [1] Chính phủ nước Cộng hòa Xã hội Chủ nghĩa Việt Nam (2023). Nghị định số 13/2023/NĐ-CP ngày 17/04/2023 về Bảo vệ dữ liệu cá nhân (có hiệu lực từ ngày 01/07/2023). Hà Nội.
+  Normal: [2] National Institute of Standards and Technology [NIST] (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0), NIST AI 100-1. U.S. Department of Commerce. DOI: h
+  Normal: [3] National Institute of Standards and Technology [NIST] (2024). Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile, NIST AI 600-1. U.S.
+  Normal: [4] Barrett, L. F., Adolphs, R., Marsella, S., Martinez, A. M., & Pollak, S. D. (2019). Emotional Expressions Reconsidered: Challenges to Inferring Emotion From Human Facial Moveme
+  Normal: [5] Hattie, J., & Timperley, H. (2007). The Power of Feedback. Review of Educational Research, 77(1), 81–112. DOI: https://doi.org/10.3102/003465430298487
+  Normal: [6] Hoque, M. E., Courgeon, M., Martin, J.-C., Mutlu, B., & Picard, R. W. (2013). MACH: My Automated Conversation coacH. In Proceedings of the 2013 ACM International Joint Conferen
+  Normal: [7] Huffcutt, A. I., & Arthur, W., Jr. (1994). Hunter and Hunter (1984) revisited: Interview validity for entry-level jobs. Journal of Applied Psychology, 79(2), 184–190. DOI: http
+  Normal: [8] Langer, M., König, C. J., & Papathanasiou, M. (2019). Highly automated job interviews: Acceptance under the influence of stakes. International Journal of Selection and Assessme
+  Normal: [9] Langer, M., König, C. J., Sanchez, D. R.-P., & Samadi, S. (2020). Highly automated interviews: Applicant reactions and the organizational context. Journal of Managerial Psychol
+  Normal: [10] Miao, F., & Holmes, W. (2023). Guidance for generative AI in education and research. Paris: UNESCO. ISBN 978-92-3-100612-8. DOI: https://doi.org/10.54675/EWZM9535
+  Normal: [11] Cloudflare, Inc. (2026). Cloudflare Workers, D1, KV, Queues and Durable Objects Developer Documentation. Truy cập tại: https://developers.cloudflare.com/
+  Normal: [12] Flutter Team (2026). Flutter & Dart Official Documentation, Camera, ML Kit and TensorFlow Lite Integration Guides. Truy cập tại: https://docs.flutter.dev/
+  Normal: [13] Google AI for Developers (2026). Gemini API — Generating Content and Structured JSON Outputs. Truy cập tại: https://ai.google.dev/gemini-api/docs/structured-output
+  Normal: [14] Hono Contributors (2026). Hono — Fast, Lightweight, Web-standards Framework for Cloudflare Workers. Truy cập tại: https://hono.dev/
+  Normal: [15] OpenAPI Initiative (2024). OpenAPI Specification v3.x. Truy cập tại: https://spec.openapis.org/oas/latest.html
+  Normal: [16] React & Material UI Teams (2026). React 18, Vite 6 and Material UI v6 Official Documentation. Truy cập tại: https://react.dev/ và https://mui.com/
+TABLE_SHAPES [(49, 3), (5, 4), (5, 5), (18, 7), (14, 7), (7, 7), (11, 7), (8, 5), (7, 3), (7, 5), (10, 4), (1, 1), (9, 5), (7, 4), (5, 4)]
+FILE D:\interview-ai-coach\docs\BAO_CAO_TONG_HOP_CAU_TRUC_TINH_NANG_UI_USER_STORY.docx sections 1 paras 125 tables 12 inline_shapes 19
+  Heading 1: Mục lục nội dung
+  Heading 1: 1. Cấu trúc tổng quan
+  Heading 2: 1.1 Công nghệ sử dụng
+  Heading 2: 1.2 Cấu trúc và luồng xử lý
+  Heading 1: 2. Tính năng chính theo sản phẩm
+  Heading 2: 2.1 Learner App
+  Heading 2: 2.2 Recruiter Web
+  Heading 2: 2.3 University Admin Web
+  Heading 1: 3. User Story theo trạng thái
+  Heading 2: 3.1 Learner App
+  Heading 3: Đã làm hoặc đã có bằng chứng runtime/test
+  Heading 3: Đang tiếp tục hoàn thiện
+  Heading 2: 3.2 Recruiter Web
+  Heading 3: Đã làm hoặc đã có bằng chứng runtime/test
+  Heading 3: Đang tiếp tục hoàn thiện
+  Heading 2: 3.3 University Admin Web
+  Heading 3: Đã làm hoặc đã có bằng chứng runtime/test
+  Heading 3: Đang tiếp tục hoàn thiện
+  Heading 1: 4. Hình ảnh UI theo từng role
+  Heading 2: 4.1 Learner App
+  Heading 3: Các khu vực chính
+  Heading 3: Interview và Presentation camera practice
+  Heading 2: 4.2 Recruiter Web
+  Heading 2: 4.3 University Admin Web
+  Heading 1: 5. Những phần đã hoàn thành
+  Heading 1: 6. Những phần cần tiếp tục hoàn thiện
+  Heading 1: 7. Định hướng mở rộng
+TABLE_SHAPES [(4, 3), (12, 2), (8, 3), (7, 3), (7, 3), (6, 2), (8, 3), (4, 2), (5, 3), (3, 2), (6, 3), (9, 2)]

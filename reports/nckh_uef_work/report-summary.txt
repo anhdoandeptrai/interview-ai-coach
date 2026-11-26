@@ -1,0 +1,50 @@
+FRONT	words=0	paras=163
+TÓM TẮT	words=0	paras=6
+PHẦN 1. MỞ ĐẦU	words=0	paras=1
+CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI VÀ PHƯƠNG PHÁP NGHIÊN CỨU	words=1	paras=34
+PHẦN 2. KẾT QUẢ NGHIÊN CỨU VÀ PHÂN TÍCH KẾT QUẢ	words=0	paras=1
+CHƯƠNG 2. CƠ SỞ LÝ THUYẾT, NGHIÊN CỨU LIÊN QUAN VÀ CÔNG NGHỆ SỬ DỤNG	words=0	paras=30
+CHƯƠNG 3. PHÂN TÍCH BÀI TOÁN, YÊU CẦU VÀ NGHIỆP VỤ TOÀN HỆ THỐNG	words=0	paras=131
+CHƯƠNG 4. THIẾT KẾ KIẾN TRÚC, CƠ SỞ DỮ LIỆU, GIAO DIỆN API VÀ BẢO MẬT	words=0	paras=37
+CHƯƠNG 5. XÂY DỰNG, TRIỂN KHAI VÀ TÍCH HỢP TRÍ TUỆ NHÂN TẠO	words=0	paras=38
+CHƯƠNG 6. KIỂM THỬ, THỰC NGHIỆM VÀ ĐÁNH GIÁ HỆ THỐNG	words=0	paras=29
+CHƯƠNG 7. THẢO LUẬN KẾT QUẢ	words=0	paras=14
+PHẦN 3. KẾT LUẬN VÀ KIẾN NGHỊ	words=0	paras=14
+TÀI LIỆU THAM KHẢO	words=0	paras=20
+TABLES=15
+IMAGES=36
+SECTIONS=4
+TABLE 1 49x3
+TABLE 2 5x4
+TABLE 3 5x5
+TABLE 4 18x7
+TABLE 5 14x7
+TABLE 6 7x7
+TABLE 7 11x7
+TABLE 8 8x5
+TABLE 9 7x3
+TABLE 10 7x5
+TABLE 11 10x4
+TABLE 12 1x1
+TABLE 13 9x5
+TABLE 14 7x4
+TABLE 15 5x4
+REF I. Văn bản pháp quy và tiêu chuẩn quản trị
+REF [1] Chính phủ nước Cộng hòa Xã hội Chủ nghĩa Việt Nam (2023). Nghị định số 13/2023/NĐ-CP ngày 17/04/2023 về Bảo vệ dữ liệu cá nhân (có hiệu lực từ ngày 01/07/2023). Hà Nội.
+REF [2] National Institute of Standards and Technology [NIST] (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0), NIST AI 100-1. U.S. Department of Commerce. DOI: https://doi.org/10.6028/NIST.AI.100-1
+REF [3] National Institute of Standards and Technology [NIST] (2024). Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile, NIST AI 600-1. U.S. Department of Commerce. DOI: https://doi.org/10.6028/NIST.AI.600-1
+REF II. Sách, bài báo khoa học và báo cáo tổ chức
+REF [4] Barrett, L. F., Adolphs, R., Marsella, S., Martinez, A. M., & Pollak, S. D. (2019). Emotional Expressions Reconsidered: Challenges to Inferring Emotion From Human Facial Movements. Psychological Science in the Public Interest, 20(1), 1–68. DOI: https://doi.org/10.1177/1529100619832930
+REF [5] Hattie, J., & Timperley, H. (2007). The Power of Feedback. Review of Educational Research, 77(1), 81–112. DOI: https://doi.org/10.3102/003465430298487
+REF [6] Hoque, M. E., Courgeon, M., Martin, J.-C., Mutlu, B., & Picard, R. W. (2013). MACH: My Automated Conversation coacH. In Proceedings of the 2013 ACM International Joint Conference on Pervasive and Ubiquitous Computing (UbiComp '13), Zurich, Switzerland, 697–706. ACM. DOI: https://doi.org/10.1145/2493432.2493502
+REF [7] Huffcutt, A. I., & Arthur, W., Jr. (1994). Hunter and Hunter (1984) revisited: Interview validity for entry-level jobs. Journal of Applied Psychology, 79(2), 184–190. DOI: https://doi.org/10.1037/0021-9010.79.2.184
+REF [8] Langer, M., König, C. J., & Papathanasiou, M. (2019). Highly automated job interviews: Acceptance under the influence of stakes. International Journal of Selection and Assessment, 27(3), 217–234. DOI: https://doi.org/10.1111/ijsa.12246
+REF [9] Langer, M., König, C. J., Sanchez, D. R.-P., & Samadi, S. (2020). Highly automated interviews: Applicant reactions and the organizational context. Journal of Managerial Psychology, 35(4), 301–314. DOI: https://doi.org/10.1108/JMP-09-2018-0402
+REF [10] Miao, F., & Holmes, W. (2023). Guidance for generative AI in education and research. Paris: UNESCO. ISBN 978-92-3-100612-8. DOI: https://doi.org/10.54675/EWZM9535
+REF III. Tài liệu kỹ thuật chính thức và đặc tả công nghệ
+REF [11] Cloudflare, Inc. (2026). Cloudflare Workers, D1, KV, Queues and Durable Objects Developer Documentation. Truy cập tại: https://developers.cloudflare.com/
+REF [12] Flutter Team (2026). Flutter & Dart Official Documentation, Camera, ML Kit and TensorFlow Lite Integration Guides. Truy cập tại: https://docs.flutter.dev/
+REF [13] Google AI for Developers (2026). Gemini API — Generating Content and Structured JSON Outputs. Truy cập tại: https://ai.google.dev/gemini-api/docs/structured-output
+REF [14] Hono Contributors (2026). Hono — Fast, Lightweight, Web-standards Framework for Cloudflare Workers. Truy cập tại: https://hono.dev/
+REF [15] OpenAPI Initiative (2024). OpenAPI Specification v3.x. Truy cập tại: https://spec.openapis.org/oas/latest.html
+REF [16] React & Material UI Teams (2026). React 18, Vite 6 and Material UI v6 Official Documentation. Truy cập tại: https://react.dev/ và https://mui.com/

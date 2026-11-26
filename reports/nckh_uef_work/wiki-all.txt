@@ -1,0 +1,483 @@
+# Wiki hệ thống Interview AI Coach
+
+**Phạm vi:** hiện trạng mã nguồn và môi trường triển khai được rà soát ngày 17/10/2026. Wiki mô tả hệ thống đang có, phân biệt hệ thống máy chủ vận hành thật với hệ thống máy chủ chạy song song, rồi chốt danh sách phần cần hoàn thiện. Đây không phải đề xuất tính năng mới.
+
+## Các trang trong wiki
+
+- [Kiến trúc và các ứng dụng](architecture.md): cấu trúc thư mục, kết nối giữa các thành phần và sự khác nhau giữa hai hệ thống máy chủ.
+- [Ứng dụng người học](learner-mobile.md): các màn hình, hồ sơ, luyện tập, cơ hội việc làm và nhắn tin.
+- [Cổng nhà tuyển dụng](recruiter-web.md): tổ chức, tin tuyển dụng, hồ sơ ứng viên và hộp thư.
+- [Cổng quản trị](admin-web.md): tổng quan, xác minh, kiểm duyệt, báo cáo và quản trị AI/dữ liệu.
+- [API và dữ liệu](api-data.md): các nhóm API, quyền truy cập, D1, hàng đợi và cách xử lý hiện tại.
+- [Vận hành và phát hành](operations.md): cấu hình trên máy cá nhân, biên dịch, triển khai và kiểm tra trước khi phát hành.
+- [Danh mục toàn bộ tính năng hiện có](feature-status.md): các chức năng theo từng ứng dụng và mức độ hoàn thiện hiện tại.
+
+## Nguồn thông tin
+
+Wiki được tổng hợp từ mã trong `apps/`, `packages/`, cấu hình triển khai, các bản cập nhật cơ sở dữ liệu và luồng giao diện hiện tại. Tài liệu `docs/BAO_CAO_*`, kế hoạch giao diện và báo cáo kiểm tra chất lượng là ảnh chụp tại thời điểm trước; dùng để tham khảo lịch sử, không thay thế trạng thái trong wiki. Vẫn cần đọc `docs/DEPLOYMENT.md` và `docs/PRACTICE_FLOW.md` cùng phần giải thích về hệ thống máy chủ vận hành thật/song song trong wiki.
+
+## Tóm tắt hiện trạng
+
+- Ứng dụng Flutter cho người học, cổng React/Vite cho quản trị viên và nhà tuyển dụng cùng dùng Cloudflare Worker + D1 trong môi trường đang vận hành thật.
+- Kho mã còn hệ thống máy chủ NestJS + Prisma + PostgreSQL, worker BullMQ/Redis và MinIO. Nhánh này dùng trên máy cá nhân hoặc triển khai riêng; các cổng web đang vận hành thật không gọi tới đây.
+- Các luồng chính đã nối giữa giao diện, Worker, D1 và Queue: đồng ý dữ liệu có phiên bản, tạo câu/chấm/chat có Gemini tùy chọn và fallback cục bộ, chấm nội dung cùng tín hiệu trình bày đủ điều kiện, cấu hình so khớp CV, nhắn tin từ hồ sơ ứng viên và telemetry quản trị.
+- Các phần trong mã đã khép kín gồm OCR cục bộ cho PDF scan, bản dịch/catalog locale nhập thêm trên web và xuất tín hiệu luyện tập tổng hợp đủ consent trong hàng đợi media. Còn áp dụng migration/cấu hình production, secrets/mô hình Gemini nếu muốn bật, cùng nghiệm thu trên production và thiết bị thật.
+- Không mở rộng phạm vi tính năng. Danh sách hoàn thiện chỉ bao gồm sửa hoặc nối các hành vi đã xuất hiện trong giao diện, hợp đồng API, tài liệu sản phẩm và mã hiện có.
+
+## Cách hiểu các trạng thái
+
+- **Đã có trong mã:** giao diện/API/đường dữ liệu đã được cài đặt; chưa có nghĩa là đã nghiệm thu ở mọi môi trường.
+- **Fallback cục bộ:** luồng chạy không cần khóa nhà cung cấp; Worker dùng thuật toán xác định để sinh câu, chấm điểm hoặc trả lời coaching tùy tác vụ.
+- **Thiếu kết nối:** các phần riêng lẻ đã có nhưng dữ liệu chưa đi/được đọc đúng xuyên suốt luồng.
+- **Chưa nghiệm thu:** cần chạy bằng tài khoản trên môi trường thật và thiết bị thật để xác nhận; không đồng nghĩa phải thêm tính năng mới.
+
+## Giải nghĩa thuật ngữ
+
+- **API:** giao diện để các ứng dụng gửi yêu cầu và nhận dữ liệu từ máy chủ.
+- **Worker:** chương trình máy chủ nhận yêu cầu API và xử lý công việc nền.
+- **D1:** cơ sở dữ liệu SQL của Cloudflare; **KV:** kho lưu trữ dữ liệu theo khóa; **Queue:** hàng đợi công việc của Cloudflare.
+- **Môi trường vận hành thật:** phiên bản ứng dụng và máy chủ đang được người dùng truy cập.
+- **Quyền đồng ý xử lý dữ liệu:** lựa chọn cho phép dùng dữ liệu theo một mục đích cụ thể; mỗi mục đích có thể có phiên bản riêng.
+- **Bộ tiêu chí chấm:** các tiêu chí và trọng số dùng để tính điểm (trong mã có thể gọi là rubric).
+- **Dấu vị trí đồng bộ:** giá trị cho biết ứng dụng đã nhận tới sự kiện nào, để lần hỏi tiếp theo chỉ lấy phần mới.
+
+# Kiến trúc hệ thống
+
+## Sơ đồ thành phần
+
+```mermaid
+flowchart LR
+  M[Ứng dụng người học Flutter] -->|HTTPS /api/v1| W[Cloudflare Worker<br/>Hono]
+  A[Cổng quản trị<br/>React + Vite] -->|HTTPS /api/v1/admin| W
+  R[Cổng nhà tuyển dụng<br/>React + Vite] -->|HTTPS /api/v1/recruiter| W
+  W --> D[(Cloudflare D1)]
+  W --> K[(Cloudflare KV<br/>FILES)]
+  W --> Q[Hàng đợi Cloudflare Queue<br/>JOBS]
+  Q --> W
+  M -. tùy chọn trên máy cá nhân/gỡ lỗi .-> N[API NestJS]
+  N --> P[(PostgreSQL / Prisma)]
+  N --> B[Worker BullMQ]
+  B --> X[(Redis + MinIO)]
+```
+
+## Nhánh đang vận hành thật
+
+Môi trường đang vận hành thật có ba ứng dụng dùng chung một API và cơ sở dữ liệu:
+
+| Thành phần | Vị trí mã nguồn | Địa chỉ đang vận hành / vai trò |
+|---|---|---|
+| Ứng dụng người học | `apps/learner` (Flutter) | API Worker được khai báo trong `apps/learner/tool/env/production.example.json` |
+| Cổng quản trị | `apps/admin-web` (React/Vite) | `https://admin-interview-ai-coach.vercel.app`, dùng các API Worker `/admin/*` |
+| Cổng nhà tuyển dụng | `apps/recruiter-web` (React/Vite) | `https://recruiter-interview-ai-coach.vercel.app`, dùng các API Worker `/recruiter/*` |
+| API dùng chung | `apps/mobile-edge-api` (Hono trên Cloudflare Workers) | `https://interview-mobile-edge-api.doanda22.workers.dev/api/v1` |
+| Cơ sở dữ liệu và nơi lưu tệp/công việc | D1, KV `FILES`, Queue `JOBS` | Các kết nối cấu hình Worker trong `apps/mobile-edge-api/wrangler.jsonc` |
+
+Hai ứng dụng Vercel trỏ tới Worker. Cấu hình ứng dụng di động trên môi trường thật cũng dùng cùng API này. Worker thực thi xác thực và phân quyền ở phía máy chủ: API riêng tư yêu cầu mã bearer hợp lệ, còn các đường dẫn giới hạn vai trò sẽ kiểm tra quyền tài khoản.
+
+## Hệ thống máy chủ trên máy cá nhân/chạy song song
+
+Kho mã còn có một hệ thống máy chủ NestJS riêng:
+
+- `apps/api`: REST API dùng NestJS, Prisma và PostgreSQL.
+- `apps/worker`: tiến trình xử lý hàng đợi BullMQ, dùng Redis và MinIO.
+- `infra/` và `scripts/local-stack.mjs` ở thư mục gốc: Docker Compose, bản cập nhật cơ sở dữ liệu, dữ liệu mẫu và lệnh quản lý môi trường trên máy cá nhân.
+- `packages/ai-provider`, `services/ai-model` và `scripts/ai`: kết nối nhà cung cấp mô hình, dịch vụ mô hình và mã nghiên cứu/huấn luyện.
+
+Nhánh này có các điểm mở rộng nhà cung cấp AI và phần lưu điểm/số liệu `AiRun` phong phú hơn, được mô tả trong các ghi chú cũ. Tuy vậy, nó không đứng sau địa chỉ Worker đang vận hành thật. Không kết luận một tính năng trong `apps/api` hoặc `apps/worker` đang chạy trên môi trường thật cho tới khi được tích hợp vào `apps/mobile-edge-api`.
+
+Trên máy cá nhân, ứng dụng Admin và Recruiter mặc định gọi Worker ở cổng `8787`, còn Flutter mặc định gọi Worker đang vận hành. Muốn Flutter gọi NestJS ở cổng `3000`, cần truyền `API_BASE_URL` rõ ràng. Chỉ chạy `pnpm infra:up` không làm cả ba ứng dụng chuyển sang dùng chung backend local.
+
+## Nền tảng giao diện web và ứng dụng di động
+
+- Hai ứng dụng quản trị và nhà tuyển dụng được triển khai riêng bằng Vite nhưng dùng chung thành phần giao diện và chủ đề từ `packages/design-system`.
+- Ứng dụng Flutter dùng `packages/mobile_ui` cùng màn hình/điều hướng riêng trong `apps/learner/lib/views/learner`.
+- Hợp đồng API và OpenAPI nằm trong `packages/contracts`; mã thực thi các đường dẫn API của Worker đang vận hành nằm trong `apps/mobile-edge-api/src`.
+- Tài liệu thiết kế gốc ở `design-system/interview-ai-coach/MASTER.md`; màu sắc và các giá trị giao diện dùng chung nằm trong `packages/design-system/tokens.json`.
+
+## Xử lý nền
+
+Các công việc trên môi trường đang vận hành được gửi qua Cloudflare Queue và xử lý bởi Worker. Loại công việc hiện có gồm tạo câu hỏi, chấm phiên luyện tập, so khớp CV và phân tích dữ liệu hình ảnh. NestJS/BullMQ trên máy cá nhân dùng hàng đợi, tiến trình xử lý và nơi lưu trữ riêng. Hai hệ thống hàng đợi không dùng chung cơ sở dữ liệu và không tự đồng bộ kết quả công việc.
+
+## Đồng bộ gần thời gian thực
+
+Các ứng dụng đang vận hành thật hiện lấy sự kiện mới bằng cách gọi có xác thực tới `/api/v1/realtime/poll` kèm dấu vị trí đồng bộ (cursor). Sự kiện được giới hạn theo người dùng và chỉ lưu trong một khoảng thời gian. README cũ mô tả luồng SSE `/realtime/stream` dùng Redis; đó là mô tả hệ thống NestJS trước đây, không phải đường dẫn API của Worker hiện tại.
+
+## Nơi cần xem khi thay đổi hệ thống
+
+Muốn xác nhận hành vi trên môi trường đang vận hành, hãy kiểm tra mã ứng dụng cùng `apps/mobile-edge-api/src` và các bản cập nhật cơ sở dữ liệu của Worker. Muốn kiểm tra hệ thống máy chủ trên máy cá nhân, xem `apps/api`, `apps/worker`, lược đồ Prisma và `infra/`. Cần giữ đồng bộ hành vi API, quyền, vòng đời lưu trữ và phiên bản cho phép xử lý dữ liệu trên đúng hệ thống sẽ thay đổi.
+
+# Danh mục toàn bộ tính năng hiện có
+
+Danh mục này ghi lại phạm vi sản phẩm đang có trong mã và giao diện. Không đề xuất thêm tính năng. “Đã có” nghĩa là đã có đường đi trong giao diện/API; “Bản cơ bản” nghĩa là chức năng đang dùng quy tắc cố định hoặc phản hồi mẫu; “Chưa nối hết” nghĩa là giao diện thu thập/hiển thị dữ liệu nhưng luồng xử lý chưa dùng dữ liệu đó đầy đủ.
+
+## Ứng dụng người học
+
+| Nhóm | Tính năng hiện có | Trạng thái hiện tại |
+|---|---|---|
+| Tài khoản | Đăng ký, đăng nhập, làm mới phiên, đăng xuất và lưu mã truy cập an toàn trên thiết bị | Đã có |
+| Hồ sơ và quyền riêng tư | Quản lý thông tin hồ sơ, ngôn ngữ, thông báo và quyền hiển thị dữ liệu công khai | Đã có |
+| Quyền xử lý dữ liệu | Cho phép riêng việc dùng dữ liệu nghiên cứu, gửi văn bản tới AI bên ngoài và dùng tín hiệu khuôn mặt | Đã khớp phiên bản giữa Flutter và Worker; Worker chỉ nhận quyền hiện hành mới xử lý |
+| Trang chủ và điều hướng | Trang chủ, Luyện tập, Việc làm, Hồ sơ; Hộp thư ở thanh điều hướng cố định | Đã có |
+| Bảng xếp hạng | Xem thứ hạng và hồ sơ công khai theo cài đặt riêng tư | Đã có |
+| Tài liệu | Tải PDF CV hoặc tài liệu thuyết trình; ứng dụng trích văn bản và gửi tệp lên dịch vụ lưu trữ | Đã có; ưu tiên lớp văn bản có sẵn, PDF scan được OCR cục bộ trên Android/iOS (tối đa 100 trang), không tải ảnh trang lên dịch vụ OCR |
+| Cấu hình luyện tập | Chọn phỏng vấn/thuyết trình, ngôn ngữ, số câu hỏi, thời lượng và tài liệu tương ứng | Đã có |
+| Tạo câu hỏi | Tạo, xem trạng thái và xuất bản bộ câu hỏi theo tài liệu | Worker dùng Gemini khi có cấu hình và đồng ý AI văn bản; nếu không, tạo câu dựa trên nội dung tài liệu và quy tắc cục bộ |
+| Kiểm tra thiết bị | Xem trước camera và thử nhận dạng giọng nói trước khi vào phòng luyện | Đã có; người học có thể tiếp tục ở chế độ chỉ nhập văn bản nếu micro/nhận dạng không sẵn sàng |
+| Phân tích camera | Phân tích cục bộ khuôn mặt, tư thế và 7 nhóm biểu cảm; hiển thị nhãn, độ tin cậy và gợi ý | Đã có trên thiết bị |
+| Trả lời bằng giọng nói | Nhận dạng lời nói thành văn bản, cho phép sửa bản chép lời và lưu câu trả lời theo câu hỏi | Đã có |
+| Lưu tiến độ | Tự lưu câu trả lời và gửi số liệu hướng dẫn tổng hợp khi kết thúc | Đã có; không tải video/âm thanh gốc |
+| Chấm điểm | Hoàn tất phiên, chờ kết quả chấm, xem điểm/nhận xét và yêu cầu chấm lại khi lỗi | Worker có thang điểm nội dung cục bộ; có thể dùng Gemini cho phần nội dung khi bật cấu hình và có đồng ý |
+| Tính điểm đa tín hiệu | Tính nội dung cùng tín hiệu giọng nói và camera tổng hợp | Đã nối; chỉ dùng tín hiệu khuôn mặt khi có đồng ý đúng phiên bản; trọng số mục tiêu khác nhau cho phỏng vấn/thuyết trình; thiếu tín hiệu thì phần trọng số đó không được tự dồn cho tín hiệu khác |
+| Trò chuyện sau luyện | Lưu lịch sử trò chuyện với huấn luyện viên AI theo phiên | Đã có ngữ cảnh phiên và câu trả lời; Gemini tùy chọn theo đồng ý, nếu không dùng phản hồi cục bộ theo kết quả |
+| Việc làm | Duyệt, tìm kiếm/lọc, xem tin tuyển dụng và danh sách đơn đã nộp | Đã có |
+| So khớp CV | Xem mức phù hợp CV với tin tuyển dụng | Worker dùng từ khóa có bằng chứng, trọng số/ngưỡng cấu hình theo tin; đây là so khớp cục bộ, không phải quyết định tuyển dụng tự động |
+| Thông báo và lời mời | Nhận thông báo, gồm lời mời phỏng vấn từ nhà tuyển dụng | Đã có |
+| Hộp thư người dùng | Xem hội thoại với nhà tuyển dụng, gửi tin nhắn và đánh dấu đã đọc | Đã có; đây là luồng riêng với trò chuyện AI sau luyện |
+
+## Cổng nhà tuyển dụng
+
+| Nhóm | Tính năng hiện có | Trạng thái hiện tại |
+|---|---|---|
+| Tài khoản | Đăng ký, đăng nhập, làm mới phiên và đăng xuất | Đã có |
+| Tổ chức | Tạo/cập nhật tổ chức và xem trạng thái xác minh | Đã có |
+| Tin tuyển dụng | Tạo, sửa, tìm kiếm, đăng và đóng tin | Đã có; chỉ tổ chức đã xác minh mới được đăng |
+| Tổng quan | Xem hoạt động và số liệu của nhà tuyển dụng/tổ chức | Đã có |
+| Danh sách ứng viên | Xem người đã ứng tuyển vào tin đang chọn | Đã có; hiện tập trung vào ứng viên đã nộp đơn |
+| Xem xét ứng viên | Xem thông tin CV, điểm phù hợp, trạng thái đơn và điểm luyện tập | Đã có; không hiển thị phân phối biểu cảm cá nhân cho nhà tuyển dụng |
+| Xử lý đơn | Mời phỏng vấn, đưa vào danh sách ngắn hoặc từ chối | Đã có |
+| Nhắn tin | Bắt đầu hội thoại từ hồ sơ ứng viên | Đã nối với hội thoại của đơn ứng tuyển và mở đúng luồng trong Hộp thư |
+| Hộp thư | Xem hội thoại, gửi tin, đánh dấu đã đọc và nhận cập nhật mới | Đã có; đồng bộ bằng cách hỏi Worker theo dấu vị trí |
+| Tiêu chí so khớp CV | Cấu hình trọng số kỹ năng bắt buộc/ưu tiên/ngữ cảnh và ngưỡng phù hợp | Đã nối giao diện, API và thuật toán; tổng trọng số phải bằng 100%; nếu một nhóm không có tiêu chí, Worker phân bổ lại tỷ trọng cho nhóm còn lại |
+| Cài đặt | Quản lý hồ sơ, tổ chức, thông báo và ngôn ngữ | Đã có |
+
+## Cổng quản trị
+
+| Nhóm | Tính năng hiện có | Trạng thái hiện tại |
+|---|---|---|
+| Tài khoản quản trị | Đăng nhập; khởi tạo tài khoản quản trị đầu tiên trên môi trường thật | Đã có |
+| Tổng quan | Xem số liệu hoạt động chung | Đã có; số liệu lượt chạy/lỗi/độ trễ/chi phí hiển thị trong mục AI và bộ dữ liệu |
+| Người học | Tìm kiếm, xem hồ sơ và xuất danh sách CSV | Đã có |
+| Bảng xếp hạng | Theo dõi thứ hạng công khai | Đã có |
+| Xác minh tổ chức | Duyệt, xác minh hoặc đình chỉ tổ chức | Đã có |
+| Kiểm duyệt tin | Xem, đăng hoặc đóng tin tuyển dụng | Đã có |
+| Báo cáo | Lọc khoảng thời gian, xem hoạt động và xuất báo cáo CSV | Đã có |
+| Nhật ký kiểm toán | Xem và xuất các sự kiện quản trị | Đã có |
+| Quản trị dữ liệu AI | Xuất dữ liệu nghiên cứu đã được cho phép và xem hàng đợi media đã lưu | Đã có; hàng đợi xuất media tải lên và tín hiệu tổng hợp giọng nói/camera từ phiên hoàn tất có đồng ý nghiên cứu hiện hành; tín hiệu khuôn mặt còn cần đồng ý chấm camera đúng phiên bản; không xuất transcript/video realtime |
+| Trạng thái AI | Xem số lượt chạy, lỗi, độ trễ trung bình và chi phí | Đã nối telemetry; chi phí báo chưa đủ dữ liệu khi nhà cung cấp chưa khai báo giá |
+| Xuất dữ liệu | Tải dữ liệu nghiên cứu/media | NDJSON được tải với phần mở rộng `.ndjson` |
+| Ngôn ngữ | Nhập danh mục bản dịch, chọn locale và dùng bản dịch trên hai cổng web | Đã nối; catalog mặc định Việt/Anh, nhập nhiều locale từ Excel/CSV/JSON, locale đã nhập được chọn ở hai cổng và dùng tiếng Anh làm fallback |
+| Cài đặt | Quản lý hồ sơ, thông báo và ngôn ngữ | Đã có |
+
+## Nền tảng dùng chung
+
+- **Một hệ thống máy chủ trên môi trường thật:** ứng dụng người học và hai cổng web cùng gọi Cloudflare Worker; dữ liệu nằm trong D1, tệp ở KV và công việc nền chạy qua Queue.
+- **Phân quyền:** API xác thực tài khoản, giới hạn dữ liệu theo chủ sở hữu và kiểm tra vai trò người học/nhà tuyển dụng/quản trị viên.
+- **Xử lý nền:** tạo câu hỏi, chấm phiên, so khớp CV và xử lý bản ghi hình ảnh.
+- **Đồng bộ:** thông báo/sự kiện được lấy qua `/realtime/poll` có xác thực.
+- **Hai backend trong kho mã:** NestJS/PostgreSQL/BullMQ là hệ thống riêng để chạy song song hoặc trên máy cá nhân; các tính năng ở đó không tự động chạy trên Worker production.
+
+## Ghi chú về mức độ hoàn thiện
+
+Các luồng trong phạm vi mã đã nối giữa giao diện, Worker và D1. PDF scan được OCR cục bộ; hai cổng web dùng catalog có thể nhập và chọn locale; hàng đợi media có thể xuất tín hiệu tổng hợp đủ quyền mà không xuất media gốc. Ngày 2026-10-17 đã áp migration D1 `0004_ai_telemetry.sql`, phát hành Worker cùng hai cổng web lên production và xác nhận các trang/route SPA trả `200`, health/catalog API trả `200`, còn route Admin/Recruiter chưa đăng nhập trả `401`. Gemini chưa bật vì chưa có secret `GEMINI_API_KEY`; các luồng AI dùng fallback cục bộ. Còn cần nghiệm thu đăng nhập/quyền và nghiệp vụ bằng tài khoản thật, kiểm tra camera/micro/OCR trên thiết bị thật, và cấu hình chữ ký cùng bundle/application ID trước khi phát hành ứng dụng lên App Store/Play Store. Chi tiết nằm ở [người học](learner-mobile.md), [nhà tuyển dụng](recruiter-web.md), [quản trị](admin-web.md) và [API/dữ liệu](api-data.md).
+
+# Ứng dụng người học (Flutter)
+
+Ứng dụng nằm trong `apps/learner`. Bốn mục điều hướng chính là **Trang chủ**, **Luyện tập**, **Việc làm** và **Hồ sơ**. Hộp thư mở từ thanh điều hướng cố định; thông báo mở thành bảng trượt. Mã xử lý trạng thái và kết nối HTTP nằm trong `lib/core`, `lib/data`, `lib/viewmodels`; các màn hình nằm trong `lib/views/learner`.
+
+## Đăng nhập và hồ sơ
+
+- Đăng ký, đăng nhập theo cơ chế máy chủ gửi yêu cầu xác minh rồi kiểm tra câu trả lời, làm mới phiên và đăng xuất. Mã truy cập được lưu trong kho bảo mật của thiết bị.
+- Hồ sơ gồm thông tin cá nhân, cài đặt ngôn ngữ/thông báo và quyền riêng tư cho dữ liệu được hiển thị công khai.
+- Có các lựa chọn đồng ý riêng cho sử dụng nội dung nghiên cứu (`research.v1`), gửi văn bản tới AI bên ngoài (`external-text-ai.v1`) và dùng tín hiệu khuôn mặt trong điểm (`facial-scoring-consent.v2`). Worker không bật quyền cũ nếu phiên bản không khớp.
+
+## Luồng luyện tập hiện có
+
+1. Từ Trang chủ hoặc Luyện tập, người học chọn **Phỏng vấn** hoặc **Thuyết trình**, ngôn ngữ, số câu hỏi và thời lượng. Phỏng vấn dùng CV; thuyết trình dùng tài liệu PDF hoặc trang trình chiếu.
+2. Người học chọn PDF. Ứng dụng giới hạn dung lượng, trích xuất lớp văn bản có sẵn trước; nếu PDF scan không có văn bản chọn được, ứng dụng raster hóa và nhận dạng chữ cục bộ bằng ML Kit (tối đa 100 trang). Sau đó ứng dụng xin địa chỉ tải lên, gửi tệp vào KV qua Worker rồi hoàn tất bằng thông tin tệp, mã kiểm tra và văn bản đã trích xuất. Worker lưu trạng thái `READY`. Tệp ảnh trang OCR chỉ tồn tại tạm trong vùng lưu trữ thiết bị và được xóa sau mỗi trang; không gửi tới dịch vụ OCR bên ngoài.
+3. Ứng dụng yêu cầu tạo bộ câu hỏi, theo dõi trạng thái, xuất bản bộ câu hỏi rồi tạo phiên luyện tập. Worker dùng Gemini nếu khóa/mô hình được cấu hình và người học đã đồng ý gửi văn bản; nếu không, Worker tạo câu dựa trên nội dung tài liệu bằng quy tắc cục bộ.
+4. Màn hình kiểm tra thiết bị có hình xem trước camera và nút thử micro. Người học đọc thử; ứng dụng hiển thị đoạn nhận dạng ngắn để xác nhận hoạt động. Bản thử này không được gửi tới API Interview; nhận dạng giọng nói có thể tùy thuộc dịch vụ nhận dạng của hệ điều hành/thiết bị.
+5. Trong phòng luyện, camera lấy mẫu hình ảnh trên thiết bị; ML Kit ước lượng khuôn mặt/tư thế, còn TFLite phân loại 7 biểu cảm. Nhãn, độ tin cậy và gợi ý hiện trên hình xem trước. Nhận dạng giọng nói tạo bản chép lời; người học có thể sửa rồi lưu từng câu lên API. Phòng luyện gửi bản chép lời và số liệu hướng dẫn tổng hợp, không gửi video/âm thanh gốc tới Worker.
+6. Khi kết thúc, ứng dụng lưu câu cuối và bản tổng hợp hướng dẫn rồi hoàn tất phiên. Worker chấm nội dung bằng Gemini khi được cấu hình và có đồng ý; trường hợp khác dùng rubric cục bộ. Điểm có thể kết hợp giọng nói và camera theo trọng số riêng cho phỏng vấn/thuyết trình. Camera chỉ tham gia khi đồng ý đúng phiên bản, và Worker không dùng tín hiệu camera nếu độ tin cậy quá thấp. Nếu chấm lỗi, người học có thể yêu cầu thử lại.
+7. Sau khi có kết quả, người học có thể trò chuyện với huấn luyện viên theo phiên; lịch sử được lưu. Gemini tùy chọn theo đồng ý văn bản; khi tắt hoặc lỗi, Worker trả lời cục bộ dựa trên đánh giá và câu trả lời phiên.
+
+## Lưu ý về điểm số trên môi trường thật
+
+Điểm nội dung hiện dùng Gemini tùy chọn hoặc rubric cục bộ. Khi số liệu trình bày có sẵn, Worker dùng trọng số mục tiêu 30% cho phỏng vấn và 40% cho thuyết trình; mỗi tín hiệu giữ phần trọng số thiết kế của nó, nên thiếu camera/giọng nói không làm tăng tỷ trọng tín hiệu còn lại. Điểm là hỗ trợ luyện tập, không phải đánh giá tâm lý hay quyết định tuyển dụng.
+
+Gemini chỉ bật sau khi người vận hành đặt bí mật `GEMINI_API_KEY` và biến `GEMINI_MODEL` cho Worker; hiện chưa có thông tin xác nhận khóa và smoke test production. Xem [kiến trúc](architecture.md), [API và dữ liệu](api-data.md), [bảng tình trạng](feature-status.md) để phân biệt hệ thống Worker với NestJS/BullMQ.
+
+## Việc làm và đơn ứng tuyển
+
+- Duyệt, tìm kiếm/lọc cơ hội, xem chi tiết và nộp đơn; ứng dụng hiển thị danh sách đơn của người học.
+- So khớp CV dùng từ khóa có dấu vết bằng chứng và trọng số/ngưỡng được cấu hình ở tin tuyển dụng. Đây là chỉ báo hỗ trợ, không phải quyết định tuyển dụng tự động.
+- Bảng xếp hạng và hồ sơ công khai tuân theo cài đặt quyền riêng tư. Nhà tuyển dụng có thể gửi lời mời; ứng dụng hiển thị thông báo.
+
+## Hộp thư và thông báo
+
+- Hộp thư hiển thị danh sách hội thoại và mở từng cuộc trò chuyện ở màn hình riêng; người dùng có thể gửi tin và đánh dấu đã đọc.
+- Ứng dụng điện thoại đồng bộ dữ liệu mới bằng cách hỏi API có xác thực theo dấu vị trí lưu gần nhất; thông báo có màn hình riêng.
+- Hộp thư giữa nhà tuyển dụng và người học là hội thoại giữa người thật. Trò chuyện với huấn luyện viên AI theo phiên luyện tập là luồng khác.
+
+## API và quyền truy cập
+
+Cấu hình trên môi trường thật dùng Worker tại `/api/v1`. Các nhóm API chính gồm `/auth`, `/me`, `/documents`, `/question-sets`, `/practice/sessions`, `/opportunities`, `/leaderboard`, `/conversations`, `/notifications` và `/realtime/poll`. Chi tiết ở [API và dữ liệu](api-data.md).
+
+# Cổng nhà tuyển dụng
+
+Ứng dụng nằm trong `apps/recruiter-web`, xây dựng bằng React/Vite và dùng chung thư viện giao diện trong `packages/design-system`. Trang đang vận hành thật: `https://recruiter-interview-ai-coach.vercel.app`. Ứng dụng gọi Worker chung qua `VITE_RECRUITER_API_URL`; các API được bảo vệ dưới `/api/v1/recruiter/*`.
+
+## Đăng nhập và tổ chức
+
+- Nhà tuyển dụng có thể đăng ký, đăng nhập theo cơ chế máy chủ gửi yêu cầu xác minh rồi kiểm tra câu trả lời, làm mới phiên và đăng xuất.
+- Nhà tuyển dụng có thể tạo/cập nhật tổ chức và xem trạng thái xác minh.
+- Chỉ tổ chức có trạng thái `VERIFIED` mới được đăng tin. API thực thi điều kiện này.
+
+## Điều hướng và luồng chính
+
+Thanh điều hướng hiện có các mục **Tổng quan**, **Tin tuyển dụng**, **Ứng viên**, **Hộp thư** và **Cài đặt**.
+
+- **Tổng quan:** xem hoạt động và số liệu của nhà tuyển dụng/tổ chức.
+- **Tin tuyển dụng:** tạo, sửa, tìm kiếm, đăng hoặc đóng tin; xem ứng viên theo từng tin.
+- **Ứng viên:** hiện là danh sách những người đã ứng tuyển vào tin đang chọn, chưa phải trang tìm kiếm toàn bộ ứng viên công khai. Bảng chi tiết ứng viên hiển thị thông tin CV/kết quả so khớp, điểm luyện tập tổng hợp, trạng thái ứng tuyển và các thao tác mời phỏng vấn, chọn vào danh sách ngắn, từ chối hoặc nhắn tin.
+- **Hộp thư:** tải hội thoại, gửi tin nhắn và cập nhật trạng thái đã đọc. Worker hỏi dữ liệu mới theo dấu vị trí lưu gần nhất để đồng bộ.
+- **Cài đặt:** hồ sơ nhà tuyển dụng, tổ chức, thông báo và ngôn ngữ. Locale đã được quản trị viên nhập vào catalog hoạt động cũng xuất hiện trong bộ chọn; key chưa dịch dùng tiếng Anh làm dự phòng.
+
+## So khớp CV và hồ sơ ứng viên
+
+Worker đánh giá CV bằng từ khóa đã chuẩn hóa dấu, trích đoạn làm bằng chứng và trọng số/ngưỡng đã cấu hình ở tin tuyển dụng. Nếu tin không có tiêu chí trong một nhóm, Worker phân bổ lại trọng số của nhóm trống cho các nhóm còn lại. Đây là cách so khớp cục bộ có thể giải thích, không phải so khớp ngữ nghĩa.
+
+Nút nhắn tin dùng hội thoại gắn với đơn ứng tuyển và mở đúng hội thoại trong Hộp thư. Khi đã có hội thoại, luồng này sử dụng lại thay vì tạo thêm hội thoại trùng.
+
+## Phần cần hoàn thiện
+
+- Luồng ứng viên hiện chỉ hiển thị người đã nộp đơn; chưa có tìm kiếm toàn bộ hồ sơ công khai.
+- Điểm luyện tập là điểm tổng hợp theo phiên. Nhà tuyển dụng không xem phân phối biểu cảm hoặc dữ liệu khuôn mặt chi tiết.
+- Gemini không tham gia xếp hạng CV; quy tắc Worker dùng trọng số đã cấu hình và ngưỡng tin tuyển dụng.
+
+API nhà tuyển dụng gồm tổ chức, tin tuyển dụng, ứng viên/trạng thái/lời mời, hội thoại/tin nhắn/đánh dấu đã đọc. Xem [API và dữ liệu](api-data.md) cùng [vận hành và phát hành](operations.md).
+
+# Cổng quản trị
+
+Ứng dụng nằm trong `apps/admin-web`, xây dựng bằng React/Vite và dùng chung thư viện giao diện trong `packages/design-system`. Trang đang vận hành thật: `https://admin-interview-ai-coach.vercel.app`. Địa chỉ API được cấu hình bằng `VITE_ADMIN_API_URL`; các API quản trị nằm dưới `/api/v1/admin/*` và yêu cầu tài khoản có quyền `UNIVERSITY_ADMIN`.
+
+## Đăng nhập
+
+Quản trị viên đăng nhập theo cơ chế máy chủ gửi yêu cầu xác minh rồi kiểm tra câu trả lời, dùng mã truy cập, làm mới phiên và đăng xuất. Môi trường đang vận hành thật chưa có tài khoản quản trị tạo sẵn; tài khoản đầu tiên được khởi tạo theo [hướng dẫn triển khai](../DEPLOYMENT.md). Không ghi thông tin đăng nhập thật vào wiki.
+
+## Các khu vực hiện có
+
+- **Tổng quan:** xem số liệu hoạt động chung.
+- **Người học:** tìm kiếm, xem hồ sơ chi tiết và xuất CSV.
+- **Bảng xếp hạng:** xem thứ hạng công khai.
+- **Xác minh tổ chức:** duyệt trạng thái `PENDING`, `VERIFIED` hoặc `SUSPENDED`. Tổ chức phải được xác minh mới có thể đăng tin.
+- **Kiểm duyệt:** xem, đăng hoặc đóng tin tuyển dụng theo quyền quản trị.
+- **Báo cáo và nhật ký kiểm toán:** lọc khoảng thời gian, xem hoạt động và xuất dữ liệu hoạt động, người học, sự kiện kiểm toán dưới dạng CSV.
+- **AI và bộ dữ liệu:** xem lượt chạy/lỗi/độ trễ AI, chi phí đã biết, xuất danh sách dữ liệu nghiên cứu và hàng đợi media.
+- **Cài đặt:** hồ sơ quản trị viên, thông báo, ngôn ngữ và nhập danh mục bản dịch.
+
+## Dữ liệu và giới hạn hiện tại
+
+- Các KPI telemetry đọc từ `ai_runs` trong D1. Chi phí hiển thị là “Chưa đủ dữ liệu giá” khi có lượt Gemini chưa biết biểu phí; lượt cục bộ có chi phí 0.
+- `confidence` của hồ sơ người học hiện không có phép đo hiệu chuẩn và API trả `null` thay vì giá trị giả.
+- Cổng quản trị hiển thị telemetry và trạng thái dữ liệu; hiện chưa có quy trình huấn luyện/phát hành mô hình trong Worker production.
+- Hàng đợi media xuất NDJSON kết hợp bản ghi media tải lên với tín hiệu tổng hợp từ phiên hoàn tất có quyền nghiên cứu `research.v1` hiện hành. Trường khuôn mặt chỉ xuất khi cả consent camera hiện hành và phiên bản consent trong summary khớp `facial-scoring-consent.v2`; mỗi mẫu chỉ chứa nhóm số liệu được cho phép và mã mẫu băm, không có learner/session ID, transcript hay tệp ghi realtime.
+- Dữ liệu nghiên cứu/media trả về NDJSON và giao diện lưu tệp với đuôi `.ndjson`.
+- Hai cổng web dùng catalog Việt/Anh có sẵn, nhập catalog `.xlsx`, `.xls`, `.csv` hoặc `.json` cho nhiều locale, cho phép chọn locale đã nhập và dùng tiếng Anh cho key còn thiếu. API công khai danh sách locale đang hoạt động để bộ chọn được cập nhật sau khi import.
+
+## Phân quyền và dữ liệu
+
+API quản trị gồm số liệu tổng quan, danh sách/xuất dữ liệu người học, bảng xếp hạng, kiểm duyệt tổ chức và tin tuyển dụng, nhật ký kiểm toán, danh mục bản dịch, dữ liệu nghiên cứu và dữ liệu hình ảnh dạng NDJSON. Chỉ quản trị viên được phép gọi các API này. Dữ liệu cá nhân và tệp hình ảnh/video gốc không được đưa vào bản xuất công khai. Xem [API và dữ liệu](api-data.md) để biết chi tiết đường dẫn và cấu trúc lưu trữ.
+
+## Phần cần hoàn thiện trong phạm vi đã chốt
+
+Hàng đợi media nhận dữ liệu tổng hợp có quyền hợp lệ từ phiên hoàn tất và media tải lên; đây là danh sách mẫu cần xem xét, không phải quy trình gán nhãn hay huấn luyện mô hình. Bản dịch hai cổng đã dùng catalog mặc định và locale nhập thêm. Các việc production còn lại được liệt kê trong [bảng tình trạng](feature-status.md).
+
+# API, dữ liệu và xử lý nền
+
+## API trên môi trường đang vận hành
+
+Địa chỉ gốc: `https://interview-mobile-edge-api.doanda22.workers.dev/api/v1`. Mã thực thi nằm trong `apps/mobile-edge-api/src/index.ts`, `web-routes.ts`, các mô-đun định nghĩa đường dẫn API dùng chung và `jobs.ts`.
+
+| Nhóm | Một số đường dẫn | Người dùng |
+|---|---|---|
+| Kiểm tra dịch vụ/danh mục | `GET /health`, `GET /i18n/catalog`, `GET /i18n/locales` | Công khai |
+| Đăng nhập/tài khoản | `/auth/*`, `/me`, `/me/settings` | Người học, nhà tuyển dụng hoặc quản trị viên tùy API |
+| Tài liệu | `/documents/*` | Chủ sở hữu; mã tải lên có thời hạn |
+| Bộ câu hỏi/luyện tập | `/question-sets/*`, `/practice/sessions/*` | Chủ sở hữu; phiên luyện thuộc người học tạo phiên |
+| Tin tuyển dụng/đơn ứng tuyển | `/opportunities`, các API đơn ứng tuyển, `match-cv` | Xem công khai; nộp đơn/so khớp cần đăng nhập người học |
+| Bảng xếp hạng | `/leaderboard`, `/leaderboard/:id` | Công khai, đã lọc theo quyền riêng tư |
+| Nhắn tin giữa người dùng | `/conversations/*` | Thành viên hội thoại, có kiểm tra vai trò nhà tuyển dụng/quản trị viên |
+| Thông báo/đồng bộ | `/notifications/*`, `/realtime/poll` | Chủ tài khoản đã đăng nhập |
+| Nhà tuyển dụng | `/recruiter/organizations/*`, `/recruiter/opportunities/*`, ứng viên, hội thoại | Tài khoản nhà tuyển dụng |
+| Quản trị | `/admin/analytics/*`, người học, bảng xếp hạng, kiểm duyệt, nhật ký, bản dịch, xuất dữ liệu nghiên cứu/hình ảnh | Tài khoản `UNIVERSITY_ADMIN` |
+
+Hầu hết API riêng tư yêu cầu mã truy cập dạng bearer. Đăng nhập dùng quy trình xác minh hai bước, mã truy cập ngắn hạn, thay mới mã làm mới và thu hồi phiên. Chỉ có thể khởi tạo tài khoản quản trị đầu tiên khi cung cấp bí mật tạm thời ở máy chủ; xem `apps/mobile-edge-api/scripts/bootstrap-admin.mjs` và hướng dẫn triển khai. Không ghi thông tin đăng nhập hay giá trị bí mật vào tài liệu.
+
+## Lưu trữ trên môi trường đang vận hành thật
+
+Cơ sở dữ liệu Cloudflare D1, được nối với Worker qua `DB`, lưu dữ liệu ứng dụng. KV, được nối qua `FILES`, lưu các tệp tải lên theo khóa được tạo tự động. Hàng đợi, được nối qua `JOBS`, xử lý công việc nền. Các bản cập nhật cơ sở dữ liệu nằm ở `apps/mobile-edge-api/migrations/`.
+
+Các bảng hiện có gồm: `users`, `user_settings`, `auth_challenges`, `sessions`, `upload_tokens`, `documents`, `question_sets`, `questions`, `practice_sessions`, `session_answers`, `answer_mutations`, `practice_evaluations`, `media_captures`, `cv_assessments`, `opportunities`, `applications`, `conversations`, `messages`, `practice_chat_messages`, `notifications`, `realtime_events`, `organizations`, `organization_members`, `audit_logs`, `translation_catalogs` và `ai_runs` (telemetry không lưu prompt/câu trả lời gửi nhà cung cấp).
+
+Kiểm tra chủ sở hữu và vai trò giới hạn quyền đọc/ghi. Bản ghi tài liệu lưu khóa tệp, mã kiểm tra và trạng thái; phiên luyện liên kết câu trả lời với kết quả chấm; đơn ứng tuyển liên kết tin tuyển dụng với người học. Tin nhắn hộp thư giữa người dùng tách biệt với `practice_chat_messages`. Sự kiện đồng bộ được giới hạn theo người dùng; Worker trả về tối đa 50 sự kiện theo mã vị trí và xóa dữ liệu quá hạn.
+
+## Luồng tải tài liệu và lưu dữ liệu luyện tập
+
+Tải PDF qua nhiều bước: xin địa chỉ/mã tải lên, gửi tệp bằng `PUT` vào KV qua Worker, rồi hoàn tất kèm thông tin tệp, mã kiểm tra và phần văn bản đã trích xuất. Worker kiểm tra quyền sở hữu, mã tải lên, tệp và mã kiểm tra trước khi chuyển trạng thái tài liệu sang sẵn sàng. Flutter ưu tiên trích xuất lớp văn bản trên thiết bị. Khi lớp này trống hoặc gần như trống, Android/iOS raster hóa PDF scan rồi nhận dạng cục bộ bằng ML Kit Latin; OCR giới hạn 100 trang và văn bản trích xuất tổng cộng 200.000 ký tự. Tệp ảnh trang tạm được xóa sau nhận dạng, không gửi ảnh sang Worker/Gemini.
+
+Câu trả lời được ghi/cập nhật theo từng câu hỏi và có trường phiên bản/mã chống xử lý trùng lặp. Ứng dụng gửi riêng bản tổng hợp hướng dẫn rồi hoàn tất phiên; chấm điểm diễn ra bất đồng bộ. Worker lưu kết quả, còn trang kết quả trên điện thoại liên tục hỏi tới khi hoàn tất.
+
+> **Lưu ý khi tích hợp:**
+
+- Khi lưu câu trả lời, Worker ghi phiên bản nhưng chưa từ chối bản cập nhật cũ bằng lỗi xung đột; chưa nên xem trường phiên bản là kiểm soát cập nhật đồng thời hoàn chỉnh.
+- Khi thu hồi đồng ý dùng camera, Worker xóa các trường mặt khỏi bản tổng hợp đã lưu, đặt lại kết quả các phiên hoàn tất để chấm lại, rồi gửi việc vào hàng đợi.
+
+## Công việc nền và thuật toán trên môi trường thật
+
+Các loại công việc trong hàng đợi gồm tạo câu hỏi, chấm phiên luyện, so khớp CV và phân tích dữ liệu hình ảnh. Sau lần thử cuối, Worker cập nhật trạng thái bản ghi liên quan sang `FAILED` và ghi telemetry lỗi.
+
+| Khu vực | Hành vi Worker hiện tại | Giới hạn hiện tại |
+|---|---|---|
+| Tạo câu hỏi | Gemini có thể tạo JSON câu hỏi theo tài liệu sau khi có cấu hình Worker và đồng ý xử lý văn bản; nếu không thì dùng quy tắc trích nội dung/câu hỏi cục bộ | OCR PDF scan chạy cục bộ ở Flutter Android/iOS; Gemini chưa bật mặc định |
+| Chấm phiên luyện | Gemini tùy chọn chấm phần nội dung; Worker fallback sang rubric cục bộ. Có thể cộng tín hiệu giọng nói/camera đã có và được phép với trọng số theo loại phiên | Chi phí Gemini hiện chưa tính được nếu thiếu biểu phí cấu hình; chưa có smoke test production |
+| Trò chuyện với huấn luyện viên | Lưu lịch sử theo phiên; Gemini tùy chọn nhận ngữ cảnh đã lọc định danh, nếu không có thì trả lời cục bộ theo kết quả/câu trả lời | Trò chuyện có thể ở mức gợi ý quy tắc cục bộ khi Gemini tắt hoặc lỗi |
+| So khớp CV | Khớp từ khóa đã chuẩn hóa dấu và cung cấp trích đoạn bằng chứng; dùng trọng số/ngưỡng của tin tuyển dụng | Là so khớp xác định, chưa phải phân tích ngữ nghĩa |
+| Telemetry | `ai_runs` lưu tác vụ, provider/model, phiên bản prompt, thành công/lỗi, token, độ trễ, chi phí nếu biết | Không lưu prompt/câu trả lời; giá Gemini chưa được gắn vào cấu hình nên dashboard báo chưa đủ dữ liệu |
+| Hàng đợi media | Xuất bản ghi media tải lên và tín hiệu giọng nói/khuôn mặt tổng hợp trong phiên hoàn tất đủ quyền thành NDJSON ẩn danh | Không có bước gán nhãn/huấn luyện trong giao diện; không bao gồm transcript, video hoặc âm thanh realtime |
+
+Gemini tùy chọn cho tạo câu hỏi, chấm nội dung và chat được gọi trực tiếp từ Worker qua `generateContent`. Worker chỉ gửi văn bản khi có `GEMINI_API_KEY`, `GEMINI_MODEL` và đồng ý hiện hành; nếu thiếu hoặc provider lỗi, luồng dùng xử lý cục bộ. Worker không gửi ảnh, âm thanh, video hay phân phối biểu cảm lên Gemini. Phân tích tệp media gốc vẫn là luồng riêng và không thay thế số liệu tổng hợp trên thiết bị.
+
+## Hệ thống máy chủ chạy riêng trên máy cá nhân
+
+Các đường dẫn API NestJS trong `apps/api`, lược đồ Prisma/PostgreSQL và tiến trình BullMQ trong `apps/worker` tạo thành hệ thống máy chủ thứ hai, độc lập với Worker đang vận hành thật. Lệnh `pnpm infra:up` ở thư mục gốc khởi động PostgreSQL, Redis, MinIO và Mailpit. Hệ thống này có nơi lưu trữ, hàng đợi và trạng thái riêng; D1 và PostgreSQL không tự đồng bộ. Xem [kiến trúc](architecture.md) và [vận hành](operations.md) trước khi chọn địa chỉ API.
+
+# Vận hành và phát hành
+
+## Chạy ứng dụng giao diện với API hiện tại
+
+Để phát triển giao diện nhưng vẫn dùng API chung:
+
+```bash
+pnpm install
+pnpm dev:admin
+pnpm dev:recruiter
+```
+
+Khi chạy ở chế độ phát triển, hai ứng dụng Vite mặc định gọi Worker trên máy cá nhân tại `http://localhost:8787/api/v1`. Có thể đặt `VITE_ADMIN_API_URL` hoặc `VITE_RECRUITER_API_URL` trỏ tới Worker trên môi trường đang vận hành nếu cần; khi đó phải đăng nhập bằng tài khoản hợp lệ có đúng quyền.
+
+Cấu hình Flutter mặc định gọi Cloudflare Worker đang vận hành ở mọi chế độ, gồm cả debug. Các tệp `apps/learner/tool/env/ios-simulator.json`, `android-device.json` và `production.example.json` đều trỏ tới Worker. Khi cần chạy với NestJS trên máy cá nhân, truyền `--dart-define=API_BASE_URL=...`; dùng `127.0.0.1:3000` cho iOS simulator, `10.0.2.2:3000` cho Android emulator hoặc IP LAN của máy chủ cho thiết bị thật. Không đưa khóa bí mật vào bản dựng Flutter/web.
+
+## Chạy Cloudflare Worker trên máy cá nhân
+
+Chạy từ thư mục gốc của kho mã:
+
+```bash
+pnpm --filter @interview/mobile-edge-api db:local:migrate
+pnpm --filter @interview/mobile-edge-api dev
+```
+
+Wrangler mặc định chạy Worker trên máy cá nhân ở cổng `8787`, dùng D1/KV/Queue riêng. Các kết nối cấu hình này tách biệt với dữ liệu đang vận hành thật. Tạo tài khoản/dữ liệu thử nghiệm trong môi trường trên máy cá nhân; không chạy lệnh tạo dữ liệu mẫu lên môi trường thật.
+
+## Chạy riêng hệ thống NestJS/BullMQ
+
+```bash
+pnpm install
+pnpm infra:up
+pnpm infra:status
+```
+
+Nhóm lệnh này khởi động PostgreSQL, Redis, MinIO, Mailpit, API NestJS và tiến trình BullMQ. API mặc định ở `http://localhost:3000/api/v1`; tài liệu Swagger ở `/docs`. `pnpm infra:down` dừng các dịch vụ; `pnpm infra:reset -- --yes` xóa dữ liệu trong các ổ đĩa của môi trường trên máy cá nhân, chỉ chạy khi muốn xóa dữ liệu thử nghiệm. Hệ thống này tách biệt với D1/Worker và không đồng bộ dữ liệu với môi trường đang vận hành thật.
+
+Khi cần kiểm tra Flutter với NestJS trên máy cá nhân, đặt địa chỉ API của trình giả lập iOS là `http://127.0.0.1:3000/api/v1`, Android là `http://10.0.2.2:3000/api/v1`, hoặc dùng địa chỉ mạng nội bộ của máy chủ cho thiết bị thật.
+
+## Triển khai lên môi trường đang vận hành thật
+
+Môi trường đang vận hành thật có hai dự án Vercel và một Worker/D1 dùng chung. Trình tự cập nhật cơ sở dữ liệu/triển khai, cấu hình Vercel và khởi tạo tài khoản quản trị đầu tiên được ghi trong [hướng dẫn triển khai](../DEPLOYMENT.md). Tóm tắt:
+
+1. Kiểm tra cấu hình Worker và áp dụng các bản cập nhật cơ sở dữ liệu trên môi trường thật còn thiếu.
+2. Triển khai `apps/mobile-edge-api`.
+3. Biên dịch/triển khai hai ứng dụng Vercel với `VITE_ADMIN_API_URL` hoặc `VITE_RECRUITER_API_URL` trỏ tới Worker.
+4. Bản phát hành Flutter lấy địa chỉ API từ `API_BASE_URL` trong tệp cấu hình phát hành.
+
+Không chạy `db:remote:seed` hoặc lệnh tạo dữ liệu mẫu lên dữ liệu đang vận hành thật. Chỉ đặt khóa bí mật trong phần cấu hình bí mật ở Cloudflare/Vercel; biến Vite và Flutter được đóng gói vào ứng dụng nên không dùng để chứa bí mật.
+
+## Kiểm tra trước khi phát hành
+
+Các lệnh kiểm tra hiện có gồm `pnpm typecheck`, `pnpm build`, `pnpm test` ở thư mục gốc; mỗi gói còn có lệnh riêng. Lưu ý tập lệnh `test` của cổng quản trị/nhà tuyển dụng hiện chỉ kiểm tra TypeScript, còn Worker `apps/mobile-edge-api` chưa có tập lệnh kiểm thử riêng. Kiểm thử NestJS/BullMQ không tự chứng minh các đường dẫn API Worker đang vận hành thật hoạt động đúng.
+
+Trước khi phát hành, cần xác nhận hai tên miền trả trang, API kiểm tra tình trạng Worker trả `200`, API riêng tư khi chưa đăng nhập trả `401`, quyền người học/nhà tuyển dụng/quản trị viên đúng vai trò và đăng nhập được bằng tài khoản thật. Với luồng luyện tập, cần chạy trên thiết bị thật để kiểm tra quyền camera/micro, nhận dạng giọng nói, điều kiện ánh sáng và trạng thái chấm điểm. Đây là nghiệm thu luồng đã có; danh sách cụ thể nằm ở [tình trạng tính năng](feature-status.md).
+
+# Luồng luyện phỏng vấn và thuyết trình
+
+> **Phạm vi tài liệu:** hành trình và rubric được phát triển trong backend NestJS + BullMQ; Cloudflare Worker production hiện cũng thực hiện tạo câu hỏi, chấm nội dung/đa tín hiệu và chat với các fallback tương ứng. Worker chỉ có Gemini tùy chọn cho văn bản; cấu hình JSON HTTP, trích nguồn theo trang và các mô hình đã học trong nhánh NestJS không tự chạy trên Worker. Xem [wiki kiến trúc](wiki/architecture.md), [API/dữ liệu](wiki/api-data.md) và [tình trạng tính năng](wiki/feature-status.md) để biết hành vi production.
+
+## Luồng sản phẩm
+
+1. Người học chọn **Phỏng vấn** hoặc **Thuyết trình**, chọn tiếng Việt hoặc tiếng Anh, số câu hỏi và thời lượng.
+2. Người học cung cấp CV riêng cho phỏng vấn hoặc PDF slide riêng cho thuyết trình. Danh sách tài liệu trả về cả hai loại; API và worker kiểm tra mode có khớp với loại tài liệu trước khi tạo câu hỏi. Worker trích xuất văn bản theo từng trang rồi sinh bộ câu hỏi.
+3. Khi vào phòng luyện, câu trả lời được nhận dạng giọng nói thành văn bản và tự lưu theo từng câu. Người học có thể sửa transcript trước khi lưu; phần sửa tay không được tính thành tín hiệu giọng nói. Nếu thoát giữa chừng, câu trả lời hiện tại cũng được lưu trước khi rời phòng.
+4. Camera phân tích khuôn mặt trên thiết bị. Nhãn biểu cảm ước tính và độ tin cậy xuất hiện trên preview; góp ý về hướng nhìn, tư thế đầu và tốc độ nói hiển thị bên dưới camera. Ứng dụng chỉ gửi câu trả lời và các số liệu coaching tổng hợp lên API; luồng phòng luyện không tải video hoặc âm thanh thô lên API.
+5. Khi kết thúc, ứng dụng lưu câu trả lời cuối, gửi coaching summary có idempotency key rồi mới hoàn tất phiên. Worker chấm điểm bất đồng bộ.
+6. Trang kết quả cập nhật trạng thái tới khi chấm xong hoặc lỗi. Người học có thể yêu cầu chạy lại khi worker thất bại. Chat sau buổi luyện chỉ mở khi điểm đã sẵn sàng; nếu đánh giá lỗi, trang cho phép chạy lại.
+7. Chat giữ lịch sử theo phiên. Gemini cần được cấu hình ở backend và người học bật consent văn bản; nếu không, hệ thống dùng coach local.
+
+## AI hiện phân tích gì
+
+### Sinh câu hỏi
+
+- Mặc định `AI_PROVIDER=local-v1`: trích các từ khóa xuất hiện thường xuyên trong văn bản rồi chọn prompt theo bộ mẫu phỏng vấn hoặc thuyết trình. Bộ mẫu hỗ trợ tối đa 10 câu riêng biệt trước khi cần lặp prompt.
+- Worker production dùng Gemini để sinh JSON khi đã đặt `GEMINI_API_KEY`, `GEMINI_MODEL` và người học đồng ý `external-text-ai.v1`; Worker che tên hiển thị, email, số điện thoại và URL trước khi gửi. Nếu thiếu điều kiện hoặc provider lỗi, Worker dùng câu hỏi cục bộ bám theo đoạn văn bản tài liệu.
+- Backend NestJS/BullMQ hỗ trợ Gemini hoặc JSON HTTP theo cấu hình riêng; đồng ý văn bản có phiên bản hiện hành là điều kiện cần.
+- Với PDF có text theo trang, câu hỏi local chỉ nhận `sourcePage` khi từ khóa của tài liệu khớp với nội dung một trang. Gemini được yêu cầu trích đúng trang làm căn cứ. Worker loại số trang không tồn tại.
+- Trích nguồn theo trang thuộc luồng NestJS/BullMQ; Worker hiện lưu văn bản trích xuất chung và chưa trả nguồn theo trang.
+- Chế độ thuyết trình tập trung vào luận điểm, giá trị với khán giả, bằng chứng, chuyển ý, phần kết và hỏi đáp. Chế độ phỏng vấn tập trung vào kinh nghiệm, quyết định, hành động, kết quả, xử lý vấn đề và phối hợp.
+
+### Chấm nội dung
+
+Rubric local tính điểm có thể lặp lại từ câu trả lời đã lưu:
+
+| Hạng mục | Trọng số | Phân tích |
+|---|---:|---|
+| Coverage | 30% | Tỷ lệ câu có câu trả lời |
+| Specificity | 25% | Ví dụ/số liệu và bằng chứng; phỏng vấn còn xét bối cảnh và hành động, thuyết trình xét luận điểm và liên hệ khán giả |
+| Structure | 20% | Số câu, đoạn và từ chỉ trình tự; rubric thuyết trình xét thêm câu chuyển ý và phần kết |
+| Clarity | 15% | Độ dài câu ước tính và một số từ đệm nhận diện được |
+| Concision | 10% | Độ dài văn bản câu trả lời |
+
+Khi được đồng ý, Gemini có thể chấm specificity, structure, clarity và concision dựa trên văn bản. Coverage vẫn do worker tính; Gemini không được suy diễn cảm xúc, tính cách, giọng nói hay khuôn mặt. Thuyết trình có tiêu chí và nhãn riêng. Nếu không có consent hợp lệ, worker dùng rubric local.
+
+Worker production gọi Gemini cho bốn chiều nội dung trên khi có cấu hình và đồng ý; coverage luôn do Worker tính từ số câu có nội dung trên tổng số câu hỏi. Nếu Gemini lỗi hoặc không được bật, Worker dùng rubric cục bộ cùng trọng số, có tiêu chí cụ thể cho phỏng vấn/thuyết trình.
+
+### Tín hiệu giọng nói
+
+- **Tốc độ nói (WPM):** số token cách nhau bằng khoảng trắng trong transcript chia cho thời lượng nói ước tính từ thời điểm các transcript cập nhật; kết quả được giới hạn ở 240. Chưa có VAD nên đây là ước tính, không phải phép đo âm học chính xác. Với tiếng Việt, các token này thường là âm tiết chứ không phải từ đã phân đoạn; vì vậy WPM hiện chưa được tính vào điểm tiếng Việt cho đến khi có phân đoạn và ngưỡng đã hiệu chuẩn.
+- **Khoảng ngắt:** khoảng thời gian giữa các cập nhật transcript có từ mới; khoảng trên 1,2 giây được tính là ngắt. Tỷ lệ ngắt bằng thời lượng ngắt chia cho thời lượng nói cộng thời lượng ngắt. Khoảng giữa hai câu hỏi được loại bỏ.
+- **Từ đệm:** đếm một số từ/nhóm từ như “ừm”, “ờ”, “um”, “uh”, “kiểu như”, “như là”, “you know”, “sort of” và chia cho số từ. Từ “như” đứng riêng không bị tính.
+- Nội dung dùng để chấm là transcript được nhận dạng, không phải waveform; hệ thống chưa phân tích âm lượng, cao độ, phát âm hay ngữ điệu.
+
+### Tín hiệu hình ảnh trên thiết bị
+
+- Camera lấy mẫu khoảng 5 khung hình/giây. ML Kit ước lượng hướng mặt; yaw/pitch được dùng làm **xấp xỉ hướng nhìn về camera** và thay đổi tư thế đầu, không phải theo dõi mắt chính xác.
+- TFLite phân loại 7 mẫu biểu cảm trên crop khuôn mặt ngay trên thiết bị. Worker chỉ dùng phân phối tổng hợp; không gán nhãn cảm xúc bên trong.
+- Biên độ biểu cảm dùng entropy Shannon đã chuẩn hóa trên 7 lớp. Đây là độ đa dạng mẫu quan sát được; điểm cao hơn không có nghĩa là người học đang vui hoặc phù hợp hơn trong mọi tình huống.
+- Chỉ đưa tín hiệu khuôn mặt vào điểm khi consent hiện hành được bật và tỷ lệ khung hình nhận diện mặt đạt ít nhất 25%. Phân phối biểu cảm cần ít nhất 5 mẫu, confidence trung bình ít nhất 0,55 và tổng phân phối xấp xỉ 1.
+- Worker gắn phiên bản `facial-scoring-consent.v2` khi lưu summary hợp lệ. Khi người học thu hồi quyền, Worker xóa trường khuôn mặt khỏi summary đã lưu và xếp phiên hoàn tất vào hàng đợi chấm lại.
+
+## Cách ghép điểm
+
+- Mục tiêu phỏng vấn: **70% nội dung / 30% delivery**.
+- Mục tiêu thuyết trình: **60% nội dung / 40% delivery**.
+- Delivery được chia theo trọng số gốc: hướng nhìn 8, tư thế đầu 6, biểu cảm 6, tốc độ nói 6, khoảng ngắt/từ đệm 4 (tổng 30). Nếu thiếu tín hiệu, phần delivery thực tế giảm theo tỷ lệ tín hiệu có; trọng số còn lại chuyển về nội dung. Ví dụ thuyết trình chỉ có các tín hiệu giọng nói (10/30) thì delivery nhận 13% và nội dung 87%, thay vì phóng đại giọng nói lên 40%.
+- Nếu không có tín hiệu delivery hợp lệ, điểm chỉ dựa trên nội dung và trạng thái hiển thị là `INSUFFICIENT_DATA`.
+- Phiên bản điểm được lưu cùng kết quả để phân biệt rubric phỏng vấn, rubric thuyết trình và phiên bản kết hợp mới.
+- Worker áp dụng cùng tỷ trọng mục tiêu và tỷ trọng từng tín hiệu; chi tiết phiên bản `local-content+delivery.v3`/`gemini-content+delivery.v2` nằm trong `apps/mobile-edge-api/src/jobs.ts`.
+
+## Giới hạn cần biết
+
+- Ứng dụng Flutter trích lớp văn bản sẵn có trên thiết bị trước. Với PDF scan, ứng dụng Android/iOS raster hóa từng trang và dùng ML Kit Latin để OCR cục bộ (tối đa 100 trang); ảnh trang tạm được xóa sau khi xử lý và không gửi tới dịch vụ OCR. Worker nhận văn bản đã trích xuất, không nhận ảnh OCR.
+- Hỏi đáp AI sau buổi luyện dùng ngôn ngữ của bộ câu hỏi khi gửi Gemini; phản hồi local cũng theo ngôn ngữ đó.
+- Luồng hiện không phân tích bố cục slide, biểu đồ dạng ảnh, màu sắc, cỡ chữ, mật độ nội dung hay chất lượng thiết kế. Số trang chỉ làm căn cứ cho text trích xuất.
+- Nhận dạng giọng nói đi qua dịch vụ hệ điều hành được `speech_to_text` cung cấp; việc nhận dạng chạy hoàn toàn trên thiết bị hay dùng dịch vụ hệ điều hành phụ thuộc thiết bị và cài đặt của người dùng.
+- Tốc độ nói và khoảng ngắt phụ thuộc tần suất callback của hệ điều hành nhận dạng giọng nói. Cần hiệu chuẩn với thiết bị thật trước khi dùng cho đánh giá có hệ quả cao.
+- Mô hình FER và góc mặt có sai số theo ánh sáng, góc máy, thiết bị và nhóm người. Tín hiệu này nên được xem là gợi ý luyện tập, không phải đánh giá năng lực tuyển dụng.
+
