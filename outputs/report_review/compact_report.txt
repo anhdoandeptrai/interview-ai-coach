@@ -1,0 +1,284 @@
+FRONT MATTER first 121 elements
+0000 Normal: BỘ GIÁO DỤC VÀ ĐÀO TẠO
+0001 Normal: TRƯỜNG ĐẠI HỌC KINH TẾ - TÀI CHÍNH
+0002 Normal: THÀNH PHỐ HỒ CHÍ MINH
+0003 Normal: ---------------------------
+0005 Normal: BÁO CÁO TỔNG KẾT 
+0006 Normal: ĐỀ TÀI KHOA HỌC VÀ CÔNG NGHỆ CẤP TRƯỜNG
+0007 Normal: NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG
+HỖ TRỢ LUYỆN TẬP PHỎNG VẤN
+CÓ TÍCH HỢP TRÍ TUỆ NHÂN TẠO
+0008 Normal: Chủ nhiệm đề tài: ThS. Nguyễn Minh Tuấn
+0009 Normal: 		Cán bộ cùng thực hiện: Dương Anh Đoàn
+0010 Normal: Thành phố Hồ Chí Minh, tháng 12 năm 2026
+0011 Normal: BỘ GIÁO DỤC VÀ ĐÀO TẠO
+0012 Normal: TRƯỜNG ĐẠI HỌC KINH TẾ - TÀI CHÍNH
+0013 Normal: THÀNH PHỐ HỒ CHÍ MINH
+0014 Normal: ---------------------------
+0016 Normal: BÁO CÁO TỔNG KẾT 
+0017 Normal: ĐỀ TÀI KHOA HỌC VÀ CÔNG NGHỆ CẤP TRƯỜNG
+0018 Normal: NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG
+HỖ TRỢ LUYỆN TẬP PHỎNG VẤN
+CÓ TÍCH HỢP TRÍ TUỆ NHÂN TẠO
+0019 Normal: Chủ nhiệm đề tài: ThS. Nguyễn Minh Tuấn
+0020 Normal: 		Cán bộ cùng thực hiện: Dương Anh Đoàn
+0021 Normal: Thành phố Hồ Chí Minh, tháng 12 năm 2026
+0022 Title: MỤC LỤC
+0023 Title: DANH MỤC TỪ VIẾT TẮT
+0024 table: TABLE 10x3 ['Từ viết tắt', 'Tiếng Anh', 'Tiếng Việt']
+0025 Title: DANH MỤC BẢNG
+0026 Normal: Bảng 1. Quy ước mô tả trạng thái	4
+0027 Normal: Bảng 2. Nội dung của tám chương	5
+0028 Normal: Bảng 3. Đối chiếu các mạch nghiên cứu và cách áp dụng	9
+0029 Normal: Bảng 4. Các thành phần chính và vai trò trong hệ thống	11
+0030 Normal: Bảng 5. Các nhóm công việc được API hỗ trợ	11
+0031 Normal: Bảng 6. Ca sử dụng chính của người học	83
+0032 Normal: Bảng 7. Ca sử dụng chính của nhà tuyển dụng	84
+0033 Normal: Bảng 8. Ca sử dụng chính của quản trị viên	85
+0034 Normal: Bảng 9. Các tác nhân và ứng dụng	103
+0035 Normal: Bảng 10. Vai trò các thành phần vận hành Cloudflare	104
+0036 Normal: Bảng 11. Các lớp trong kiến trúc logic	106
+0037 Normal: Bảng 12. Nhóm dữ liệu được khai báo cho các hoạt động trên hệ thống	108
+0038 Normal: Bảng 13. Một số khác biệt giữa hai nhánh dữ liệu	109
+0039 Normal: Bảng 14. Trọng số tiêu chí chấm nội dung	129
+0040 Normal: Bảng 15. Trọng số tín hiệu trình bày	130
+0041 Normal: Bảng 16. Ví dụ minh họa tổ hợp điểm	130
+0042 Normal: Bảng 17. Tín hiệu trình bày và giới hạn diễn giải	133
+0043 Normal: Bảng 18. Hiện trạng và điều kiện triển khai theo phân hệ	137
+0044 Normal: Bảng 19. Cách hệ thống xử lý các chức năng chính	139
+0045 Normal: Bảng 20. Tóm tắt trạng thái kiểm thử và kiểm tra hiện tại	146
+0046 Normal: Bảng PL1. Danh sách ca kiểm thử ngày 18/10/2026
+0047 Normal: Bảng 21. Công nghệ trên ứng dụng di động	22
+0048 Normal: Bảng 22. Công nghệ trên hai cổng web	26
+0049 Normal: Bảng 23. Công nghệ máy chủ và xử lý nền	33
+0050 Normal: Bảng 24. Công cụ AI, triển khai và kiểm thử	38
+0051 Normal: Bảng 25. Màn hình và thao tác của người học	86
+0052 Normal: Bảng 26. Màn hình và thao tác của nhà tuyển dụng	88
+0053 Normal: Bảng 27. Màn hình và thao tác của quản trị viên	90
+0054 Normal: Bảng 28. Ca sử dụng xác thực và khôi phục phiên	93
+0055 Normal: Bảng 29. Ca sử dụng của người học trên điện thoại	94
+0056 Normal: Bảng 30. Ca sử dụng của nhà tuyển dụng	96
+0057 Normal: Bảng 31. Ca sử dụng của quản trị viên	98
+0058 Normal: Bảng 32. Ca sử dụng xử lý nền và đồng bộ	99
+0059 Normal: Bảng 33. Thành phần trong kho mã và nhiệm vụ	115
+0060 Normal: Bảng 34. Phạm vi quyền theo vai trò	117
+0061 Normal: Bảng 35. Dữ liệu lưu phía ứng dụng di động	118
+0062 Normal: Bảng 36. Dữ liệu lưu phía trình duyệt	119
+0063 Normal: Bảng 37. Danh mục bảng dữ liệu D1	120
+0064 Normal: Bảng 38. Kho tệp, hàng đợi và dịch vụ đồng bộ	122
+0065 Normal: Bảng 39. Nhóm giao tiếp giữa ứng dụng và máy chủ	123
+0066 Normal: Bảng 40. Video trình diễn và nội dung quan sát	147
+0067 Title: DANH MỤC HÌNH
+0068 Normal: Hình 1. Luồng người học từ tài liệu đầu vào đến phiên luyện và gửi dữ liệu phục vụ đánh giá.	56
+0069 Normal: Hình 2. Luồng nhà tuyển dụng từ xác minh tổ chức đến xử lý hồ sơ ứng tuyển.	63
+0070 Normal: Hình 3. Luồng quản trị, gồm kiểm tra vai trò, xử lý nghiệp vụ và kiểm soát thao tác xuất dữ liệu.	72
+0071 Normal: Hình 4. Các thành phần và ranh giới giữa nhánh Cloudflare Worker với backend NestJS chạy riêng.	105
+0072 Normal: Hình 5. Các nhóm dữ liệu theo vai trò và hoạt động chính	107
+0073 Normal: Hình 6. Luồng áp dụng ma trận điểm theo loại phiên và tình trạng tín hiệu trình bày.	132
+0074 Normal: Hình 7. Luồng tạo và xử lý đánh giá so khớp CV; kết quả là thông tin hỗ trợ, không tự quyết định tuyển dụng.	135
+0075 Normal: Hình 8. Màn hình chính của ứng dụng người học	41
+0076 Normal: Hình 9. Hồ sơ và tùy chọn của người học	42
+0077 Normal: Hình 10. Thiết lập phiên phỏng vấn	46
+0078 Normal: Hình 11. Thiết lập phiên thuyết trình	47
+0079 Normal: Hình 12. Tùy chọn quyền riêng tư và đồng ý xử lý dữ liệu trên ứng dụng Android	52
+0080 Normal: Hình 13. Hoạt động tuần, cơ hội việc làm và bảng xếp hạng trên ứng dụng người học	53
+0081 Normal: Hình 14. Hộp thư trong ứng dụng người học	57
+0082 Normal: Hình 15. Danh sách cơ hội việc làm của người học	59
+0083 Normal: Hình 16. Tổng quan cổng nhà tuyển dụng	64
+0084 Normal: Hình 17. Quản lý tin tuyển dụng	65
+0085 Normal: Hình 18. Quản lý hồ sơ ứng viên	65
+0086 Normal: Hình 19. Hộp thư của nhà tuyển dụng	66
+0087 Normal: Hình 20. Cài đặt tổ chức nhà tuyển dụng	66
+0088 Normal: Hình 21. Tổng quan cổng quản trị	73
+0089 Normal: Hình 22. Quản lý người học trong portal admin	73
+0090 Normal: Hình 23. Bảng xếp hạng trong portal admin	74
+0091 Normal: Hình 24. Quản trị AI và dữ liệu	74
+0092 Normal: Hình 25. Cài đặt hệ thống trong portal admin	75
+0093 Normal: Hình 26. Chi tiết hồ sơ ứng viên và các chỉ số hiển thị cho recruiter	75
+0094 Normal: Hình 27. Danh sách tổ chức theo trạng thái xác minh	76
+0095 Normal: Hình 28. Danh sách tài khoản nhà tuyển dụng chờ kích hoạt	76
+0096 Normal: Hình 29. Kiểm duyệt tin tuyển dụng trong cổng quản trị	77
+0097 Normal: Hình 30. Báo cáo tổng hợp và lịch sử thao tác quản trị	77
+0098 Normal: Hình 31. Đăng nhập và tạo tài khoản trên điện thoại	43
+0099 Normal: Hình 32. Chọn PDF, kiểm tra trạng thái tài liệu và thiết lập phiên luyện	48
+0100 Normal: Hình 33. Phòng luyện trước và trong khi thu lời nói	54
+0101 Normal: Hình 34. Nhận xét sau buổi luyện và hỏi thêm trong mục Trợ lý AI	58
+0102 Normal: Hình 35. Đối chiếu CV ở hai mức phù hợp và xác nhận đã nộp hồ sơ	60
+0103 Normal: Hình 36. Tài khoản nhà tuyển dụng trước và sau khi quản trị viên kích hoạt	67
+0104 Normal: Hình 37. Tổ chức chờ xác minh và trạng thái sau khi được duyệt	68
+0105 Normal: Hình 38. Quản trị viên xác nhận thay đổi trạng thái tin tuyển dụng	79
+0106 Normal: Hình 39. Lời mời phỏng vấn và trao đổi qua hộp thư trên điện thoại	81
+0107 Normal: Hình 40. Trạng thái tải, đăng nhập sai và quay lại màn hình sau khi đăng xuất	44
+0108 Normal: Hình 41. Chuẩn bị buổi luyện khi chưa có tài liệu và tiếp tục phiên đang dở	49
+0109 Normal: Hình 42. Duyệt việc làm, đọc yêu cầu vị trí và kiểm tra hồ sơ vừa gửi	61
+0110 Normal: Hình 43. Tạo tài khoản nhà tuyển dụng và màn hình chờ kích hoạt	69
+0111 Normal: Hình 44. Chuẩn bị và lưu hồ sơ doanh nghiệp trên cổng nhà tuyển dụng	70
+0112 Normal: Hình 45. Mở chi tiết tin kiểm duyệt và theo dõi báo cáo hoạt động	80
+0113 Normal: Hình 46. Hộp thư từ trạng thái trống đến có hội thoại và thông báo	82
+0114 Title: TÓM TẮT
+0115 Normal: Khi chuẩn bị cho một cuộc phỏng vấn, sinh viên phải làm một việc mà CV chỉ thực hiện được một phần: kể lại điều mình đã làm sao cho người đối diện hiểu và có căn cứ để hỏi sâu hơn. Cơ hội gặp doanh nghiệp giúp người học làm quen với yêu cầu
+0116 Normal: Người học có thể đưa CV hoặc tài liệu phù hợp vào ứng dụng, chuẩn bị câu hỏi cho buổi luyện, trả lời, xem nhận xét và thử lại. Ví dụ, khi một câu trả lời mới nêu kết quả của cả nhóm, người học có thể bổ sung phần việc mình trực tiếp phụ trá
+0117 Normal: Chúng tôi chọn điện thoại làm thiết bị chính vì buổi tự luyện nên bắt đầu được với thiết bị người học đã có. Ứng dụng cho phép nhập câu trả lời bằng văn bản khi chưa thể dùng micro. Khi hệ thống dùng mô hình AI bên ngoài để xử lý văn bản, m
+0118 Normal: Để đánh giá hiện trạng, chúng tôi đối chiếu giao diện với mã nguồn, cấu hình và tài liệu dự án của phiên bản khảo sát ngày 11/11/2026. Hồ sơ kiểm thử ngày 18/10/2026 ghi nhận 54 trong 55 ca đạt tiêu chí. Ca còn lại liên quan đến nhận dạng l
+0119 Normal: Giá trị ứng dụng mà đề tài hướng đến là giúp người học có thể dành thêm thời gian thực hành trước khi gặp nhà tuyển dụng và biết mình nên sửa gì sau mỗi lần tập. Các bước tiếp theo là đánh giá độ sát của phản hồi AI với nhận xét của người c
+0120 Normal: Từ khóa: luyện phỏng vấn, trí tuệ nhân tạo, phản hồi học tập, hướng nghiệp, ứng dụng di động.
+
+HEADING 1 CHAPTER SPANS
+0121-0156 MỞ ĐẦU | 2201 words | 2 tables/15 rows | 0 paragraph images
+0157-0228 CƠ SỞ LÝ LUẬN VÀ NGHIÊN CỨU LIÊN QUAN | 4822 words | 3 tables/22 rows | 0 paragraph images
+0229-0451 CÔNG NGHỆ SỬ DỤNG | 11188 words | 4 tables/44 rows | 0 paragraph images
+0452-0752 PHÂN TÍCH BÀI TOÁN, YÊU CẦU VÀ CÁC LUỒNG CHỨC NĂNG | 17474 words | 11 tables/117 rows | 42 paragraph images
+0753-0858 KIẾN TRÚC VÀ THIẾT KẾ HỆ THỐNG | 8840 words | 12 tables/116 rows | 2 paragraph images
+0859-0979 TRIỂN KHAI THUẬT TOÁN VÀ TÍCH HỢP AI | 8132 words | 6 tables/42 rows | 2 paragraph images
+0980-1040 KIỂM THỬ VÀ ĐÁNH GIÁ HỆ THỐNG | 4854 words | 2 tables/13 rows | 0 paragraph images
+1041-1091 THẢO LUẬN, KẾT LUẬN VÀ KIẾN NGHỊ | 4050 words | 0 tables/0 rows | 0 paragraph images
+1092-1226 TÀI LIỆU THAM KHẢO | 1156 words | 0 tables/0 rows | 0 paragraph images
+1227-1231 PHỤ LỤC. DANH SÁCH CA KIỂM THỬ | 861 words | 1 tables/56 rows | 0 paragraph images
+1232-1315 PHỤ LỤC HÌNH ẢNH GIAO DIỆN INTERVIEW AI COACH | 1424 words | 5 tables/28 rows | 33 paragraph images
+
+ALL TABLE SIZES
+0024 10x3: ['Từ viết tắt', 'Tiếng Anh', 'Tiếng Việt']
+0150 6x2: ['Nhãn', 'Ý nghĩa trong báo cáo']
+0156 9x2: ['Chương', 'Nội dung']
+0184 6x4: ['Mạch nghiên cứu', 'Kết quả tham khảo', 'Áp dụng', 'Chưa thể kết luận']
+0194 7x3: ['Nhóm thành phần', 'Vai trò trong hệ thống', 'Phạm vi sử dụng và điều kiện']
+0200 9x3: ['Nhóm nghiệp vụ', 'Việc người dùng có thể yêu cầu', 'Phần được mô tả trong hợp đồng']
+0293 15x3: ['Công nghệ / Thư viện', 'Phiên bản', 'Dùng để làm gì trong Mobile App?']
+0327 9x3: ['Công nghệ / Thư viện', 'Phiên bản', 'Dùng để làm gì trong Web Portals?']
+0401 11x4: ['Công nghệ / Thư viện', 'Phiên bản', 'Thuộc nhánh nào?', 'Dùng để làm gì ở tầng Máy chủ & Xử lý nền?']
+0450 9x3: ['Công nghệ / Công cụ', 'Phiên bản', 'Dùng để làm gì trong AI Pipeline, Triển khai & Kiểm thử?']
+0701 13x4: ['ID / Ca sử dụng', 'Tác nhân và điều kiện', 'Luồng chính', 'Kết quả hoặc nhánh thay thế']
+0705 7x4: ['ID / Ca sử dụng', 'Tác nhân và điều kiện', 'Luồng chính', 'Kết quả hoặc nhánh thay thế']
+0709 9x4: ['ID / Ca sử dụng', 'Tác nhân và điều kiện', 'Luồng chính', 'Kết quả hoặc nhánh thay thế']
+0715 10x4: ['Phân hệ (Module)', 'Màn hình / Widget / File nguồn', 'Cách mở (Navigation)', 'Chức năng chi tiết trên giao diện']
+0718 8x4: ['Phân hệ', 'Component / File nguồn', 'Thành phần UI chính', 'Tính năng & Quy tắc nghiệp vụ chi tiết']
+0721 11x4: ['Phân hệ', 'Component / File nguồn', 'Chức năng & Thao tác quản trị chi tiết', 'Dữ liệu đầu ra / Nhật ký kiểm toán (aud
+0724 7x5: ['Mã UC', 'Tên Use Case', 'Tác nhân', 'Tiền điều kiện & Ràng buộc', 'Luồng xử lý chính & Kết quả đầu ra (Post-condition)
+0727 19x5: ['Mã UC', 'Tên Use Case', 'Phân hệ Mobile', 'Tiền điều kiện & Ràng buộc', 'Luồng xử lý chính & Kết quả đầu ra']
+0730 13x5: ['Mã UC', 'Tên Use Case', 'Phân hệ Recruiter Web', 'Tiền điều kiện & Ràng buộc', 'Luồng xử lý chính & Kết quả đầu ra']
+0733 13x5: ['Mã UC', 'Tên Use Case', 'Phân hệ Admin Web', 'Tiền điều kiện & Ràng buộc', 'Luồng xử lý chính & Kết quả đầu ra']
+0736 7x5: ['Mã UC', 'Tên Tác vụ Hệ thống', 'Thành phần Thực thi', 'Sự kiện kích hoạt (Trigger)', 'Xử lý tự động & Cơ chế chịu lỗi 
+0758 5x3: ['Tác nhân', 'Ứng dụng', 'Nhiệm vụ chính']
+0768 8x2: ['Thành phần', 'Vai trò']
+0780 7x3: ['Tầng', 'Thành phần', 'Trách nhiệm']
+0792 6x3: ['Nhóm dữ liệu', 'Phục vụ hoạt động', 'Ví dụ nội dung']
+0798 5x3: ['Điểm đối chiếu', 'Nhánh Cloudflare đang kết nối', 'Nhánh NestJS riêng']
+0836 14x4: ['Thư mục / Gói', 'Tên định danh gói', 'Loại ứng dụng / Nền tảng', 'Vai trò & Chức năng cốt lõi trong hệ thống']
+0839 5x4: ['Vai trò (Role)', 'Kênh sử dụng', 'Cách khởi tạo & Trạng thái ban đầu', 'Phạm vi quyền hạn & Rào chắn bảo mật (Server-s
+0842 9x4: ['Nơi lưu trữ trên Mobile', 'Khóa / Đường dẫn chính xác', 'Dữ liệu được lưu giữ', 'Vòng đời & Cơ chế bảo mật']
+0845 6x4: ['Nơi lưu trữ trên Trình duyệt', 'Khóa (Key) chính xác', 'Cổng sử dụng', 'Dữ liệu lưu trữ & Lý do thiết kế']
+0848 29x4: ['STT', 'Tên bảng D1', 'Migration', 'Dữ liệu lưu trữ chi tiết trong bảng']
+0851 9x4: ['Dịch vụ / Kho lưu trữ', 'Nhánh sử dụng', 'Cái gì được lưu ở đây?', 'Cơ chế tự xóa / Vòng đời dữ liệu']
+0854 13x4: ['Nhóm Nghiệp vụ', 'Phương thức & Đường dẫn chính', 'Quyền truy cập', 'Chức năng xử lý chính']
+0877 6x3: ['Tiêu chí', 'Trọng số gốc', 'Cách hệ thống chấm']
+0882 6x3: ['Tín hiệu', 'Trọng số gốc trong nhóm trình bày', 'Cách quy đổi và điều kiện']
+0888 6x4: ['Trường hợp', 'Nội dung', 'Trình bày', 'Cách hiểu']
+0900 7x3: ['Tín hiệu', 'Nguồn/ý nghĩa', 'Giới hạn đã ghi nhận']
+0918 8x3: ['Phân hệ', 'Hiện trạng theo tài liệu/mã', 'Điều kiện/giới hạn']
+0940 9x4: ['Hoạt động', 'Cách hệ thống xử lý', 'Kết quả người dùng thấy', 'Giới hạn cần lưu ý']
+0994 6x3: ['Nguồn / phạm vi', 'Kết quả quan sát', 'Diễn giải']
+0998 7x4: ['Tên file', 'Dung lượng', 'Thời lượng', 'Nội dung quan sát được']
+1230 56x5: ['Mã ca', 'Hệ thống', 'Tính năng', 'Tầng kiểm thử', 'Trạng thái']
+1235 4x4: ['', '', '', '']
+1237 6x3: ['', '', '']
+1239 6x4: ['', '', '', '']
+1241 6x4: ['', '', '', '']
+1243 6x3: ['', '', '']
+
+APPENDIX TEXT ELEMENTS 1220-end
+1220 [Normal] [128] google_mlkit_text_recognition Flutter package. https://pub.dev/packages/google_mlkit_text_recognition
+1221 [Normal] [129] NestJS. Modules. https://docs.nestjs.com/modules
+1222 [Normal] [130] NestJS. Controllers. https://docs.nestjs.com/controllers
+1223 [Normal] [131] NestJS. Providers. https://docs.nestjs.com/providers
+1224 [Normal] [132] Dart. Asynchronous programming. https://dart.dev/language/async
+1225 [Normal] [133] Cloudflare. Queues delivery guarantees. https://developers.cloudflare.com/queues/reference/delivery-guarantees/
+1226 [Normal] [134] Google. Gemini API structured output. https://ai.google.dev/gemini-api/docs/structured-output
+1227 [Heading 1] PHỤ LỤC. DANH SÁCH CA KIỂM THỬ
+1228 [Normal] Bảng dưới đây ghi lại 55 ca trong hồ sơ kiểm thử ngày 18/10/2026. Thông tin nhận diện đã được lược bỏ. Kết quả tổng hợp và giới hạn của hồ sơ được trì
+1229 [Caption] Bảng PL1. Danh sách ca kiểm thử ngày 18/10/2026
+1230 [TABLE 56x5] ['Mã ca', 'Hệ thống', 'Tính năng', 'Tầng kiểm thử', 'Trạng thái']
+1231 [Normal] Nguồn: System-test-report-Interview-updated.xlsx cập nhật 18/10/2026 và hồ sơ đi kèm; trạng thái lịch sử.
+1232 [Heading 1] PHỤ LỤC HÌNH ẢNH GIAO DIỆN INTERVIEW AI COACH
+1233 [Normal] Phụ lục tập hợp toàn bộ 70 ảnh và cụm khung hình từ tài liệu đặc tả [60], gồm 37 ảnh ứng dụng người học, 29 ảnh cổng web và 4 cụm khung trích từ video
+1234 [Heading 2] A. Xác thực và phiên đăng nhập
+1235 [TABLE 4x4] ['', '', '', '']
+1236 [Heading 2] B. Trang chủ và bảng xếp hạng
+1237 [TABLE 6x3] ['', '', '']
+1238 [Heading 2] C. Tìm việc, đối chiếu CV và ứng tuyển
+1239 [TABLE 6x4] ['', '', '', '']
+1240 [Heading 2] D. Hồ sơ, tài liệu và phòng luyện
+1241 [TABLE 6x4] ['', '', '', '']
+1242 [Heading 2] E. Hộp thư và thông báo trên điện thoại
+1243 [TABLE 6x3] ['', '', '']
+1244 [Heading 2] F. Thao tác trên cổng nhà tuyển dụng
+1245 [Normal] 
+1246 [Caption] Hình W1. Tổng quan tuyển dụng: 4 KPI (tin mở 2, ứng viên 3, ưu tiên 3, hội thoại 3), tiến độ, tin nhắn gần đây, bảng tin đang mở.
+1247 [Normal] 
+1248 [Caption] Hình W2. Tin tuyển dụng: bộ lọc và bảng 3 tin (FULL STACK DEV, QA TEST đã đóng, FE developer).
+1249 [Normal] 
+1250 [Caption] Hình W3. Ứng viên của tin “FE developer”: độ khớp CV 95%, điểm sẵn sàng, điểm luyện tập, trạng thái.
+1251 [Normal] 
+1252 [Caption] Hình W4. Ứng viên của tin “FULL STACK DEV”: Dương Anh Đoàn khớp 100%, trạng thái Ưu tiên.
+1253 [Normal] 
+1254 [Caption] Hình W5. Hộp thư: danh sách hội thoại, chưa chọn cuộc nào.
+1255 [Normal] 
+1256 [Caption] Hình W6. Hội thoại với Dương Anh Đoàn: hello/hi, “cho tôi thông tin của bạn”, ảnh từ ứng viên, “Đã xem”.
+1257 [Normal] 
+1258 [Caption] Hình W7. Chuông thông báo: đơn ứng tuyển mới, tin nhắn mới (Ứng viên tăng 3 lên 4 realtime).
+1259 [Normal] 
+1260 [Caption] Hình W8. Cài đặt > Tài khoản (Tên hiển thị, Email chỉ đọc, Lưu hồ sơ).
+1261 [Heading 2] G. Theo dõi hoạt động trên cổng quản trị
+1262 [Normal] 
+1263 [Caption] Hình W9. Tổng quan hệ thống: 4 KPI, biểu đồ hoạt động 30 ngày, mức độ sẵn sàng dữ liệu, hoạt động gần đây.
+1264 [Normal] 
+1265 [Caption] Hình W10. Người học: tìm kiếm, lọc trạng thái AI, nút Xuất dữ liệu, bảng 9 người học.
+1266 [Normal] 
+1267 [Caption] Hình W11. Bảng xếp hạng: 5 người học đã có đánh giá (#1 Demo Mobile 76.7).
+1268 [Heading 2] H. Đăng ký và kích hoạt nhà tuyển dụng
+1269 [Normal] 
+1270 [Caption] Hình W12. Recruiter Web: màn Đăng nhập nhà tuyển dụng (link Tạo tài khoản).
+1271 [Normal] 
+1272 [Caption] Hình W13. Form Đăng ký nhà tuyển dụng.
+1273 [Normal] 
+1274 [Caption] Hình W14. Sau đăng ký: “đang chờ quản trị viên kích hoạt”.
+1275 [Normal] 
+1276 [Caption] Hình W15. Admin > Tài khoản nhà tuyển dụng: lọc Chờ kích hoạt, nút Kích hoạt.
+1277 [Normal] 
+1278 [Caption] Hình W16. Admin kích hoạt xong: banner xanh, trạng thái Đang hoạt động.
+1279 [Normal] 
+1280 [Caption] Hình W17. Admin xem tất cả tài khoản nhà tuyển dụng (2 tài khoản hoạt động).
+1281 [Heading 2] I. Lập hồ sơ và xác minh doanh nghiệp
+1282 [Normal] 
+1283 [Caption] Hình W18. Recruiter mới đăng nhập: Cài đặt > Doanh nghiệp, cảnh báo phải tạo và chờ xác minh.
+1284 [Normal] 
+1285 [Caption] Hình W19. Đã tạo hồ sơ “Công TY PT”: trạng thái xác minh Đang chờ đánh giá.
+1286 [Normal] 
+1287 [Caption] Hình W20. Admin > Xác minh tổ chức: nút Xác minh / Đã tạm ngưng.
+1288 [Normal] 
+1289 [Caption] Hình W21. Sau xác minh: cả Công TY PT và UEF đều Đã xác minh.
+1290 [Heading 2] J. Kiểm duyệt, báo cáo, AI và cài đặt
+1291 [Normal] 
+1292 [Caption] Hình W22. Kiểm duyệt tin tuyển dụng: 6 tin của nhiều doanh nghiệp.
+1293 [Normal] 
+1294 [Caption] Hình W23. Chi tiết tin Flutter Mobile Developer Intern (mô tả, kỹ năng, số hồ sơ).
+1295 [Normal] 
+1296 [Caption] Hình W24. Quay lại bảng kiểm duyệt sau khi đóng chi tiết.
+1297 [Normal] 
+1298 [Caption] Hình W25. Hộp thoại xác nhận “Đăng tin tuyển dụng?” cho tin đang đóng.
+1299 [Normal] 
+1300 [Caption] Hình W26. Báo cáo và lịch sử thao tác: KPI, 3 nút xuất CSV, bảng hoạt động theo ngày.
+1301 [Normal] 
+1302 [Caption] Hình W27. AI và dữ liệu: 30 lượt xử lý, 0 lỗi, 133 ms, xuất NDJSON nghiên cứu và hàng đợi media.
+1303 [Normal] 
+1304 [Caption] Hình W28. Cài đặt quản trị viên (Tài khoản / Ngôn ngữ / Thông báo).
+1305 [Normal] 
+1306 [Caption] Hình W29. Màn Đăng nhập quản trị sau khi đăng xuất.
+1307 [Heading 2] K. Khung hình từ video trình diễn
+1308 [Normal] 
+1309 [Caption] Hình V1. Khung trích mỗi 15 giây từ video Admin | Recruiter có lời dẫn: 0s đăng nhập, 15s chờ kích hoạt, 30s kích hoạt, 45s tạo doanh nghiệp, 60s xác 
+1310 [Normal] 
+1311 [Caption] Hình V2. Khung trích từ “full luong co ban”: Recruiter Web và Mobile song song (tạo tin, hộp thư, mời phỏng vấn, thông báo trên Mobile).
+1312 [Normal] 
+1313 [Caption] Hình V3. Khung trích từ “phong van”: Trang chủ, đối chiếu CV 95%, phòng phỏng vấn, kết quả 48 điểm, Trợ lý AI.
+1314 [Normal] 
+1315 [Caption] Hình V4. Khung trích từ “vid thuc te”: quay thực tế phòng phỏng vấn và màn chấm điểm.

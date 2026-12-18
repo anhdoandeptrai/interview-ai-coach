@@ -1,0 +1,215 @@
+CAP 466 H8 Hình 8. Màn hình chính của ứng dụng người học
+  PREV 463:Người học cập nhật hồ sơ, ngôn ngữ, thông báo và quyền hiển thị hồ sơ công khai. [img=0] | 464:Các mục đồng ý xử lý dữ liệu tách riêng: nghiên cứu (`research.v1`), gửi văn bản cho AI ng [img=0] | 465: [img=1]
+  NEXT 467:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 468: [img=1]
+CAP 469 H9 Hình 9. Hồ sơ và tùy chọn của người học
+  PREV 466:Hình 8. Màn hình chính của ứng dụng người học [img=0] | 467:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 468: [img=1]
+  NEXT 470:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 471:Ở màn hình xác thực, người học chọn đăng nhập hoặc tạo tài khoản. Khi đóng rồi mở lại ứng  [img=0]
+CAP 473 H31 Hình 31. Đăng nhập và tạo tài khoản trên điện thoại
+  PREV 470:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 471:Ở màn hình xác thực, người học chọn đăng nhập hoặc tạo tài khoản. Khi đóng rồi mở lại ứng  [img=0] | 472: [img=1]
+  NEXT 474:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 475: [img=1]
+CAP 476 H40 Hình 40. Trạng thái tải, đăng nhập sai và quay lại màn hình sau khi đăng xuất
+  PREV 473:Hình 31. Đăng nhập và tạo tài khoản trên điện thoại [img=0] | 474:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 475: [img=1]
+  NEXT 477:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. Dòng mật khẩu hi [img=0] | 478:4.2. Luồng tải tài liệu và tạo phiên luyện [img=0]
+CAP 491 H10 Hình 10. Thiết lập phiên phỏng vấn
+  PREV 488:Ứng dụng yêu cầu tạo bộ câu hỏi. Worker đưa yêu cầu vào Queue và cập nhật trạng thái; Gemi [img=0] | 489:Khi bộ câu hỏi đã sẵn sàng, người học xem và xác nhận câu hỏi, tạo phiên luyện tập rồi vào [img=0] | 490: [img=1]
+  NEXT 492:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 493: [img=1]
+CAP 494 H11 Hình 11. Thiết lập phiên thuyết trình
+  PREV 491:Hình 10. Thiết lập phiên phỏng vấn [img=0] | 492:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 493: [img=1]
+  NEXT 495:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 496:Người học có thể dùng tài liệu đã lưu hoặc chọn PDF từ điện thoại. Ứng dụng đọc lớp văn bả [img=0]
+CAP 498 H32 Hình 32. Chọn PDF, kiểm tra trạng thái tài liệu và thiết lập phiên luyện
+  PREV 495:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 496:Người học có thể dùng tài liệu đã lưu hoặc chọn PDF từ điện thoại. Ứng dụng đọc lớp văn bả [img=0] | 497: [img=1]
+  NEXT 499:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 500: [img=1]
+CAP 501 H41 Hình 41. Chuẩn bị buổi luyện khi chưa có tài liệu và tiếp tục phiên đang dở
+  PREV 498:Hình 32. Chọn PDF, kiểm tra trạng thái tài liệu và thiết lập phiên luyện [img=0] | 499:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 500: [img=1]
+  NEXT 502:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 503:4.3. Luồng kiểm tra thiết bị và luyện tập [img=0]
+CAP 519 H12 Hình 12. Tùy chọn quyền riêng tư và đồng ý xử lý dữ liệu trên ứng dụng Android
+  PREV 516:Camera được xử lý ngay trên thiết bị: ML Kit ước lượng khuôn mặt và tư thế; TFLite phân lo [img=0] | 517:Ứng dụng tổng hợp các chỉ số hỗ trợ luyện tập rồi gửi bản tổng hợp lên Worker; video và âm [img=0] | 518: [img=1]
+  NEXT 520:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 521: [img=1]
+CAP 522 H13 Hình 13. Hoạt động tuần, cơ hội việc làm và bảng xếp hạng trên ứng dụng người họ
+  PREV 519:Hình 12. Tùy chọn quyền riêng tư và đồng ý xử lý dữ liệu trên ứng dụng Android [img=0] | 520:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 521: [img=1]
+  NEXT 523:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 524:Trong phòng luyện, người học chọn câu hỏi đang làm, có thể bắt đầu hoặc dừng thu lời nói,  [img=0]
+CAP 526 H33 Hình 33. Phòng luyện trước và trong khi thu lời nói
+  PREV 523:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 524:Trong phòng luyện, người học chọn câu hỏi đang làm, có thể bắt đầu hoặc dừng thu lời nói,  [img=0] | 525: [img=1]
+  NEXT 527:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. Khuôn mặt người  [img=0] | 528:4.4. Luồng chấm điểm, kết quả và trao đổi với AI coach [img=0]
+CAP 541 H1 Hình 1. Luồng người học từ tài liệu đầu vào đến phiên luyện và gửi dữ liệu phục 
+  PREV 538:Ứng dụng kiểm tra trạng thái cho đến khi có kết quả hoặc báo lỗi. Nếu xử lý thất bại, ngườ [img=0] | 539:Khi có kết quả, người học có thể hỏi coach về buổi luyện. Lịch sử trao đổi được lưu theo p [img=0] | 540: [img=1]
+  NEXT 542:Nguồn: Tác giả tổng hợp. [img=0] | 543: [img=1]
+CAP 544 H14 Hình 14. Hộp thư trong ứng dụng người học
+  PREV 541:Hình 1. Luồng người học từ tài liệu đầu vào đến phiên luyện và gửi dữ liệu phục vụ đánh gi [img=0] | 542:Nguồn: Tác giả tổng hợp. [img=0] | 543: [img=1]
+  NEXT 545:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 546:Sau khi hoàn tất, màn hình kết quả hiển thị trạng thái xử lý và cho phép thử chấm lại khi  [img=0]
+CAP 548 H34 Hình 34. Nhận xét sau buổi luyện và hỏi thêm trong mục Trợ lý AI
+  PREV 545:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 546:Sau khi hoàn tất, màn hình kết quả hiển thị trạng thái xử lý và cho phép thử chấm lại khi  [img=0] | 547: [img=1]
+  NEXT 549:Nguồn: Bản đặc tả Interview AI Coach [60], trích hai khung giao diện từ video trình diễn. [img=0] | 550:4.5. Luồng việc làm và ứng tuyển [img=0]
+CAP 560 H15 Hình 15. Danh sách cơ hội việc làm của người học
+  PREV 557:Nhà tuyển dụng xem hồ sơ của những người đã ứng tuyển, CV, kết quả so khớp và điểm luyện t [img=0] | 558:Lời mời và các cập nhật được gửi cho người học qua thông báo hoặc hộp thư. Kết quả so khớp [img=0] | 559: [img=1]
+  NEXT 561:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 562:Kết quả đối chiếu CV trình bày điểm, các nhóm kỹ năng nhận diện được, phần còn thiếu và đo [img=0]
+CAP 564 H35 Hình 35. Đối chiếu CV ở hai mức phù hợp và xác nhận đã nộp hồ sơ
+  PREV 561:Nguồn: Ảnh chụp trực tiếp ứng dụng Android trên thiết bị Galaxy Note 8, bản debug kết nối  [img=0] | 562:Kết quả đối chiếu CV trình bày điểm, các nhóm kỹ năng nhận diện được, phần còn thiếu và đo [img=0] | 563: [img=1]
+  NEXT 565:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 566: [img=1]
+CAP 567 H42 Hình 42. Duyệt việc làm, đọc yêu cầu vị trí và kiểm tra hồ sơ vừa gửi
+  PREV 564:Hình 35. Đối chiếu CV ở hai mức phù hợp và xác nhận đã nộp hồ sơ [img=0] | 565:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 566: [img=1]
+  NEXT 568:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 569:4.6. Luồng nhà tuyển dụng [img=0]
+CAP 586 H2 Hình 2. Luồng nhà tuyển dụng từ xác minh tổ chức đến xử lý hồ sơ ứng tuyển.
+  PREV 583:Nhà tuyển dụng cập nhật trạng thái đơn, gửi lời mời phỏng vấn hoặc bắt đầu trao đổi với ứn [img=0] | 584:Hộp thư hỗ trợ mở hội thoại, gửi tin, đánh dấu đã đọc và nhận sự kiện mới theo từng mốc đồ [img=0] | 585: [img=1]
+  NEXT 587:Nguồn: Tác giả tổng hợp. [img=0] | 588:Trên trang tổng quan, recruiter theo dõi số tin đang mở, hồ sơ ứng tuyển, hồ sơ ưu tiên và [img=0]
+CAP 594 H16 Hình 16. Tổng quan cổng nhà tuyển dụng
+  PREV 591:Hộp thư tập hợp hội thoại theo hồ sơ ứng tuyển, cho phép tìm cuộc trò chuyện, gửi văn bản  [img=0] | 592:Cài đặt recruiter có các nhóm tài khoản, doanh nghiệp, thông báo và ngôn ngữ. Trường email [img=0] | 593: [img=1]
+  NEXT 595:Nguồn: Ảnh chụp trực tiếp portal recruiter production trên Vercel ngày 15/11/2026; thông t [img=0] | 596: [img=1]
+CAP 597 H17 Hình 17. Quản lý tin tuyển dụng
+  PREV 594:Hình 16. Tổng quan cổng nhà tuyển dụng [img=0] | 595:Nguồn: Ảnh chụp trực tiếp portal recruiter production trên Vercel ngày 15/11/2026; thông t [img=0] | 596: [img=1]
+  NEXT 598:Nguồn: Ảnh chụp trực tiếp portal recruiter production trên Vercel ngày 15/11/2026; thông t [img=0] | 599: [img=1]
+CAP 600 H18 Hình 18. Quản lý hồ sơ ứng viên
+  PREV 597:Hình 17. Quản lý tin tuyển dụng [img=0] | 598:Nguồn: Ảnh chụp trực tiếp portal recruiter production trên Vercel ngày 15/11/2026; thông t [img=0] | 599: [img=1]
+  NEXT 601:Nguồn: Ảnh chụp trực tiếp portal recruiter production trên Vercel ngày 15/11/2026; thông t [img=0] | 602: [img=1]
+CAP 603 H19 Hình 19. Hộp thư của nhà tuyển dụng
+  PREV 600:Hình 18. Quản lý hồ sơ ứng viên [img=0] | 601:Nguồn: Ảnh chụp trực tiếp portal recruiter production trên Vercel ngày 15/11/2026; thông t [img=0] | 602: [img=1]
+  NEXT 604:Nguồn: Ảnh chụp trực tiếp portal recruiter production trên Vercel ngày 15/11/2026; thông t [img=0] | 605: [img=1]
+CAP 606 H20 Hình 20. Cài đặt tổ chức nhà tuyển dụng
+  PREV 603:Hình 19. Hộp thư của nhà tuyển dụng [img=0] | 604:Nguồn: Ảnh chụp trực tiếp portal recruiter production trên Vercel ngày 15/11/2026; thông t [img=0] | 605: [img=1]
+  NEXT 607:Nguồn: Ảnh chụp trực tiếp portal recruiter production trên Vercel ngày 15/11/2026; thông t [img=0] | 608:Tài khoản nhà tuyển dụng và hồ sơ doanh nghiệp có hai lần rà soát riêng. Khi tự đăng ký, t [img=0]
+CAP 610 H36 Hình 36. Tài khoản nhà tuyển dụng trước và sau khi quản trị viên kích hoạt
+  PREV 607:Nguồn: Ảnh chụp trực tiếp portal recruiter production trên Vercel ngày 15/11/2026; thông t [img=0] | 608:Tài khoản nhà tuyển dụng và hồ sơ doanh nghiệp có hai lần rà soát riêng. Khi tự đăng ký, t [img=0] | 609: [img=1]
+  NEXT 611:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 612: [img=1]
+CAP 613 H37 Hình 37. Tổ chức chờ xác minh và trạng thái sau khi được duyệt
+  PREV 610:Hình 36. Tài khoản nhà tuyển dụng trước và sau khi quản trị viên kích hoạt [img=0] | 611:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 612: [img=1]
+  NEXT 614:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 615: [img=1]
+CAP 616 H43 Hình 43. Tạo tài khoản nhà tuyển dụng và màn hình chờ kích hoạt
+  PREV 613:Hình 37. Tổ chức chờ xác minh và trạng thái sau khi được duyệt [img=0] | 614:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 615: [img=1]
+  NEXT 617:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 618: [img=1]
+CAP 619 H44 Hình 44. Chuẩn bị và lưu hồ sơ doanh nghiệp trên cổng nhà tuyển dụng
+  PREV 616:Hình 43. Tạo tài khoản nhà tuyển dụng và màn hình chờ kích hoạt [img=0] | 617:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 618: [img=1]
+  NEXT 620:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 621:4.7. Luồng quản trị [img=0]
+CAP 638 H3 Hình 3. Luồng quản trị, gồm kiểm tra vai trò, xử lý nghiệp vụ và kiểm soát thao 
+  PREV 635:Khu vực AI và dữ liệu cho phép xuất dữ liệu nghiên cứu đã được người dùng đồng ý, cùng dữ  [img=0] | 636:Quản trị viên nhập danh mục bản dịch; các cổng web dùng ngôn ngữ đã được kích hoạt. Nếu th [img=0] | 637: [img=1]
+  NEXT 639:Nguồn: Tác giả tổng hợp. [img=0] | 640: [img=1]
+CAP 641 H21 Hình 21. Tổng quan cổng quản trị
+  PREV 638:Hình 3. Luồng quản trị, gồm kiểm tra vai trò, xử lý nghiệp vụ và kiểm soát thao tác xuất d [img=0] | 639:Nguồn: Tác giả tổng hợp. [img=0] | 640: [img=1]
+  NEXT 642:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 643: [img=1]
+CAP 644 H22 Hình 22. Quản lý người học trong portal admin
+  PREV 641:Hình 21. Tổng quan cổng quản trị [img=0] | 642:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 643: [img=1]
+  NEXT 645:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 646: [img=1]
+CAP 647 H23 Hình 23. Bảng xếp hạng trong portal admin
+  PREV 644:Hình 22. Quản lý người học trong portal admin [img=0] | 645:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 646: [img=1]
+  NEXT 648:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 649: [img=1]
+CAP 650 H24 Hình 24. Quản trị AI và dữ liệu
+  PREV 647:Hình 23. Bảng xếp hạng trong portal admin [img=0] | 648:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 649: [img=1]
+  NEXT 651:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 652: [img=1]
+CAP 653 H25 Hình 25. Cài đặt hệ thống trong portal admin
+  PREV 650:Hình 24. Quản trị AI và dữ liệu [img=0] | 651:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 652: [img=1]
+  NEXT 654:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 655: [img=1]
+CAP 656 H26 Hình 26. Chi tiết hồ sơ ứng viên và các chỉ số hiển thị cho recruiter
+  PREV 653:Hình 25. Cài đặt hệ thống trong portal admin [img=0] | 654:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 655: [img=1]
+  NEXT 657:Nguồn: Ảnh chụp trực tiếp portal recruiter production trên Vercel ngày 15/11/2026; thông t [img=0] | 658: [img=1]
+CAP 659 H27 Hình 27. Danh sách tổ chức theo trạng thái xác minh
+  PREV 656:Hình 26. Chi tiết hồ sơ ứng viên và các chỉ số hiển thị cho recruiter [img=0] | 657:Nguồn: Ảnh chụp trực tiếp portal recruiter production trên Vercel ngày 15/11/2026; thông t [img=0] | 658: [img=1]
+  NEXT 660:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 661: [img=1]
+CAP 662 H28 Hình 28. Danh sách tài khoản nhà tuyển dụng chờ kích hoạt
+  PREV 659:Hình 27. Danh sách tổ chức theo trạng thái xác minh [img=0] | 660:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 661: [img=1]
+  NEXT 663:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 664: [img=1]
+CAP 665 H29 Hình 29. Kiểm duyệt tin tuyển dụng trong cổng quản trị
+  PREV 662:Hình 28. Danh sách tài khoản nhà tuyển dụng chờ kích hoạt [img=0] | 663:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 664: [img=1]
+  NEXT 666:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 667: [img=1]
+CAP 668 H30 Hình 30. Báo cáo tổng hợp và lịch sử thao tác quản trị
+  PREV 665:Hình 29. Kiểm duyệt tin tuyển dụng trong cổng quản trị [img=0] | 666:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 667: [img=1]
+  NEXT 669:Nguồn: Ảnh chụp trực tiếp portal admin production trên Vercel ngày 15/11/2026; thông tin h [img=0] | 670:Cổng quản trị có chín trang điều hướng: tổng quan, người học, bảng xếp hạng, xác minh tổ c [img=0]
+CAP 678 H38 Hình 38. Quản trị viên xác nhận thay đổi trạng thái tin tuyển dụng
+  PREV 675:Các bản ghi hiện có gồm tài khoản thử nghiệm và dữ liệu demo, đồng thời có tài khoản chủ C [img=0] | 676:Quản trị viên có thể mở chi tiết tin, xem mô tả và kỹ năng yêu cầu, rồi xác nhận thao tác  [img=0] | 677: [img=1]
+  NEXT 679:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 680:Ở mục cài đặt ngôn ngữ, quản trị viên có thể nhập danh mục bản dịch từ tệp Excel, CSV hoặc [img=0]
+CAP 682 H45 Hình 45. Mở chi tiết tin kiểm duyệt và theo dõi báo cáo hoạt động
+  PREV 679:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 680:Ở mục cài đặt ngôn ngữ, quản trị viên có thể nhập danh mục bản dịch từ tệp Excel, CSV hoặc [img=0] | 681: [img=1]
+  NEXT 683:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 684:4.8. Luồng thông báo và hội thoại [img=0]
+CAP 688 H39 Hình 39. Lời mời phỏng vấn và trao đổi qua hộp thư trên điện thoại
+  PREV 685:Đơn ứng tuyển kết nối hai phía. Người học xem cập nhật trong ứng dụng, còn nhà tuyển dụng  [img=0] | 686:Mã nguồn có kết nối WebSocket có xác thực cho ứng dụng người học và hai cổng web. Hệ thống [img=0] | 687: [img=1]
+  NEXT 689:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 690:Khi muốn bắt đầu trao đổi về một hồ sơ đã nộp, nhà tuyển dụng mở hội thoại từ hồ sơ ứng tu [img=0]
+CAP 692 H46 Hình 46. Hộp thư từ trạng thái trống đến có hội thoại và thông báo
+  PREV 689:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 690:Khi muốn bắt đầu trao đổi về một hồ sơ đã nộp, nhà tuyển dụng mở hội thoại từ hồ sơ ứng tu [img=0] | 691: [img=1]
+  NEXT 693:Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. [img=0] | 694:4.9. Các tình huống sử dụng chính [img=0]
+
+CHAPTER 5 DATA SECTION
+817 Normal Hai nhánh mô tả một số hoạt động giống nhau nhưng tổ chức dữ liệu khác nhau. Trước khi gộp báo cáo hoặc số liệu, cần đối chiếu từng loại tài khoản, trạng thái, quan hệ, cách xóa và nơi ghi nhận dữ liệu. Nếu một nghiệp vụ chạy ở cả hai nhánh, hệ thống cần xác định nguồn dữ liệu chính và cách đồng bộ có thể kiểm tra, khôi phục.
+818 Normal Cấu hình cloud và Docker Compose cũng là một phần của kiến trúc. wrangler.jsonc thể hiện binding Worker; Compose cho thấy stack phát triển của Nest. Chúng giúp tái dựng ý định môi trường nhưng chưa cho biết secrets, quyền môi trường triển khai, DNS, CORS, sao lưu và chính sách retention. Hồ sơ vận hành cần được bổ sung bằng cách ghi commit, biến mô
+819 Normal Đối với dữ liệu nhạy cảm, mô hình quyền cần được kiểm tra xuyên suốt thay vì chỉ xem guard của một endpoint. Người học chỉ nên đọc tài liệu, phiên và kết quả thuộc tài khoản của mình; recruiter chỉ truy cập hồ sơ theo tổ chức và nghiệp vụ được phân quyền; admin cần ghi nhận thao tác xem/xuất dữ liệu. Việc có role trong schema là nền tảng, còn hiệu 
+820 Normal Một nguyên tắc thiết kế được rút ra là mỗi luồng nên chỉ có một thành phần chịu trách nhiệm cho từng loại dữ liệu và mỗi API phải có một contract phiên bản hóa. Điều này giảm xung đột khi hai stack cùng tồn tại. Những yêu cầu ấy có thể được thực hiện bằng tài liệu deployment map, API contract checks, lockfile cho Flutter, pin digest cho container v
+821 Heading 2 5.7. Mô hình dữ liệu theo miền nghiệp vụ
+822 Normal Các quan hệ dữ liệu có thể được nhóm thành năm miền. Miền định danh quản lý tài khoản, vai trò và thiết lập. Miền luyện tập lưu tài liệu, bộ câu hỏi, phiên, câu trả lời và kết quả. Miền tuyển dụng lưu tổ chức, tin, đơn ứng tuyển, trạng thái và hội thoại. Miền vận hành ghi nhận tác vụ nền, trạng thái xử lý và một số sự kiện quản trị. Miền quản trị A
+823 Normal Liên kết giữa các miền cần có chủ sở hữu và phạm vi sử dụng. Một tài liệu thuộc người học, một hồ sơ ứng tuyển thuộc ứng viên và tin cụ thể, một cuộc hội thoại gắn với quan hệ tuyển dụng hoặc phiên luyện. Các liên kết này giúp kiểm tra quyền khi tải tài liệu hoặc mở hội thoại. Mô hình dữ liệu trong kho mã chỉ mô tả cấu trúc mà mã dự kiến dùng; số b
+824 Normal Schema D1 có thể đọc theo bốn miền. Miền tài khoản và kiểm soát gồm users, user_settings, auth_challenges, sessions và upload_tokens. Cấu trúc này tách thông tin nhận dạng, tùy chọn/consent, nonce xác thực, hash token và quyền tải tệp dùng một lần. sessions lưu hash token thay vì token nguyên bản theo mô tả migration; upload_tokens giới hạn chủ sở 
+825 Normal Miền luyện tập bắt đầu từ documents, tiếp theo là question_sets và questions, rồi practice_sessions, session_answers, answer_mutations và practice_evaluations. Document giữ metadata, object key, checksum, trạng thái trích xuất và văn bản. Bộ câu hỏi có thể tham chiếu tài liệu; câu hỏi có thứ tự và dấu vết nguồn; phiên giữ bộ câu hỏi, trạng thái hiệ
+826 Normal Miền media và coaching gồm media_captures, practice_chat_messages và các trường trạng thái coaching trong phiên. Bản ghi media giữ loại AUDIO/VIDEO, object key, hash, trạng thái xử lý và phiên bản đồng ý; chat coach thuộc ngữ cảnh học tập và khác hẳn conversations/messages cho trao đổi người học–nhà tuyển dụng. Tách hai loại hội thoại hỗ trợ phân q
+827 Normal Miền nghề nghiệp gồm opportunities, applications và cv_assessments. Tin tuyển dụng có tổ chức, trạng thái, kỹ năng và các trọng số/ngưỡng so khớp; application gắn người học với cơ hội và có ràng buộc duy nhất cho cặp đó; cv_assessments lưu trạng thái, điểm và JSON kết quả. conversations/messages là một miền liên lạc riêng. Organizations và organiza
+828 Normal Các bảng hỗ trợ quản trị và quan sát gồm notifications, realtime_events, realtime_tickets, push_tokens, translation_catalogs, audit_logs và ai_runs. ai_runs lưu task, provider/model, prompt version, trạng thái, token, độ trễ, chi phí nếu có và lỗi. Đây là nền tảng hữu ích để tái dựng một lượt xử lý AI, miễn dữ liệu nhạy cảm không bị chép vào log. a
+829 Normal Quan hệ xóa cho thấy một số trường được chuyển NULL khi tài khoản/tài liệu bị xóa, trong khi một số thiết lập phụ thuộc cascade. Cách xử lý này có thể giữ lại lịch sử cần thiết mà không giữ nguyên liên kết nhận dạng, nhưng việc ẩn danh phải được đánh giá trên toàn bộ bảng có thể nối lại người dùng. Hash tài khoản, IP, metadata, nội dung chat hoặc o
+830 Normal Prisma schema của backend Nest mô tả 26 model cho một mô hình dữ liệu khác. Tên như User, Opportunity, OpportunityApplication, Document, QuestionSet, PracticeSession, MediaCapture và CvMatchAssessment cho thấy các miền tương tự, nhưng từng model có thể dùng quan hệ, trường bắt buộc và quy tắc riêng. Không có khóa dùng chung, replication job hoặc mi
+831 Normal Một quy trình thay đổi schema an toàn cần kiểm tra migration theo thứ tự, tạo backup, chạy thử trên dữ liệu bản sao, xác minh khóa ngoại/chỉ mục, kiểm tra tương thích với phiên bản client đang chạy và có cách rollback hoặc forward-fix. Worker có chín migration trong phiên bản được khảo sát; Prisma có lịch sử riêng. Số lượng migration cho thấy lịch 
+832 Normal Thiết kế dữ liệu là điểm giao giữa phản hồi học tập và quyền riêng tư. Người học cần thấy tài liệu nào được gắn với bộ câu hỏi nào và phiên nào đã tạo kết quả; admin cần tổng hợp số liệu nhưng chỉ giữ dữ liệu định danh ở mức cần thiết; recruiter cần bằng chứng phù hợp cho một hồ sơ mà không nhìn vào phần dữ liệu không liên quan. Những phân tách thể
+833 Heading 3 5.7.1. Các thành phần, quyền và nơi lưu dữ liệu
+834 Normal Bản đặc tả bổ sung vai trò quản trị cấp hệ thống trong nhánh máy chủ riêng. Cổng quản trị đại học trong phạm vi báo cáo dùng vai trò quản trị đại học. Bảng quyền cần đọc cùng ranh giới giữa hai nhánh máy chủ đã nêu ở Chương 5. Các bảng lưu trữ mô tả cách bố trí theo tài liệu và khai báo, gồm dữ liệu phiên trên thiết bị, tùy chọn trong trình duyệt, 
+835 Caption Bảng 33. Thành phần trong kho mã và nhiệm vụ
+836 TABLE 14 4 ['Thư mục / Gói', 'Tên định danh gói', 'Loại ứng dụng / Nền tảng', 'Vai trò & Chức năng cốt lõi trong hệ thống']
+837 Normal Nguồn: Tác giả tổng hợp.
+838 Caption Bảng 34. Phạm vi quyền theo vai trò
+839 TABLE 5 4 ['Vai trò (Role)', 'Kênh sử dụng', 'Cách khởi tạo & Trạng thái ban đầu', 'Phạm vi quyền hạn & Rào chắn bảo mật (Server-side Enforcement)']
+840 Normal Nguồn: Tác giả tổng hợp.
+841 Caption Bảng 35. Dữ liệu lưu phía ứng dụng di động
+842 TABLE 9 4 ['Nơi lưu trữ trên Mobile', 'Khóa / Đường dẫn chính xác', 'Dữ liệu được lưu giữ', 'Vòng đời & Cơ chế bảo mật']
+843 Normal Nguồn: Tác giả tổng hợp.
+844 Caption Bảng 36. Dữ liệu lưu phía trình duyệt
+845 TABLE 6 4 ['Nơi lưu trữ trên Trình duyệt', 'Khóa (Key) chính xác', 'Cổng sử dụng', 'Dữ liệu lưu trữ & Lý do thiết kế']
+846 Normal Nguồn: Tác giả tổng hợp.
+847 Caption Bảng 37. Danh mục bảng dữ liệu D1
+848 TABLE 29 4 ['STT', 'Tên bảng D1', 'Migration', 'Dữ liệu lưu trữ chi tiết trong bảng']
+849 Normal Nguồn: Tác giả tổng hợp.
+850 Caption Bảng 38. Kho tệp, hàng đợi và dịch vụ đồng bộ
+851 TABLE 9 4 ['Dịch vụ / Kho lưu trữ', 'Nhánh sử dụng', 'Cái gì được lưu ở đây?', 'Cơ chế tự xóa / Vòng đời dữ liệu']
+852 Normal Nguồn: Tác giả tổng hợp.
+853 Caption Bảng 39. Nhóm giao tiếp giữa ứng dụng và máy chủ
+854 TABLE 13 4 ['Nhóm Nghiệp vụ', 'Phương thức & Đường dẫn chính', 'Quyền truy cập', 'Chức năng xử lý chính']
+855 Normal Nguồn: Tác giả tổng hợp.
+856 Normal Nhánh NestJS dùng PostgreSQL và Prisma. Bản đặc tả liệt kê 25 mô hình cho tài khoản, quyền, cấu hình, tổ chức, cơ hội việc làm, hồ sơ ứng tuyển, hội thoại, tài liệu, buổi luyện, phản hồi, đánh giá so khớp và nhật ký. Các mô hình thuộc nhánh nghiên cứu hoặc chạy riêng. Các ứng dụng được mô tả ở Chương 4 kết nối với dịch vụ Worker theo cấu hình khảo 
+857 Heading 2 5.8. Kết luận chương
+858 Normal Việc tách hai nhánh giúp người đọc biết bằng chứng nào hỗ trợ từng chức năng và vì sao không nên gộp dữ liệu hoặc kết quả kiểm thử khi chưa xác nhận đường kết nối. Phần mô tả dưới đây dùng nhánh mà các giao diện đang cấu hình gọi làm căn cứ cho luồng sản phẩm.
+
+CHAPTER 6/7/8 SUBSECTION WORD COUNTS
+861 6.1. Sinh câu hỏi words= 412
+866 6.2. Chấm nội dung words= 415
+871 6.3. Ma trận tính điểm phỏng vấn và thuyết trình words= 308
+875 6.3.1. Điểm nội dung words= 324
+880 6.3.2. Điểm cho cách trình bày words= 305
+885 6.3.3. Cách ghép điểm và ví dụ words= 410
+894 6.4. Các chỉ số trình bày và giới hạn words= 684
+902 6.5. So khớp CV và trọng số tuyển dụng words= 512
+910 6.6. Dữ liệu theo dõi AI và cách diễn giải words= 542
+916 6.7. HIỆN TRẠNG TRIỂN KHAI VÀ MỨC ĐỘ HOÀN THIỆN words= 329
+920 6.7.1. Kết quả khảo sát có thể xác lập từ hồ sơ kỹ thuật words= 162
+923 6.7.2. Dữ liệu hiện trạng: giá trị, nguồn và cách diễn giải words= 163
+927 6.7.3. Các khẳng định chưa đủ cơ sở kết luận words= 108
+929 6.7.4. Ma trận truy vết khẳng định – chứng cứ words= 237
+935 6.7.5. Lộ trình kiểm chứng đề xuất (chưa thực hiện) words= 110
+937 6.8. Cách hệ thống xử lý các chức năng chính words= 438
+941 6.8.1. Đăng nhập và kiểm tra quyền words= 73
+943 6.8.2. Sinh bộ câu hỏi words= 89
+945 6.8.3. Đánh giá câu trả lời words= 87
+947 6.8.4. So khớp hồ sơ với tin tuyển dụng words= 75
+949 6.8.5. Phân tích hình ảnh trong buổi luyện words= 87
+951 6.8.6. Đọc nội dung PDF trên ứng dụng words= 82
+953 6.8.7. Nhánh NestJS riêng words= 123
+956 6.9. Phân tích chu trình dữ liệu và phản hồi AI words= 1188
+968 6.10. Cách tính điểm và đối chiếu hồ sơ words= 711
+978 6.11. Kết luận chương words= 91
+982 7.1. Mục tiêu và phạm vi kiểm tra words= 199
+985 7.2. Nguồn và phương pháp kiểm chứng words= 385
+990 7.3. Kết quả có thể báo cáo words= 780
+1000 7.4. Phân tích ca bị chặn và rủi ro đo lường words= 79
+1002 7.5. Phạm vi của kết quả kiểm thử words= 86
+1004 7.6. Kế hoạch đánh giá tiếp theo words= 676
+1011 7.7. Đề cương chỉ số và tiêu chí cho nghiên cứu tiếp theo words= 1099
+1021 7.8. Kết luận đánh giá words= 159
+1024 7.9. Cách đọc kết quả và thiết kế vòng đánh giá tiếp theo words= 649
+1031 7.10. Mối đe dọa đến tính hợp lệ và khả năng tái lập words= 640
+1039 7.11. Kết luận chương words= 41
+1046 8.1. Đối chiếu với cơ sở học thuật và nguyên tắc đánh giá words= 765
+1055 8.2. Khả năng ứng dụng trong hướng nghiệp words= 315
+1060 8.3. Rủi ro diễn giải đầu ra AI words= 576
+1067 8.4. Giới hạn của nghiên cứu hiện trạng words= 551
+1074 8.5. Thiết kế đánh giá thực nghiệm đề xuất – chưa có kết quả words= 1292
+1088 8.6. Kết luận và kiến nghị words= 233

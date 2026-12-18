@@ -1,0 +1,23 @@
+[
+  "Removed Chapter 2 technical overview blocks: 36",
+  "Replaced Chapter 3 content blocks: 222; added concise overview",
+  "Replaced detailed Chapter 4 catalogs: 25 blocks",
+  "Removed duplicated Chapter 6 function section blocks: 19; condensed data-cycle section from 11 blocks",
+  "Removed duplicated Chapter 6 score recap blocks: 10",
+  "Removed repetitive Chapter 7 evaluation/validity sections: 17 blocks",
+  "Removed repeated Chapter 8 research plan blocks: 14",
+  "Figure image paragraphs=83, caption paragraphs=79, unpaired front images=4",
+  "Removed table catalog 33",
+  "Removed table catalog 35",
+  "Removed table catalog 36",
+  "Removed table catalog 37",
+  "Removed table catalog 38",
+  "Removed table catalog 39",
+  "Removed table catalog 40",
+  "Reordered references: kept 24 of 134; citation occurrences=147",
+  "Removed standalone bibliography page break",
+  "Final numbered figures=36, tables=19",
+  "Figure map={8: 1, 31: 2, 10: 3, 11: 4, 32: 5, 12: 6, 33: 7, 1: 8, 14: 9, 34: 10, 15: 11, 35: 12, 42: 13, 2: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 19, 36: 20, 37: 21, 3: 22, 21: 23, 22: 24, 23: 25, 24: 26, 25: 27, 26: 28, 29: 29, 30: 30, 38: 31, 39: 32, 4: 33, 5: 34, 6: 35, 7: 36}",
+  "Table map={1: 1, 2: 2, 3: 3, 6: 4, 7: 5, 8: 6, 9: 7, 10: 8, 11: 9, 12: 10, 13: 11, 34: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 20: 18, 'PL1': 19}",
+  "Citation map={59: 1, 56: 2, 58: 3, 23: 4, 57: 5, 20: 6, 21: 7, 22: 8, 24: 9, 9: 10, 16: 11, 25: 12, 15: 13, 19: 14, 10: 15, 1: 16, 11: 17, 12: 18, 2: 19, 4: 20, 14: 21, 60: 22, 3: 23, 17: 24}"
+]

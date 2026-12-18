@@ -1,0 +1,87 @@
+FILE 18680956 PARAGRAPHS 755 TABLES 25 INLINE_SHAPES 90 SECTIONS 4
+FRONT LISTS
+## DANH MỤC BẢNG
+Bảng 1. Quy ước mô tả trạng thái	4
+Bảng 2. Nội dung của tám chương	5
+Bảng 3. Đối chiếu các mạch nghiên cứu và cách áp dụng	9
+Bảng 4. Ca sử dụng chính của người học	49
+Bảng 5. Ca sử dụng chính của nhà tuyển dụng	52
+Bảng 6. Ca sử dụng chính của quản trị viên	53
+Bảng 7. Các tác nhân và ứng dụng	58
+Bảng 8. Vai trò các thành phần vận hành Cloudflare	60
+Bảng 9. Các lớp trong kiến trúc logic	62
+Bảng 10. Nhóm dữ liệu được khai báo cho các hoạt động trên hệ thống	64
+Bảng 11. Một số khác biệt giữa hai nhánh dữ liệu	65
+Bảng 12. Phạm vi quyền theo vai trò	71
+Bảng 13. Trọng số tiêu chí chấm nội dung	77
+Bảng 14. Trọng số tín hiệu trình bày	78
+Bảng 15. Ví dụ minh họa tổ hợp điểm	79
+Bảng 16. Tín hiệu trình bày và giới hạn diễn giải	82
+Bảng 17. Hiện trạng và điều kiện triển khai theo phân hệ	86
+Bảng 18. Tóm tắt trạng thái kiểm thử và kiểm tra hiện tại	91
+Bảng 19. Ca kiểm thử tiêu biểu ngày 18/10/2026	102
+## DANH MỤC HÌNH
+Hình 1. Màn hình chính của ứng dụng người học	16
+Hình 2. Đăng nhập và tạo tài khoản trên điện thoại	17
+Hình 3. Thiết lập phiên phỏng vấn	19
+Hình 4. Thiết lập phiên thuyết trình	20
+Hình 5. Chọn PDF, kiểm tra trạng thái tài liệu và thiết lập phiên luyện	21
+Hình 6. Tùy chọn quyền riêng tư và đồng ý xử lý dữ liệu trên ứng dụng Android	24
+Hình 7. Phòng luyện trước và trong khi thu lời nói	25
+Hình 8. Luồng người học từ tài liệu đầu vào đến phiên luyện và gửi dữ liệu phục vụ đánh giá.	27
+Hình 9. Hộp thư trong ứng dụng người học	28
+Hình 10. Nhận xét sau buổi luyện và hỏi thêm trong mục Trợ lý AI	29
+Hình 11. Danh sách cơ hội việc làm của người học	30
+Hình 12. Đối chiếu CV ở hai mức phù hợp và xác nhận đã nộp hồ sơ	31
+Hình 13. Duyệt việc làm, đọc yêu cầu vị trí và kiểm tra hồ sơ vừa gửi	32
+Hình 14. Luồng nhà tuyển dụng từ xác minh tổ chức đến xử lý hồ sơ ứng tuyển.	34
+Hình 15. Tổng quan cổng nhà tuyển dụng	35
+Hình 16. Quản lý tin tuyển dụng	36
+Hình 17. Quản lý hồ sơ ứng viên	36
+Hình 18. Hộp thư của nhà tuyển dụng	37
+Hình 19. Cài đặt tổ chức nhà tuyển dụng	37
+Hình 20. Tài khoản nhà tuyển dụng trước và sau khi quản trị viên kích hoạt	38
+Hình 21. Tổ chức chờ xác minh và trạng thái sau khi được duyệt	39
+Hình 22. Luồng quản trị, gồm kiểm tra vai trò, xử lý nghiệp vụ và kiểm soát thao tác xuất dữ liệu.	41
+Hình 23. Tổng quan cổng quản trị	42
+Hình 24. Quản lý người học trong portal admin	42
+Hình 25. Bảng xếp hạng trong portal admin	43
+Hình 26. Quản trị AI và dữ liệu	43
+Hình 27. Cài đặt hệ thống trong portal admin	44
+Hình 28. Chi tiết hồ sơ ứng viên và các chỉ số hiển thị cho recruiter	44
+Hình 29. Kiểm duyệt tin tuyển dụng trong cổng quản trị	45
+Hình 30. Báo cáo tổng hợp và lịch sử thao tác quản trị	45
+Hình 31. Quản trị viên xác nhận thay đổi trạng thái tin tuyển dụng	47
+Hình 32. Lời mời phỏng vấn và trao đổi qua hộp thư trên điện thoại	48
+Hình 33. Các thành phần và ranh giới giữa nhánh Cloudflare Worker với backend NestJS chạy riêng.	61
+Hình 34. Các nhóm dữ liệu theo vai trò và hoạt động chính	63
+Hình 35. Luồng áp dụng ma trận điểm theo loại phiên và tình trạng tín hiệu trình bày.	81
+Hình 36. Luồng tạo và xử lý đánh giá so khớp CV; kết quả là thông tin hỗ trợ, không tự quyết định tuyển dụng.	84
+## TÓM TẮT
+REF_COUNT 24 REF_NUMBERS [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+FIG_COUNT 36 FIGS ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36']
+TABLE_CAP_COUNT 19 TABLES ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19']
+EDIT_LOG [
+  "Removed Chapter 2 technical overview blocks: 36",
+  "Replaced Chapter 3 content blocks: 222; added concise overview",
+  "Replaced detailed Chapter 4 catalogs: 25 blocks",
+  "Removed duplicated Chapter 6 function section blocks: 19; condensed data-cycle section from 11 blocks",
+  "Removed duplicated Chapter 6 score recap blocks: 10",
+  "Removed repetitive Chapter 7 evaluation/validity sections: 17 blocks",
+  "Removed repeated Chapter 8 research plan blocks: 14",
+  "Figure image paragraphs=83, caption paragraphs=79, unpaired front images=4",
+  "Removed table catalog 33",
+  "Removed table catalog 35",
+  "Removed table catalog 36",
+  "Removed table catalog 37",
+  "Removed table catalog 38",
+  "Removed table catalog 39",
+  "Removed table catalog 40",
+  "Reordered references: kept 24 of 134; citation occurrences=147",
+  "Final numbered figures=36, tables=19",
+  "Figure map={8: 1, 31: 2, 10: 3, 11: 4, 32: 5, 12: 6, 33: 7, 1: 8, 14: 9, 34: 10, 15: 11, 35: 12, 42: 13, 2: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 19, 36: 20, 37: 21, 3: 22, 21: 23, 22: 24, 23: 25, 24: 26, 25: 27, 26: 28, 29: 29, 30: 30, 38: 31, 39: 32, 4: 33, 5: 34, 6: 35, 7: 36}",
+  "Table map={1: 1, 2: 2, 3: 3, 6: 4, 7: 5, 8: 6, 9: 7, 10: 8, 11: 9, 12: 10, 13: 11, 34: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 20: 18, 'PL1': 19}",
+  "Citation map={59: 1, 56: 2, 58: 3, 23: 4, 57: 5, 20: 6, 21: 7, 22: 8, 24: 9, 9: 10, 16: 11, 25: 12, 15: 13, 19: 14, 10: 15, 1: 16, 11: 17, 12: 18, 2: 19, 4: 20, 14: 21, 60: 22, 3: 23, 17: 24}"
+]
+MEDIA 91 MEDIA_BYTES 18498356
+RELS 3
