@@ -38,30 +38,45 @@ abstract final class AppTheme {
         (dark ? Typography.whiteMountainView : Typography.blackMountainView)
             .apply(
       fontFamily: 'Manrope',
+      package: 'interview_mobile_ui',
       bodyColor: scheme.onSurface,
       displayColor: scheme.onSurface,
     );
     final textTheme = baseText.copyWith(
-      displayLarge: baseText.displayLarge
-          ?.copyWith(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700),
-      displayMedium: baseText.displayMedium
-          ?.copyWith(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700),
-      displaySmall: baseText.displaySmall
-          ?.copyWith(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700),
-      headlineLarge: baseText.headlineLarge
-          ?.copyWith(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700),
-      headlineMedium: baseText.headlineMedium
-          ?.copyWith(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700),
-      headlineSmall: baseText.headlineSmall
-          ?.copyWith(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700),
-      titleLarge: baseText.titleLarge
-          ?.copyWith(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700),
+      displayLarge: baseText.displayLarge?.copyWith(
+        fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
+        fontWeight: FontWeight.w700,
+      ),
+      displayMedium: baseText.displayMedium?.copyWith(
+        fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
+        fontWeight: FontWeight.w700,
+      ),
+      displaySmall: baseText.displaySmall?.copyWith(
+        fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
+        fontWeight: FontWeight.w700,
+      ),
+      headlineLarge: baseText.headlineLarge?.copyWith(
+        fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
+        fontWeight: FontWeight.w700,
+      ),
+      headlineMedium: baseText.headlineMedium?.copyWith(
+        fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
+        fontWeight: FontWeight.w700,
+      ),
+      headlineSmall: baseText.headlineSmall?.copyWith(
+        fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
+        fontWeight: FontWeight.w700,
+      ),
+      titleLarge: baseText.titleLarge?.copyWith(
+        fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
+        fontWeight: FontWeight.w700,
+      ),
       titleMedium: baseText.titleMedium?.copyWith(fontWeight: FontWeight.w700),
       titleSmall: baseText.titleSmall?.copyWith(fontWeight: FontWeight.w700),
     );
     return ThemeData(
       useMaterial3: true,
-      fontFamily: 'Manrope',
+      fontFamily: 'packages/interview_mobile_ui/Manrope',
       colorScheme: scheme,
       textTheme: textTheme,
       scaffoldBackgroundColor: Color(dark ? 0xFF0B1220 : 0xFFF8FAFC),
@@ -93,13 +108,19 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+        elevation: 8,
+        titleTextStyle: textTheme.titleLarge?.copyWith(color: scheme.onSurface),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: scheme.onSurfaceVariant,
+          height: 1.5,
         ),
+        actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
+        dragHandleColor: scheme.outlineVariant,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
@@ -136,7 +157,7 @@ abstract final class AppTheme {
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
-          minimumSize: const Size(44, 44),
+          minimumSize: const Size(48, 48),
           tapTargetSize: MaterialTapTargetSize.padded,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -146,13 +167,13 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: scheme.surface,
-        border: const OutlineInputBorder(
+        border: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(12)),
-          borderSide: BorderSide(color: Color(0xFFD8E2F0)),
+          borderSide: BorderSide(color: scheme.outlineVariant),
         ),
-        enabledBorder: const OutlineInputBorder(
+        enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(12)),
-          borderSide: BorderSide(color: Color(0xFFD8E2F0)),
+          borderSide: BorderSide(color: scheme.outlineVariant),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -166,8 +187,10 @@ abstract final class AppTheme {
           borderRadius: const BorderRadius.all(Radius.circular(12)),
           borderSide: BorderSide(color: scheme.error, width: 1.5),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 15,
+        ),
         floatingLabelStyle: TextStyle(
           color: scheme.primary,
           fontWeight: FontWeight.w700,
@@ -183,14 +206,17 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(14),
         ),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
-              color: states.contains(WidgetState.selected)
-                  ? scheme.onPrimaryContainer
-                  : scheme.onSurfaceVariant,
-              size: 21,
-            )),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? scheme.onPrimaryContainer
+                : scheme.onSurfaceVariant,
+            size: 21,
+          ),
+        ),
         labelTextStyle: const WidgetStatePropertyAll(
-            TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.05)),
+          TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.05),
+        ),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: scheme.surface,
@@ -203,7 +229,8 @@ abstract final class AppTheme {
           textStyle: const TextStyle(fontWeight: FontWeight.w800),
           elevation: 0,
           shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(12))),
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -212,12 +239,13 @@ abstract final class AppTheme {
           side: BorderSide(color: scheme.outlineVariant),
           textStyle: const TextStyle(fontWeight: FontWeight.w700),
           shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(12))),
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          minimumSize: const Size(44, 44),
+          minimumSize: const Size(48, 48),
           textStyle: const TextStyle(fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),

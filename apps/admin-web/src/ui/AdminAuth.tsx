@@ -9,9 +9,16 @@ import {
   Input,
   Spinner,
 } from "@cas/common-ui/shadcn";
+import { useToast } from "@cas/common-ui";
+import {
+  GoogleIcon,
+  LockPasswordIcon,
+  Mail01Icon,
+  UserIcon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { AuthPresentation } from "@interview/design-system";
 import type { Session } from "@interview/contracts";
-import { workspaceTokens } from "@interview/design-system";
-import type { CSSProperties } from "react";
 import { useState } from "react";
 import { useTranslation } from "../i18n";
 import { api, sessionStore } from "../infrastructure/apiClient";
@@ -21,6 +28,7 @@ export function AdminAuth({
   onLogin: (session: Session) => void;
 }) {
   const { t } = useTranslation();
+  const toast = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -46,120 +54,81 @@ export function AdminAuth({
     }
   }
   return (
-    <div
-      className={"iv-524"}
-      style={{ "--iv-524-0": workspaceTokens.background } as CSSProperties}
-    >
-      <Card className={"interview-card iv-523"}>
-        <div
-          className={"iv-507"}
-          style={{ "--iv-507-0": workspaceTokens.primarySoft } as CSSProperties}
+    <AuthPresentation portalLabel={t("admin-role-label")} t={t}>
+      <Card className="interview-login-card">
+        <form
+          onSubmit={submit}
+          className="interview-login-form"
+          aria-busy={busy}
         >
-          <div className={"iv-505"}>
-            <img
-              src={"/brand/logo-horizontal.png"}
-              alt={t("web-ui-009")}
-              className={"iv-502"}
-            />
-            <div
-              className={"interview-type interview-body1 iv-503"}
-              style={{ "--iv-503-0": workspaceTokens.navy } as CSSProperties}
-            >
-              {t("web-ui-010")}
-            </div>
-            <div
-              className={"interview-type interview-body1 iv-504"}
-              style={{ "--iv-504-0": workspaceTokens.muted } as CSSProperties}
-            >
-              {t("web-ui-011")}
-            </div>
+          <div className="interview-login-heading">
+            <p className="interview-auth-eyebrow">{t("auth-admin-portal")}</p>
+            <h1>{t("auth-login-title")}</h1>
+            <p>{t("auth-admin-description")}</p>
           </div>
-          <div
-            className={"iv-506"}
-            style={
-              { "--iv-506-0": workspaceTokens.primaryTint } as CSSProperties
-            }
-          ></div>
-        </div>
-        <form onSubmit={submit} className={"iv-522"}>
-          <div className={"iv-521"}>
-            <div>
-              <div
-                className={"interview-type interview-body1 iv-508"}
-                style={{ "--iv-508-0": workspaceTokens.ink } as CSSProperties}
-              >
-                {t("web-ui-010")}
-              </div>
-              <div className={"interview-type interview-body1 iv-509"}>
-                {t("web-ui-012")}
-              </div>
-            </div>
-            {error && (
-              <Alert variant={"destructive"}>
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-            <Field className="interview-field">
-              <FieldLabel htmlFor={"field-adminauth-512"}>
-                {t("web-ui-013")}
-              </FieldLabel>
+
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+
+          <Field className="interview-login-field">
+            <FieldLabel htmlFor="admin-email">{t("web-ui-013")}</FieldLabel>
+            <div className="interview-login-input">
+              <HugeiconsIcon icon={Mail01Icon} size={17} aria-hidden="true" />
               <Input
-                id={"field-adminauth-512"}
+                id="admin-email"
+                type="email"
+                required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete={"email"}
-                className={"interview-input"}
-              ></Input>
-            </Field>
-            <Field className="interview-field">
-              <FieldLabel htmlFor={"field-adminauth-514"}>
-                {t("web-ui-014")}
-              </FieldLabel>
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email"
+                placeholder={t("auth-email-placeholder")}
+                disabled={busy}
+              />
+            </div>
+          </Field>
+          <Field className="interview-login-field">
+            <FieldLabel htmlFor="admin-password">{t("web-ui-014")}</FieldLabel>
+            <div className="interview-login-input">
+              <HugeiconsIcon
+                icon={LockPasswordIcon}
+                size={17}
+                aria-hidden="true"
+              />
               <Input
-                id={"field-adminauth-514"}
-                type={"password"}
+                id="admin-password"
+                type="password"
+                required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(event) => setPassword(event.target.value)}
                 autoComplete={"current-password"}
-                className={"interview-input"}
-              ></Input>
-            </Field>
-            <Button
-              variant={"default"}
-              size={"lg"}
-              type={"submit"}
-              disabled={busy}
-              className={"iv-517"}
-              style={{ "--iv-517-0": workspaceTokens.primary } as CSSProperties}
-            >
-              {busy ? (
-                <Spinner aria-hidden={true}></Spinner>
-              ) : (
-                t("web-extra-ui-047")
-              )}
-            </Button>
-            <FieldSeparator>
-              <span className={"interview-type interview-caption iv-518"}>
-                {t("web-ui-015")}
-              </span>
-            </FieldSeparator>
-            <Button
-              variant={"outline"}
-              size={"lg"}
-              type={"button"}
-              className={"iv-520"}
-              style={
-                {
-                  "--iv-520-0": workspaceTokens.border,
-                  "--iv-520-1": workspaceTokens.ink,
-                } as CSSProperties
-              }
-            >
-              {t("web-ui-016")}
-            </Button>
-          </div>
+                placeholder={t("auth-password-placeholder")}
+                disabled={busy}
+              />
+            </div>
+          </Field>
+          <Button
+            type="submit"
+            disabled={busy}
+            className="interview-login-submit"
+          >
+            {busy && <Spinner aria-hidden="true" />}
+            {t("web-extra-ui-047")}
+          </Button>
+          <FieldSeparator>{t("auth-or-continue")}</FieldSeparator>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => toast.info(t("auth-provider-unavailable"))}
+          >
+            <HugeiconsIcon icon={GoogleIcon} size={19} aria-hidden="true" />
+            {t("web-ui-016")}
+          </Button>
         </form>
       </Card>
-    </div>
+    </AuthPresentation>
   );
 }

@@ -428,6 +428,7 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
     final leave = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(context.tr('live-camera-exit-title')),
         content: Text(context.tr('live-camera-exit-message')),
         actions: [

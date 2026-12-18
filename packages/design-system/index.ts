@@ -19,3 +19,4 @@ export {
   workspaceTokens,
 } from "./role-workspace";
 export { UefLogoMark, uefLogoPath } from "./web-brand";
+export { AuthPresentation, AppStartup, AppSplash } from "./auth-presentation";

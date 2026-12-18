@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
- 
+
 import '../../core/api/api_client.dart';
 import '../../core/i18n/app_localizations.dart';
 import '../../viewmodels/learner_view_model.dart';
@@ -85,7 +85,7 @@ class _PracticeTabState extends State<PracticeTab> {
             Text(
               context.tr('practice-flow-title'),
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontFamily: 'SpaceGrotesk',
+                    fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
                     fontSize: 27,
                     fontWeight: FontWeight.w800,
                     height: 1.08,

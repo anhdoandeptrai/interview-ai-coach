@@ -167,7 +167,8 @@ class _WelcomeCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontFamily: 'SpaceGrotesk',
+                            fontFamily:
+                                'packages/interview_mobile_ui/SpaceGrotesk',
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -685,7 +686,7 @@ class _LeaderboardRow extends StatelessWidget {
               context.tr('home-points', {'value': entry.averageScore.round()}),
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: scheme.primary,
-                    fontFamily: 'JetBrainsMono',
+                    fontFamily: 'packages/interview_mobile_ui/JetBrainsMono',
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),
@@ -742,6 +743,7 @@ class _PublicLearnerProfileDialogState
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+        scrollable: true,
         title: Text(widget.entry.displayName),
         content: SizedBox(
           width: 480,

@@ -190,6 +190,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     final confirmed = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
+            scrollable: true,
             title: Text(l10n.t('document-delete-title')),
             content: Text(l10n.t('document-delete-confirm', {
               'filename': document.filename,
@@ -199,7 +200,11 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
                 onPressed: () => Navigator.pop(dialogContext, false),
                 child: Text(l10n.t('common-cancel')),
               ),
-              FilledButton.tonal(
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                  foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+                ),
                 onPressed: () => Navigator.pop(dialogContext, true),
                 child: Text(l10n.t('common-delete')),
               ),
@@ -650,6 +655,7 @@ class _PracticeProcessingDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+        scrollable: true,
         title: Text(context.tr('practice-start-session')),
         content: AnimatedBuilder(
           animation: viewModel,

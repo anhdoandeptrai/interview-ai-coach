@@ -97,6 +97,7 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
     final accepted = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
+            scrollable: true,
             title: Text(l10n.t('practice-chat-delete-title')),
             content: Text(l10n.t('practice-chat-delete-description')),
             actions: [
@@ -104,6 +105,11 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
                   onPressed: () => Navigator.of(dialogContext).pop(false),
                   child: Text(l10n.t('common-cancel'))),
               FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                    foregroundColor:
+                        Theme.of(dialogContext).colorScheme.onError,
+                  ),
                   onPressed: () => Navigator.of(dialogContext).pop(true),
                   child: Text(l10n.t('common-delete'))),
             ],

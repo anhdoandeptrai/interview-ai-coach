@@ -40,7 +40,7 @@ class OpportunitiesTab extends StatelessWidget {
               Text(
                 context.tr('jobs-page-title'),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontFamily: 'SpaceGrotesk',
+                      fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
                       fontWeight: FontWeight.w700,
                     ),
               ),
@@ -283,6 +283,7 @@ Future<void> _showOpportunityFilters(
   await showDialog<void>(
     context: context,
     builder: (dialogContext) => AlertDialog(
+      scrollable: true,
       title: Text(context.tr('common-filter')),
       contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       content: Column(
@@ -841,6 +842,7 @@ class _MatchResultDialog extends StatelessWidget {
     final eligible = result.eligibleForInterview;
     final scheme = Theme.of(context).colorScheme;
     return AlertDialog(
+      scrollable: true,
       icon: Icon(
           eligible
               ? Icons.auto_awesome_rounded

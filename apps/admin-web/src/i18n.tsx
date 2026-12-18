@@ -5,7 +5,7 @@ import {
   useTranslationAdapter,
   type CommonConfig,
 } from "@cas/common-ui";
-import { WorkspaceLoading } from "@interview/design-system";
+import { AppStartup } from "@interview/design-system";
 import {
   DEFAULT_WEB_CATALOGS,
   translate as translateEntries,
@@ -49,7 +49,7 @@ export function I18nProvider({
       projectId: "interview-admin",
       userId,
       theme: {
-        mode: "system",
+        mode: "light",
         tokens: { ...themePresets["shadcn-mira-sky"], density: "adaptive" },
       },
       persistence: { enabled: true, namespace: "interview-admin" },
@@ -92,7 +92,16 @@ export function I18nProvider({
 }
 function LocaleReady({ children }: PropsWithChildren) {
   const { ready } = useTranslationAdapter("common");
-  return ready ? children : <WorkspaceLoading />;
+  const { locale } = useLocale();
+  const loadingLabel = translateEntries(
+    DEFAULT_WEB_CATALOGS[localeCode(locale)],
+    "auth-loading",
+  );
+  return (
+    <AppStartup ready={ready} loadingLabel={loadingLabel}>
+      {children}
+    </AppStartup>
+  );
 }
 export function useTranslation() {
   const common = useLocale();

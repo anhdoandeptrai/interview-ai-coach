@@ -124,6 +124,7 @@ class _ProfileTabState extends State<ProfileTab> {
       final accepted = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
+          scrollable: true,
           title: Text(l10n.t(field == 'gemini-text'
               ? 'profile-ai-text-confirm-title'
               : 'profile-ai-face-confirm-title')),

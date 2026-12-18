@@ -100,7 +100,9 @@ class _PracticeSetupSheetState extends State<PracticeSetupSheet> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
             child: SizedBox(
-              height: 54,
+              height: 54 +
+                  (MediaQuery.textScalerOf(context).scale(20) - 20)
+                      .clamp(0, double.infinity),
               child: FilledButton.icon(
                 onPressed: canCreate
                     ? () => Navigator.of(context).pop(PracticeConfig(
@@ -401,7 +403,9 @@ class _PracticeModeCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 160),
-              height: 116,
+              height: 116 +
+                  (MediaQuery.textScalerOf(context).scale(38) - 38)
+                      .clamp(0, double.infinity),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
@@ -478,7 +482,9 @@ class _QuestionCountOption extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return _SelectionTile(
       width: width,
-      height: 62,
+      height: 62 +
+          (MediaQuery.textScalerOf(context).scale(28) - 28)
+              .clamp(0, double.infinity),
       selected: selected,
       onTap: onTap,
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -510,7 +516,9 @@ class _DurationOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _SelectionTile(
-        height: 44,
+        height: 48 +
+            (MediaQuery.textScalerOf(context).scale(16) - 16)
+                .clamp(0, double.infinity),
         selected: selected,
         onTap: onTap,
         child: Padding(

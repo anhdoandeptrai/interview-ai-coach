@@ -68,7 +68,7 @@ class HomeDashboardTab extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontFamily: 'SpaceGrotesk',
+                      fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
                       height: 1.12,
@@ -135,7 +135,7 @@ class HomeDashboardTab extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: Colors.white,
-                        fontFamily: 'SpaceGrotesk',
+                        fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
                         fontSize: 22,
                         height: 1.12,
                         fontWeight: FontWeight.w800,
@@ -415,21 +415,20 @@ class HomeDashboardTab extends StatelessWidget {
         Expanded(
             child: Text(title,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontFamily: 'SpaceGrotesk',
+                    fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
                     fontSize: 17,
                     fontWeight: FontWeight.w800))),
         if (action != null) action,
       ]);
 
-  Widget _surface(BuildContext context, Widget child) => Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
+  Widget _surface(BuildContext context, Widget child) => Material(
+        color: Theme.of(context).colorScheme.surface,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          border:
-              Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
-        child: child,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: const EdgeInsets.all(16), child: child),
       );
 }
 

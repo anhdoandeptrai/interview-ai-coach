@@ -27,6 +27,23 @@ describe("common UI product integration", () => {
     localStorage.clear();
     vi.restoreAllMocks();
   });
+  it("defaults to light even when the operating system prefers dark", async () => {
+    const matchMedia = window.matchMedia;
+    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      ...matchMedia(query),
+      matches: query === "(prefers-color-scheme: dark)",
+    }));
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Offline")));
+    render(
+      <I18nProvider userId="light-default">
+        <Probe />
+      </I18nProvider>,
+    );
+    await screen.findByRole("heading", { name: "Mật khẩu" });
+    await waitFor(() =>
+      expect(document.documentElement.dataset.theme).toBe("light"),
+    );
+  });
   it("keeps product and shared translations available offline and switches both together", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Offline")));
     render(
