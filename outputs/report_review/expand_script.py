@@ -1,0 +1,24 @@
+from pathlib import Path
+p=Path(r'D:/interview-ai-coach/outputs/report_review/edit_report.py')
+s=p.read_text(encoding='utf-8')
+s=s.replace('keep_figures={1,2,3,4,5,6,7,8,12,16,18,19,21,24,29,32,33,34,35,36,37}', 'keep_figures={1,2,3,4,5,6,7,8,10,11,12,14,15,16,17,18,19,20,21,22,23,24,25,29,30,31,32,33,34,35,36,37}')
+a=s.index('ch3_content=[')
+b=s.index('add_after(ch3,',a)
+replacement=r'''ch3_content=[
+ ('Normal','Chương này giới thiệu các nhóm công nghệ xuất hiện trong phiên bản mã nguồn được khảo sát và vai trò của chúng trong sản phẩm. Phạm vi gồm ứng dụng người học, hai cổng nghiệp vụ, dịch vụ dữ liệu, xử lý AI và công cụ kiểm tra. Danh sách được rút từ snapshot mã nguồn và tài liệu dự án; phiên bản thư viện được xác định theo cấu hình tại thời điểm khảo sát. Sự hiện diện của một gói trong kho mã không xác nhận gói đó đang được bật hoặc vận hành ổn định trên môi trường triển khai [19].'),
+ ('Heading 2','3.1. Ứng dụng và cổng nghiệp vụ'),
+ ('Normal','Ứng dụng người học được xây dựng bằng Flutter và Dart. Giao diện chia thành các bước chọn tài liệu, thiết lập buổi luyện, kiểm tra thiết bị, trả lời và xem phản hồi. Các trạng thái như đang tải, chờ câu hỏi, thiếu quyền hoặc đã có kết quả được thể hiện riêng để người học biết bước tiếp theo. Lớp ứng dụng gọi API và chuyển phản hồi thành mô hình dữ liệu mà màn hình sử dụng; việc kiểm tra định dạng vẫn cần thực hiện với dữ liệu nhận từ mạng [19].'),
+ ('Normal','Hai cổng recruiter và quản trị dùng React cùng TypeScript. Chúng cung cấp các luồng tạo tin tuyển dụng, xem hồ sơ, quản lý tổ chức, kiểm duyệt và theo dõi hoạt động. Các giao diện dùng chung hợp đồng dữ liệu nhưng khác vai trò và phạm vi thao tác. Việc ẩn một nút không thay thế kiểm tra quyền ở phía máy chủ; các hành động đọc, sửa và xuất dữ liệu cần được giới hạn theo tài khoản và quan hệ nghiệp vụ [10], [19].'),
+ ('Heading 2','3.2. Dịch vụ, dữ liệu và ranh giới máy chủ'),
+ ('Normal','Nhánh mà các giao diện được khảo sát đang cấu hình gọi sử dụng API chạy trên Cloudflare Worker. Hợp đồng OpenAPI mô tả các nhóm yêu cầu; D1 lưu dữ liệu quan hệ của hoạt động, còn các cơ chế lưu trữ và hàng đợi hỗ trợ tệp hoặc tác vụ cần xử lý sau. Cấu hình binding và migration giúp xác định cấu trúc được khai báo, nhưng không cho biết một tác vụ đã chạy thành công trên môi trường thật. Vì vậy, báo cáo phân biệt bằng chứng trong mã với bằng chứng vận hành [1], [10], [11].'),
+ ('Normal','Kho mã cũng có một nhánh NestJS dùng PostgreSQL và Prisma, cùng các thành phần xử lý nền riêng. Các model và endpoint ở nhánh này không được gộp với D1 chỉ vì tên miền nghiệp vụ giống nhau. Trong phạm vi khảo sát, chưa có căn cứ để khẳng định hai nhánh đồng bộ dữ liệu hoặc cùng phục vụ các giao diện hiện tại. Schema và migration được dùng để mô tả cấu trúc dự kiến, không phải số lượng bản ghi hay trạng thái triển khai [12], [19].'),
+ ('Heading 2','3.3. AI và xử lý tài liệu'),
+ ('Normal','Luồng tài liệu ưu tiên đọc lớp văn bản sẵn có trong PDF. Với bản quét, ứng dụng có thể kết xuất trang thành ảnh và nhận dạng chữ trên thiết bị; kết quả được dùng để chuẩn bị câu hỏi hoặc hỗ trợ đối chiếu CV. Độ rõ, hướng trang, ngôn ngữ và chất lượng bản quét ảnh hưởng nội dung trích xuất. Một chuỗi văn bản đọc được không đồng nghĩa nội dung đã đầy đủ hoặc phù hợp với mọi mục đích, nên báo cáo giữ giới hạn này khi mô tả đầu ra [2], [11], [19].'),
+ ('Normal','Gemini được dùng ở một số bước tạo câu hỏi, nhận xét và so khớp hồ sơ; một số luồng có thể chuyển sang cách xử lý theo quy tắc khi dịch vụ ngoài không sẵn sàng. Ứng dụng còn thu thập bản chép lời và một số tín hiệu từ camera để hỗ trợ luyện tập. Các tín hiệu này phụ thuộc sự đồng ý, thiết bị và điều kiện thu thập. Phát hiện khuôn mặt hoặc nhãn ảnh không được xem như kết luận về cảm xúc, tính cách hay năng lực; các tiêu chí chấm và cách diễn giải được trình bày tại Chương 6 [4], [9], [14].'),
+ ('Heading 2','3.4. Triển khai và kiểm tra'),
+ ('Normal','Cấu hình trong kho mã cho thấy các công cụ được dùng để build, kiểm tra kiểu dữ liệu, chạy kiểm thử giao diện, kiểm thử API và đóng gói ứng dụng. Các công cụ này phục vụ những tầng khác nhau: kiểm thử đơn vị xác nhận quy tắc nhỏ, kiểm thử tích hợp kiểm tra trao đổi giữa thành phần, còn thử nghiệm trên thiết bị xác nhận quyền truy cập và cảm biến thực. Kết quả ở một tầng không tự đại diện cho toàn hệ thống [19].'),
+ ('Normal','Hồ sơ kiểm thử lịch sử ngày 18/10/2026 ghi nhận 54/55 ca đạt và một ca bị chặn ở nhận dạng lời nói thật trên Android. Đây là kết quả của bộ ca và môi trường được ghi trong workbook, không phải phép đo chất lượng AI hoặc hiệu quả học tập. Chương 7 trình bày phạm vi và cách dùng kết quả này; việc nghiệm thu lại cần gắn với phiên bản, thiết bị và cấu hình cụ thể [20].')]
+'''
+s=s[:a]+replacement+s[b:]
+p.write_text(s,encoding='utf-8')
+print('updated',p)

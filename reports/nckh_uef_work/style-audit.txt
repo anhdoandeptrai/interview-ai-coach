@@ -1,0 +1,35 @@
+
+FILE D:\interview-ai-coach\reports\nckh_uef_work\template-converted.docx
+PAGE 8.27 11.69 MARGINS 0.98 0.79 0.79 0.79
+PAGE 8.27 11.69 MARGINS 0.98 0.79 0.79 0.79
+PAGE 8.27 11.69 MARGINS 0.98 0.79 0.79 0.79
+PAGE 8.27 11.69 MARGINS 0.98 0.79 0.79 0.79
+STYLE Normal font= None size= 12.0 bold= None color= None line= None before= None after= None
+SECTION FRONT tokens 1039 chars 4818
+TABLES [(5, 3)] IMAGES 0
+
+FILE D:\interview-ai-coach\reports\nckh_cap_thanh_pho\Bao_Cao_NCKH_Cap_Thanh_Pho.docx
+PAGE 8.27 11.69 MARGINS 1.38 0.79 0.98 0.98
+PAGE 8.27 11.69 MARGINS 1.38 0.79 0.98 0.98
+PAGE 8.27 11.69 MARGINS 1.38 0.79 0.98 0.98
+PAGE 8.27 11.69 MARGINS 1.38 0.79 0.98 0.98
+STYLE Normal font= Times New Roman size= 13.0 bold= None color= 111827 line= 1.4 before= None after= 6.0
+STYLE Title font= None size= 26.0 bold= None color= 17365D line= 1.0 before= None after= 15.0
+STYLE Heading 1 font= None size= 15.0 bold= True color= None line= 1.3 before= 12.0 after= 12.0
+STYLE Heading 2 font= None size= 14.0 bold= True color= None line= 1.3 before= 12.0 after= None
+STYLE Heading 3 font= None size= None bold= True color= None line= 1.3 before= 8.0 after= 4.0
+STYLE Caption font= None size= 9.0 bold= True color= 4F81BD line= 1.0 before= None after= None
+SECTION FRONT tokens 2316 chars 10860
+SECTION TÓM TẮT tokens 889 chars 4828
+SECTION PHẦN 1. MỞ ĐẦU tokens 4 chars 14
+SECTION CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI VÀ PHƯƠNG PHÁP NGHIÊN CỨU tokens 2418 chars 11296
+SECTION PHẦN 2. KẾT QUẢ NGHIÊN CỨU VÀ PHÂN TÍCH KẾT QUẢ tokens 11 chars 47
+SECTION CHƯƠNG 2. CƠ SỞ LÝ THUYẾT, NGHIÊN CỨU LIÊN QUAN VÀ CÔNG NGHỆ SỬ DỤNG tokens 2626 chars 12908
+SECTION CHƯƠNG 3. PHÂN TÍCH BÀI TOÁN, YÊU CẦU VÀ NGHIỆP VỤ TOÀN HỆ THỐNG tokens 5240 chars 25890
+SECTION CHƯƠNG 4. THIẾT KẾ KIẾN TRÚC, CƠ SỞ DỮ LIỆU, GIAO DIỆN API VÀ BẢO MẬT tokens 2052 chars 11140
+SECTION CHƯƠNG 5. XÂY DỰNG, TRIỂN KHAI VÀ TÍCH HỢP TRÍ TUỆ NHÂN TẠO tokens 2902 chars 15472
+SECTION CHƯƠNG 6. KIỂM THỬ, THỰC NGHIỆM VÀ ĐÁNH GIÁ HỆ THỐNG tokens 1443 chars 7468
+SECTION CHƯƠNG 7. THẢO LUẬN KẾT QUẢ tokens 1083 chars 5077
+SECTION PHẦN 3. KẾT LUẬN VÀ KIẾN NGHỊ tokens 738 chars 3568
+SECTION TÀI LIỆU THAM KHẢO tokens 439 chars 3327
+TABLES [(49, 3), (5, 4), (5, 5), (18, 7), (14, 7), (7, 7), (11, 7), (8, 5), (7, 3), (7, 5), (10, 4), (1, 1), (9, 5), (7, 4), (5, 4)] IMAGES 36

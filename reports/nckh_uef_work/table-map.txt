@@ -1,0 +1,489 @@
+P Normal BỘ GIÁO DỤC VÀ ĐÀO TẠO
+P Normal TRƯỜNG ĐẠI HỌC KINH TẾ - TÀI CHÍNH
+P Normal THÀNH PHỐ HỒ CHÍ MINH
+P Normal -----------------------------------------
+P Normal BÁO CÁO TỔNG KẾT
+P Normal ĐỀ TÀI NGHIÊN CỨU KHOA HỌC SINH VIÊN
+P Normal (Bản hoàn thiện hướng tới xét chọn cấp Thành phố Hồ Chí Minh —
+P Normal cần xác nhận nhãn hành chính và mã số đề tài chính thức trước khi nộp)
+P Normal NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG HỖ TRỢ LUYỆN TẬP
+P Normal PHỎNG VẤN CÓ TÍCH HỢP TRÍ TUỆ NHÂN TẠO
+P Normal Research and Development of an Artificial Intelligence-Integrated
+P Normal Interview Practice Support System
+P Normal Chủ nhiệm đề tài: Dương Anh Đoàn (Sinh viên Trường Đại học Kinh tế - Tài chính TP.HCM; thông tin do người dùng cung cấp)
+P Normal Giảng viên hướng dẫn: Nguyễn Minh Tuấn (Thông tin do người dùng cung cấp; chưa gắn học vị/chức danh do chưa có văn bản quyết định đính kèm)
+P Normal Sản phẩm triển khai: Interview AI Coach / UEF Coach AI (xác nhận từ mã nguồn và giao diện vận hành thực tế)
+P Normal Thành phố Hồ Chí Minh, tháng 11 năm 2026
+P Normal BỘ GIÁO DỤC VÀ ĐÀO TẠO
+P Normal TRƯỜNG ĐẠI HỌC KINH TẾ - TÀI CHÍNH
+P Normal THÀNH PHỐ HỒ CHÍ MINH
+P Normal -----------------------------------------
+P Normal BÁO CÁO TỔNG KẾT
+P Normal ĐỀ TÀI NGHIÊN CỨU KHOA HỌC SINH VIÊN
+P Normal (Bản hoàn thiện hướng tới xét chọn cấp Thành phố Hồ Chí Minh —
+P Normal cần xác nhận nhãn hành chính và mã số đề tài chính thức trước khi nộp)
+P Normal NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG HỖ TRỢ LUYỆN TẬP
+P Normal PHỎNG VẤN CÓ TÍCH HỢP TRÍ TUỆ NHÂN TẠO
+P Normal Research and Development of an Artificial Intelligence-Integrated
+P Normal Interview Practice Support System
+P Normal Chủ nhiệm đề tài: Dương Anh Đoàn (Sinh viên Trường Đại học Kinh tế - Tài chính TP.HCM; thông tin do người dùng cung cấp)
+P Normal Giảng viên hướng dẫn: Nguyễn Minh Tuấn (Thông tin do người dùng cung cấp; chưa gắn học vị/chức danh do chưa có văn bản quyết định đính kèm)
+P Normal Sản phẩm triển khai: Interview AI Coach / UEF Coach AI (xác nhận từ mã nguồn và giao diện vận hành thực tế)
+P Normal Mốc mã nguồn kiểm chứng: Nhánh main, commit a60c4f9 (ngày khảo sát: 20/11/2026)
+P Normal Mã số đề tài / Quyết định: [Cần bổ sung theo hồ sơ nghiệm thu chính thức]
+P Normal Thành phố Hồ Chí Minh, tháng 11 năm 2026
+P Heading 1 MỤC LỤC
+P toc 1 MỤC LỤC i
+P toc 1 DANH MỤC CÁC TỪ VIẾT TẮT v
+P toc 1 DANH MỤC CÁC BẢNG viii
+P toc 1 DANH MỤC CÁC BIỂU ĐỒ, ĐỒ THỊ, SƠ ĐỒ, HÌNH ẢNH ix
+P toc 1 TÓM TẮT xii
+P toc 1 PHẦN 1. MỞ ĐẦU 1
+P toc 1 CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI VÀ PHƯƠNG PHÁP NGHIÊN CỨU 1
+P toc 2 1.1. Đặt vấn đề và tính cấp thiết của đề tài 1
+P toc 2 1.2. Lý do lựa chọn đề tài và bối cảnh triển khai tại UEF 2
+P toc 2 1.3. Mục tiêu và câu hỏi nghiên cứu 2
+P toc 3 1.3.1. Mục tiêu chung 2
+P toc 3 1.3.2. Mục tiêu cụ thể 3
+P toc 3 1.3.3. Các câu hỏi nghiên cứu 3
+P toc 2 1.4. Đối tượng, phạm vi nghiên cứu và ranh giới ba phân hệ 4
+P toc 2 1.5. Phương pháp nghiên cứu và khung phân loại bằng chứng 5
+P toc 2 1.6. Đóng góp dự kiến có điều kiện và kết cấu báo cáo 6
+P toc 1 PHẦN 2. KẾT QUẢ NGHIÊN CỨU VÀ PHÂN TÍCH KẾT QUẢ 7
+P toc 1 CHƯƠNG 2. CƠ SỞ LÝ THUYẾT, NGHIÊN CỨU LIÊN QUAN VÀ CÔNG NGHỆ SỬ DỤNG 7
+P toc 2 2.1. Cơ sở lý thuyết nền tảng 7
+P toc 3 2.1.1. Phỏng vấn có cấu trúc và đánh giá theo bộ tiêu chí (Rubric) 7
+P toc 3 2.1.2. Lý thuyết phản hồi hình thành trong học tập 7
+P toc 3 2.1.3. Giới hạn khoa học của suy luận cảm xúc từ khuôn mặt và tín hiệu giọng nói 8
+P toc 3 2.1.4. AI có trách nhiệm, chấp nhận của ứng viên và hành lang pháp lý về dữ liệu cá nhân 8
+P toc 2 2.2. Tổng quan phân tích các nghiên cứu liên quan và khoảng trống nghiên cứu 9
+P toc 2 2.3. Công nghệ, nền tảng và công cụ sử dụng trong hệ thống 11
+P toc 3 2.3.1. Phân tích lựa chọn nền tảng di động và xử lý AI trên thiết bị (Flutter, ML Kit, TFLite) 13
+P toc 3 2.3.2. Phân tích nền tảng Web dùng chung (React 18, TypeScript, Vite, Material UI) 14
+P toc 3 2.3.3. Phân tích trục máy chủ biên Cloudflare (Hono, Workers, D1, KV, Queues, Durable Objects) 14
+P toc 3 2.3.4. Phân tích nhánh máy chủ song song và dịch vụ ML độc lập (NestJS, Prisma, FastAPI) 15
+P toc 1 CHƯƠNG 3. PHÂN TÍCH BÀI TOÁN, YÊU CẦU VÀ NGHIỆP VỤ TOÀN HỆ THỐNG 16
+P toc 2 3.1. Phân tích bài toán nghiệp vụ và các nhóm tác nhân 16
+P toc 2 3.2. Bảng kiểm kê toàn bộ tính năng theo từng phân hệ 17
+P toc 2 3.3. Phân tích chi tiết luồng nghiệp vụ phân hệ Người học (Mobile) 22
+P toc 3 3.3.1. Xác thực tài khoản, Trang chủ và Bảng xếp hạng năng lực 22
+P toc 3 3.3.2. Chu trình tải tài liệu PDF, thiết lập phiên và phòng luyện camera/giọng nói 24
+P toc 3 3.3.3. Kết quả đánh giá Rubric đa tín hiệu và Trợ lý luyện tập AI 26
+P toc 3 3.3.4. Cơ hội việc làm, đối chiếu CV giải thích được và ứng tuyển 27
+P toc 3 3.3.5. Hộp thư trao đổi, Thông báo và Quản lý Hồ sơ – Quyền riêng tư 29
+P toc 2 3.4. Phân tích chi tiết luồng nghiệp vụ phân hệ Nhà tuyển dụng (Recruiter Web) 31
+P toc 2 3.5. Phân tích chi tiết luồng nghiệp vụ phân hệ Quản trị viên (Admin Web) 36
+P toc 2 3.6. Yêu cầu phi chức năng, quản lý trạng thái giao diện và ánh xạ truy vết 43
+P toc 1 CHƯƠNG 4. THIẾT KẾ KIẾN TRÚC, CƠ SỞ DỮ LIỆU, GIAO DIỆN API VÀ BẢO MẬT 45
+P toc 2 4.1. Kiến trúc tổng thể và ranh giới giữa hai nhánh triển khai 45
+P toc 2 4.2. Thiết kế cơ sở dữ liệu Cloudflare D1 và đối chiếu lược đồ Prisma 46
+P toc 2 4.3. Thiết kế giao diện lập trình ứng dụng (95 tuyến Worker và 74 thao tác OpenAPI) 49
+P toc 2 4.4. Kiến trúc hàng đợi bất đồng bộ, đồng bộ thời gian thực và thông báo đẩy 50
+P toc 2 4.5. Thiết kế bảo mật, xác thực Challenge–Response, phân quyền và quản trị đồng ý 51
+P toc 2 4.6. Các quyết định thiết kế, ưu – nhược điểm và giới hạn kiến trúc 53
+P toc 1 CHƯƠNG 5. XÂY DỰNG, TRIỂN KHAI VÀ TÍCH HỢP TRÍ TUỆ NHÂN TẠO 54
+P toc 2 5.1. Tổ chức mã nguồn monorepo và các gói dùng chung 54
+P toc 2 5.2. Quy trình trích xuất văn bản PDF và nhận dạng chữ cục bộ (OCR) 54
+P toc 2 5.3. Cơ chế sinh câu hỏi thích ứng, che PII và nhánh dự phòng cục bộ 55
+P toc 2 5.4. Phân tích tín hiệu camera và giọng nói trên thiết bị cùng giới hạn diễn giải 56
+P toc 2 5.5. Thuật toán chấm điểm Rubric đa tín hiệu và cơ chế co giãn tỷ trọng 57
+P toc 2 5.6. Thuật toán đối chiếu CV – vị trí tuyển dụng và Trợ lý AI sau buổi luyện 59
+P toc 2 5.7. Hiện thực các tính năng nền, quản trị dữ liệu nghiên cứu và trạng thái triển khai 60
+P toc 1 CHƯƠNG 6. KIỂM THỬ, THỰC NGHIỆM VÀ ĐÁNH GIÁ HỆ THỐNG 62
+P toc 2 6.1. Môi trường kiểm thử, mốc mã nguồn và nguyên tắc an toàn thực nghiệm 62
+P toc 2 6.2. Kết quả kiểm chứng hợp đồng, biên dịch kiểu và kiểm thử tự động 62
+P toc 2 6.3. Phân tích nguyên nhân các ca kiểm thử không đạt và bị chặn 64
+P toc 2 6.4. Kiểm chứng vận hành thực tế trên môi trường Production và thiết bị Android thật 65
+P toc 2 6.5. Các giới hạn thực nghiệm và nội dung chưa đủ bằng chứng để kết luận 66
+P toc 1 CHƯƠNG 7. THẢO LUẬN KẾT QUẢ 68
+P toc 2 7.1. Đối chiếu kết quả đạt được với các câu hỏi nghiên cứu 68
+P toc 2 7.2. Đánh giá các lựa chọn công nghệ và kiến trúc trong bối cảnh đại học 68
+P toc 2 7.3. Đóng góp thực tiễn và điều kiện áp dụng tại môi trường đào tạo 69
+P toc 2 7.4. Thảo luận rủi ro về độ tin cậy, thiên lệch, quyền riêng tư và hướng phát triển 70
+P toc 1 PHẦN 3. KẾT LUẬN VÀ KIẾN NGHỊ 71
+P toc 2 1. Kết luận 71
+P toc 2 2. Kiến nghị 72
+P toc 1 TÀI LIỆU THAM KHẢO 73
+P Heading 1 DANH MỤC CÁC TỪ VIẾT TẮT
+T 1 49 3 HEAD Từ viết tắt | Tiếng Anh | Tiếng Việt
+P Heading 1 DANH MỤC CÁC BẢNG
+P table of figures Bảng 1.1. Khung phân loại mức độ kiểm chứng bằng chứng áp dụng trong toàn báo cáo 5
+P table of figures Bảng 2.1. Phân tích so sánh các nhóm nghiên cứu và giải pháp liên quan 9
+P table of figures Bảng 2.2. Bảng tổng hợp kiểm kê công nghệ, phiên bản và trạng thái sử dụng trong toàn hệ thống 11
+P table of figures Bảng 3.1. Danh mục kiểm kê đầy đủ tính năng phân hệ Người học (Ứng dụng di động Flutter) 17
+P table of figures Bảng 3.2. Danh mục kiểm kê đầy đủ tính năng phân hệ Nhà tuyển dụng (Cổng web React/Vite) 19
+P table of figures Bảng 3.3. Danh mục kiểm kê đầy đủ tính năng phân hệ Quản trị viên đại học (Cổng web React/Vite) 20
+P table of figures Bảng 3.4. Danh mục kiểm kê các tính năng nền, tiến trình máy chủ và nhánh song song 21
+P table of figures Bảng 4.1. Đối chiếu kiến trúc giữa nhánh vận hành thực tế và nhánh song song cục bộ 46
+P table of figures Bảng 4.2. Tổng hợp 28 bảng cơ sở dữ liệu D1 theo 6 cụm nghiệp vụ và tiến trình migration 47
+P table of figures Bảng 4.3. Phân nhóm 95 tuyến API trên Cloudflare Worker theo miền nghiệp vụ và kiểm soát truy cập 49
+P table of figures Bảng 6.1. Tổng hợp kết quả kiểm thử tự động thực nghiệm trên snapshot commit a60c4f9 (20/11/2026) 62
+P table of figures Bảng 6.2. Tổng hợp các chỉ báo và luồng đã kiểm chứng trực tiếp trên môi trường Production và Android thật 65
+P table of figures Bảng 7.1. Bảng đối chiếu câu hỏi nghiên cứu với bằng chứng thực tế và mức độ giải quyết 68
+P Heading 1 DANH MỤC CÁC BIỂU ĐỒ, ĐỒ THỊ, SƠ ĐỒ, HÌNH ẢNH
+P table of figures Hình 3.1. Giao diện Đăng nhập (a) và Tạo tài khoản (b) trên ứng dụng di động Người học 23
+P table of figures Hình 3.2. Màn hình Trang chủ (a, b) và Bảng xếp hạng năng lực Top 50 (c) trên ứng dụng Người học 24
+P table of figures Hình 3.3. Luồng chọn chế độ và tải tài liệu CV/PDF trên tab Luyện tập cùng AI (a, b, c) 25
+P table of figures Hình 3.4. Thiết lập buổi luyện (a) và Phòng luyện phỏng vấn tích hợp Camera, ML Kit, TFLite và STT (b, c) 26
+P table of figures Hình 3.5. Màn hình Kết quả luyện tập: Tổng quan (a), Chi tiết Rubric & tỷ trọng (b) và Trợ lý luyện tập AI (c) 27
+P table of figures Hình 3.6. Danh sách Cơ hội việc làm (a), Chi tiết vị trí tuyển dụng (b) và Kết quả đối chiếu CV đạt 95% (c) 28
+P table of figures Hình 3.7. Đối chiếu CV chưa đạt hiển thị kỹ năng cần bổ sung (a) và Trạng thái đã ứng tuyển (b) 29
+P table of figures Hình 3.8. Hộp thư hội thoại (a), Trao đổi tin nhắn kèm ảnh đính kèm (b) và Bảng Thông báo lời mời phỏng vấn (c) 30
+P table of figures Hình 3.9. Màn hình Hồ sơ quản lý CV (a) và Chi tiết 7 công tắc Quyền riêng tư – Đồng ý AI (b) 31
+P table of figures Hình 3.10. Giao diện Đăng ký tài khoản trên cổng Nhà tuyển dụng (Recruiter Web) 32
+P table of figures Hình 3.11. Thông báo trạng thái tài khoản nhà tuyển dụng chờ quản trị viên kích hoạt sau khi đăng ký 32
+P table of figures Hình 3.12. Trang Tổng quan tuyển dụng (Dashboard) trên cổng Nhà tuyển dụng 33
+P table of figures Hình 3.13. Popover Thông báo thời gian thực trên cổng Nhà tuyển dụng 33
+P table of figures Hình 3.14. Trang quản lý danh sách Tin tuyển dụng trên cổng Nhà tuyển dụng 34
+P table of figures Hình 3.15. Trang xem xét và xếp hạng Ứng viên theo vị trí tuyển dụng (FE developer) 35
+P table of figures Hình 3.16. Giao diện Hộp thư trao đổi tin nhắn và đính kèm hình ảnh với ứng viên trên Recruiter Web 36
+P table of figures Hình 3.17. Trang Cài đặt – tab Doanh nghiệp hiển thị hồ sơ tổ chức đang chờ xác minh 36
+P table of figures Hình 3.18. Màn hình Đăng nhập quản trị viên đại học trên cổng Admin Web 37
+P table of figures Hình 3.19. Trang Tổng quan hệ thống với biểu đồ hoạt động 30 ngày và KPI từ D1 trên Admin Web 38
+P table of figures Hình 3.20. Trang quản lý danh sách Người học, bộ lọc trạng thái AI và xuất dữ liệu CSV 38
+P table of figures Hình 3.21. Trang theo dõi Bảng xếp hạng công khai toàn hệ thống trên cổng Quản trị 39
+P table of figures Hình 3.22. Trang quản lý và kích hoạt Tài khoản nhà tuyển dụng đang chờ duyệt trên Admin Web 40
+P table of figures Hình 3.23. Trang Xác minh tổ chức doanh nghiệp (chờ đánh giá → Xác minh / Tạm ngưng) 40
+P table of figures Hình 3.24. Hộp thoại xem chi tiết tin tuyển dụng trong trang Kiểm duyệt tin tuyển dụng 41
+P table of figures Hình 3.25. Hộp thoại xác nhận thao tác Đăng tin tuyển dụng trên trang Kiểm duyệt của Admin Web 41
+P table of figures Hình 3.26. Trang Báo cáo và lịch sử thao tác hỗ trợ xuất 3 nhóm dữ liệu CSV trên Admin Web 42
+P table of figures Hình 3.27. Trang Quản lý AI và dữ liệu hiển thị telemetry ai_runs và xuất NDJSON theo chính sách đồng ý 42
+P table of figures Hình 3.28. Trang Cài đặt tài khoản, ngôn ngữ (nhập catalog i18n) và thông báo trên Admin Web 43
+P table of figures Hình 4.1. Kiến trúc tổng thể hệ thống Interview AI Coach / UEF Coach AI và ranh giới hai nhánh triển khai 46
+P table of figures Hình 4.2. Sơ đồ 6 cụm thực thể gồm 28 bảng của cơ sở dữ liệu Cloudflare D1 47
+P table of figures Hình 4.3. Sơ đồ cơ chế xác thực Challenge-Response PBKDF2/HMAC và quản trị đồng ý dữ liệu có phiên bản 52
+P table of figures Hình 5.1. Sơ đồ luồng xử lý đầu-cuối chức năng luyện tập và tích hợp AI có kiểm soát 55
+P table of figures Hình 5.2. Biểu đồ cấu trúc trọng số Rubric đa tín hiệu và cơ chế co giãn khi khuyết dữ liệu 59
+P table of figures Hình 6.1. Biểu đồ kết quả kiểm thử tự động thực nghiệm trên snapshot commit a60c4f9 63
+P Heading 1 TÓM TẮT
+P Normal Quá trình chuẩn bị phỏng vấn tuyển dụng và thuyết trình học thuật của sinh viên đại học thường đối mặt với ba rào cản lớn: thiếu môi trường thực hành có cấu trúc theo hồ sơ cá nhân
+P Normal Về phương pháp, nghiên cứu kết hợp phân tích cơ sở lý thuyết (phỏng vấn có cấu trúc, phản hồi hình thành, giới hạn khoa học của suy luận cảm xúc từ khuôn mặt và các khung quản trị 
+P Normal Hệ thống áp dụng xác thực Challenge–Response (PBKDF2 600.000 vòng, HMAC-SHA256, xoay vòng refresh token theo dòng phiên), cơ chế đồng ý xử lý dữ liệu có phiên bản độc lập (research
+P Normal Abstract: This study investigates and implements Interview AI Coach (UEF Coach AI), an AI-integrated interview and presentation practice support system built around a shared Cloudf
+P Heading 1 PHẦN 1. MỞ ĐẦU
+P Heading 1 CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI VÀ PHƯƠNG PHÁP NGHIÊN CỨU
+P Heading 2 1.1. Đặt vấn đề và tính cấp thiết của đề tài
+P Normal Phỏng vấn tuyển dụng và thuyết trình trước hội đồng là hai cửa ải quyết định khả năng chuyển tiếp từ giảng đường đại học sang thị trường lao động của sinh viên. Trong thực tế đào t
+P Normal Ở chiều ngược lại, các công cụ luyện phỏng vấn bằng trí tuệ nhân tạo xuất hiện gần đây trên thị trường quốc tế thường vấp phải ba nhóm hạn chế lớn khi đưa vào bối cảnh đại học Việt
+P Normal Từ khoảng trống thực tiễn đó, việc nghiên cứu và xây dựng một hệ thống hỗ trợ luyện tập phỏng vấn có tích hợp trí tuệ nhân tạo theo hướng minh bạch, kiểm soát chặt chẽ quyền riêng 
+P Heading 2 1.2. Lý do lựa chọn đề tài và bối cảnh triển khai tại UEF
+P Normal Tại Trường Đại học Kinh tế - Tài chính Thành phố Hồ Chí Minh (UEF), định hướng đào tạo gắn kết doanh nghiệp và phát triển kỹ năng nghề nghiệp cho sinh viên đặt ra nhu cầu thực tế v
+P Normal Bên cạnh giá trị ứng dụng, đề tài còn mang ý nghĩa kỹ thuật rõ rệt trong lĩnh vực Công nghệ thông tin. Việc triển khai một hệ thống đa nền tảng (Flutter di động, hai cổng web React
+P Heading 2 1.3. Mục tiêu và câu hỏi nghiên cứu
+P Heading 3 1.3.1. Mục tiêu chung
+P Normal Nghiên cứu cơ sở lý thuyết về phỏng vấn có cấu trúc, phản hồi học tập và AI có trách nhiệm; từ đó thiết kế, xây dựng và kiểm chứng kỹ thuật một hệ thống phần mềm đa nền tảng hỗ trợ
+P Heading 3 1.3.2. Mục tiêu cụ thể
+P Normal – Mục tiêu 1 (Cơ sở lý thuyết): Hệ thống hóa cơ sở khoa học về phỏng vấn có cấu trúc, phản hồi định hướng cải thiện, giới hạn suy luận từ tín hiệu khuôn mặt/giọng nói và các yêu cầ
+P Normal – Mục tiêu 2 (Phân tích nghiệp vụ): Phân tích đầy đủ nghiệp vụ và kiểm kê toàn diện chức năng của cả ba phân hệ (Ứng dụng di động Người học, Cổng web Nhà tuyển dụng, Cổng web Quản 
+P Normal – Mục tiêu 3 (Kiến trúc và hiện thực): Thiết kế và hiện thực kiến trúc vận hành thực tế trên nền tảng Cloudflare Workers (Hono, D1, KV, Queue, Durable Objects), Vercel (React/Vite/
+P Normal – Mục tiêu 4 (Tích hợp AI an toàn): Xây dựng quy trình tích hợp AI có kiểm soát: trích xuất văn bản và OCR PDF cục bộ bằng ML Kit, phân tích hướng mặt/tư thế đầu và biểu cảm TFLite
+P Normal – Mục tiêu 5 (Kiểm thử và đánh giá): Thực hiện kiểm chứng kỹ thuật có thể tái lập (kiểm tra hợp đồng OpenAPI, biên dịch kiểu, kiểm thử tích hợp/đơn vị tự động, vận hành trên thiết 
+P Heading 3 1.3.3. Các câu hỏi nghiên cứu
+P Normal Để dẫn dắt quá trình thiết kế và đánh giá, nghiên cứu đặt ra bốn câu hỏi trọng tâm sau:
+P Normal – RQ1 (Kiến trúc hệ thống): Làm thế nào để thiết kế kiến trúc phần mềm đa nền tảng cho hệ thống luyện tập phỏng vấn có chi phí vận hành thấp, hỗ trợ xử lý bất đồng bộ và đồng bộ th
+P Normal – RQ2 (Tích hợp AI và dự phòng): Cơ chế kết hợp giữa xử lý trên thiết bị (OCR cục bộ, nhận dạng khuôn mặt ML Kit, phân loại biểu cảm TFLite, STT) với mô hình ngôn ngữ lớn bên ngoài
+P Normal – RQ3 (Minh bạch rubric và dữ liệu): Hệ thống chấm điểm rubric đa tín hiệu (nội dung, giọng nói, hình ảnh) và so khớp CV theo trọng số có thể được mô hình hóa như thế nào để đảm bả
+P Normal – RQ4 (Kiểm chứng và giới hạn): Mức độ hoàn thiện và độ tin cậy kỹ thuật thực tế của mã nguồn hiện hành tại mốc commit a60c4f9 đạt tới đâu khi kiểm chứng bằng kiểm thử tự động và v
+P Heading 2 1.4. Đối tượng, phạm vi nghiên cứu và ranh giới ba phân hệ
+P Normal Đối tượng nghiên cứu của đề tài là quy trình nghiệp vụ luyện tập phỏng vấn/thuyết trình gắn với kết nối tuyển dụng đại học, kiến trúc phần mềm biên tích hợp AI có kiểm soát quyền r
+P Normal Phạm vi khảo sát kỹ thuật được cố định tại kho mã nguồn d:\interview-ai-coach (nhánh main, commit a60c4f9, kiểm tra ngày 20/11/2026), kết hợp đối chiếu trực quan với bộ 29 ảnh chụp
+P Heading 2 1.5. Phương pháp nghiên cứu và khung phân loại bằng chứng
+P Normal Đề tài vận dụng phối hợp bốn phương pháp nghiên cứu đặc thù của ngành Kỹ thuật phần mềm và Hệ thống thông tin: (1) Nghiên cứu tổng quan tài liệu khoa học và quy chuẩn quốc tế (từ c
+P Normal Để bảo đảm tính trung thực khoa học tuyệt đối, mọi tính năng và nhận định kỹ thuật trong báo cáo này đều được phân loại nhất quán theo bốn mức trạng thái bằng chứng trình bày tại B
+P Normal Bảng 1.1. Khung phân loại mức độ kiểm chứng bằng chứng áp dụng trong toàn báo cáo
+T 2 5 4 HEAD Mã trạng thái | Tên mức độ | Định nghĩa và điều kiện gán nhãn | Ví dụ áp dụng trong đề tài
+P Normal Nguồn: Tổng hợp phương pháp kiểm chứng của nhóm nghiên cứu (2026).
+P Heading 2 1.6. Đóng góp dự kiến có điều kiện và kết cấu báo cáo
+P Normal Trong phạm vi kiểm chứng kỹ thuật hiện tại, đề tài đóng góp một hệ thống phần mềm hoàn chỉnh ở mức nguyên mẫu vận hành thực tế với ba đặc điểm đáng chú ý: thứ nhất, kiến trúc lai g
+P Normal Ngoài Phần đầu (bìa, mục lục, các danh mục và tóm tắt) và Phần Tài liệu tham khảo, nội dung chính của báo cáo được tổ chức bám sát cấu trúc ba phần của mẫu UEF: Phần 1 gồm Chương 1
+P Heading 1 PHẦN 2. KẾT QUẢ NGHIÊN CỨU VÀ PHÂN TÍCH KẾT QUẢ
+P Heading 1 CHƯƠNG 2. CƠ SỞ LÝ THUYẾT, NGHIÊN CỨU LIÊN QUAN VÀ CÔNG NGHỆ SỬ DỤNG
+P Heading 2 2.1. Cơ sở lý thuyết nền tảng
+P Heading 3 2.1.1. Phỏng vấn có cấu trúc và đánh giá theo bộ tiêu chí (Rubric)
+P Normal Trong khoa học tâm lý tổ chức và tuyển dụng nhân sự, phỏng vấn có cấu trúc (structured interview) được chứng minh có độ giá trị dự báo cao hơn đáng kể so với phỏng vấn tự do. Nghiê
+P Heading 3 2.1.2. Lý thuyết phản hồi hình thành trong học tập
+P Normal Một điểm số tổng hợp đơn lẻ hiếm khi giúp người học biết phải thay đổi hành vi nào ở lần thực hành kế tiếp. Theo mô hình phản hồi của Hattie và Timperley (2007), phản hồi chỉ thực 
+P Heading 3 2.1.3. Giới hạn khoa học của suy luận cảm xúc từ khuôn mặt và tín hiệu giọng nói
+P Normal Nhiều hệ thống phỏng vấn AI thế hệ trước tuyên bố có thể "đọc" cảm xúc, sự tự tin hay tính cách ứng viên thông qua camera. Tuy nhiên, công trình tổng quan khoa học quy mô lớn của B
+P Normal Tương tự, với tín hiệu giọng nói trích xuất từ bộ nhận dạng lời nói của hệ điều hành (STT), tốc độ nói ước tính theo số mã phân tách bằng khoảng trắng (WPM) không tương đương với p
+P Heading 3 2.1.4. AI có trách nhiệm, chấp nhận của ứng viên và hành lang pháp lý về dữ liệu cá nhân
+P Normal Khía cạnh tâm lý ứng viên khi tương tác với phỏng vấn tự động cũng được nghiên cứu sâu bởi Langer và cộng sự (2019, 2020). Các kết quả thực nghiệm cho thấy mức độ chấp nhận của ứng
+P Normal Ở cấp độ quản trị rủi ro và chính sách, Khung quản trị rủi ro AI của NIST (NIST AI 100-1, 2023) cùng Hồ sơ AI tạo sinh (NIST AI 600-1, 2024) nhấn mạnh bốn chức năng xuyên suốt (Gov
+P Heading 2 2.2. Tổng quan phân tích các nghiên cứu liên quan và khoảng trống nghiên cứu
+P Normal Để định vị rõ phần kế thừa và điểm khác biệt của hệ thống xây dựng, nghiên cứu đối chiếu bốn nhóm công trình và giải pháp tiêu biểu liên quan trực tiếp đến bài toán luyện tập phỏng
+P Normal Bảng 2.1. Phân tích so sánh các nhóm nghiên cứu và giải pháp liên quan
+T 3 5 5 HEAD Nhóm nghiên cứu / Nguồn tiêu biểu | Vấn đề & phương pháp chính | Kết quả công bố cốt lõi | Giới hạn chủ yếu | Hàm ý trực tiếp cho hệ thống
+P Normal Nguồn: Tổng hợp và phân tích từ các tài liệu khoa học, khung chuẩn và văn bản pháp quy đã kiểm chứng.
+P Normal Từ bảng đối chiếu trên có thể rút ra ba khoảng trống nghiên cứu – kỹ thuật cụ thể mà đề tài hướng tới giải quyết ở mức hệ thống phần mềm: (1) thiếu các kiến trúc tham chiếu thực tế
+P Heading 2 2.3. Công nghệ, nền tảng và công cụ sử dụng trong hệ thống
+P Normal Để bảo đảm tính chính xác tuyệt đối, toàn bộ danh mục công nghệ dưới đây được kiểm kê trực tiếp từ các tệp khai báo phụ thuộc và cấu hình triển khai tại mốc commit a60c4f9 (bao gồm
+P Normal Bảng 2.2. Bảng tổng hợp kiểm kê công nghệ, phiên bản và trạng thái sử dụng trong toàn hệ thống
+T 4 18 7 HEAD Nhóm công nghệ | Tên công nghệ / Thư viện | Phiên bản khai báo | Vai trò trong hệ thống | Module / Luồng sử dụng | Bằng chứng nguồn | Trạng thái
+P Normal Nguồn: Kiểm kê trực tiếp từ mã nguồn và tệp manifest tại commit a60c4f9 (20/11/2026).
+P Heading 3 2.3.1. Phân tích lựa chọn nền tảng di động và xử lý AI trên thiết bị (Flutter, ML Kit, TFLite)
+P Normal Phân hệ Người học yêu cầu tương tác mượt mà với camera trước, micro nhận dạng giọng nói và thao tác chọn/đọc tệp PDF trên điện thoại cá nhân. Việc lựa chọn Flutter cùng ngôn ngữ Da
+P Normal Ở lớp thị giác máy tính trong phòng luyện tập, ứng dụng phối hợp google_mlkit_face_detection (ước lượng hộp bao khuôn mặt và góc quay đầu yaw/pitch ở nhịp lấy mẫu khoảng 5 khung hì
+P Heading 3 2.3.2. Phân tích nền tảng Web dùng chung (React 18, TypeScript, Vite, Material UI)
+P Normal Hai cổng web Nhà tuyển dụng (apps/recruiter-web) và Quản trị viên (apps/admin-web) có tính chất là không gian làm việc nghiệp vụ giàu bảng biểu, bộ lọc, hộp thoại xác nhận và hội t
+P Heading 3 2.3.3. Phân tích trục máy chủ biên Cloudflare (Hono, Workers, D1, KV, Queues, Durable Objects)
+P Normal Một quyết định kiến trúc quan trọng nhất trong vòng đời phát triển dự án là việc hội tụ cả ba ứng dụng production về một máy chủ biên duy nhất tại apps/mobile-edge-api chạy trên Cl
+P Heading 3 2.3.4. Phân tích nhánh máy chủ song song và dịch vụ ML độc lập (NestJS, Prisma, FastAPI)
+P Normal Trong cùng kho mã nguồn tồn tại đầy đủ mã của nhánh kiến trúc truyền thống gồm NestJS 11 (apps/api), Prisma 6.15 kết nối PostgreSQL, hàng đợi BullMQ trên Redis (apps/worker), kho đ
+P Heading 1 CHƯƠNG 3. PHÂN TÍCH BÀI TOÁN, YÊU CẦU VÀ NGHIỆP VỤ TOÀN HỆ THỐNG
+P Heading 2 3.1. Phân tích bài toán nghiệp vụ và các nhóm tác nhân
+P Normal Hệ thống Interview AI Coach (hiển thị thương hiệu UEF Coach AI trên các giao diện vận hành) giải quyết một chu trình nghiệp vụ khép kín kết nối ba nhóm tác nhân trong hệ sinh thái 
+P Normal Nhóm tác nhân thứ nhất là Người học (vai trò LEARNER) sử dụng ứng dụng di động Flutter. Nhu cầu cốt lõi của người học gồm tải lên CV hoặc tài liệu thuyết trình dạng PDF, luyện tập 
+P Normal Nhóm tác nhân thứ hai là Nhà tuyển dụng (vai trò RECRUITER) làm việc trên cổng web chuyên biệt. Sau khi đăng ký tài khoản, nhà tuyển dụng phải trải qua hai chốt kiểm soát từ nhà tr
+P Normal Nhóm tác nhân thứ ba là Quản trị viên đại học (vai trò UNIVERSITY_ADMIN) vận hành cổng quản trị web. Vai trò này chịu trách nhiệm giám sát sức khỏe tổng thể của nền tảng, quản lý d
+P Heading 2 3.2. Bảng kiểm kê toàn bộ tính năng theo từng phân hệ
+P Normal Kết quả kiểm kê dưới đây được lập từ việc rà soát toàn bộ 32 tệp Dart của ứng dụng Người học, 13 tệp TypeScript/TSX của cổng Nhà tuyển dụng, 16 tệp của cổng Quản trị, 8 tệp của Clo
+P Normal Bảng 3.1. Danh mục kiểm kê đầy đủ tính năng phân hệ Người học (Ứng dụng di động Flutter)
+T 5 14 7 HEAD Mã | Màn hình / Route | Tên tính năng & hành động chính | Mã nguồn chính | API / Bảng D1 | Ảnh chứng cứ | Trạng thái
+P Normal Nguồn: Kiểm kê trực tiếp từ apps/learner/lib, apps/mobile-edge-api/src và 40 ảnh chụp thiết bị thật (20/11/2026).
+P Normal Bảng 3.2. Danh mục kiểm kê đầy đủ tính năng phân hệ Nhà tuyển dụng (Cổng web React/Vite)
+T 6 7 7 HEAD Mã | Trang / Thành phần | Tên tính năng & hành động chính | Mã nguồn chính | API / Bảng D1 | Ảnh chứng cứ | Trạng thái
+P Normal Nguồn: Kiểm kê trực tiếp từ apps/recruiter-web/src và 13 ảnh chụp production Vercel (20/11/2026).
+P Normal Bảng 3.3. Danh mục kiểm kê đầy đủ tính năng phân hệ Quản trị viên đại học (Cổng web React/Vite)
+T 7 11 7 HEAD Mã | Trang / Thành phần | Tên tính năng & hành động chính | Mã nguồn chính | API / Bảng D1 | Ảnh chứng cứ | Trạng thái
+P Normal Nguồn: Kiểm kê trực tiếp từ apps/admin-web/src và 16 ảnh chụp production Vercel (20/11/2026).
+P Normal Bảng 3.4. Danh mục kiểm kê các tính năng nền, tiến trình máy chủ và nhánh song song
+T 8 8 5 HEAD Mã | Nhóm tiến trình | Mô tả cơ chế và hành vi hệ thống | Đường dẫn mã nguồn | Trạng thái
+P Normal Nguồn: Kiểm kê trực tiếp từ mã nguồn Worker, cấu hình Wrangler và nhánh song song (20/11/2026).
+P Heading 2 3.3. Phân tích chi tiết luồng nghiệp vụ phân hệ Người học (Mobile)
+P Normal Hành trình người học trên ứng dụng di động Flutter được tổ chức quanh năm điểm đến ở thanh điều hướng đáy (Luyện tập, Việc làm, Trang chủ, Hộp thư và Hồ sơ) kết hợp các màn hình ch
+P Heading 3 3.3.1. Xác thực tài khoản, Trang chủ và Bảng xếp hạng năng lực
+P Normal Khi mở ứng dụng lần đầu hoặc sau khi phiên đăng nhập hết hạn, AuthGate điều hướng người dùng đến màn hình xác thực. Màn hình hiển thị biểu trưng UEF cùng hai thẻ chuyển đổi Đăng nh
+P Normal Hình 3.1. Giao diện Đăng nhập (a) và Tạo tài khoản (b) trên ứng dụng di động Người học
+P Normal Nguồn: Ảnh chụp màn hình thực tế ứng dụng UEF Coach AI trên Android (20/11/2026).
+P Normal Sau khi xác thực thành công, Trang chủ (HomeDashboardTab) đóng vai trò bảng điều phối nhanh. Như thể hiện ở Hình 3.2(a–b), phần đầu trang hiển thị thương hiệu UEF Coach AI – Cổng p
+P Normal Hình 3.2. Màn hình Trang chủ (a, b) và Bảng xếp hạng năng lực Top 50 (c) trên ứng dụng Người học
+P Normal Nguồn: Ảnh chụp màn hình thực tế ứng dụng UEF Coach AI trên Android (20/11/2026).
+P Heading 3 3.3.2. Chu trình tải tài liệu PDF, thiết lập phiên và phòng luyện camera/giọng nói
+P Normal Điểm khởi phát của một buổi luyện có cấu trúc là tab Luyện tập cùng AI (PracticeTab). Tại đây người học chọn một trong hai hình thức: Phỏng vấn (dựa trên CV) hoặc Thuyết trình (luy
+P Normal Hình 3.3. Luồng chọn chế độ và tải tài liệu CV/PDF trên tab Luyện tập cùng AI (a, b, c)
+P Normal Nguồn: Ảnh chụp màn hình thực tế ứng dụng UEF Coach AI trên Android (20/11/2026).
+P Normal Khi nhấn bắt đầu, màn hình Thiết lập buổi luyện (PracticeSetupSheet, Hình 3.4a) hiển thị thanh tiến trình ba bước, cho phép xác nhận lại chế độ Phỏng vấn qua camera hoặc Phòng luyệ
+P Normal Trong phòng luyện thực tế (PracticeCameraPage, Hình 3.4b–c), giao diện kết hợp khung camera trước toàn màn hình với thẻ câu hỏi ở phía trên (hiển thị phân loại câu hỏi như INTRODUC
+P Normal Hình 3.4. Thiết lập buổi luyện (a) và Phòng luyện phỏng vấn tích hợp Camera, ML Kit, TFLite và STT (b, c)
+P Normal Nguồn: Ảnh chụp màn hình thực tế ứng dụng UEF Coach AI trên Android (20/11/2026).
+P Heading 3 3.3.3. Kết quả đánh giá Rubric đa tín hiệu và Trợ lý luyện tập AI
+P Normal Sau khi người học hoàn tất câu hỏi cuối cùng, ứng dụng gửi coaching_summary_json tổng hợp lên POST /practice/sessions/:id/coaching-summary rồi gọi /complete để đưa phiên vào hàng đ
+P Normal Hình 3.5. Màn hình Kết quả luyện tập: Tổng quan (a), Chi tiết Rubric & tỷ trọng (b) và Trợ lý luyện tập AI (c)
+P Normal Nguồn: Ảnh chụp bổ sung trực tiếp từ thiết bị Android SM_N950U1 qua ADB (20/11/2026).
+P Heading 3 3.3.4. Cơ hội việc làm, đối chiếu CV giải thích được và ứng tuyển
+P Normal Tab Việc làm (OpportunitiesTab) kết nối quá trình rèn luyện với các vị trí tuyển dụng đã được kiểm duyệt. Như minh họa tại Hình 3.6(a), giao diện cung cấp thanh tìm kiếm theo vị tr
+P Normal Hình 3.6. Danh sách Cơ hội việc làm (a), Chi tiết vị trí tuyển dụng (b) và Kết quả đối chiếu CV đạt 95% (c)
+P Normal Nguồn: Ảnh chụp màn hình thực tế ứng dụng UEF Coach AI trên Android (20/11/2026).
+P Normal Ngược lại, khi đối chiếu một CV chưa khớp kỹ năng với vị trí FULL STACK DEV (Hình 3.7a), hộp thoại thông báo rõ ràng mức 3% kèm danh sách cụ thể Kỹ năng nên bổ sung (FE, Java, dart
+P Normal Hình 3.7. Đối chiếu CV chưa đạt hiển thị kỹ năng cần bổ sung (a) và Trạng thái đã ứng tuyển (b)
+P Normal Nguồn: Ảnh chụp màn hình thực tế ứng dụng UEF Coach AI trên Android (20/11/2026).
+P Heading 3 3.3.5. Hộp thư trao đổi, Thông báo và Quản lý Hồ sơ – Quyền riêng tư
+P Normal Tab Hộp thư (InboxTab, Hình 3.8a–b) tập trung toàn bộ hội thoại giữa người học và nhà tuyển dụng theo từng đơn ứng tuyển. Danh sách hỗ trợ tìm kiếm theo tên nhà tuyển dụng hoặc vị 
+P Normal Hình 3.8. Hộp thư hội thoại (a), Trao đổi tin nhắn kèm ảnh đính kèm (b) và Bảng Thông báo lời mời phỏng vấn (c)
+P Normal Nguồn: Ảnh chụp màn hình thực tế ứng dụng UEF Coach AI trên Android (20/11/2026).
+P Normal Cuối cùng, tab Hồ sơ (ProfileTab, Hình 3.9a–b) cung cấp trung tâm kiểm soát dữ liệu cá nhân. Ngoài phần Thông tin cá nhân, Ngôn ngữ và CV của tôi (cho phép xem tên tệp đã sẵn sàng,
+P Normal Hình 3.9. Màn hình Hồ sơ quản lý CV (a) và Chi tiết 7 công tắc Quyền riêng tư – Đồng ý AI (b)
+P Normal Nguồn: Ảnh (a) từ bộ ảnh người dùng cung cấp; ảnh (b) chụp bổ sung từ Android SM_N950U1 qua ADB (20/11/2026).
+P Heading 2 3.4. Phân tích chi tiết luồng nghiệp vụ phân hệ Nhà tuyển dụng (Recruiter Web)
+P Normal Cổng Nhà tuyển dụng triển khai tại Vercel sử dụng thanh điều hướng trái cố định gồm năm khu vực: Tổng quan, Tin tuyển dụng, Tìm ứng viên, Hộp thư và Cài đặt, đi kèm nút Đăng xuất v
+P Normal Quy trình gia nhập hệ thống của nhà tuyển dụng tuân theo cơ chế kiểm soát hai bước. Khi đăng ký tài khoản mới tại màn hình Đăng ký nhà tuyển dụng (Hình 3.10a), Worker tạo bản ghi n
+P Normal Hình 3.10. Giao diện Đăng ký tài khoản trên cổng Nhà tuyển dụng (Recruiter Web)
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Recruiter Web trên Vercel (20/11/2026).
+P Normal Hình 3.11. Thông báo trạng thái tài khoản nhà tuyển dụng chờ quản trị viên kích hoạt sau khi đăng ký
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Recruiter Web trên Vercel (20/11/2026).
+P Normal Sau khi đăng nhập bằng tài khoản đã kích hoạt, trang Tổng quan tuyển dụng (Hình 3.12) tổng hợp tức thời 4 chỉ số KPI (Tin tuyển dụng đang mở, Ứng viên, Ưu tiên, Cuộc hội thoại), bi
+P Normal Hình 3.12. Trang Tổng quan tuyển dụng (Dashboard) trên cổng Nhà tuyển dụng
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Recruiter Web trên Vercel (20/11/2026).
+P Normal Hình 3.13. Popover Thông báo thời gian thực trên cổng Nhà tuyển dụng
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Recruiter Web trên Vercel (20/11/2026).
+P Normal Trang Tin tuyển dụng (Opportunities.tsx, Hình 3.14) cho phép tìm kiếm theo từ khóa, lọc theo trạng thái (Đang tuyển / Đã đóng / Bản nháp), xóa bộ lọc và nhấn + Tạo tin mới để mở bi
+P Normal Hình 3.14. Trang quản lý danh sách Tin tuyển dụng trên cổng Nhà tuyển dụng
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Recruiter Web trên Vercel (20/11/2026).
+P Normal Hình 3.15. Trang xem xét và xếp hạng Ứng viên theo vị trí tuyển dụng (FE developer)
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Recruiter Web trên Vercel (20/11/2026).
+P Normal Trang Hộp thư (Inbox.tsx, Hình 3.16) tổ chức theo bố cục hai cột quen thuộc: danh sách cuộc hội thoại có ô tìm kiếm bên trái và khung trò chuyện chi tiết bên phải. Ảnh thực tế chứn
+P Normal Hình 3.16. Giao diện Hộp thư trao đổi tin nhắn và đính kèm hình ảnh với ứng viên trên Recruiter Web
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Recruiter Web trên Vercel (20/11/2026).
+P Normal Hình 3.17. Trang Cài đặt – tab Doanh nghiệp hiển thị hồ sơ tổ chức đang chờ xác minh
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Recruiter Web trên Vercel (20/11/2026).
+P Heading 2 3.5. Phân tích chi tiết luồng nghiệp vụ phân hệ Quản trị viên (Admin Web)
+P Normal Cổng Quản trị đại học triển khai tại admin-interview-ai-coach.vercel.app cung cấp chín mục điều hướng chuyên biệt: Tổng quan, Người học, Bảng xếp hạng, Xác minh tổ chức, Tài khoản 
+P Normal Hình 3.18. Màn hình Đăng nhập quản trị viên đại học trên cổng Admin Web
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Admin Web trên Vercel (20/11/2026).
+P Normal Trang Tổng quan hệ thống (ActivityTable-Dashboard.tsx, Hình 3.19) trình bày bức tranh vận hành thời gian thực lấy trực tiếp từ Cloudflare D1: bốn thẻ KPI (Người học đang hoạt động:
+P Normal Hình 3.19. Trang Tổng quan hệ thống với biểu đồ hoạt động 30 ngày và KPI từ D1 trên Admin Web
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Admin Web trên Vercel (20/11/2026).
+P Normal Hình 3.20. Trang quản lý danh sách Người học, bộ lọc trạng thái AI và xuất dữ liệu CSV
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Admin Web trên Vercel (20/11/2026).
+P Normal Hình 3.21. Trang theo dõi Bảng xếp hạng công khai toàn hệ thống trên cổng Quản trị
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Admin Web trên Vercel (20/11/2026).
+P Normal Ba nghiệp vụ kiểm duyệt cốt lõi của nhà trường được thể hiện rõ qua các ảnh vận hành liên hoàn. Ở mục Tài khoản nhà tuyển dụng (Recruiters.tsx, Hình 3.22), quản trị viên lọc danh s
+P Normal Hình 3.22. Trang quản lý và kích hoạt Tài khoản nhà tuyển dụng đang chờ duyệt trên Admin Web
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Admin Web trên Vercel (20/11/2026).
+P Normal Hình 3.23. Trang Xác minh tổ chức doanh nghiệp (chờ đánh giá → Xác minh / Tạm ngưng)
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Admin Web trên Vercel (20/11/2026).
+P Normal Hình 3.24. Hộp thoại xem chi tiết tin tuyển dụng trong trang Kiểm duyệt tin tuyển dụng
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Admin Web trên Vercel (20/11/2026).
+P Normal Hình 3.25. Hộp thoại xác nhận thao tác Đăng tin tuyển dụng trên trang Kiểm duyệt của Admin Web
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Admin Web trên Vercel (20/11/2026).
+P Normal Ba trang cuối của cổng Quản trị phục vụ công tác báo cáo, quản trị AI có trách nhiệm và cấu hình hệ thống. Trang Báo cáo và lịch sử thao tác (Reports.tsx, Hình 3.26) hiển thị các c
+P Normal Hình 3.26. Trang Báo cáo và lịch sử thao tác hỗ trợ xuất 3 nhóm dữ liệu CSV trên Admin Web
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Admin Web trên Vercel (20/11/2026).
+P Normal Hình 3.27. Trang Quản lý AI và dữ liệu hiển thị telemetry ai_runs và xuất NDJSON theo chính sách đồng ý
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Admin Web trên Vercel (20/11/2026).
+P Normal Hình 3.28. Trang Cài đặt tài khoản, ngôn ngữ (nhập catalog i18n) và thông báo trên Admin Web
+P Normal Nguồn: Ảnh chụp màn hình thực tế cổng Admin Web trên Vercel (20/11/2026).
+P Heading 2 3.6. Yêu cầu phi chức năng, quản lý trạng thái giao diện và ánh xạ truy vết
+P Normal Bên cạnh yêu cầu nghiệp vụ, hệ thống được ràng buộc bởi năm nhóm yêu cầu phi chức năng kiểm chứng được trực tiếp trong mã nguồn: (1) Bảo mật và tối thiểu hóa dữ liệu: không truyền 
+P Normal Tổng hợp rà soát độ phủ ở Chương 3 cho thấy toàn bộ 36 nhóm tính năng phát hiện được trên bốn nhóm (13 nhóm Mobile, 6 nhóm Recruiter Web, 10 nhóm Admin Web và 7 nhóm nền/song song)
+P Heading 1 CHƯƠNG 4. THIẾT KẾ KIẾN TRÚC, CƠ SỞ DỮ LIỆU, GIAO DIỆN API VÀ BẢO MẬT
+P Heading 2 4.1. Kiến trúc tổng thể và ranh giới giữa hai nhánh triển khai
+P Normal Một đặc điểm cấu trúc quan trọng cần làm rõ khi thẩm định kho mã nguồn Interview AI Coach tại commit a60c4f9 là sự tồn tại song song của hai nhánh máy chủ độc lập. Nhánh thứ nhất l
+P Normal Hình 4.1 mô tả kiến trúc tổng thể của hệ thống, phân định rõ ranh giới giữa nhánh vận hành thực tế (khung nét liền phía trên) và nhánh thử nghiệm cục bộ (khung nét đứt phía dưới). 
+P Normal Hình 4.1. Kiến trúc tổng thể hệ thống Interview AI Coach / UEF Coach AI và ranh giới hai nhánh triển khai
+P Normal Nguồn: Tổng hợp trực tiếp từ wrangler.jsonc, apps/mobile-edge-api, apps/api, apps/worker và services/ai-model (20/11/2026).
+P Normal Bảng 4.1. Đối chiếu kiến trúc giữa nhánh vận hành thực tế và nhánh song song cục bộ
+T 9 7 3 HEAD Khía cạnh kiến trúc | Nhánh vận hành thực tế (Cloudflare Edge + Vercel) | Nhánh song song cục bộ (NestJS + Docker + FastAPI)
+P Normal Nguồn: Đối chiếu từ mã nguồn và tài liệu docs/wiki/architecture.md tại commit a60c4f9.
+P Heading 2 4.2. Thiết kế cơ sở dữ liệu Cloudflare D1 và đối chiếu lược đồ Prisma
+P Normal Cơ sở dữ liệu vận hành thực tế của hệ thống được quản lý theo tiến trình phiên bản hóa thông qua 9 tệp migration SQL nằm trong apps/mobile-edge-api/migrations/ (từ 0001_mobile_demo
+P Normal Tổng cộng, lược đồ D1 hiện hành gồm đúng 28 bảng được tổ chức thành 6 cụm thực thể nghiệp vụ chặt chẽ như minh họa tại Hình 4.2 và chi tiết hóa ở Bảng 4.2. Mọi truy vấn ghi/đọc tài
+P Normal Hình 4.2. Sơ đồ 6 cụm thực thể gồm 28 bảng của cơ sở dữ liệu Cloudflare D1
+P Normal Nguồn: Trích xuất trực tiếp từ 9 tệp migration SQL trong apps/mobile-edge-api/migrations/ (20/11/2026).
+P Normal Bảng 4.2. Tổng hợp 28 bảng cơ sở dữ liệu D1 theo 6 cụm nghiệp vụ và tiến trình migration
+T 10 7 5 HEAD Cụm nghiệp vụ | Danh sách bảng D1 thực tế | Số bảng | Migration khởi tạo / mở rộng | Vai trò dữ liệu chính
+P Normal Nguồn: Kiểm kê trực tiếp từ apps/mobile-edge-api/migrations/0001..0009.sql (20/11/2026).
+P Normal Đối chiếu với nhánh song song cục bộ tại apps/api/prisma/schema.prisma, lược đồ PostgreSQL gồm 26 mô hình (Prisma models) và 20 kiểu liệt kê (enums). Điểm khác biệt đáng chú ý là n
+P Heading 2 4.3. Thiết kế giao diện lập trình ứng dụng (95 tuyến Worker và 74 thao tác OpenAPI)
+P Normal Trục API vận hành tại https://interview-mobile-edge-api.doanda22.workers.dev/api/v1 định nghĩa tổng cộng 95 tuyến (routes) trong hai tệp nguồn apps/mobile-edge-api/src/index.ts (60
+P Normal Bảng 4.3. Phân nhóm 95 tuyến API trên Cloudflare Worker theo miền nghiệp vụ và kiểm soát truy cập
+T 11 10 4 HEAD Nhóm API | Số tuyến | Các đường dẫn tiêu biểu | Cơ chế xác thực / Phân quyền
+P Normal Nguồn: Thống kê trực tiếp từ apps/mobile-edge-api/src/index.ts và web-routes.ts (20/11/2026).
+P Normal Minh họa cấu trúc trao đổi dữ liệu JSON đã ẩn bí mật của hai luồng cốt lõi — khởi tạo thử thách đăng nhập và kết quả chấm điểm đa tín hiệu — được trích dẫn ngắn gọn dưới đây để làm
+P Normal Ví dụ cấu trúc Request/Response JSON đã ẩn thông tin nhạy cảm của Worker API (nguồn: src/index.ts, src/jobs.ts).
+T 12 1 1 HEAD // 1. POST /api/v1/auth/challenge → HTTP 200 OK Request: { "email": "learner@exa
+P Heading 2 4.4. Kiến trúc hàng đợi bất đồng bộ, đồng bộ thời gian thực và thông báo đẩy
+P Normal Các tác vụ tiêu tốn thời gian hoặc cần gọi dịch vụ ngoài (generate_questions, evaluate_practice, match_cv, analyze_media) được tách khỏi vòng đời yêu cầu HTTP đồng bộ thông qua Clo
+P Normal Đối với bài toán đồng bộ thời gian thực cho hộp thư, thông báo và tiến độ chấm điểm, hệ thống triển khai kiến trúc hai tầng bền vững: mọi sự kiện nghiệp vụ phát sinh qua addEvent()
+P Heading 2 4.5. Thiết kế bảo mật, xác thực Challenge–Response, phân quyền và quản trị đồng ý
+P Normal Kiến trúc bảo mật của hệ thống được thiết kế xoay quanh bốn lớp phòng thủ chính, minh họa trực quan tại Hình 4.3. Ở lớp xác thực, cả ứng dụng di động lẫn hai cổng web đều không tru
+P Normal Ở lớp quản lý phiên, mỗi lần đăng nhập cấp Access Token hiệu lực 30 phút và Refresh Token hiệu lực 30 ngày, chỉ lưu mã băm SHA-256 trong bảng sessions kèm mã dòng phiên family_id. 
+P Normal Ở lớp bảo vệ quyền riêng tư và quản trị đồng ý dữ liệu, hệ thống định nghĩa tường minh ba hằng số phiên bản trong ai.ts: research.v1, external-text-ai.v1 và facial-scoring-consent.
+P Normal Hình 4.3. Sơ đồ cơ chế xác thực Challenge-Response PBKDF2/HMAC và quản trị đồng ý dữ liệu có phiên bản
+P Normal Nguồn: Tổng hợp từ apps/mobile-edge-api/src/index.ts và src/ai.ts tại commit a60c4f9.
+P Heading 2 4.6. Các quyết định thiết kế, ưu – nhược điểm và giới hạn kiến trúc
+P Normal Mọi lựa chọn kiến trúc đều mang tính đánh đổi kỹ thuật cần được nhìn nhận khách quan. Thứ nhất, việc chọn Cloudflare Workers + D1 + KV giúp giảm chi phí hạ tầng về mức tối thiểu và
+P Heading 1 CHƯƠNG 5. XÂY DỰNG, TRIỂN KHAI VÀ TÍCH HỢP TRÍ TUỆ NHÂN TẠO
+P Heading 2 5.1. Tổ chức mã nguồn monorepo và các gói dùng chung
+P Normal Kho mã nguồn được tổ chức theo cấu trúc monorepo quản lý bằng pnpm workspace (pnpm-workspace.yaml), tách rõ bốn thư mục ứng dụng/dịch vụ: apps/ (chứa 6 ứng dụng: learner, recruiter
+P Normal Cách phân rã này giúp loại bỏ trùng lặp ở các thành phần cốt lõi. Gói @interview/design-system xuất bản bảng màu nhận diện (tokens.json) và các thành phần giao diện Material UI dùn
+P Heading 2 5.2. Quy trình trích xuất văn bản PDF và nhận dạng chữ cục bộ (OCR)
+P Normal Mục đích của mô-đun xử lý tài liệu là biến tệp CV (cho chế độ Phỏng vấn) hoặc tệp slide bài giảng/dự án (cho chế độ Thuyết trình) thành văn bản sạch để sinh câu hỏi và đối chiếu kỹ
+P Normal Tiền xử lý diễn ra hoàn toàn trên thiết bị di động theo chiến lược hai tầng: trước hết, ứng dụng dùng thư viện flutter_pdf_text (được giữ bản vá tương thích Android tại vendor/flut
+P Heading 2 5.3. Cơ chế sinh câu hỏi thích ứng, che PII và nhánh dự phòng cục bộ
+P Normal Hình 5.1 minh họa xuyên suốt chu trình năm bước từ lúc tải tài liệu PDF đến khi sinh câu hỏi, thực hành trong phòng camera, chấm điểm rubric và trò chuyện với Trợ lý AI, cùng hai d
+P Normal Hình 5.1. Sơ đồ luồng xử lý đầu-cuối chức năng luyện tập và tích hợp AI có kiểm soát
+P Normal Nguồn: Xây dựng từ apps/learner/lib/viewmodels/learner_view_model.dart, apps/mobile-edge-api/src/ai.ts và src/jobs.ts.
+P Normal Khi người học hoàn tất cấu hình ở PracticeSetupSheet (chọn chế độ INTERVIEW/PRESENTATION, ngôn ngữ vi/en, số câu từ 1 đến 20 và thời lượng), Worker nhận tác vụ generate_questions q
+P Normal Yêu cầu tới Google Gemini REST API (generateContent) sử dụng tiêu đề x-goog-api-key, ràng buộc đầu ra JSON có cấu trúc (responseMimeType: "application/json", responseSchema đòi hỏi
+P Heading 2 5.4. Phân tích tín hiệu camera và giọng nói trên thiết bị cùng giới hạn diễn giải
+P Normal Mô-đun phân tích đa phương thức thời gian thực nằm trong apps/learner/lib/core/coaching/ (gồm realtime_coaching_native.dart, local_expression_classifier.dart và facial_expression.d
+P Normal Song song đó, vùng khuôn mặt hợp lệ được cắt, chuyển sang ảnh xám, xoay theo hướng cảm biến camera và chuẩn hóa kích thước về 64×64 pixel (tensor đầu vào 1×64×64×1) để đưa vào bộ t
+P Normal ExpressionRange = round( ( - Σ_{i=1}^{7} p_i · ln(p_i) ) / ln(7) × 100 ) (5.1)
+P Normal Công thức (5.1) chỉ được kích hoạt khi thỏa mãn đồng thời toàn bộ ngưỡng chất lượng dữ liệu: người học bật đồng ý facial-scoring-consent.v2, tỷ lệ khung hình nhận diện được khuôn m
+P Normal Ở nhánh giọng nói, bộ phân tích đọc luồng cập nhật bản chép lời từ plugin speech_to_text (không xử lý dạng sóng âm học thô). Hệ thống ước lượng ba đại lượng: (1) tốc độ nói speakin
+P Heading 2 5.5. Thuật toán chấm điểm Rubric đa tín hiệu và cơ chế co giãn tỷ trọng
+P Normal Hàm scoreAnswers() trong apps/mobile-edge-api/src/jobs.ts chịu trách nhiệm tổng hợp điểm số phiên luyện trên thang 0–100. Điểm nội dung (ContentScore) được hợp thành từ năm tiêu ch
+P Normal Đối với nhóm tín hiệu trình bày (Delivery), năm tín hiệu có trọng số gốc tổng bằng 30 điểm: hướng nhìn camera (8), độ ổn định hướng đầu (6), đa dạng biểu cảm (6), tốc độ nói tiếng 
+P Normal W_delivery = round( W_target_delivery × W_avail / 30 ); W_content = 100 - W_delivery (5.2)
+P Normal TotalScore = round( ( Σ_{j=1}^{5} S_content,j · w_c,j + Σ_{k ∈ D_avail} S_delivery,k · w_d,k ) / 100 ) (5.3)
+P Normal Trong đó W_target_delivery nhận giá trị 30 (Phỏng vấn) hoặc 40 (Thuyết trình), các trọng số thành phần w_c,j và w_d,k được chuẩn hóa sao cho tổng đúng bằng W_content và W_delivery 
+P Normal Hình 5.2. Biểu đồ cấu trúc trọng số Rubric đa tín hiệu và cơ chế co giãn khi khuyết dữ liệu
+P Normal Nguồn: Dựng trực tiếp từ hàm scoreAnswers() trong apps/mobile-edge-api/src/jobs.ts (20/11/2026).
+P Heading 2 5.6. Thuật toán đối chiếu CV – vị trí tuyển dụng và Trợ lý AI sau buổi luyện
+P Normal Thuật toán đối chiếu CV tại apps/mobile-edge-api/src/matching.ts (hàm matchCvText) được thiết kế theo hướng xác định và giải thích được hoàn toàn (không sử dụng Gemini để tránh biế
+P Normal Ở bước tiền xử lý, toàn bộ văn bản được chuẩn hóa chữ thường và khử dấu tiếng Việt theo chuẩn Unicode NFKD (loại bỏ dải ký tự dấu tổ hợp U+0300–U+036F). Hệ thống lọc ra tối đa 24 t
+P Normal MatchScore = round( (|R_hit|/|R|)·w_eff,R + (|P_hit|/|P|)·w_eff,P + (|C_hit|/|C|)·w_eff,C ) (5.4)
+P Normal Đi kèm điểm số là trạng thái eligibleForInterview = (MatchScore ≥ threshold), danh sách kỹ năng khớp/thiếu và trích đoạn bằng chứng (excerpt) cắt trong cửa sổ [-48, +72] ký tự quan
+P Normal Đối với tính năng Trợ lý luyện tập AI (POST /practice/sessions/:id/chat/messages), Worker nạp ngữ cảnh phiên gồm điểm đánh giá, điểm mạnh/cần cải thiện và câu trả lời gần nhất (đã 
+P Heading 2 5.7. Hiện thực các tính năng nền, quản trị dữ liệu nghiên cứu và trạng thái triển khai
+P Normal Trên trục nghiệp vụ hỗ trợ, bốn cơ chế quan trọng đã được hoàn thiện trong mã nguồn Worker: (1) Đính kèm hình ảnh trong hộp thư (POST /conversations/:id/images): kiểm tra chữ ký nh
+P Normal Về trạng thái triển khai thực tế tại mốc 20/11/2026: toàn bộ 9 bản migration D1 và Worker apps/mobile-edge-api đã vận hành trên Cloudflare Workers; hai cổng web admin-web và recrui
+P Heading 1 CHƯƠNG 6. KIỂM THỬ, THỰC NGHIỆM VÀ ĐÁNH GIÁ HỆ THỐNG
+P Heading 2 6.1. Môi trường kiểm thử, mốc mã nguồn và nguyên tắc an toàn thực nghiệm
+P Normal Toàn bộ hoạt động kiểm thử tự động và kiểm chứng vận hành được thực hiện trực tiếp vào ngày 20/11/2026 trên kho mã nguồn tại d:\interview-ai-coach, nhánh main, commit a60c4f9. Môi 
+P Normal Quá trình kiểm chứng tuân thủ nghiêm ngặt bốn nguyên tắc an toàn: (1) không sửa đổi mã nguồn sản phẩm để "làm đẹp" kết quả kiểm thử; (2) mọi kiểm thử tích hợp API đều chạy trên môi
+P Heading 2 6.2. Kết quả kiểm chứng hợp đồng, biên dịch kiểu và kiểm thử tự động
+P Normal Bảng 6.1 tổng hợp đầy đủ kết quả thực thi thực tế của 9 nhóm lệnh kiểm chứng trên cả nhánh vận hành thực tế (Cloudflare Worker, hai cổng Web và ứng dụng Flutter) lẫn nhánh song son
+P Normal Bảng 6.1. Tổng hợp kết quả kiểm thử tự động thực nghiệm trên snapshot commit a60c4f9 (20/11/2026)
+T 13 9 5 HEAD Hạng mục kiểm chứng | Lệnh thực thi | Phạm vi kiểm tra | Kết quả quan sát | Trạng thái
+P Normal Nguồn: Log thực thi trực tiếp trên commit a60c4f9 ngày 20/11/2026.
+P Normal Hình 6.1. Biểu đồ kết quả kiểm thử tự động thực nghiệm trên snapshot commit a60c4f9
+P Normal Nguồn: Tổng hợp từ log Vitest, Flutter Test, Flutter Analyze và OpenAPI Check ngày 20/11/2026.
+P Heading 2 6.3. Phân tích nguyên nhân các ca kiểm thử không đạt và bị chặn
+P Normal Việc ghi nhận và mổ xẻ chính xác nguyên nhân các ca FAIL/BLOCKED mang lại giá trị phản biện cao hơn nhiều so với việc chỉ báo cáo tỷ lệ đạt tuyệt đối. Trong đợt chạy thực nghiệm ng
+P Normal – Phát hiện 1 — Lệch kịch bản kiểm thử Hộp thư Recruiter Web (1 ca FAIL): Tại apps/recruiter-web/test/recruiter-workflows.test.tsx (ca "loads a candidate conversation and sends a r
+P Normal – Phát hiện 2 — Cảnh báo debug ListTile/DecoratedBox trên Flutter Widget Test (2 ca FAIL): Trong bộ kiểm thử apps/learner, toàn bộ 21 ca kiểm thử đơn vị lõi (api_models_test.dart k
+P Normal – Phát hiện 3 — Nhánh song song NestJS/Worker bị chặn do thiếu bước sinh mã Prisma (BLOCKED): Các lệnh biên dịch kiểu và kiểm thử Jest của nhánh song song apps/api và apps/worker b
+P Heading 2 6.4. Kiểm chứng vận hành thực tế trên môi trường Production và thiết bị Android thật
+P Normal Song song với kiểm thử tự động, hoạt động vận hành thực tế trên các tên miền Vercel, Cloudflare Worker và điện thoại Android SM_N950U1 được đối chiếu chéo thông qua bộ 69 ảnh chụp 
+P Normal Bảng 6.2. Tổng hợp các chỉ báo và luồng đã kiểm chứng trực tiếp trên môi trường Production và Android thật
+T 14 7 4 HEAD Hạng mục xác minh | Môi trường kiểm chứng | Quan sát thực tế đã ghi nhận | Tài liệu / Hình chứng cứ
+P Normal Nguồn: Tổng hợp đối chiếu trực quan từ môi trường vận hành thực tế ngày 20/11/2026.
+P Heading 2 6.5. Các giới hạn thực nghiệm và nội dung chưa đủ bằng chứng để kết luận
+P Normal Tuân thủ chuẩn mực trung thực khoa học, nhóm nghiên cứu khẳng định rõ sáu khía cạnh hiện chưa có đủ bằng chứng thực nghiệm để đưa ra kết luận tích cực:
+P Normal – 1. Độ giá trị tâm trắc học của Rubric: Chưa có thử nghiệm đối chứng (controlled study) với mẫu sinh viên thực tế và chấm chéo từ chuyên gia nhân sự để đo hệ số tương quan giữa đi
+P Normal – 2. Đánh giá chất lượng đầu ra Gemini trên production: Khóa bí mật GEMINI_API_KEY chưa được cấu hình trên Worker production (thể hiện qua chi phí 0,0000 USD và 0 lỗi từ nhánh cục 
+P Normal – 3. Hiệu chuẩn tín hiệu giọng nói và thị giác đa thiết bị: Tốc độ nói (WPM) cho tiếng Việt đang bị tắt có chủ đích do chưa có bộ phân đoạn từ và ngưỡng chuẩn; hiệu năng nhận dạng 
+P Normal – 4. Khả năng chịu tải quy mô lớn: Các kiểm thử tải đồng thời (load/stress testing) cho Cloudflare D1, Durable Objects WebSocket và hạn mức ImgBB khi hàng trăm sinh viên cùng luyện
+P Normal – 5. Nghiệm thu thông báo đẩy FCM và phát hành kho ứng dụng: Dù mã nguồn dịch vụ đẩy FCM v1 (push.ts) và đăng ký token (push_notification_service.dart) đã hoàn thiện, việc gửi thôn
+P Normal – 6. Đồng bộ hóa đặc tả OpenAPI với 95 tuyến Worker: Tập đặc tả OpenAPI (74 thao tác) chưa bao phủ 21 tuyến mới bổ sung trên Cloudflare Worker (95 tuyến), cần được đồng bộ hóa lại 
+P Normal Những phát hiện định lượng và giới hạn thẳng thắn từ Chương 6 là cơ sở trực tiếp để Chương 7 đối chiếu lại bốn câu hỏi nghiên cứu ban đầu và thảo luận ý nghĩa thực tiễn cũng như hư
+P Heading 1 CHƯƠNG 7. THẢO LUẬN KẾT QUẢ
+P Heading 2 7.1. Đối chiếu kết quả đạt được với các câu hỏi nghiên cứu
+P Normal Thay vì lặp lại các con số kiểm thử đã trình bày ở Chương 6, mục này tổng hợp ý nghĩa khoa học và kỹ thuật của kết quả thu được theo đúng bốn câu hỏi nghiên cứu (RQ1–RQ4) đặt ra từ
+P Normal Bảng 7.1. Bảng đối chiếu câu hỏi nghiên cứu với bằng chứng thực tế và mức độ giải quyết
+T 15 5 4 HEAD Câu hỏi nghiên cứu | Giải pháp đã hiện thực trong hệ thống | Bằng chứng kiểm chứng chính | Mức độ giải quyết & giới hạn còn lại
+P Normal Nguồn: Tổng hợp đối chiếu của nhóm nghiên cứu dựa trên kết quả Chương 3–6.
+P Heading 2 7.2. Đánh giá các lựa chọn công nghệ và kiến trúc trong bối cảnh đại học
+P Normal Kinh nghiệm xây dựng đồng thời hai nhánh kiến trúc trong cùng một kho mã nguồn mang lại một bài học kỹ thuật đáng giá cho các đề tài phát triển hệ thống thông tin quy mô trường đại
+P Normal Tuy nhiên, sự tồn tại song song của hai nhánh cũng tạo ra nợ kỹ thuật rõ rệt về đồng bộ hóa: tệp đặc tả OpenAPI (74 thao tác) và một số ca kiểm thử giao diện (như ca Hộp thư của Re
+P Heading 2 7.3. Đóng góp thực tiễn và điều kiện áp dụng tại môi trường đào tạo
+P Normal Về mặt ứng dụng tại Trường Đại học Kinh tế - Tài chính TP.HCM hoặc các cơ sở giáo dục đại học tương tự, hệ thống thể hiện tính khả thi kỹ thuật cao cho ba kịch bản: (1) sinh viên t
+P Normal Để đưa hệ thống từ nguyên mẫu vận hành sang triển khai chính thức trên diện rộng, cần đáp ứng bốn điều kiện tiên quyết: hoàn thiện chính sách quản trị và dự toán ngân sách cho khóa
+P Heading 2 7.4. Thảo luận rủi ro về độ tin cậy, thiên lệch, quyền riêng tư và hướng phát triển
+P Normal Bất kỳ hệ thống phần mềm nào có yếu tố trí tuệ nhân tạo trong bối cảnh hướng nghiệp đều tiềm ẩn ba nhóm rủi ro cốt lõi. Về rủi ro độ tin cậy và ảo giác mô hình (hallucination), khi
+P Normal Từ những phân tích trên, bốn hướng nghiên cứu phát triển trực tiếp được đề xuất: (1) nghiên cứu mô-đun phân đoạn từ tiếng Việt và hiệu chuẩn ngưỡng tốc độ nói (WPM) kết hợp phát hi
+P Heading 1 PHẦN 3. KẾT LUẬN VÀ KIẾN NGHỊ
+P Heading 2 1. Kết luận
+P Normal Đề tài "Nghiên cứu và xây dựng hệ thống hỗ trợ luyện tập phỏng vấn có tích hợp trí tuệ nhân tạo" đã hoàn thành mục tiêu nghiên cứu cơ sở lý thuyết, phân tích nghiệp vụ toàn diện, t
+P Normal – Hệ thống hóa cơ sở khoa học về phỏng vấn có cấu trúc, phản hồi hình thành, giới hạn của phân tích biểu cảm khuôn mặt và các khung quản trị AI có trách nhiệm (NIST AI RMF, UNESCO,
+P Normal – Xây dựng và vận hành thực tế hệ sinh thái ba ứng dụng dùng chung một trục API biên Cloudflare Worker (Hono, 95 tuyến API, 28 bảng D1 qua 9 migration, KV, Queue, Durable Objects W
+P Normal – Hiện thực khép kín toàn bộ 36 nhóm chức năng trên ba phân hệ và tiến trình nền, nổi bật với quy trình trích xuất PDF và OCR cục bộ ML Kit (≤100 trang), phân tích hướng mặt/tư thế
+P Normal – Thực hiện kiểm chứng có thể tái lập tại commit a60c4f9 (ngày 20/11/2026), ghi nhận đạt hợp đồng OpenAPI, đạt phân tích tĩnh Flutter (0 lỗi), đạt 21/21 ca tích hợp Worker, 9/9 ca 
+P Heading 2 2. Kiến nghị
+P Normal Xuất phát trực tiếp từ các giới hạn kỹ thuật và thực nghiệm đã ghi nhận, nhóm nghiên cứu đề xuất bốn nhóm kiến nghị thiết thực:
+P Normal – Kiến nghị về hoàn thiện kỹ thuật phần mềm: Khắc phục ngay 2 cảnh báo debug ListTile/DecoratedBox trên ứng dụng Flutter, cập nhật ca kiểm thử Hộp thư của Recruiter Web cho khớp gi
+P Normal – Kiến nghị về nâng cao chất lượng AI và dữ liệu: Thực hiện kiểm thử smoke test có kiểm soát đối với Gemini trên Worker với cặp tài khoản có đồng ý và không đồng ý, bổ sung bảng gi
+P Normal – Kiến nghị về thực nghiệm sư phạm và triển khai tại nhà trường: Phối hợp với Trung tâm Hợp tác Doanh nghiệp và Khoa Công nghệ thông tin UEF tổ chức giai đoạn thử nghiệm thí điểm (
+P Normal – Kiến nghị về phát hành và hành chính: Hoàn tất cấu hình định danh gói ứng dụng chính thức, chữ ký phát hành, chính sách quyền riêng tư chi tiết về nhận dạng giọng nói hệ điều hàn
+P Heading 1 TÀI LIỆU THAM KHẢO
+P Normal I. Văn bản pháp quy và tiêu chuẩn quản trị
+P Normal [1] Chính phủ nước Cộng hòa Xã hội Chủ nghĩa Việt Nam (2023). Nghị định số 13/2023/NĐ-CP ngày 17/04/2023 về Bảo vệ dữ liệu cá nhân (có hiệu lực từ ngày 01/07/2023). Hà Nội.
+P Normal [2] National Institute of Standards and Technology [NIST] (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0), NIST AI 100-1. U.S. Department of Commerce. DOI: h
+P Normal [3] National Institute of Standards and Technology [NIST] (2024). Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile, NIST AI 600-1. U.S.
+P Normal II. Sách, bài báo khoa học và báo cáo tổ chức
+P Normal [4] Barrett, L. F., Adolphs, R., Marsella, S., Martinez, A. M., & Pollak, S. D. (2019). Emotional Expressions Reconsidered: Challenges to Inferring Emotion From Human Facial Moveme
+P Normal [5] Hattie, J., & Timperley, H. (2007). The Power of Feedback. Review of Educational Research, 77(1), 81–112. DOI: https://doi.org/10.3102/003465430298487
+P Normal [6] Hoque, M. E., Courgeon, M., Martin, J.-C., Mutlu, B., & Picard, R. W. (2013). MACH: My Automated Conversation coacH. In Proceedings of the 2013 ACM International Joint Conferen
+P Normal [7] Huffcutt, A. I., & Arthur, W., Jr. (1994). Hunter and Hunter (1984) revisited: Interview validity for entry-level jobs. Journal of Applied Psychology, 79(2), 184–190. DOI: http
+P Normal [8] Langer, M., König, C. J., & Papathanasiou, M. (2019). Highly automated job interviews: Acceptance under the influence of stakes. International Journal of Selection and Assessme
+P Normal [9] Langer, M., König, C. J., Sanchez, D. R.-P., & Samadi, S. (2020). Highly automated interviews: Applicant reactions and the organizational context. Journal of Managerial Psychol
+P Normal [10] Miao, F., & Holmes, W. (2023). Guidance for generative AI in education and research. Paris: UNESCO. ISBN 978-92-3-100612-8. DOI: https://doi.org/10.54675/EWZM9535
+P Normal III. Tài liệu kỹ thuật chính thức và đặc tả công nghệ
+P Normal [11] Cloudflare, Inc. (2026). Cloudflare Workers, D1, KV, Queues and Durable Objects Developer Documentation. Truy cập tại: https://developers.cloudflare.com/
+P Normal [12] Flutter Team (2026). Flutter & Dart Official Documentation, Camera, ML Kit and TensorFlow Lite Integration Guides. Truy cập tại: https://docs.flutter.dev/
+P Normal [13] Google AI for Developers (2026). Gemini API — Generating Content and Structured JSON Outputs. Truy cập tại: https://ai.google.dev/gemini-api/docs/structured-output
+P Normal [14] Hono Contributors (2026). Hono — Fast, Lightweight, Web-standards Framework for Cloudflare Workers. Truy cập tại: https://hono.dev/
+P Normal [15] OpenAPI Initiative (2024). OpenAPI Specification v3.x. Truy cập tại: https://spec.openapis.org/oas/latest.html
+P Normal [16] React & Material UI Teams (2026). React 18, Vite 6 and Material UI v6 Official Documentation. Truy cập tại: https://react.dev/ và https://mui.com/

@@ -1,0 +1,721 @@
+CAPTION-LIKE PARAGRAPHS
+0149 Bảng 1. Quy ước mô tả trạng thái
+0155 Bảng 2. Nội dung của tám chương
+0183 Bảng 3. Đối chiếu các mạch nghiên cứu và cách áp dụng
+0193 Bảng 4. Các thành phần chính và vai trò trong hệ thống
+0199 Bảng 5. Các nhóm công việc được API hỗ trợ
+0292 Bảng 21. Công nghệ trên ứng dụng di động
+0326 Bảng 22. Công nghệ trên hai cổng web
+0400 Bảng 23. Công nghệ máy chủ và xử lý nền
+0449 Bảng 24. Công cụ AI, triển khai và kiểm thử
+0466 Hình 8. Màn hình chính của ứng dụng người học
+0469 Hình 9. Hồ sơ và tùy chọn của người học
+0473 Hình 31. Đăng nhập và tạo tài khoản trên điện thoại
+0476 Hình 40. Trạng thái tải, đăng nhập sai và quay lại màn hình sau khi đăng xuất
+0491 Hình 10. Thiết lập phiên phỏng vấn
+0494 Hình 11. Thiết lập phiên thuyết trình
+0498 Hình 32. Chọn PDF, kiểm tra trạng thái tài liệu và thiết lập phiên luyện
+0501 Hình 41. Chuẩn bị buổi luyện khi chưa có tài liệu và tiếp tục phiên đang dở
+0519 Hình 12. Tùy chọn quyền riêng tư và đồng ý xử lý dữ liệu trên ứng dụng Android
+0522 Hình 13. Hoạt động tuần, cơ hội việc làm và bảng xếp hạng trên ứng dụng người học
+0526 Hình 33. Phòng luyện trước và trong khi thu lời nói
+0541 Hình 1. Luồng người học từ tài liệu đầu vào đến phiên luyện và gửi dữ liệu phục vụ đánh giá.
+0544 Hình 14. Hộp thư trong ứng dụng người học
+0548 Hình 34. Nhận xét sau buổi luyện và hỏi thêm trong mục Trợ lý AI
+0560 Hình 15. Danh sách cơ hội việc làm của người học
+0564 Hình 35. Đối chiếu CV ở hai mức phù hợp và xác nhận đã nộp hồ sơ
+0567 Hình 42. Duyệt việc làm, đọc yêu cầu vị trí và kiểm tra hồ sơ vừa gửi
+0586 Hình 2. Luồng nhà tuyển dụng từ xác minh tổ chức đến xử lý hồ sơ ứng tuyển.
+0594 Hình 16. Tổng quan cổng nhà tuyển dụng
+0597 Hình 17. Quản lý tin tuyển dụng
+0600 Hình 18. Quản lý hồ sơ ứng viên
+0603 Hình 19. Hộp thư của nhà tuyển dụng
+0606 Hình 20. Cài đặt tổ chức nhà tuyển dụng
+0610 Hình 36. Tài khoản nhà tuyển dụng trước và sau khi quản trị viên kích hoạt
+0613 Hình 37. Tổ chức chờ xác minh và trạng thái sau khi được duyệt
+0616 Hình 43. Tạo tài khoản nhà tuyển dụng và màn hình chờ kích hoạt
+0619 Hình 44. Chuẩn bị và lưu hồ sơ doanh nghiệp trên cổng nhà tuyển dụng
+0638 Hình 3. Luồng quản trị, gồm kiểm tra vai trò, xử lý nghiệp vụ và kiểm soát thao tác xuất dữ liệu.
+0641 Hình 21. Tổng quan cổng quản trị
+0644 Hình 22. Quản lý người học trong portal admin
+0647 Hình 23. Bảng xếp hạng trong portal admin
+0650 Hình 24. Quản trị AI và dữ liệu
+0653 Hình 25. Cài đặt hệ thống trong portal admin
+0656 Hình 26. Chi tiết hồ sơ ứng viên và các chỉ số hiển thị cho recruiter
+0659 Hình 27. Danh sách tổ chức theo trạng thái xác minh
+0662 Hình 28. Danh sách tài khoản nhà tuyển dụng chờ kích hoạt
+0665 Hình 29. Kiểm duyệt tin tuyển dụng trong cổng quản trị
+0668 Hình 30. Báo cáo tổng hợp và lịch sử thao tác quản trị
+0678 Hình 38. Quản trị viên xác nhận thay đổi trạng thái tin tuyển dụng
+0682 Hình 45. Mở chi tiết tin kiểm duyệt và theo dõi báo cáo hoạt động
+0688 Hình 39. Lời mời phỏng vấn và trao đổi qua hộp thư trên điện thoại
+0692 Hình 46. Hộp thư từ trạng thái trống đến có hội thoại và thông báo
+0700 Bảng 6. Ca sử dụng chính của người học
+0704 Bảng 7. Ca sử dụng chính của nhà tuyển dụng
+0708 Bảng 8. Ca sử dụng chính của quản trị viên
+0714 Bảng 25. Màn hình và thao tác của người học
+0717 Bảng 26. Màn hình và thao tác của nhà tuyển dụng
+0720 Bảng 27. Màn hình và thao tác của quản trị viên
+0723 Bảng 28. Ca sử dụng xác thực và khôi phục phiên
+0726 Bảng 29. Ca sử dụng của người học trên điện thoại
+0729 Bảng 30. Ca sử dụng của nhà tuyển dụng
+0732 Bảng 31. Ca sử dụng của quản trị viên
+0735 Bảng 32. Ca sử dụng xử lý nền và đồng bộ
+0757 Bảng 9. Các tác nhân và ứng dụng
+0767 Bảng 10. Vai trò các thành phần vận hành Cloudflare
+0771 Hình 4. Các thành phần và ranh giới giữa nhánh Cloudflare Worker với backend NestJS chạy riêng.
+0779 Bảng 11. Các lớp trong kiến trúc logic
+0787 Hình 5. Các nhóm dữ liệu theo vai trò và hoạt động chính
+0791 Bảng 12. Nhóm dữ liệu được khai báo cho các hoạt động trên hệ thống
+0797 Bảng 13. Một số khác biệt giữa hai nhánh dữ liệu
+0835 Bảng 33. Thành phần trong kho mã và nhiệm vụ
+0838 Bảng 34. Phạm vi quyền theo vai trò
+0841 Bảng 35. Dữ liệu lưu phía ứng dụng di động
+0844 Bảng 36. Dữ liệu lưu phía trình duyệt
+0847 Bảng 37. Danh mục bảng dữ liệu D1
+0850 Bảng 38. Kho tệp, hàng đợi và dịch vụ đồng bộ
+0853 Bảng 39. Nhóm giao tiếp giữa ứng dụng và máy chủ
+0876 Bảng 14. Trọng số tiêu chí chấm nội dung
+0881 Bảng 15. Trọng số tín hiệu trình bày
+0887 Bảng 16. Ví dụ minh họa tổ hợp điểm
+0892 Hình 6. Luồng áp dụng ma trận điểm theo loại phiên và tình trạng tín hiệu trình bày.
+0899 Bảng 17. Tín hiệu trình bày và giới hạn diễn giải
+0908 Hình 7. Luồng tạo và xử lý đánh giá so khớp CV; kết quả là thông tin hỗ trợ, không tự quyết định tuyển dụng.
+0917 Bảng 18. Hiện trạng và điều kiện triển khai theo phân hệ
+0939 Bảng 19. Cách hệ thống xử lý các chức năng chính
+0993 Bảng 20. Tóm tắt trạng thái kiểm thử và kiểm tra hiện tại
+0997 Bảng 40. Video trình diễn và nội dung quan sát
+1229 Bảng PL1. Danh sách ca kiểm thử ngày 18/10/2026
+1246 Hình W1. Tổng quan tuyển dụng: 4 KPI (tin mở 2, ứng viên 3, ưu tiên 3, hội thoại 3), tiến độ, tin nhắn gần đây, bảng tin đang mở.
+1248 Hình W2. Tin tuyển dụng: bộ lọc và bảng 3 tin (FULL STACK DEV, QA TEST đã đóng, FE developer).
+1250 Hình W3. Ứng viên của tin “FE developer”: độ khớp CV 95%, điểm sẵn sàng, điểm luyện tập, trạng thái.
+1252 Hình W4. Ứng viên của tin “FULL STACK DEV”: Dương Anh Đoàn khớp 100%, trạng thái Ưu tiên.
+1254 Hình W5. Hộp thư: danh sách hội thoại, chưa chọn cuộc nào.
+1256 Hình W6. Hội thoại với Dương Anh Đoàn: hello/hi, “cho tôi thông tin của bạn”, ảnh từ ứng viên, “Đã xem”.
+1258 Hình W7. Chuông thông báo: đơn ứng tuyển mới, tin nhắn mới (Ứng viên tăng 3 lên 4 realtime).
+1260 Hình W8. Cài đặt > Tài khoản (Tên hiển thị, Email chỉ đọc, Lưu hồ sơ).
+1263 Hình W9. Tổng quan hệ thống: 4 KPI, biểu đồ hoạt động 30 ngày, mức độ sẵn sàng dữ liệu, hoạt động gần đây.
+1265 Hình W10. Người học: tìm kiếm, lọc trạng thái AI, nút Xuất dữ liệu, bảng 9 người học.
+1267 Hình W11. Bảng xếp hạng: 5 người học đã có đánh giá (#1 Demo Mobile 76.7).
+1270 Hình W12. Recruiter Web: màn Đăng nhập nhà tuyển dụng (link Tạo tài khoản).
+1272 Hình W13. Form Đăng ký nhà tuyển dụng.
+1274 Hình W14. Sau đăng ký: “đang chờ quản trị viên kích hoạt”.
+1276 Hình W15. Admin > Tài khoản nhà tuyển dụng: lọc Chờ kích hoạt, nút Kích hoạt.
+1278 Hình W16. Admin kích hoạt xong: banner xanh, trạng thái Đang hoạt động.
+1280 Hình W17. Admin xem tất cả tài khoản nhà tuyển dụng (2 tài khoản hoạt động).
+1283 Hình W18. Recruiter mới đăng nhập: Cài đặt > Doanh nghiệp, cảnh báo phải tạo và chờ xác minh.
+1285 Hình W19. Đã tạo hồ sơ “Công TY PT”: trạng thái xác minh Đang chờ đánh giá.
+1287 Hình W20. Admin > Xác minh tổ chức: nút Xác minh / Đã tạm ngưng.
+1289 Hình W21. Sau xác minh: cả Công TY PT và UEF đều Đã xác minh.
+1292 Hình W22. Kiểm duyệt tin tuyển dụng: 6 tin của nhiều doanh nghiệp.
+1294 Hình W23. Chi tiết tin Flutter Mobile Developer Intern (mô tả, kỹ năng, số hồ sơ).
+1296 Hình W24. Quay lại bảng kiểm duyệt sau khi đóng chi tiết.
+1298 Hình W25. Hộp thoại xác nhận “Đăng tin tuyển dụng?” cho tin đang đóng.
+1300 Hình W26. Báo cáo và lịch sử thao tác: KPI, 3 nút xuất CSV, bảng hoạt động theo ngày.
+1302 Hình W27. AI và dữ liệu: 30 lượt xử lý, 0 lỗi, 133 ms, xuất NDJSON nghiên cứu và hàng đợi media.
+1304 Hình W28. Cài đặt quản trị viên (Tài khoản / Ngôn ngữ / Thông báo).
+1306 Hình W29. Màn Đăng nhập quản trị sau khi đăng xuất.
+1309 Hình V1. Khung trích mỗi 15 giây từ video Admin | Recruiter có lời dẫn: 0s đăng nhập, 15s chờ kích hoạt, 30s kích hoạt, 45s tạo doanh nghiệp, 60s xác minh, 75s tạo tin, 90s kiểm duyệt, 105-120s ứng viên.
+1311 Hình V2. Khung trích từ “full luong co ban”: Recruiter Web và Mobile song song (tạo tin, hộp thư, mời phỏng vấn, thông báo trên Mobile).
+1313 Hình V3. Khung trích từ “phong van”: Trang chủ, đối chiếu CV 95%, phòng phỏng vấn, kết quả 48 điểm, Trợ lý AI.
+1315 Hình V4. Khung trích từ “vid thuc te”: quay thực tế phòng phỏng vấn và màn chấm điểm.
+
+HEADING OUTLINE
+0121 [Heading 1] MỞ ĐẦU
+0123 [Heading 2] 1.1. Thực trạng và những cách hỗ trợ hiện có
+0128 [Heading 2] 1.2. Lý do phát triển hệ thống
+0132 [Heading 2] 1.3. Mục tiêu nghiên cứu
+0136 [Heading 2] 1.4. Đối tượng và phạm vi nghiên cứu
+0139 [Heading 2] 1.5. Câu hỏi nghiên cứu
+0141 [Heading 2] 1.6. Ý nghĩa, đóng góp và giới hạn
+0145 [Heading 2] 1.7. Phương pháp và phạm vi khảo sát
+0148 [Heading 3] 1.7.1. Cách đọc trạng thái của chức năng
+0152 [Heading 2] 1.8. Kết cấu báo cáo
+0157 [Heading 1] CƠ SỞ LÝ LUẬN VÀ NGHIÊN CỨU LIÊN QUAN
+0160 [Heading 2] 2.1. Phỏng vấn có cấu trúc và tính nhất quán của đánh giá
+0164 [Heading 2] 2.2. Luyện tập có mục tiêu và phản hồi
+0168 [Heading 2] 2.3. Bằng chứng về luyện phỏng vấn ảo
+0171 [Heading 2] 2.4. Ứng viên tương tác với người phỏng vấn AI
+0174 [Heading 2] 2.5. Tín hiệu khuôn mặt và giới hạn suy luận
+0177 [Heading 2] 2.6. Quản trị rủi ro khi dùng mô hình tạo sinh
+0180 [Heading 2] 2.7. Khung phân tích và khoảng trống bằng chứng
+0186 [Heading 2] 2.8. Hàm ý thiết kế và phạm vi đóng góp
+0191 [Heading 2] 2.9. Tổng quan các thành phần kỹ thuật
+0196 [Heading 3] 2.9.1. Giao tiếp giữa ứng dụng và dịch vụ
+0202 [Heading 3] 2.9.2. Cách đọc bằng chứng về công nghệ
+0204 [Heading 3] 2.9.3. Hai cổng web nghiệp vụ
+0207 [Heading 3] 2.9.4. Ứng dụng di động và khả năng thiết bị
+0213 [Heading 3] 2.9.5. API vận hành trên Cloudflare
+0218 [Heading 3] 2.9.6. Backend NestJS trong kho mã
+0221 [Heading 3] 2.9.7. Các cách xử lý AI và phản hồi cục bộ
+0223 [Heading 3] 2.9.8. Môi trường phát triển và giới hạn xác minh
+0225 [Heading 3] 2.9.9. Nhận xét về lựa chọn và giới hạn công nghệ
+0227 [Heading 2] 2.10. Kết luận chương
+0229 [Heading 1] CÔNG NGHỆ SỬ DỤNG
+0231 [Heading 2] 3.1. Ứng dụng di động
+0232 [Heading 3] 3.1.1. Flutter
+0237 [Heading 3] 3.1.2. Dart
+0242 [Heading 3] 3.1.3. ChangeNotifier
+0247 [Heading 3] 3.1.4. Flutter Secure Storage
+0252 [Heading 3] 3.1.5. FilePicker
+0257 [Heading 3] 3.1.6. flutter_pdf_text
+0262 [Heading 3] 3.1.7. pdfx
+0267 [Heading 3] 3.1.8. Google ML Kit Text Recognition
+0272 [Heading 3] 3.1.9. Camera
+0277 [Heading 3] 3.1.10. Google ML Kit Face Detection
+0282 [Heading 3] 3.1.11. TensorFlow Lite
+0287 [Heading 3] 3.1.12. Speech to Text
+0295 [Heading 2] 3.2. Hai cổng web
+0296 [Heading 3] 3.2.1. React
+0301 [Heading 3] 3.2.2. TypeScript
+0306 [Heading 3] 3.2.3. Vite
+0311 [Heading 3] 3.2.4. Material UI
+0316 [Heading 3] 3.2.5. TanStack Query
+0321 [Heading 3] 3.2.6. SheetJS
+0329 [Heading 2] 3.3. Máy chủ, lưu trữ và đồng bộ
+0330 [Heading 3] 3.3.1. Hono
+0335 [Heading 3] 3.3.2. Cloudflare Workers
+0340 [Heading 3] 3.3.3. Cloudflare D1
+0345 [Heading 3] 3.3.4. Cloudflare KV
+0350 [Heading 3] 3.3.5. Cloudflare Queues
+0355 [Heading 3] 3.3.6. Cloudflare Durable Objects
+0360 [Heading 3] 3.3.7. WebSocket
+0365 [Heading 3] 3.3.8. Firebase Cloud Messaging
+0370 [Heading 3] 3.3.9. ImgBB
+0375 [Heading 3] 3.3.10. NestJS
+0380 [Heading 3] 3.3.11. PostgreSQL
+0385 [Heading 3] 3.3.12. Prisma ORM
+0390 [Heading 3] 3.3.13. Redis
+0395 [Heading 3] 3.3.14. BullMQ
+0403 [Heading 2] 3.4. Trí tuệ nhân tạo, triển khai và kiểm thử
+0404 [Heading 3] 3.4.1. Gemini
+0409 [Heading 3] 3.4.2. Python
+0414 [Heading 3] 3.4.3. scikit-learn
+0419 [Heading 3] 3.4.4. Vitest
+0424 [Heading 3] 3.4.5. Playwright
+0429 [Heading 3] 3.4.6. Flutter Test
+0434 [Heading 3] 3.4.7. pnpm
+0439 [Heading 3] 3.4.8. Wrangler
+0444 [Heading 3] 3.4.9. Vercel
+0452 [Heading 1] PHÂN TÍCH BÀI TOÁN, YÊU CẦU VÀ CÁC LUỒNG CHỨC NĂNG
+0455 [Heading 2] 4.1. Luồng người học: tài khoản và thiết lập
+0458 [Heading 3] 4.1.1. Tài khoản, hồ sơ và quyền riêng tư
+0478 [Heading 2] 4.2. Luồng tải tài liệu và tạo phiên luyện
+0479 [Heading 3] 4.2.1. Tài liệu đầu vào và bộ câu hỏi
+0503 [Heading 2] 4.3. Luồng kiểm tra thiết bị và luyện tập
+0506 [Heading 3] 4.3.1. Sẵn sàng thiết bị và chế độ trả lời
+0528 [Heading 2] 4.4. Luồng chấm điểm, kết quả và trao đổi với AI coach
+0529 [Heading 3] 4.4.1. Kết thúc phiên, xem phản hồi và luyện lại
+0550 [Heading 2] 4.5. Luồng việc làm và ứng tuyển
+0551 [Heading 3] 4.5.1. Tìm cơ hội và sử dụng điểm phù hợp
+0569 [Heading 2] 4.6. Luồng nhà tuyển dụng
+0572 [Heading 3] 4.6.1. Tổ chức và quản lý tin tuyển dụng
+0575 [Heading 3] 4.6.2. Xem xét ứng viên và cập nhật hồ sơ
+0578 [Heading 3] 4.6.3. Hộp thư và cài đặt
+0621 [Heading 2] 4.7. Luồng quản trị
+0624 [Heading 3] 4.7.1. Tổng quan, người học và bảng xếp hạng
+0626 [Heading 3] 4.7.2. Tổ chức, tài khoản tuyển dụng và kiểm duyệt
+0628 [Heading 3] 4.7.3. Báo cáo, dữ liệu AI và cài đặt
+0684 [Heading 2] 4.8. Luồng thông báo và hội thoại
+0694 [Heading 2] 4.9. Các tình huống sử dụng chính
+0699 [Heading 3] 4.9.1. Ca sử dụng của người học
+0703 [Heading 3] 4.9.2. Ca sử dụng của nhà tuyển dụng
+0707 [Heading 3] 4.9.3. Ca sử dụng của quản trị viên
+0712 [Heading 3] 4.9.4. Danh mục màn hình và ca sử dụng chi tiết
+0738 [Heading 2] 4.10. Yêu cầu chất lượng và tiêu chí chấp nhận
+0751 [Heading 2] 4.11. Kết luận chương
+0753 [Heading 1] KIẾN TRÚC VÀ THIẾT KẾ HỆ THỐNG
+0755 [Heading 2] 5.1. Các tác nhân và ứng dụng
+0760 [Heading 2] 5.2. Kiến trúc vận hành qua Cloudflare
+0773 [Heading 2] 5.3. Nhánh máy chủ riêng trong kho mã
+0775 [Heading 2] 5.4. Các lớp trong kiến trúc logic
+0782 [Heading 2] 5.5. DỮ LIỆU, BẢO MẬT VÀ QUYỀN RIÊNG TƯ
+0784 [Heading 3] 5.5.1. Dữ liệu theo hoạt động của người dùng
+0789 [Heading 3] 5.5.2. Dữ liệu trong dịch vụ đang kết nối
+0795 [Heading 3] 5.5.3. Dữ liệu trong nhánh NestJS riêng
+0800 [Heading 3] 5.5.4. Khác biệt và giới hạn khi đối chiếu
+0802 [Heading 3] 5.5.5. Kiểm soát quyền
+0804 [Heading 3] 5.5.6. Sự đồng ý và giảm thiểu dữ liệu
+0808 [Heading 2] 5.6. Quyết định kiến trúc, ranh giới tin cậy và điều kiện vận hành
+0821 [Heading 2] 5.7. Mô hình dữ liệu theo miền nghiệp vụ
+0833 [Heading 3] 5.7.1. Các thành phần, quyền và nơi lưu dữ liệu
+0857 [Heading 2] 5.8. Kết luận chương
+0859 [Heading 1] TRIỂN KHAI THUẬT TOÁN VÀ TÍCH HỢP AI
+0861 [Heading 2] 6.1. Sinh câu hỏi
+0866 [Heading 2] 6.2. Chấm nội dung
+0871 [Heading 2] 6.3. Ma trận tính điểm phỏng vấn và thuyết trình
+0875 [Heading 3] 6.3.1. Điểm nội dung
+0880 [Heading 3] 6.3.2. Điểm cho cách trình bày
+0885 [Heading 3] 6.3.3. Cách ghép điểm và ví dụ
+0894 [Heading 2] 6.4. Các chỉ số trình bày và giới hạn
+0902 [Heading 2] 6.5. So khớp CV và trọng số tuyển dụng
+0910 [Heading 2] 6.6. Dữ liệu theo dõi AI và cách diễn giải
+0916 [Heading 2] 6.7. HIỆN TRẠNG TRIỂN KHAI VÀ MỨC ĐỘ HOÀN THIỆN
+0920 [Heading 3] 6.7.1. Kết quả khảo sát có thể xác lập từ hồ sơ kỹ thuật
+0923 [Heading 3] 6.7.2. Dữ liệu hiện trạng: giá trị, nguồn và cách diễn giải
+0927 [Heading 3] 6.7.3. Các khẳng định chưa đủ cơ sở kết luận
+0929 [Heading 3] 6.7.4. Ma trận truy vết khẳng định – chứng cứ
+0935 [Heading 3] 6.7.5. Lộ trình kiểm chứng đề xuất (chưa thực hiện)
+0937 [Heading 2] 6.8. Cách hệ thống xử lý các chức năng chính
+0941 [Heading 3] 6.8.1. Đăng nhập và kiểm tra quyền
+0943 [Heading 3] 6.8.2. Sinh bộ câu hỏi
+0945 [Heading 3] 6.8.3. Đánh giá câu trả lời
+0947 [Heading 3] 6.8.4. So khớp hồ sơ với tin tuyển dụng
+0949 [Heading 3] 6.8.5. Phân tích hình ảnh trong buổi luyện
+0951 [Heading 3] 6.8.6. Đọc nội dung PDF trên ứng dụng
+0953 [Heading 3] 6.8.7. Nhánh NestJS riêng
+0956 [Heading 2] 6.9. Phân tích chu trình dữ liệu và phản hồi AI
+0968 [Heading 2] 6.10. Cách tính điểm và đối chiếu hồ sơ
+0978 [Heading 2] 6.11. Kết luận chương
+0980 [Heading 1] KIỂM THỬ VÀ ĐÁNH GIÁ HỆ THỐNG
+0982 [Heading 2] 7.1. Mục tiêu và phạm vi kiểm tra
+0985 [Heading 2] 7.2. Nguồn và phương pháp kiểm chứng
+0990 [Heading 2] 7.3. Kết quả có thể báo cáo
+1000 [Heading 2] 7.4. Phân tích ca bị chặn và rủi ro đo lường
+1002 [Heading 2] 7.5. Phạm vi của kết quả kiểm thử
+1004 [Heading 2] 7.6. Kế hoạch đánh giá tiếp theo
+1011 [Heading 2] 7.7. Đề cương chỉ số và tiêu chí cho nghiên cứu tiếp theo
+1021 [Heading 2] 7.8. Kết luận đánh giá
+1024 [Heading 2] 7.9. Cách đọc kết quả và thiết kế vòng đánh giá tiếp theo
+1031 [Heading 2] 7.10. Mối đe dọa đến tính hợp lệ và khả năng tái lập
+1039 [Heading 2] 7.11. Kết luận chương
+1041 [Heading 1] THẢO LUẬN, KẾT LUẬN VÀ KIẾN NGHỊ
+1046 [Heading 2] 8.1. Đối chiếu với cơ sở học thuật và nguyên tắc đánh giá
+1055 [Heading 2] 8.2. Khả năng ứng dụng trong hướng nghiệp
+1060 [Heading 2] 8.3. Rủi ro diễn giải đầu ra AI
+1067 [Heading 2] 8.4. Giới hạn của nghiên cứu hiện trạng
+1074 [Heading 2] 8.5. Thiết kế đánh giá thực nghiệm đề xuất – chưa có kết quả
+1088 [Heading 2] 8.6. Kết luận và kiến nghị
+1092 [Heading 1] TÀI LIỆU THAM KHẢO
+1227 [Heading 1] PHỤ LỤC. DANH SÁCH CA KIỂM THỬ
+1232 [Heading 1] PHỤ LỤC HÌNH ẢNH GIAO DIỆN INTERVIEW AI COACH
+1234 [Heading 2] A. Xác thực và phiên đăng nhập
+1236 [Heading 2] B. Trang chủ và bảng xếp hạng
+1238 [Heading 2] C. Tìm việc, đối chiếu CV và ứng tuyển
+1240 [Heading 2] D. Hồ sơ, tài liệu và phòng luyện
+1242 [Heading 2] E. Hộp thư và thông báo trên điện thoại
+1244 [Heading 2] F. Thao tác trên cổng nhà tuyển dụng
+1261 [Heading 2] G. Theo dõi hoạt động trên cổng quản trị
+1268 [Heading 2] H. Đăng ký và kích hoạt nhà tuyển dụng
+1281 [Heading 2] I. Lập hồ sơ và xác minh doanh nghiệp
+1290 [Heading 2] J. Kiểm duyệt, báo cáo, AI và cài đặt
+1307 [Heading 2] K. Khung hình từ video trình diễn
+
+TABLES
+0024 10x3 | ['Từ viết tắt', 'Tiếng Anh', 'Tiếng Việt']
+0150 6x2 | ['Nhãn', 'Ý nghĩa trong báo cáo']
+0156 9x2 | ['Chương', 'Nội dung']
+0184 6x4 | ['Mạch nghiên cứu', 'Kết quả tham khảo', 'Áp dụng', 'Chưa thể kết luận']
+0194 7x3 | ['Nhóm thành phần', 'Vai trò trong hệ thống', 'Phạm vi sử dụng và điều kiện']
+0200 9x3 | ['Nhóm nghiệp vụ', 'Việc người dùng có thể yêu cầu', 'Phần được mô tả trong hợp đồng']
+0293 15x3 | ['Công nghệ / Thư viện', 'Phiên bản', 'Dùng để làm gì trong Mobile App?']
+0327 9x3 | ['Công nghệ / Thư viện', 'Phiên bản', 'Dùng để làm gì trong Web Portals?']
+0401 11x4 | ['Công nghệ / Thư viện', 'Phiên bản', 'Thuộc nhánh nào?', 'Dùng để làm gì ở tầng Máy chủ & Xử lý nền?']
+0450 9x3 | ['Công nghệ / Công cụ', 'Phiên bản', 'Dùng để làm gì trong AI Pipeline, Triển khai & Kiểm thử?']
+0701 13x4 | ['ID / Ca sử dụng', 'Tác nhân và điều kiện', 'Luồng chính', 'Kết quả hoặc nhánh thay thế']
+0705 7x4 | ['ID / Ca sử dụng', 'Tác nhân và điều kiện', 'Luồng chính', 'Kết quả hoặc nhánh thay thế']
+0709 9x4 | ['ID / Ca sử dụng', 'Tác nhân và điều kiện', 'Luồng chính', 'Kết quả hoặc nhánh thay thế']
+0715 10x4 | ['Phân hệ (Module)', 'Màn hình / Widget / File nguồn', 'Cách mở (Navigation)', 'Chức năng chi tiết trên giao diện']
+0718 8x4 | ['Phân hệ', 'Component / File nguồn', 'Thành phần UI chính', 'Tính năng & Quy tắc nghiệp vụ chi tiết']
+0721 11x4 | ['Phân hệ', 'Component / File nguồn', 'Chức năng & Thao tác quản trị chi tiết', 'Dữ liệu đầu ra / Nhật ký kiểm toán (audit_logs)']
+0724 7x5 | ['Mã UC', 'Tên Use Case', 'Tác nhân', 'Tiền điều kiện & Ràng buộc', 'Luồng xử lý chính & Kết quả đầu ra (Post-condition)']
+0727 19x5 | ['Mã UC', 'Tên Use Case', 'Phân hệ Mobile', 'Tiền điều kiện & Ràng buộc', 'Luồng xử lý chính & Kết quả đầu ra']
+0730 13x5 | ['Mã UC', 'Tên Use Case', 'Phân hệ Recruiter Web', 'Tiền điều kiện & Ràng buộc', 'Luồng xử lý chính & Kết quả đầu ra']
+0733 13x5 | ['Mã UC', 'Tên Use Case', 'Phân hệ Admin Web', 'Tiền điều kiện & Ràng buộc', 'Luồng xử lý chính & Kết quả đầu ra']
+0736 7x5 | ['Mã UC', 'Tên Tác vụ Hệ thống', 'Thành phần Thực thi', 'Sự kiện kích hoạt (Trigger)', 'Xử lý tự động & Cơ chế chịu lỗi (dự phòng / Retry)']
+0758 5x3 | ['Tác nhân', 'Ứng dụng', 'Nhiệm vụ chính']
+0768 8x2 | ['Thành phần', 'Vai trò']
+0780 7x3 | ['Tầng', 'Thành phần', 'Trách nhiệm']
+0792 6x3 | ['Nhóm dữ liệu', 'Phục vụ hoạt động', 'Ví dụ nội dung']
+0798 5x3 | ['Điểm đối chiếu', 'Nhánh Cloudflare đang kết nối', 'Nhánh NestJS riêng']
+0836 14x4 | ['Thư mục / Gói', 'Tên định danh gói', 'Loại ứng dụng / Nền tảng', 'Vai trò & Chức năng cốt lõi trong hệ thống']
+0839 5x4 | ['Vai trò (Role)', 'Kênh sử dụng', 'Cách khởi tạo & Trạng thái ban đầu', 'Phạm vi quyền hạn & Rào chắn bảo mật (Server-side Enforcement)']
+0842 9x4 | ['Nơi lưu trữ trên Mobile', 'Khóa / Đường dẫn chính xác', 'Dữ liệu được lưu giữ', 'Vòng đời & Cơ chế bảo mật']
+0845 6x4 | ['Nơi lưu trữ trên Trình duyệt', 'Khóa (Key) chính xác', 'Cổng sử dụng', 'Dữ liệu lưu trữ & Lý do thiết kế']
+0848 29x4 | ['STT', 'Tên bảng D1', 'Migration', 'Dữ liệu lưu trữ chi tiết trong bảng']
+0851 9x4 | ['Dịch vụ / Kho lưu trữ', 'Nhánh sử dụng', 'Cái gì được lưu ở đây?', 'Cơ chế tự xóa / Vòng đời dữ liệu']
+0854 13x4 | ['Nhóm Nghiệp vụ', 'Phương thức & Đường dẫn chính', 'Quyền truy cập', 'Chức năng xử lý chính']
+0877 6x3 | ['Tiêu chí', 'Trọng số gốc', 'Cách hệ thống chấm']
+0882 6x3 | ['Tín hiệu', 'Trọng số gốc trong nhóm trình bày', 'Cách quy đổi và điều kiện']
+0888 6x4 | ['Trường hợp', 'Nội dung', 'Trình bày', 'Cách hiểu']
+0900 7x3 | ['Tín hiệu', 'Nguồn/ý nghĩa', 'Giới hạn đã ghi nhận']
+0918 8x3 | ['Phân hệ', 'Hiện trạng theo tài liệu/mã', 'Điều kiện/giới hạn']
+0940 9x4 | ['Hoạt động', 'Cách hệ thống xử lý', 'Kết quả người dùng thấy', 'Giới hạn cần lưu ý']
+0994 6x3 | ['Nguồn / phạm vi', 'Kết quả quan sát', 'Diễn giải']
+0998 7x4 | ['Tên file', 'Dung lượng', 'Thời lượng', 'Nội dung quan sát được']
+1230 56x5 | ['Mã ca', 'Hệ thống', 'Tính năng', 'Tầng kiểm thử', 'Trạng thái']
+1235 4x4 | ['', '', '', '']
+1237 6x3 | ['', '', '']
+1239 6x4 | ['', '', '', '']
+1241 6x4 | ['', '', '', '']
+1243 6x3 | ['', '', '']
+
+BIBLIOGRAPHY RANGE / COUNTS
+refstart 1092
+refs 134 range 1 134
+
+BODY CITATIONS by occurrence
+citation occurrences 360 unique 111 first-use order [59, 56, 58, 23, 57, 20, 21, 22, 24, 9, 16, 25, 15, 60, 61, 62, 132, 63, 64, 65, 66, 67, 68, 128, 69, 8, 127, 70, 53, 71, 93, 94, 95, 96, 97, 98, 78, 99, 125, 42, 72, 44, 126, 73, 74, 75, 100, 101, 102, 30, 5, 27, 28, 29, 133, 76, 77, 79, 129, 130, 131, 81, 82, 83, 55, 124, 91, 90, 103, 80, 54, 104, 105, 106, 107, 108, 109, 110, 84, 134, 85, 86, 87, 88, 89, 92, 49, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 2, 11, 3, 1, 14, 4, 0, 12, 17, 10, 19]
+UNCITED [6, 7, 13, 18, 26, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43, 45, 46, 47, 48, 50, 51, 52]
+
+CITATION TEXT
+0124 [59] :: 9,07%, cao hơn 0,40 điểm phần trăm so với quý trước và 0,10 điểm phần trăm so với cùng kỳ năm trước [59]. Cuối năm 2025, khoảng 1,4 triệu thanh niên không có việc làm và cũng không tham gia học tập hoặc đ
+0124 [56] :: năm 2025, khoảng 1,4 triệu thanh niên không có việc làm và cũng không tham gia học tập hoặc đào tạo [56]. Hai số liệu mô tả những khía cạnh khác nhau của quá trình chuyển từ học tập sang việc làm. Trong b
+0125 [58] :: doanh nghiệp tham gia và gần 1.300 vị trí tuyển dụng dành cho sinh viên khóa 2023 chuẩn bị thực tập [58]. Sinh viên có cơ hội trả lời câu hỏi trực tiếp, nghe yêu cầu từ doanh nghiệp và nhận góp ý về cách 
+0126 [23] ::  quả tốt hơn nhóm đối chứng. Nghiên cứu cũng ghi nhận tác động tích cực đối với lo âu khi phỏng vấn [23]. Kết quả có ý nghĩa trong phạm vi chương trình và cách đo của nghiên cứu. Đối với Interview AI Coac
+0127 [57] ::  chủ động sắp xếp, phù hợp với vai trò hỗ trợ chuyển tiếp từ giáo dục sang việc làm được ILO đề cập [57].
+0147 [20] :: Kết quả kiểm thử được tổng hợp từ trang danh sách ca trong bảng tính ngày 18/10/2026 [20]. Hồ sơ này có cả ca dùng dữ liệu hoặc dịch vụ mô phỏng. Ca nhận dạng lời nói trên Android được ghi 
+0161 [21] :: ng thang mô tả hành vi và ghi nhận bằng chứng—cải thiện khả năng so sánh và truy vết lý do đánh giá [21].
+0162 [21] :: g hợp 125 hệ số độ tin cậy từ 32.428 người tham gia, đồng thời xem xét định dạng và mức độ cấu trúc [21]. Các ước lượng đó thuộc nghiên cứu tuyển dụng được tổng hợp; không thể chuyển thành độ tin cậy của 
+0165 [22] :: ng vào phán xét cá nhân có thể kém hữu ích hơn thông tin về nhiệm vụ, chiến lược và bước điều chỉnh [22].
+0169 [23] :: i học tại Đức; công trình báo cáo mẫu 70 người và tình huống phỏng vấn mô phỏng ngay sau huấn luyện [23]. Nghiên cứu gợi ý cách so sánh một chương trình huấn luyện với điều kiện đối chứng và kết hợp đánh 
+0172 [24] :: ỏng vấn AI, xem xét cảm nhận bất định, hiện diện xã hội và thay đổi trong cách ứng viên tạo lời nói [24]. Công trình gợi ý bối cảnh AI có thể ảnh hưởng hành vi và cảm nhận; đầu ra hệ thống không phải phép
+0175 [9] ::  chứng cho thấy chuyển động khuôn mặt không ánh xạ ổn định, duy nhất sang trạng thái cảm xúc cụ thể [9]. Vì vậy cần tách tín hiệu hình ảnh quan sát được khỏi kết luận về tự tin, trung thực, quan tâm hay 
+0178 [16] :: uyên suốt vòng đời, đo lường và giám sát, đồng thời lưu ý nội dung bịa đặt và rủi ro quyền riêng tư [16], [25]. Hướng dẫn UNESCO về AI tạo sinh trong giáo dục nhấn mạnh tính phù hợp mục đích, bảo vệ dữ li
+0178 [25] :: uốt vòng đời, đo lường và giám sát, đồng thời lưu ý nội dung bịa đặt và rủi ro quyền riêng tư [16], [25]. Hướng dẫn UNESCO về AI tạo sinh trong giáo dục nhấn mạnh tính phù hợp mục đích, bảo vệ dữ liệu và 
+0178 [15] :: nh trong giáo dục nhấn mạnh tính phù hợp mục đích, bảo vệ dữ liệu và vai trò chủ động của người học [15].
+0184 [21] :: Mạch nghiên cứu Kết quả tham khảo Áp dụng Chưa thể kết luận Phỏng vấn có cấu trúc [21] Tiêu chí nhất quán hỗ trợ so sánh. Rubric và phản hồi theo tiêu chí. Độ tin cậy của điểm AI. Phản h
+0184 [22] :: hất quán hỗ trợ so sánh. Rubric và phản hồi theo tiêu chí. Độ tin cậy của điểm AI. Phản hồi học tập [22] Gắn phản hồi với mục tiêu và bước hành động. Giải thích tiêu chí, gợi ý luyện tiếp. Mức cải thiện k
+0184 [23] :: bước hành động. Giải thích tiêu chí, gợi ý luyện tiếp. Mức cải thiện kỹ năng thực tế. Huấn luyện ảo [23] Đánh giá bằng nhóm so sánh và bài mô phỏng. Định hướng khung thử nghiệm. Hiệu quả sản phẩm này. Phỏ
+0184 [24] :: bằng nhóm so sánh và bài mô phỏng. Định hướng khung thử nghiệm. Hiệu quả sản phẩm này. Phỏng vấn AI [24] Bối cảnh AI có thể ảnh hưởng trải nghiệm. Minh bạch, đồng ý, đo trải nghiệm riêng. Mức chấp nhận đị
+0184 [16] :: ảnh hưởng trải nghiệm. Minh bạch, đồng ý, đo trải nghiệm riêng. Mức chấp nhận địa phương. Rủi ro AI [16], [25] Quản trị đầu ra, dữ liệu và giám sát vòng đời. Kiểm tra cấu hình và giới hạn đầu ra. Rủi ro c
+0184 [25] :: ởng trải nghiệm. Minh bạch, đồng ý, đo trải nghiệm riêng. Mức chấp nhận địa phương. Rủi ro AI [16], [25] Quản trị đầu ra, dữ liệu và giám sát vòng đời. Kiểm tra cấu hình và giới hạn đầu ra. Rủi ro còn lại
+0190 [21] :: tra bằng nghiên cứu riêng có người tham gia, thiết kế so sánh, đo lường phù hợp và quản trị dữ liệu [21]–[25].
+0190 [25] :: ằng nghiên cứu riêng có người tham gia, thiết kế so sánh, đo lường phù hợp và quản trị dữ liệu [21]–[25].
+0230 [60] :: các nhận định về vị trí sử dụng. Các bảng cuối mỗi nhóm tổng hợp phiên bản và thành phần liên quan. [60]
+0233 [61] :: thuộc dữ liệu được xây lại. Thao tác với camera và micro đi qua thư viện hoặc mã tích hợp nền tảng. [61]
+0235 [60] :: ách cấp quyền và thiết lập luồng camera được xử lý qua phần tích hợp riêng với môi trường thiết bị. [60]
+0236 [60] :: er trong pubspec.yaml. Các màn hình thiết lập, kiểm tra thiết bị và phòng luyện thuộc ứng dụng này. [60]
+0238 [62] :: o dõi. Trong ứng dụng, dữ liệu trả từ API được chuyển sang các mô hình Dart trước khi màn hình đọc. [62]
+0240 [132] :: i phản hồi nhận từ mạng, lớp đọc dữ liệu vẫn cần kiểm tra định dạng và xử lý giá trị ngoài dự kiến. [132]
+0241 [60] :: t. API client chuyển phản hồi thành các mô hình mà giao diện dùng để hiển thị hồ sơ và phiên luyện. [60]
+0243 [63] :: t giao diện. Ví dụ, trạng thái của yêu cầu chấm điểm đi từ đang xử lý sang có kết quả hoặc gặp lỗi. [63]
+0245 [60] :: chỉ tổ chức thông báo theo nhóm liên quan giúp giao diện phản ánh đúng bước mà người dùng đang chờ. [60]
+0246 [60] :: hViewModel và LearnerViewModel sử dụng ChangeNotifier cho xác thực và các trạng thái của người học. [60]
+0248 [64] ::  phục thành công, ứng dụng sử dụng lại dữ liệu phiên để gọi dịch vụ hoặc gửi bản tổng hợp đang chờ. [64]
+0250 [60] :: g tin sau khi mở lại, nhưng việc gửi kết quả vẫn phụ thuộc trạng thái phiên và kết nối đến dịch vụ. [60]
+0251 [60] :: đặc điểm đó. Ứng dụng dùng cho thông tin phiên đăng nhập và hàng đợi gửi bù bản tổng hợp trình bày. [60]
+0253 [65] :: hái hủy. Ứng dụng kiểm tra dung lượng và thử đọc tài liệu trước khi gắn tài liệu vào luồng tải lên. [65]
+0255 [60] ::  hệ điều hành vẫn có thể không đọc được, nên kiểm tra khả năng đọc được thực hiện ở bước xử lý PDF. [60]
+0256 [60] :: ép họ tìm tệp bằng luồng đã quen thuộc. Dùng ở bước đưa CV hoặc tài liệu thuyết trình vào hệ thống. [60]
+0258 [66] :: quyết định có cần kết xuất trang thành ảnh. Nhánh dự án dùng bản thư viện đặt trong thư mục vendor. [66]
+0260 [60] ::  quá ít nội dung hoặc không dùng được, API client trên điện thoại chuyển sang hướng xử lý PDF quét. [60]
+0261 [60] :: ng dụng người học sử dụng bản đặt trong vendor để đọc CV và PDF trước khi chuyển sang kết xuất ảnh. [60]
+0263 [67] :: cho bước nhận dạng chữ trong bản quét. Việc đọc lớp chữ trực tiếp là trách nhiệm của thư viện khác. [67]
+0265 [60] :: ian xử lý. Vì vậy ứng dụng cần giới hạn việc xử lý và giải phóng tài nguyên trang sau khi hoàn tất. [60]
+0266 [60] :: c lớp chữ không đủ. Trong luồng PDF quét, ảnh đầu ra được chuyển tiếp cho bước OCR trên điện thoại. [60]
+0268 [68] :: ợc và kiểm tra nội dung đủ dùng. Gói Flutter là lớp kết nối đến SDK gốc của Google trên điện thoại. [68] [128]
+0268 [128] ::  kiểm tra nội dung đủ dùng. Gói Flutter là lớp kết nối đến SDK gốc của Google trên điện thoại. [68] [128]
+0270 [60] ::  trí. Từ bị nhận dạng sai có thể ảnh hưởng cả hai luồng, nên chất lượng PDF đầu vào vẫn quan trọng. [60]
+0271 [60] :: đã mô tả ở Chương 3. Ứng dụng gọi nhận dạng khi việc đọc lớp chữ PDF chưa cho kết quả sử dụng được. [60]
+0273 [69] :: . Việc cấp quyền và vòng đời camera do ứng dụng quản lý để tránh giữ camera sau khi thoát màn hình. [69]
+0275 [60] :: ền, ứng dụng cần quản lý vòng đời bộ điều khiển và cho người dùng biết bước nào còn thực hiện được. [60]
+0276 [60] ::  cấp ảnh để xử lý tại chỗ. Dùng trong bước kiểm tra thiết bị và phòng luyện của ứng dụng người học. [60]
+0278 [8] ::  Flutter kết nối SDK gốc, còn mô hình phân loại ảnh khuôn mặt được trình bày ở mục TensorFlow Lite. [8] [127]
+0278 [127] :: tter kết nối SDK gốc, còn mô hình phân loại ảnh khuôn mặt được trình bày ở mục TensorFlow Lite. [8] [127]
+0280 [60] :: được mặt rõ ràng hoặc người học thiếu quyền camera, phần trình bày cần phản ánh việc thiếu dữ liệu. [60]
+0281 [60] :: ử lý camera sử dụng tín hiệu phù hợp để tổng hợp cách trình bày, theo điều kiện nêu trong Chương 6. [60]
+0283 [70] :: xác suất theo thiết kế mô hình. Việc chuẩn hóa và ánh xạ nhãn phải phù hợp với mô hình đã đóng gói. [70] [53]
+0283 [53] :: uất theo thiết kế mô hình. Việc chuẩn hóa và ánh xạ nhãn phải phù hợp với mô hình đã đóng gói. [70] [53]
+0285 [60] ::  luyện, kết quả dự đoán có thể kém ổn định. Nhãn vì vậy chỉ là tín hiệu hỗ trợ quan sát buổi luyện. [60]
+0286 [60] :: iểm khi thiếu dữ liệu. Dự án dùng TensorFlow Lite cho một phần tín hiệu hình ảnh trong phòng luyện. [60]
+0288 [71] ::  học có thể chỉnh văn bản. Phần văn bản người học gửi mới được dùng như câu trả lời cho buổi luyện. [71]
+0290 [60] ::  dạng sai, nhưng độ tin cậy còn phụ thuộc chất lượng lời nói và dữ liệu mà người học gửi cuối cùng. [60]
+0291 [60] :: n hồi. Dự án dùng thư viện trong phòng luyện và giữ phương thức nhập văn bản làm lựa chọn tiếp tục. [60]
+0293 [61] :: ền tảng xây dựng toàn bộ giao diện Material 3 mượt mà cho cả Android và iOS từ một kho mã duy nhất. [61] [62] interview_mobile_ui Workspace (0.1.0) Gói thiết kế nội bộ cung cấp theme xanh/đỏ UEF, font Man
+0293 [62] :: ng xây dựng toàn bộ giao diện Material 3 mượt mà cho cả Android và iOS từ một kho mã duy nhất. [61] [62] interview_mobile_ui Workspace (0.1.0) Gói thiết kế nội bộ cung cấp theme xanh/đỏ UEF, font Manrope/
+0293 [60] :: rotesk/JetBrainsMono, thanh điều hướng kính mờ AppNavigationBar và hộp thoại chuẩn UefNoticeDialog. [60] camera ^0.11.2+1 Mở luồng xem trước camera trước (CameraPreview) và trích xuất khung hình thô thời 
+0293 [69] :: khung hình thô thời gian thực (startImageStream định dạng YUV420 / BGRA8888) trong phòng luyện tập. [69] Apple Vision (MethodChannel) iOS Native (AppDelegate.swift) Thực thi VNDetectFaceLandmarksRequest t
+0293 [93] :: equest trực tiếp trên bộ đệm ảnh phần cứng iOS để đo góc quay đầu yaw, pitch và khung mặt siêu nhẹ. [93] google_mlkit_face_detection ^0.13.1 Phát hiện và theo dõi khuôn mặt trên thiết bị (FaceDetectorMode
+0293 [8] :: ghiêng đầu tính tỷ lệ giao tiếp ánh mắt (eyeContactRatio) và độ ổn định tư thế (headPoseStability). [8] [127] tflite_flutter + fer7_emotion_model_quantized.tflite ^0.12.1 Chạy mô hình mạng nơ-ron tích ch
+0293 [127] :: ng đầu tính tỷ lệ giao tiếp ánh mắt (eyeContactRatio) và độ ổn định tư thế (headPoseStability). [8] [127] tflite_flutter + fer7_emotion_model_quantized.tflite ^0.12.1 Chạy mô hình mạng nơ-ron tích chập lượ
+0293 [70] ::  điện thoại (ảnh mặt xám 64x64) để phân loại 7 trạng thái biểu cảm mỗi 500ms mà không cần internet. [70] [53] speech_to_text ^7.4.0 Nhận dạng giọng nói tiếng Việt và tiếng Anh thành văn bản trực tiếp (dic
+0293 [53] ::  thoại (ảnh mặt xám 64x64) để phân loại 7 trạng thái biểu cảm mỗi 500ms mà không cần internet. [70] [53] speech_to_text ^7.4.0 Nhận dạng giọng nói tiếng Việt và tiếng Anh thành văn bản trực tiếp (dictatio
+0293 [71] :: thành văn bản trực tiếp (dictation), làm đầu vào cho bộ đo tốc độ nói (wpm), khoảng ngắt và từ đệm. [71] flutter_pdf_text (vendored) ^0.9.0 (PDFBox / PDFKit) Bóc tách lớp văn bản số hóa có sẵn từ tệp PDF 
+0293 [66] :: Kit) Bóc tách lớp văn bản số hóa có sẵn từ tệp PDF CV hoặc Slide thuyết trình ngay trên điện thoại. [66] pdfx + google_mlkit_text_recognition 2.9.2 + ^0.15.1 Kết xuất từng trang PDF bản scan thành ảnh JPE
+0293 [67] :: PEG tạm rồi nhận dạng chữ quang học (OCR Latin) cục bộ trên máy (tối đa 100 trang, 0 kết nối mạng). [67] [68] [128] cryptography & crypto ^2.9.0 & ^3.0.7 Thực thi dẫn xuất khóa PBKDF2-HMAC-SHA256 (600.000
+0293 [68] :: ạm rồi nhận dạng chữ quang học (OCR Latin) cục bộ trên máy (tối đa 100 trang, 0 kết nối mạng). [67] [68] [128] cryptography & crypto ^2.9.0 & ^3.0.7 Thực thi dẫn xuất khóa PBKDF2-HMAC-SHA256 (600.000 vòng
+0293 [128] :: i nhận dạng chữ quang học (OCR Latin) cục bộ trên máy (tối đa 100 trang, 0 kết nối mạng). [67] [68] [128] cryptography & crypto ^2.9.0 & ^3.0.7 Thực thi dẫn xuất khóa PBKDF2-HMAC-SHA256 (600.000 vòng), ký 
+0293 [94] :: 0.000 vòng), ký HMAC-SHA256 khi đăng nhập không gửi mật khẩu, và băm kiểm tra toàn vẹn tệp SHA-256. [94] [95] flutter_secure_storage ^9.2.4 Lưu trữ mã hóa an toàn cho token đăng nhập, ngôn ngữ và hàng đợi
+0293 [95] ::  vòng), ký HMAC-SHA256 khi đăng nhập không gửi mật khẩu, và băm kiểm tra toàn vẹn tệp SHA-256. [94] [95] flutter_secure_storage ^9.2.4 Lưu trữ mã hóa an toàn cho token đăng nhập, ngôn ngữ và hàng đợi bù C
+0293 [64] :: _storage ^9.2.4 Lưu trữ mã hóa an toàn cho token đăng nhập, ngôn ngữ và hàng đợi bù CoachingOutbox. [64] http & web_socket_channel ^1.3.0 & ^3.0.3 Giao tiếp REST API JSON, upload tệp qua Presigned PUT / M
+0293 [96] :: pload tệp qua Presigned PUT / Multipart, và duy trì kênh WebSocket thời gian thực có heartbeat 25s. [96] [97] file_picker & path_provider ^8.1.7 & ^2.1.5 Mở trình chọn tệp PDF / ảnh hộp thư của hệ điều hà
+0293 [97] ::  tệp qua Presigned PUT / Multipart, và duy trì kênh WebSocket thời gian thực có heartbeat 25s. [96] [97] file_picker & path_provider ^8.1.7 & ^2.1.5 Mở trình chọn tệp PDF / ảnh hộp thư của hệ điều hành và
+0293 [65] ::  trình chọn tệp PDF / ảnh hộp thư của hệ điều hành và quản lý thư mục tạm tự xóa cho quá trình OCR. [65] [98] firebase_core & firebase_messaging 3.12.1 & 15.2.4 Nhận thông báo đẩy FCM (cả khi mở app, chạy
+0293 [98] :: h chọn tệp PDF / ảnh hộp thư của hệ điều hành và quản lý thư mục tạm tự xóa cho quá trình OCR. [65] [98] firebase_core & firebase_messaging 3.12.1 & 15.2.4 Nhận thông báo đẩy FCM (cả khi mở app, chạy nền 
+0293 [78] :: khi mở app, chạy nền hoặc đã tắt app) cho tin nhắn mới, kết quả đơn ứng tuyển và lời mời phỏng vấn. [78] [99] [125]
+0293 [99] :: ở app, chạy nền hoặc đã tắt app) cho tin nhắn mới, kết quả đơn ứng tuyển và lời mời phỏng vấn. [78] [99] [125]
+0293 [125] :: , chạy nền hoặc đã tắt app) cho tin nhắn mới, kết quả đơn ứng tuyển và lời mời phỏng vấn. [78] [99] [125]
+0297 [42] :: ác chọn bộ lọc hoặc mở một hồ sơ thay đổi trạng thái, từ đó React cập nhật phần hiển thị liên quan. [42]
+0299 [60] :: anh sách và chi tiết tương đối độc lập, đồng thời thống nhất cách hiển thị lỗi và trạng thái xử lý. [60]
+0300 [60] :: 18. Các màn hình ứng viên và thiết lập quản trị được tổ chức trong thư mục giao diện của từng cổng. [60]
+0302 [72] :: avaScript trước khi chạy. Dữ liệu máy chủ vẫn được xử lý qua hợp đồng và các bước kiểm tra phù hợp. [72]
+0304 [60] ::  cùng hợp đồng, việc cập nhật một trường dùng chung có thể được kiểm tra ngay trong bước biên dịch. [60]
+0305 [60] :: ệu dễ theo dõi hơn. Được sử dụng trong hai cổng web và các thành phần dịch vụ viết bằng TypeScript. [60]
+0307 [44] ::  tạo tài nguyên tĩnh để triển khai. Hai cổng dùng tập lệnh build riêng và bước kiểm tra TypeScript. [44] [126]
+0307 [126] :: tài nguyên tĩnh để triển khai. Hai cổng dùng tập lệnh build riêng và bước kiểm tra TypeScript. [44] [126]
+0309 [60] :: n để phát hành, nên cần kiểm tra cách định tuyến, địa chỉ gọi API và biến môi trường của từng cổng. [60]
+0310 [60] :: khai báo Vite 6. Tập lệnh build trong package.json chạy kiểm tra TypeScript rồi đóng gói giao diện. [60]
+0312 [73] :: dụ, nút xác nhận và hộp thoại chặn thao tác dùng lại cùng quy ước hiển thị giữa các trang quản trị. [73]
+0314 [60] :: ỉnh theo quyền. Một bảng dày dữ liệu vẫn cần thiết kế kích thước cột và cách đọc trên màn hình hẹp. [60]
+0315 [60] :: uyển dụng, nhất là các danh sách ứng viên, tin tuyển dụng, biểu mẫu xác minh và hộp thoại xác nhận. [60]
+0317 [74] ::  phụ thuộc trong cổng quản trị, còn luồng quản lý dữ liệu đang chạy cần đối chiếu điểm gọi thực tế. [74]
+0319 [60] :: công nghệ; căn cứ về dự án hiện xác nhận gói đã được khai báo trong package.json của cổng quản trị. [60]
+0320 [60] :: a rà soát thư mục nguồn cổng quản trị, chưa xác nhận điểm tích hợp trực tiếp trong luồng đang dùng. [60]
+0322 [75] :: ang tính. Cổng quản trị tách nội dung thành các mục bản dịch và kiểm tra dữ liệu trước khi gửi lưu. [75]
+0324 [60] :: p giúp đưa dữ liệu vào đúng dạng, còn quy tắc chấp nhận hay từ chối bản dịch thuộc luồng nghiệp vụ. [60]
+0325 [60] :: trị, XLSX đọc tệp và chuyển trang tính đầu tiên thành các hàng dữ liệu trước khi kiểm tra bản dịch. [60]
+0327 [42] :: ựng giao diện thành phần (Component-based SPA) cho cả cổng Quản trị Đại học và cổng Nhà tuyển dụng. [42] [100] TypeScript ^5.7.3 Kiểm tra kiểu dữ liệu tĩnh nghiêm ngặt (strict: true) xuyên suốt Frontend, 
+0327 [100] :: iao diện thành phần (Component-based SPA) cho cả cổng Quản trị Đại học và cổng Nhà tuyển dụng. [42] [100] TypeScript ^5.7.3 Kiểm tra kiểu dữ liệu tĩnh nghiêm ngặt (strict: true) xuyên suốt Frontend, Shared
+0327 [72] ::  tra kiểu dữ liệu tĩnh nghiêm ngặt (strict: true) xuyên suốt Frontend, Shared Contracts và Backend. [72] Vite & @vitejs/plugin-react ^6.1.0 & ^4.3.4 Công cụ chạy máy chủ phát triển siêu tốc (HMR cổng 5173
+0327 [44] :: chủ phát triển siêu tốc (HMR cổng 5173 / 5174) và đóng gói tối ưu bản dựng sản phẩm đẩy lên Vercel. [44] [126] [73] Material UI (@mui/material, @mui/icons-material, @emotion/*) ^6.4.0 / ^11.14.0 Hệ thống 
+0327 [126] :: hát triển siêu tốc (HMR cổng 5173 / 5174) và đóng gói tối ưu bản dựng sản phẩm đẩy lên Vercel. [44] [126] [73] Material UI (@mui/material, @mui/icons-material, @emotion/*) ^6.4.0 / ^11.14.0 Hệ thống thành 
+0327 [73] :: iển siêu tốc (HMR cổng 5173 / 5174) và đóng gói tối ưu bản dựng sản phẩm đẩy lên Vercel. [44] [126] [73] Material UI (@mui/material, @mui/icons-material, @emotion/*) ^6.4.0 / ^11.14.0 Hệ thống thành phần 
+0327 [73] :: iệp (Bảng dữ liệu, Hộp thoại, Thẻ KPI, Bộ lọc, Chip trạng thái, Popover thông báo, Theme sáng/tối). [73] [101] Web Crypto API (window.crypto.subtle) Chuẩn trình duyệt W3C Băm mật khẩu PBKDF2-SHA256 (600.0
+0327 [101] :: Bảng dữ liệu, Hộp thoại, Thẻ KPI, Bộ lọc, Chip trạng thái, Popover thông báo, Theme sáng/tối). [73] [101] Web Crypto API (window.crypto.subtle) Chuẩn trình duyệt W3C Băm mật khẩu PBKDF2-SHA256 (600.000 vòn
+0327 [102] :: 56 (600.000 vòng) và tạo chữ ký thách thức HMAC-SHA256 ngay trên trình duyệt trước khi gửi lên API. [102] xlsx (SheetJS) ^0.18.5 Tải động trong cổng Admin (Settings.tsx) để đọc trực tiếp tệp bảng tính Exce
+0327 [75] ::  để đọc trực tiếp tệp bảng tính Excel (.xlsx, .xls) và .csv khi nhập danh mục bản dịch đa ngôn ngữ. [75] @tanstack/react-query ^5.66.0 Tích hợp sẵn trong admin-web phục vụ quản lý trạng thái truy vấn dữ l
+0327 [74] :: act-query ^5.66.0 Tích hợp sẵn trong admin-web phục vụ quản lý trạng thái truy vấn dữ liệu máy chủ. [74] @interview/design-system, @interview/i18n, @interview/contracts Workspace (0.1.0) Chia sẻ chung khu
+0327 [60] :: ll, đồng bộ trực tiếp live-sync.tsx, từ điển song ngữ Việt/Anh và toàn bộ kiểu dữ liệu OpenAPI 3.1. [60]
+0331 [30] ::  chung như kiểm tra quyền và xử lý yêu cầu. Bộ xử lý kết nối các tài nguyên đã cấu hình của Worker. [30]
+0333 [60] :: êu cầu, mã áp dụng bước kiểm tra phù hợp rồi mới truy cập dữ liệu hoặc ghi công việc cần xử lý nền. [60]
+0334 [60] :: Worker. Dự án dùng Hono cho API nghiệp vụ chính phục vụ người học, nhà tuyển dụng và quản trị viên. [60]
+0336 [5] :: n tiếp nhận sự kiện cho tác vụ nền. Thao tác mất thời gian được theo dõi bằng trạng thái nghiệp vụ. [5]
+0338 [60] :: được thực hiện sau. Tách như vậy cho phép giao diện hiển thị ngay rằng công việc đã được tiếp nhận. [60]
+0339 [60] :: và hai cổng web kết nối với nhánh Worker cho tài khoản, luyện tập, ứng tuyển, tin nhắn và quản trị. [60]
+0341 [27] :: te. Lược đồ và các bản nâng cấp trong dự án tổ chức quan hệ giữa tài khoản, phiên luyện và kết quả. [27]
+0343 [60] ::  vai trò. D1 cung cấp nơi lưu và truy vấn các quan hệ, còn quy tắc quyền vẫn do hệ thống thực hiện. [60]
+0344 [60] :: Worker để lưu các bản ghi nghiệp vụ và phục vụ báo cáo, bộ lọc, phân quyền và đối chiếu trạng thái. [60]
+0346 [28] :: một lần ghi có thể chưa thấy thay đổi ngay. Vì vậy cần xem yêu cầu nhất quán của từng loại dữ liệu. [28]
+0348 [60] :: ác trạng thái dùng để đưa ra quyết định cho người dùng được xử lý theo điều kiện của từng thao tác. [60]
+0349 [60] :: iệu tương ứng. Dự án dùng KV trong những luồng tài liệu và dữ liệu truy xuất theo khóa được đặc tả. [60]
+0351 [29] :: hát lại thông điệp. Hệ thống ghi trạng thái để theo dõi lần xử lý và tránh phát sinh kết quả trùng. [29]
+0353 [133] :: ất một lần, vì vậy bên xử lý phải tính đến khả năng nhận lại thông điệp và tránh ghi kết quả trùng. [133]
+0354 [60] :: c vụ chạy. Dự án dùng hàng đợi cho các tác vụ phù hợp như tạo câu hỏi, chấm điểm hoặc đối chiếu CV. [60]
+0356 [76] :: iên quan. Nhánh Worker chuyển sự kiện tới điểm tập trung phù hợp trước khi giao diện nhận cập nhật. [76]
+0358 [60] :: i liên quan. Ứng dụng nhận sự kiện rồi cập nhật giao diện hoặc lấy lại dữ liệu nghiệp vụ cần thiết. [60]
+0359 [60] :: iện theo phạm vi người dùng. Dự án dùng lớp điều phối trong cơ chế cập nhật thời gian thực của API. [60]
+0361 [77] :: ạng gián đoạn, ứng dụng cần thiết lập lại kết nối và đối chiếu trạng thái hiện tại qua API khi cần. [77]
+0363 [60] ::  hoặc hồ sơ phản ánh đúng hiện trạng, ứng dụng cần kết nối lại và lấy dữ liệu hiện tại khi phù hợp. [60]
+0364 [60] ::  nhật khi màn hình đang mở. Dùng trên ứng dụng người học và hai cổng web để nhận sự kiện từ Worker. [60]
+0366 [78] :: hệ điều hành và trạng thái ứng dụng, thông báo có thể xuất hiện để người học mở nội dung liên quan. [78] [99] [125]
+0366 [99] :: ều hành và trạng thái ứng dụng, thông báo có thể xuất hiện để người học mở nội dung liên quan. [78] [99] [125]
+0366 [125] :: nh và trạng thái ứng dụng, thông báo có thể xuất hiện để người học mở nội dung liên quan. [78] [99] [125]
+0368 [60] :: phép. Trạng thái lời mời vẫn nằm trong hệ thống nghiệp vụ để người học kiểm tra lại trong ứng dụng. [60]
+0369 [60] :: ứng dụng người học để báo lời mời phỏng vấn, cập nhật đơn hoặc tin nhắn mới theo luồng được đặc tả. [60]
+0371 [79] :: án lưu đường dẫn ảnh cùng bản ghi tin nhắn, từ đó giao diện hiển thị ảnh đính kèm khi mở hội thoại. [79]
+0373 [60] :: ước tải ảnh gặp lỗi, ứng dụng cần thể hiện lỗi rõ để người gửi biết tin nhắn đã được xử lý tới đâu. [60]
+0374 [60] ::  và giới hạn tệp theo quy tắc của luồng. Dự án dùng cho ảnh đính kèm hội thoại ở nhánh được đặc tả. [60]
+0376 [129] :: . NestJS dùng cơ chế tiêm phụ thuộc để tạo và cung cấp các thành phần này theo khai báo của mô-đun. [129] [130] [131]
+0376 [130] :: JS dùng cơ chế tiêm phụ thuộc để tạo và cung cấp các thành phần này theo khai báo của mô-đun. [129] [130] [131]
+0376 [131] :: g cơ chế tiêm phụ thuộc để tạo và cung cấp các thành phần này theo khai báo của mô-đun. [129] [130] [131]
+0377 [129] ::  vụ liên kết thiếu kiểm soát, các phần của hệ thống có thể phụ thuộc qua lại và khó thay đổi riêng. [129] [131]
+0377 [131] :: ên kết thiếu kiểm soát, các phần của hệ thống có thể phụ thuộc qua lại và khó thay đổi riêng. [129] [131]
+0378 [60] :: hia này cho phép người đọc lần theo một nghiệp vụ từ nơi tiếp nhận yêu cầu đến lớp xử lý tương ứng. [60]
+0379 [60] :: orker theo cấu hình chính; kết quả vận hành của nhánh NestJS được đọc theo môi trường của nhánh đó. [60]
+0381 [81] ::  lược đồ. Các thao tác cần nhất quán có thể được tổ chức thành giao dịch trong nhánh máy chủ riêng. [81]
+0383 [60] :: n của cấu trúc này. Việc điều chỉnh lược đồ cần đi kèm kế hoạch nâng cấp và kiểm tra dữ liệu đã có. [60]
+0384 [60] :: và quan hệ giữa bản ghi. Dùng trong nhánh máy chủ riêng với lược đồ Prisma, theo cấu hình khảo sát. [60]
+0386 [82] :: cấu trúc thay đổi, nhóm quản lý sửa đổi lược đồ và nâng cấp cơ sở dữ liệu theo quy trình của nhánh. [82]
+0388 [60] ::  dữ liệu phải theo cùng phiên bản để tránh khác biệt giữa môi trường thử nghiệm và môi trường chạy. [60]
+0389 [60] :: bản ghi nhất quán ở nhánh NestJS. Dùng để truy cập PostgreSQL và quản lý mô hình trong nhánh riêng. [60]
+0391 [83] ::  trình xử lý nền đọc trạng thái đang chờ và cập nhật tiến trình thông qua thành phần sử dụng Redis. [83]
+0393 [60] :: h huống cần được kiểm tra riêng. Điều kiện khôi phục phụ thuộc cách cấu hình và theo dõi công việc. [60]
+0394 [60] :: cần chia sẻ trạng thái công việc. Redis được dùng làm hạ tầng cho BullMQ trong nhánh máy chủ riêng. [60]
+0396 [55] :: orker thực thi công việc. Công việc có thể có cấu hình thử lại và lưu trạng thái sau mỗi lần xử lý. [55] [124]
+0396 [124] ::  thực thi công việc. Công việc có thể có cấu hình thử lại và lưu trạng thái sau mỗi lần xử lý. [55] [124]
+0398 [60] :: lỗi tạm thời, nhưng phần ghi kết quả phải kiểm soát tác động nếu cùng công việc được thực hiện lại. [60]
+0399 [60] :: gười dùng. Dùng cho tác vụ nền của nhánh riêng theo cấu hình, chẳng hạn xử lý câu hỏi hoặc kết quả. [60]
+0401 [5] ::  thực thi API chính, tiêu thụ hàng đợi công việc, quản lý WebSocket và chạy Cron dọn rác hàng ngày. [5] [91] hono ^4.10.3 triển khai Edge Web framework siêu nhẹ định tuyến toàn bộ REST API /api/v1/*, xử 
+0401 [91] :: c thi API chính, tiêu thụ hàng đợi công việc, quản lý WebSocket và chạy Cron dọn rác hàng ngày. [5] [91] hono ^4.10.3 triển khai Edge Web framework siêu nhẹ định tuyến toàn bộ REST API /api/v1/*, xử lý CO
+0401 [30] :: tuyến toàn bộ REST API /api/v1/*, xử lý CORS, xác thực Bearer token và kiểm tra phân quyền vai trò. [30] Cloudflare D1, KV, Queues, Durable Objects Managed Edge Services triển khai Edge Bộ tứ hạ tầng lõi 
+0401 [27] ::  tệp PDF/Media, Queues chạy tác vụ AI/CV nền, và Durable Objects giữ kết nối WebSocket theo userId. [27] [28] [29] [76] Firebase Cloud Messaging HTTP v1 & ImgBB API REST v1 triển khai Edge Gửi thông báo đ
+0401 [28] :: PDF/Media, Queues chạy tác vụ AI/CV nền, và Durable Objects giữ kết nối WebSocket theo userId. [27] [28] [29] [76] Firebase Cloud Messaging HTTP v1 & ImgBB API REST v1 triển khai Edge Gửi thông báo đẩy từ
+0401 [29] :: edia, Queues chạy tác vụ AI/CV nền, và Durable Objects giữ kết nối WebSocket theo userId. [27] [28] [29] [76] Firebase Cloud Messaging HTTP v1 & ImgBB API REST v1 triển khai Edge Gửi thông báo đẩy từ Work
+0401 [76] ::  Queues chạy tác vụ AI/CV nền, và Durable Objects giữ kết nối WebSocket theo userId. [27] [28] [29] [76] Firebase Cloud Messaging HTTP v1 & ImgBB API REST v1 triển khai Edge Gửi thông báo đẩy từ Worker tớ
+0401 [78] ::  tới điện thoại (ký JWT RS256 bằng Web Crypto) và lưu trữ hình ảnh đính kèm trong tin nhắn hộp thư. [78] [79] Node.js & pnpm Node 22 / pnpm@10.15.1 Monorepo & Parallel Stack Môi trường thực thi máy chủ so
+0401 [79] :: điện thoại (ký JWT RS256 bằng Web Crypto) và lưu trữ hình ảnh đính kèm trong tin nhắn hộp thư. [78] [79] Node.js & pnpm Node 22 / pnpm@10.15.1 Monorepo & Parallel Stack Môi trường thực thi máy chủ song so
+0401 [90] :: ôi trường thực thi máy chủ song song, kịch bản kiểm thử hệ thống và quản lý liên kết gói workspace. [90] [103] NestJS (@nestjs/common, core, jwt, swagger) ^11.0.0 Parallel Stack (apps/api) Kiến trúc Depen
+0401 [103] :: ường thực thi máy chủ song song, kịch bản kiểm thử hệ thống và quản lý liên kết gói workspace. [90] [103] NestJS (@nestjs/common, core, jwt, swagger) ^11.0.0 Parallel Stack (apps/api) Kiến trúc Dependency 
+0401 [80] ::  cho REST API song song, cấp phát JWT, luồng SSE (/realtime/stream) và sinh tài liệu Swagger /docs. [80] Prisma ORM & PostgreSQL ^6.15.0 & PG 16 Parallel Stack (apps/api) Quản lý lược đồ quan hệ 25 models
+0401 [81] :: ược đồ quan hệ 25 models, chạy migration SQL có kiểm tra checksum và truy vấn dữ liệu an toàn kiểu. [81] [82] bullmq + ioredis + Redis 7 ^5.58.0 / ^5.6.1 Parallel Stack (apps/worker) Điều phối hàng đợi 5 
+0401 [82] :: ồ quan hệ 25 models, chạy migration SQL có kiểm tra checksum và truy vấn dữ liệu an toàn kiểu. [81] [82] bullmq + ioredis + Redis 7 ^5.58.0 / ^5.6.1 Parallel Stack (apps/worker) Điều phối hàng đợi 5 loại 
+0401 [83] :: job nền có cơ chế thử lại luỹ thừa, phát sóng sự kiện Pub/Sub sang SSE và giám sát nhịp tim Worker. [83] [55] [124] @aws-sdk/client-s3 + s3-request-presigner + MinIO/R2 ^3.750.0 / ^3.1127.0 Parallel Stack
+0401 [55] :: ền có cơ chế thử lại luỹ thừa, phát sóng sự kiện Pub/Sub sang SSE và giám sát nhịp tim Worker. [83] [55] [124] @aws-sdk/client-s3 + s3-request-presigner + MinIO/R2 ^3.750.0 / ^3.1127.0 Parallel Stack Tạo 
+0401 [124] ::  cơ chế thử lại luỹ thừa, phát sóng sự kiện Pub/Sub sang SSE và giám sát nhịp tim Worker. [83] [55] [124] @aws-sdk/client-s3 + s3-request-presigner + MinIO/R2 ^3.750.0 / ^3.1127.0 Parallel Stack Tạo liên k
+0401 [54] :: iên kết tải lên/tải xuống có chữ ký thời hạn 15 phút và quản lý tệp đối tượng tương thích chuẩn S3. [54] [104] [105] [106] argon2, class-validator, zod, pdfjs-dist ^0.41 / ^0.14 / ^3.24 / ^5.4 Parallel St
+0401 [104] :: ết tải lên/tải xuống có chữ ký thời hạn 15 phút và quản lý tệp đối tượng tương thích chuẩn S3. [54] [104] [105] [106] argon2, class-validator, zod, pdfjs-dist ^0.41 / ^0.14 / ^3.24 / ^5.4 Parallel Stack Bă
+0401 [105] ::  lên/tải xuống có chữ ký thời hạn 15 phút và quản lý tệp đối tượng tương thích chuẩn S3. [54] [104] [105] [106] argon2, class-validator, zod, pdfjs-dist ^0.41 / ^0.14 / ^3.24 / ^5.4 Parallel Stack Băm mật 
+0401 [106] :: ải xuống có chữ ký thời hạn 15 phút và quản lý tệp đối tượng tương thích chuẩn S3. [54] [104] [105] [106] argon2, class-validator, zod, pdfjs-dist ^0.41 / ^0.14 / ^3.24 / ^5.4 Parallel Stack Băm mật khẩu c
+0401 [107] :: alidator), xác thực cấu trúc JSON của AI (zod), và bóc chữ PDF từng trang trên server (pdfjs-dist). [107] [108] [109] [110]
+0401 [108] :: or), xác thực cấu trúc JSON của AI (zod), và bóc chữ PDF từng trang trên server (pdfjs-dist). [107] [108] [109] [110]
+0401 [109] :: ác thực cấu trúc JSON của AI (zod), và bóc chữ PDF từng trang trên server (pdfjs-dist). [107] [108] [109] [110]
+0401 [110] :: c cấu trúc JSON của AI (zod), và bóc chữ PDF từng trang trên server (pdfjs-dist). [107] [108] [109] [110]
+0405 [84] :: ng trước khi tạo câu hỏi hoặc nhận xét. Trình tự gọi phụ thuộc cấu hình và sự đồng ý của người học. [84]
+0407 [134] :: c trường nhưng chất lượng câu hỏi vẫn cần được nhận xét theo độ sát tài liệu và năng lực cần luyện. [134]
+0408 [60] ::  cấu hình và sự đồng ý phù hợp. Các luồng liên quan gồm tạo câu hỏi, nhận xét và trợ lý theo phiên. [60]
+0410 [85] :: luyện hoặc suy luận. Phiên bản thư viện và cách tổ chức dữ liệu ảnh hưởng khả năng lặp lại kết quả. [85]
+0412 [60] ::  viện. Việc này giúp một lần chạy có thể được kiểm tra lại trong đúng môi trường của nhánh mô hình. [60]
+0413 [60] :: ử thuật toán. Được dùng trong dịch vụ nghiên cứu mô hình, theo mã và danh sách phụ thuộc của dự án. [60]
+0415 [86] :: á. Quy trình đánh giá cần giữ tập kiểm tra độc lập với bước học tham số và ghi rõ tiêu chí so sánh. [86]
+0417 [60] :: u hay chỉnh tham số nên thực hiện theo quy trình tránh làm rò dữ liệu giữa tập học và tập đánh giá. [60]
+0418 [60] ::  dữ liệu có cấu trúc. Được dùng trong nhánh nghiên cứu mô hình, với phạm vi riêng theo hồ sơ dự án. [60]
+0420 [87] :: iều mong đợi và kết quả. Một số bộ kiểm thử dùng môi trường hoặc dữ liệu giả lập để cô lập hành vi. [87] [44]
+0420 [44] :: ong đợi và kết quả. Một số bộ kiểm thử dùng môi trường hoặc dữ liệu giả lập để cô lập hành vi. [87] [44]
+0422 [60] ::  một phạm vi hẹp. Luồng chạy trên thiết bị hoặc mô hình thật vẫn cần kiểm tra theo điều kiện riêng. [60]
+0423 [60] ::  mã thay đổi. Dự án dùng cho các phần của cổng web và nhánh Worker được mô tả trong hồ sơ kiểm thử. [60]
+0425 [88] :: hi thao tác hoặc kiểm tra. Một ca có thể theo dõi thay đổi giao diện sau khi dữ liệu được cập nhật. [88]
+0427 [60] ::  quyền và trình duyệt đã sử dụng. Điều kiện chuẩn bị phải đủ rõ để người khác có thể thực hiện lại. [60]
+0428 [60] :: ết quả hiển thị. Dự án dùng cho ca trên cổng web và một số ca liên vai trò có thao tác trình duyệt. [60]
+0430 [89] :: a vào trạng thái đã biết rồi kiểm tra điều giao diện hiển thị hoặc hành vi khi người dùng thao tác. [89]
+0432 [60] :: u hành và thiết bị thật để xác nhận đầu vào có được thu, nhận dạng và gửi tới đúng phiên hay không. [60]
+0433 [60] :: c để kiểm tra thành phần và quy tắc giao diện, bên cạnh các ca chạy trên thiết bị khi có điều kiện. [60]
+0435 [90] :: ải quyết phụ thuộc và liên kết gói dùng chung để các cổng và dịch vụ sử dụng phiên bản đã khai báo. [90]
+0437 [60] :: iểm tra cả cổng tuyển dụng, quản trị và dịch vụ có liên quan để xác định ứng dụng nào bị ảnh hưởng. [60]
+0438 [60] :: pace.yaml. Gói hợp đồng dữ liệu và giao diện dùng chung được liên kết với các thành phần cần chúng. [60]
+0440 [91] :: oặc triển khai Worker. Cấu hình có thể khai báo liên kết D1, KV, hàng đợi và lớp điều phối kết nối. [91]
+0442 [60] :: iệc đối chiếu các liên kết này giúp tránh dùng nhầm dữ liệu khi nhóm thử hoặc triển khai nhánh API. [60]
+0443 [60] :: sonc trong ứng dụng mobile-edge-api. Các liên kết tài nguyên được khai báo theo cấu hình của nhánh. [60]
+0445 [92] :: và địa chỉ gọi API được cấu hình theo môi trường chứ không lấy từ tài liệu giới thiệu của nền tảng. [92]
+0447 [60] :: ử dụng được, vẫn cần kiểm tra cổng gọi đúng API và các thao tác nghiệp vụ chạy với quyền tương ứng. [60]
+0448 [60] :: .json riêng. Đây là cấu hình phục vụ giao diện web, còn các thao tác nghiệp vụ gọi API đã cấu hình. [60]
+0450 [84] :: ản hồi hội thoại AI Coach sau buổi luyện (chỉ bật khi có consent external-text-ai.v1 + đã che PII). [84] Python + fastapi + uvicorn Python 3.11 / 0.115.6 / 0.34.0 Xây dựng dịch vụ mô hình học máy nội bộ s
+0450 [85] :: dựng dịch vụ mô hình học máy nội bộ services/ai-model (POST /ai) tách biệt khỏi tiến trình Node.js. [85] [49] [111] [112] scikit-learn, numpy, joblib 1.6.1 / 2.2.2 / 1.4.2 Huấn luyện và đóng gói các mô hì
+0450 [49] :: dịch vụ mô hình học máy nội bộ services/ai-model (POST /ai) tách biệt khỏi tiến trình Node.js. [85] [49] [111] [112] scikit-learn, numpy, joblib 1.6.1 / 2.2.2 / 1.4.2 Huấn luyện và đóng gói các mô hình họ
+0450 [111] :: vụ mô hình học máy nội bộ services/ai-model (POST /ai) tách biệt khỏi tiến trình Node.js. [85] [49] [111] [112] scikit-learn, numpy, joblib 1.6.1 / 2.2.2 / 1.4.2 Huấn luyện và đóng gói các mô hình học máy 
+0450 [112] :: hình học máy nội bộ services/ai-model (POST /ai) tách biệt khỏi tiến trình Node.js. [85] [49] [111] [112] scikit-learn, numpy, joblib 1.6.1 / 2.2.2 / 1.4.2 Huấn luyện và đóng gói các mô hình học máy có thể
+0450 [86] :: ge cho điểm nội dung và RandomForest đa đầu ra cho tín hiệu truyền đạt / cảm xúc giọng nói RAVDESS. [86] [113] [114] librosa, soundfile, opencv-python-headless 0.10.2 / 0.13.1 / 4.11.0 Trích xuất đặc trưn
+0450 [113] :: o điểm nội dung và RandomForest đa đầu ra cho tín hiệu truyền đạt / cảm xúc giọng nói RAVDESS. [86] [113] [114] librosa, soundfile, opencv-python-headless 0.10.2 / 0.13.1 / 4.11.0 Trích xuất đặc trưng âm h
+0450 [114] ::  nội dung và RandomForest đa đầu ra cho tín hiệu truyền đạt / cảm xúc giọng nói RAVDESS. [86] [113] [114] librosa, soundfile, opencv-python-headless 0.10.2 / 0.13.1 / 4.11.0 Trích xuất đặc trưng âm học (13
+0450 [115] :: CR, Spectral Centroid) từ file âm thanh và đo tỷ lệ hiện diện khuôn mặt Haar Cascade từ file video. [115] [116] [117] Vercel, Cloudflare, Render & Docker Compose triển khai & Dev Infra Vercel phân phối 2 c
+0450 [116] :: ectral Centroid) từ file âm thanh và đo tỷ lệ hiện diện khuôn mặt Haar Cascade từ file video. [115] [116] [117] Vercel, Cloudflare, Render & Docker Compose triển khai & Dev Infra Vercel phân phối 2 cổng We
+0450 [117] ::  Centroid) từ file âm thanh và đo tỷ lệ hiện diện khuôn mặt Haar Cascade từ file video. [115] [116] [117] Vercel, Cloudflare, Render & Docker Compose triển khai & Dev Infra Vercel phân phối 2 cổng Web SPA;
+0450 [5] :: ue/DO; Docker Compose dựng toàn bộ ngăn xếp cục bộ (pnpm infra:up); Render hỗ trợ container NestJS. [5] [92] [118] [119] Vitest (@cloudflare/vitest-plugin) + Testing Library ^4.1.12 / ^1.4.4 / ^16.3.3 Ki
+0450 [92] :: O; Docker Compose dựng toàn bộ ngăn xếp cục bộ (pnpm infra:up); Render hỗ trợ container NestJS. [5] [92] [118] [119] Vitest (@cloudflare/vitest-plugin) + Testing Library ^4.1.12 / ^1.4.4 / ^16.3.3 Kiểm th
+0450 [118] :: cker Compose dựng toàn bộ ngăn xếp cục bộ (pnpm infra:up); Render hỗ trợ container NestJS. [5] [92] [118] [119] Vitest (@cloudflare/vitest-plugin) + Testing Library ^4.1.12 / ^1.4.4 / ^16.3.3 Kiểm thử tích
+0450 [119] :: ompose dựng toàn bộ ngăn xếp cục bộ (pnpm infra:up); Render hỗ trợ container NestJS. [5] [92] [118] [119] Vitest (@cloudflare/vitest-plugin) + Testing Library ^4.1.12 / ^1.4.4 / ^16.3.3 Kiểm thử tích hợp t
+0450 [87] ::  trực tiếp Cloudflare Worker trên D1/KV cô lập và kiểm thử giao diện React cho Admin/Recruiter Web. [87] [44] [120] Playwright (@playwright/test) & Jest / Supertest ^1.64.1 / ^29.7.0 / ^7.1.0 Chạy kiểm th
+0450 [44] ::  tiếp Cloudflare Worker trên D1/KV cô lập và kiểm thử giao diện React cho Admin/Recruiter Web. [87] [44] [120] Playwright (@playwright/test) & Jest / Supertest ^1.64.1 / ^29.7.0 / ^7.1.0 Chạy kiểm thử trì
+0450 [120] ::  Cloudflare Worker trên D1/KV cô lập và kiểm thử giao diện React cho Admin/Recruiter Web. [87] [44] [120] Playwright (@playwright/test) & Jest / Supertest ^1.64.1 / ^29.7.0 / ^7.1.0 Chạy kiểm thử trình duy
+0450 [88] :: ình duyệt đầu-cuối (E2E) trên Chromium cho cả 2 cổng Web và kiểm thử tích hợp API cho nhánh NestJS. [88] [121] [122] GitHub Actions (ci.yml) CI Pipeline Tự động kiểm tra hợp đồng OpenAPI, kiểm tra kiểu Ty
+0450 [121] :: uyệt đầu-cuối (E2E) trên Chromium cho cả 2 cổng Web và kiểm thử tích hợp API cho nhánh NestJS. [88] [121] [122] GitHub Actions (ci.yml) CI Pipeline Tự động kiểm tra hợp đồng OpenAPI, kiểm tra kiểu TypeScri
+0450 [122] :: ầu-cuối (E2E) trên Chromium cho cả 2 cổng Web và kiểm thử tích hợp API cho nhánh NestJS. [88] [121] [122] GitHub Actions (ci.yml) CI Pipeline Tự động kiểm tra hợp đồng OpenAPI, kiểm tra kiểu TypeScript, ch
+0450 [123] :: TypeScript, chạy toàn bộ bộ test Backend/Web/Mobile và đóng gói thử APK Flutter sau mỗi lần đẩy mã. [123]
+0471 [60] :: p, Việc làm, Trang chủ, Hộp thư và Hồ sơ. Thẻ trên trang chủ cho phép quay lại phiên đang dở khi có [60].
+0474 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0477 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. Dòng mật khẩu hiển thị trực tiếp đã được che.
+0483 [2] :: n số này là giới hạn thiết kế, không phải kết quả thử nghiệm thành công trên mọi tài liệu 100 trang [2], [11].
+0483 [11] :: này là giới hạn thiết kế, không phải kết quả thử nghiệm thành công trên mọi tài liệu 100 trang [2], [11].
+0484 [11] ::  liên quan về ngữ nghĩa giữa câu hỏi và tài liệu vẫn cần tập mẫu, cách chấm và chuyên gia đối chiếu [11].
+0496 [60] :: m tra mà người học nhìn thấy: chọn nguồn, xác nhận tài liệu đã sẵn sàng và chọn thông số buổi luyện [60].
+0499 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0502 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0510 [2] :: i là chỉ số hỗ trợ luyện tập theo điều kiện thu thập, không phải đánh giá đầy đủ năng lực giao tiếp [2], [3].
+0510 [3] :: chỉ số hỗ trợ luyện tập theo điều kiện thu thập, không phải đánh giá đầy đủ năng lực giao tiếp [2], [3].
+0511 [1] :: úng luồng được mô tả, không khái quát rằng toàn hệ thống không thể tải lên bất kỳ dữ liệu media nào [1], [11].
+0511 [11] :: uồng được mô tả, không khái quát rằng toàn hệ thống không thể tải lên bất kỳ dữ liệu media nào [1], [11].
+0524 [60] :: n tổng hợp và cần được kiểm tra riêng với các thao tác hoàn tất phiên hoặc đồng bộ từng câu trả lời [60].
+0527 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026. Khuôn mặt người thực hành đã được làm mờ.
+0533 [11] ::  Ràng buộc cơ sở dữ liệu không tự chứng minh một lần đánh giá đã hoàn thành đúng trên thiết bị thật [11], [14].
+0533 [14] :: buộc cơ sở dữ liệu không tự chứng minh một lần đánh giá đã hoàn thành đúng trên thiết bị thật [11], [14].
+0534 [1] :: xử lý văn bản bởi dịch vụ ngoài; khi không thỏa, hệ thống sử dụng phương án cục bộ theo mô tả nguồn [1], [4].
+0534 [4] ::  văn bản bởi dịch vụ ngoài; khi không thỏa, hệ thống sử dụng phương án cục bộ theo mô tả nguồn [1], [4].
+0546 [60] ::  từ video trình diễn trong hồ sơ đặc tả. Điểm xuất hiện trên màn hình là kết quả của phiên minh họa [60].
+0549 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], trích hai khung giao diện từ video trình diễn.
+0562 [60] :: g. Hình 35 minh họa cả hai kết quả đối chiếu và trạng thái đã nộp; các tỷ lệ thuộc dữ liệu minh họa [60].
+0565 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0568 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0608 [60] :: ử lý trạng thái của tài khoản và của tổ chức có thể theo dõi từ các màn hình tại Hình 36 và Hình 37 [60].
+0611 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0614 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0617 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0620 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0676 [60] :: n tổng hợp và đưa phiên đã hoàn tất vào hàng đợi chấm lại theo điều kiện nêu tại mục quyền riêng tư [60].
+0679 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0680 [60] :: giọng nói, video và văn bản gốc cần được xử lý theo đúng quy tắc của từng đầu ra mô tả tại Chương 5 [60].
+0683 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0685 [60] :: tuyển dụng phụ thuộc lựa chọn nhận tin của người học và người phụ trách hội thoại của đơn ứng tuyển [60].
+0689 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0690 [60] :: ời phỏng vấn, thông báo đưa người học trở lại phần liên quan để xem cập nhật và chuẩn bị buổi luyện [60].
+0693 [60] :: Nguồn: Bản đặc tả Interview AI Coach [60], ảnh giao diện ngày 20/11/2026.
+0713 [60] :: p vụ của hệ thống. Bộ 55 ca trong Chương 7 và phụ lục là hồ sơ kiểm thử có trạng thái kết quả riêng [60].
+0715 [0] :: rboardPage (leaderboard_page.dart) PublicLearnerProfileDialog (home_tab.dart) Tab giữa (IndexedStack[0]) + MaterialPageRoute + showDialog • AppHeader: Logo UEF, nút chuông thông báo kèm Badge đếm chưa đọ
+0715 [1] :: n lên KV/MinIO, xóa tài liệu đã lưu. M4. Thiết lập & Phòng Luyện Camera AI PracticeTab (IndexedStack[1]) PracticeSetupSheet PracticeDeviceCheckPage PracticeCameraPage Tab Luyện tập -> Full-screen Materia
+0715 [2] ::  đa 3000 ký tự, xóa lịch sử chat). M6. Cơ hội Việc làm & Đối chiếu CV OpportunitiesTab (IndexedStack[2]) _OpportunityDetailPage _MatchResultDialog Tab Việc làm + MaterialPageRoute + AlertDialog • Tìm kiế
+0715 [3] :: ng tuyển ngay (POST /opportunities/:id/apply). M7. Hộp thư với Nhà tuyển dụng InboxTab (IndexedStack[3]) ConversationPage (inbox_tab.dart) Tab Hộp thư + MaterialPageRoute • Danh sách hội thoại phân biệt 
+0715 [4] :: mời phỏng vấn chuyển sang Tab Việc làm. M9. Hồ sơ, Quyền riêng tư & Consent ProfileTab (IndexedStack[4] — profile_tab.dart) Tab Hồ sơ • 4 cụm ExpansionTile: (1) Sửa thông tin cá nhân (displayName, phone,
+0765 [1] :: óm dữ liệu chính trong nhánh này; sơ đồ chỉ khái quát mối liên hệ, không liệt kê mọi trường dữ liệu [1], [11].
+0765 [11] ::  liệu chính trong nhánh này; sơ đồ chỉ khái quát mối liên hệ, không liệt kê mọi trường dữ liệu [1], [11].
+0766 [11] :: đổi câu trả lời, qua đó cho thấy việc chống lặp là một mối quan tâm được mô hình hóa trong thiết kế [11], [14]. Hiệu quả chống lặp trong trường hợp mạng chập chờn vẫn cần kiểm thử vận hành.
+0766 [14] :: u trả lời, qua đó cho thấy việc chống lặp là một mối quan tâm được mô hình hóa trong thiết kế [11], [14]. Hiệu quả chống lặp trong trường hợp mạng chập chờn vẫn cần kiểm thử vận hành.
+0774 [1] :: tệp hoặc tác vụ; vì vậy chức năng chỉ thấy ở nhánh NestJS không được gán cho các giao diện hiện tại [1], [11], [12].
+0774 [11] :: oặc tác vụ; vì vậy chức năng chỉ thấy ở nhánh NestJS không được gán cho các giao diện hiện tại [1], [11], [12].
+0774 [12] :: c vụ; vì vậy chức năng chỉ thấy ở nhánh NestJS không được gán cho các giao diện hiện tại [1], [11], [12].
+0790 [11] ::  ghi đánh giá; đây là quy tắc thiết kế dữ liệu, không phải kết quả kiểm tra toàn bộ bản ghi thực tế [11].
+0794 [11] :: au yêu cầu ban đầu. Vì vậy, danh mục cấu trúc không thể dùng để suy ra số tệp hoặc số phiên đang có [11].
+0796 [12] ::  khớp hồ sơ với tin tuyển dụng. Không gộp các đối tượng của hai nhánh thành một sơ đồ dữ liệu chung [12].
+0805 [1] :: áp dụng lựa chọn còn hiệu lực. Đồng ý một mục đích không đồng nghĩa đồng ý cho các mục đích còn lại [1], [11].
+0805 [11] :: ng lựa chọn còn hiệu lực. Đồng ý một mục đích không đồng nghĩa đồng ý cho các mục đích còn lại [1], [11].
+0806 [1] :: h gốc. Đây là mô tả theo mã nguồn và tài liệu đã khảo sát, không thay cho đánh giá tuân thủ độc lập [1], [11].
+0806 [11] :: . Đây là mô tả theo mã nguồn và tài liệu đã khảo sát, không thay cho đánh giá tuân thủ độc lập [1], [11].
+0807 [16] :: MF của NIST nhấn mạnh giám sát của con người, minh bạch, quản trị dữ liệu và trách nhiệm giải trình [16], [17]. Đây là nguyên tắc tham chiếu; chúng không phải bằng chứng hệ thống đã qua kiểm toán độc lập.
+0807 [17] ::  NIST nhấn mạnh giám sát của con người, minh bạch, quản trị dữ liệu và trách nhiệm giải trình [16], [17]. Đây là nguyên tắc tham chiếu; chúng không phải bằng chứng hệ thống đã qua kiểm toán độc lập.
+0832 [11] :: cơ sở tốt để tổ chức, còn quyền tối thiểu, audit và retention cần được kiểm thử qua truy vấn cụ thể [11], [12].
+0832 [12] :: tốt để tổ chức, còn quyền tối thiểu, audit và retention cần được kiểm thử qua truy vấn cụ thể [11], [12].
+0834 [60] :: ong trình duyệt, các bảng D1 và kho đối tượng phục vụ từng nhánh. Số bảng là số đếm theo bản đặc tả [60].
+0856 [60] :: ặc chạy riêng. Các ứng dụng được mô tả ở Chương 4 kết nối với dịch vụ Worker theo cấu hình khảo sát [60].
+0865 [2] :: nhánh về tính phù hợp, độ đa dạng hoặc chất lượng câu hỏi chưa được chứng minh bằng dữ liệu so sánh [2], [4], [11].
+0865 [4] ::  về tính phù hợp, độ đa dạng hoặc chất lượng câu hỏi chưa được chứng minh bằng dữ liệu so sánh [2], [4], [11].
+0865 [11] :: ính phù hợp, độ đa dạng hoặc chất lượng câu hỏi chưa được chứng minh bằng dữ liệu so sánh [2], [4], [11].
+0870 [3] ::  cụ đo lường đã được kiểm định, phải có đối chiếu chuyên gia và kiểm tra độ tin cậy giữa người chấm [3], [14], [16].
+0870 [14] :: o lường đã được kiểm định, phải có đối chiếu chuyên gia và kiểm tra độ tin cậy giữa người chấm [3], [14], [16].
+0870 [16] :: g đã được kiểm định, phải có đối chiếu chuyên gia và kiểm tra độ tin cậy giữa người chấm [3], [14], [16].
+0886 [3] :: ã ghi trong mã, không phải điểm thử nghiệm, và không nên coi tín hiệu thiếu là điểm 0 của người học [3], [14].
+0886 [14] ::  trong mã, không phải điểm thử nghiệm, và không nên coi tín hiệu thiếu là điểm 0 của người học [3], [14].
+0897 [3] :: tránh diễn giải sai, nhưng cũng làm cho điểm tổng của các phiên khác ngôn ngữ có cấu phần khác nhau [3], [14].
+0897 [14] ::  diễn giải sai, nhưng cũng làm cho điểm tổng của các phiên khác ngôn ngữ có cấu phần khác nhau [3], [14].
+0898 [9] :: ọc của Barrett và cộng sự (2019) cảnh báo về các giới hạn khi suy luận cảm xúc từ cử động khuôn mặt [9]. Vì thế, báo cáo không sử dụng điểm biểu cảm như kết luận tâm lý.
+0906 [1] :: được trình bày như công cụ hỗ trợ người học và nhà tuyển dụng, không phải cơ chế quyết định nhân sự [1], [14].
+0906 [14] :: trình bày như công cụ hỗ trợ người học và nhà tuyển dụng, không phải cơ chế quyết định nhân sự [1], [14].
+0915 [11] ::  thống tại thời điểm viết là “trường có khả năng ghi nhận”, không phải một bộ kết quả đo đã công bố [11].
+0925 [3] ::  có kết quả thống kê xác nhận chúng phù hợp với hội đồng chuyên môn hoặc dự đoán kết quả tuyển dụng [3], [14].
+0925 [14] :: ết quả thống kê xác nhận chúng phù hợp với hội đồng chuyên môn hoặc dự đoán kết quả tuyển dụng [3], [14].
+0930 [1] :: h kết nối được ghi nhận; trạng thái triển khai và mọi tình huống vận hành cần được nghiệm thu riêng [1].
+0931 [2] :: ận đường xử lý có điều kiện, không chứng minh đã có lượt gọi thành công hoặc câu hỏi đạt chất lượng [2], [4].
+0931 [4] :: ờng xử lý có điều kiện, không chứng minh đã có lượt gọi thành công hoặc câu hỏi đạt chất lượng [2], [4].
+0932 [3] :: , mã nguồn và Bảng 14–17. Chưa có bộ đánh giá độc lập để kết luận điểm số thống nhất với chuyên gia [3], [14].
+0932 [14] :: nguồn và Bảng 14–17. Chưa có bộ đánh giá độc lập để kết luận điểm số thống nhất với chuyên gia [3], [14].
+0933 [1] :: ý được tách theo mục đích. Đây là cách xử lý được thiết kế, không thay cho kiểm tra bảo mật độc lập [1], [2], [11].
+0933 [2] :: c tách theo mục đích. Đây là cách xử lý được thiết kế, không thay cho kiểm tra bảo mật độc lập [1], [2], [11].
+0933 [11] :: h theo mục đích. Đây là cách xử lý được thiết kế, không thay cho kiểm tra bảo mật độc lập [1], [2], [11].
+0934 [14] :: hỗ trợ tham khảo. Kết quả không chứng minh năng lực thực tế và không thay thế quyết định tuyển dụng [14].
+0942 [10] :: ờng xử lý trong mã còn có chỗ chưa trùng; rà mã không xác nhận mọi tuyến đã được gọi và chạy đầy đủ [10], [11].
+0942 [11] ::  lý trong mã còn có chỗ chưa trùng; rà mã không xác nhận mọi tuyến đã được gọi và chạy đầy đủ [10], [11].
+0944 [2] :: Kết quả được kiểm tra trước khi lưu. Chất lượng câu hỏi chưa được đo trên một tập tài liệu đại diện [2], [4], [11].
+0944 [4] :: uả được kiểm tra trước khi lưu. Chất lượng câu hỏi chưa được đo trên một tập tài liệu đại diện [2], [4], [11].
+0944 [11] :: ợc kiểm tra trước khi lưu. Chất lượng câu hỏi chưa được đo trên một tập tài liệu đại diện [2], [4], [11].
+0946 [3] ::  quy tắc tạo điểm trong phần mềm, chưa phải bằng chứng điểm số tương ứng với đánh giá của con người [3], [11].
+0946 [11] :: tắc tạo điểm trong phần mềm, chưa phải bằng chứng điểm số tương ứng với đánh giá của con người [3], [11].
+0948 [11] :: ết khác nhau hoặc từ đồng nghĩa có thể ảnh hưởng kết quả. Điểm này không phải quyết định tuyển dụng [11], [14].
+0948 [14] :: c nhau hoặc từ đồng nghĩa có thể ảnh hưởng kết quả. Điểm này không phải quyết định tuyển dụng [11], [14].
+0950 [1] ::  hiệu này không xác định cảm xúc hay tính cách; độ chính xác và tính công bằng chưa được đo độc lập [1], [8], [11].
+0950 [8] ::  này không xác định cảm xúc hay tính cách; độ chính xác và tính công bằng chưa được đo độc lập [1], [8], [11].
+0950 [11] :: không xác định cảm xúc hay tính cách; độ chính xác và tính công bằng chưa được đo độc lập [1], [8], [11].
+0952 [11] :: ọc còn phụ thuộc chất lượng bản quét, ngôn ngữ và thiết bị; chưa có kết quả đo trên tập CV đại diện [11].
+0954 [12] :: g kết nối. Các tuyến, dữ liệu và kết quả kiểm thử của nhánh này không được gộp với nhánh Cloudflare [12].
+0965 [9] ::  dẫn cũng cảnh báo không thể suy ra ổn định cảm xúc chỉ từ chuyển động khuôn mặt trong mọi bối cảnh [9].
+0975 [14] :: ngưỡng chỉ là dấu hiệu để sắp xếp hoặc xem xét; quyết định vẫn cần người tuyển dụng và hồ sơ đầy đủ [14], [19].
+0975 [19] ::  chỉ là dấu hiệu để sắp xếp hoặc xem xét; quyết định vẫn cần người tuyển dụng và hồ sơ đầy đủ [14], [19].
+0977 [1] :: n từ tín hiệu thiết bị và phần nào chưa có dữ liệu; chỉ hiển thị một điểm tổng có thể gây hiểu nhầm [1], [2].
+0977 [2] :: tín hiệu thiết bị và phần nào chưa có dữ liệu; chỉ hiển thị một điểm tổng có thể gây hiểu nhầm [1], [2].
+0984 [1] ::  kiểm thử riêng của nhánh NestJS; do đó không suy rộng một trạng thái kiểm tra cho toàn bộ hệ thống [1].
+0996 [20] ::  dùng để kết luận về nhận dạng giọng nói. Kết quả 54/55 ca vẫn thuộc hồ sơ kiểm thử ngày 18/10/2026 [20], [60].
+0996 [60] :: để kết luận về nhận dạng giọng nói. Kết quả 54/55 ca vẫn thuộc hồ sơ kiểm thử ngày 18/10/2026 [20], [60].
+1044 [9] :: uy ra chắc chắn trạng thái cảm xúc chỉ từ chuyển động khuôn mặt, bởi kết quả phụ thuộc vào bối cảnh [9]. Vì vậy, điểm trong ứng dụng nên được hiểu là phản hồi hỗ trợ luyện tập, không phải thước đo năng l
+1053 [21] :: Các nghiên cứu về phỏng vấn có cấu trúc nhấn mạnh vai trò của câu hỏi và tiêu chí nhất quán [21]; nghiên cứu về phản hồi học tập nhắc rằng phản hồi chỉ hữu ích khi người nhận có thể hiểu và dùng n
+1053 [22] :: hồi học tập nhắc rằng phản hồi chỉ hữu ích khi người nhận có thể hiểu và dùng nó cho bước tiếp theo [22]. Các nghiên cứu về luyện tập ảo và phỏng vấn AI cung cấp bối cảnh thiết kế, đồng thời cảnh báo trải
+1053 [23] :: thời cảnh báo trải nghiệm ứng viên có thể chịu ảnh hưởng bởi tính bất định và cảm nhận về công nghệ [23], [24]. Kết quả của các nghiên cứu ấy không thể chuyển thẳng sang Interview AI Coach; chúng giúp địn
+1053 [24] :: ảnh báo trải nghiệm ứng viên có thể chịu ảnh hưởng bởi tính bất định và cảm nhận về công nghệ [23], [24]. Kết quả của các nghiên cứu ấy không thể chuyển thẳng sang Interview AI Coach; chúng giúp định nghĩ
+1054 [16] ::  lý rủi ro; báo cáo dùng chúng như khung thảo luận chứ không chứng nhận hệ thống đã tuân thủ đầy đủ [16], [25].
+1054 [25] :: i ro; báo cáo dùng chúng như khung thảo luận chứ không chứng nhận hệ thống đã tuân thủ đầy đủ [16], [25].
+1064 [9] ::  hiện khuôn mặt không có quan hệ một-một ổn định với trạng thái cảm xúc trong mọi người và bối cảnh [9]. Vì vậy, nếu hiển thị những tín hiệu này, giao diện nên dùng ngôn ngữ mô tả có điều kiện, tránh nhã

@@ -1,0 +1,165 @@
+CROSS REFERENCES (not captions/list)
+0026 [Normal] Bảng 1. Quy ước mô tả trạng thái	4
+0027 [Normal] Bảng 2. Nội dung của tám chương	5
+0028 [Normal] Bảng 3. Đối chiếu các mạch nghiên cứu và cách áp dụng	9
+0029 [Normal] Bảng 4. Các thành phần chính và vai trò trong hệ thống	11
+0030 [Normal] Bảng 5. Các nhóm công việc được API hỗ trợ	11
+0031 [Normal] Bảng 6. Ca sử dụng chính của người học	83
+0032 [Normal] Bảng 7. Ca sử dụng chính của nhà tuyển dụng	84
+0033 [Normal] Bảng 8. Ca sử dụng chính của quản trị viên	85
+0034 [Normal] Bảng 9. Các tác nhân và ứng dụng	103
+0035 [Normal] Bảng 10. Vai trò các thành phần vận hành Cloudflare	104
+0036 [Normal] Bảng 11. Các lớp trong kiến trúc logic	106
+0037 [Normal] Bảng 12. Nhóm dữ liệu được khai báo cho các hoạt động trên hệ thống	108
+0038 [Normal] Bảng 13. Một số khác biệt giữa hai nhánh dữ liệu	109
+0039 [Normal] Bảng 14. Trọng số tiêu chí chấm nội dung	129
+0040 [Normal] Bảng 15. Trọng số tín hiệu trình bày	130
+0041 [Normal] Bảng 16. Ví dụ minh họa tổ hợp điểm	130
+0042 [Normal] Bảng 17. Tín hiệu trình bày và giới hạn diễn giải	133
+0043 [Normal] Bảng 18. Hiện trạng và điều kiện triển khai theo phân hệ	137
+0044 [Normal] Bảng 19. Cách hệ thống xử lý các chức năng chính	139
+0045 [Normal] Bảng 20. Tóm tắt trạng thái kiểm thử và kiểm tra hiện tại	146
+0046 [Normal] Bảng PL1. Danh sách ca kiểm thử ngày 18/10/2026
+0047 [Normal] Bảng 21. Công nghệ trên ứng dụng di động	22
+0048 [Normal] Bảng 22. Công nghệ trên hai cổng web	26
+0049 [Normal] Bảng 23. Công nghệ máy chủ và xử lý nền	33
+0050 [Normal] Bảng 24. Công cụ AI, triển khai và kiểm thử	38
+0051 [Normal] Bảng 25. Màn hình và thao tác của người học	86
+0052 [Normal] Bảng 26. Màn hình và thao tác của nhà tuyển dụng	88
+0053 [Normal] Bảng 27. Màn hình và thao tác của quản trị viên	90
+0054 [Normal] Bảng 28. Ca sử dụng xác thực và khôi phục phiên	93
+0055 [Normal] Bảng 29. Ca sử dụng của người học trên điện thoại	94
+0056 [Normal] Bảng 30. Ca sử dụng của nhà tuyển dụng	96
+0057 [Normal] Bảng 31. Ca sử dụng của quản trị viên	98
+0058 [Normal] Bảng 32. Ca sử dụng xử lý nền và đồng bộ	99
+0059 [Normal] Bảng 33. Thành phần trong kho mã và nhiệm vụ	115
+0060 [Normal] Bảng 34. Phạm vi quyền theo vai trò	117
+0061 [Normal] Bảng 35. Dữ liệu lưu phía ứng dụng di động	118
+0062 [Normal] Bảng 36. Dữ liệu lưu phía trình duyệt	119
+0063 [Normal] Bảng 37. Danh mục bảng dữ liệu D1	120
+0064 [Normal] Bảng 38. Kho tệp, hàng đợi và dịch vụ đồng bộ	122
+0065 [Normal] Bảng 39. Nhóm giao tiếp giữa ứng dụng và máy chủ	123
+0066 [Normal] Bảng 40. Video trình diễn và nội dung quan sát	147
+0068 [Normal] Hình 1. Luồng người học từ tài liệu đầu vào đến phiên luyện và gửi dữ liệu phục vụ đánh giá.	56
+0069 [Normal] Hình 2. Luồng nhà tuyển dụng từ xác minh tổ chức đến xử lý hồ sơ ứng tuyển.	63
+0070 [Normal] Hình 3. Luồng quản trị, gồm kiểm tra vai trò, xử lý nghiệp vụ và kiểm soát thao tác xuất dữ liệu.	72
+0071 [Normal] Hình 4. Các thành phần và ranh giới giữa nhánh Cloudflare Worker với backend NestJS chạy riêng.	105
+0072 [Normal] Hình 5. Các nhóm dữ liệu theo vai trò và hoạt động chính	107
+0073 [Normal] Hình 6. Luồng áp dụng ma trận điểm theo loại phiên và tình trạng tín hiệu trình bày.	132
+0074 [Normal] Hình 7. Luồng tạo và xử lý đánh giá so khớp CV; kết quả là thông tin hỗ trợ, không tự quyết định tuyển dụng.	135
+0075 [Normal] Hình 8. Màn hình chính của ứng dụng người học	41
+0076 [Normal] Hình 9. Hồ sơ và tùy chọn của người học	42
+0077 [Normal] Hình 10. Thiết lập phiên phỏng vấn	46
+0078 [Normal] Hình 11. Thiết lập phiên thuyết trình	47
+0079 [Normal] Hình 12. Tùy chọn quyền riêng tư và đồng ý xử lý dữ liệu trên ứng dụng Android	52
+0080 [Normal] Hình 13. Hoạt động tuần, cơ hội việc làm và bảng xếp hạng trên ứng dụng người học	53
+0081 [Normal] Hình 14. Hộp thư trong ứng dụng người học	57
+0082 [Normal] Hình 15. Danh sách cơ hội việc làm của người học	59
+0083 [Normal] Hình 16. Tổng quan cổng nhà tuyển dụng	64
+0084 [Normal] Hình 17. Quản lý tin tuyển dụng	65
+0085 [Normal] Hình 18. Quản lý hồ sơ ứng viên	65
+0086 [Normal] Hình 19. Hộp thư của nhà tuyển dụng	66
+0087 [Normal] Hình 20. Cài đặt tổ chức nhà tuyển dụng	66
+0088 [Normal] Hình 21. Tổng quan cổng quản trị	73
+0089 [Normal] Hình 22. Quản lý người học trong portal admin	73
+0090 [Normal] Hình 23. Bảng xếp hạng trong portal admin	74
+0091 [Normal] Hình 24. Quản trị AI và dữ liệu	74
+0092 [Normal] Hình 25. Cài đặt hệ thống trong portal admin	75
+0093 [Normal] Hình 26. Chi tiết hồ sơ ứng viên và các chỉ số hiển thị cho recruiter	75
+0094 [Normal] Hình 27. Danh sách tổ chức theo trạng thái xác minh	76
+0095 [Normal] Hình 28. Danh sách tài khoản nhà tuyển dụng chờ kích hoạt	76
+0096 [Normal] Hình 29. Kiểm duyệt tin tuyển dụng trong cổng quản trị	77
+0097 [Normal] Hình 30. Báo cáo tổng hợp và lịch sử thao tác quản trị	77
+0098 [Normal] Hình 31. Đăng nhập và tạo tài khoản trên điện thoại	43
+0099 [Normal] Hình 32. Chọn PDF, kiểm tra trạng thái tài liệu và thiết lập phiên luyện	48
+0100 [Normal] Hình 33. Phòng luyện trước và trong khi thu lời nói	54
+0101 [Normal] Hình 34. Nhận xét sau buổi luyện và hỏi thêm trong mục Trợ lý AI	58
+0102 [Normal] Hình 35. Đối chiếu CV ở hai mức phù hợp và xác nhận đã nộp hồ sơ	60
+0103 [Normal] Hình 36. Tài khoản nhà tuyển dụng trước và sau khi quản trị viên kích hoạt	67
+0104 [Normal] Hình 37. Tổ chức chờ xác minh và trạng thái sau khi được duyệt	68
+0105 [Normal] Hình 38. Quản trị viên xác nhận thay đổi trạng thái tin tuyển dụng	79
+0106 [Normal] Hình 39. Lời mời phỏng vấn và trao đổi qua hộp thư trên điện thoại	81
+0107 [Normal] Hình 40. Trạng thái tải, đăng nhập sai và quay lại màn hình sau khi đăng xuất	44
+0108 [Normal] Hình 41. Chuẩn bị buổi luyện khi chưa có tài liệu và tiếp tục phiên đang dở	49
+0109 [Normal] Hình 42. Duyệt việc làm, đọc yêu cầu vị trí và kiểm tra hồ sơ vừa gửi	61
+0110 [Normal] Hình 43. Tạo tài khoản nhà tuyển dụng và màn hình chờ kích hoạt	69
+0111 [Normal] Hình 44. Chuẩn bị và lưu hồ sơ doanh nghiệp trên cổng nhà tuyển dụng	70
+0112 [Normal] Hình 45. Mở chi tiết tin kiểm duyệt và theo dõi báo cáo hoạt động	80
+0113 [Normal] Hình 46. Hộp thư từ trạng thái trống đến có hội thoại và thông báo	82
+0192 [Normal] Bảng 4 tóm tắt các nhóm công nghệ được tìm thấy trong mã nguồn và nơi chúng tham gia vào hệ thống. Danh mục này có vai trò tra cứu; nội dung chính tập trung giải thích cách các nhóm công nghệ hỗ trợ người dùng và giới hạn của bằng chứng hiện có.
+0496 [Normal] Người học có thể dùng tài liệu đã lưu hoặc chọn PDF từ điện thoại. Ứng dụng đọc lớp văn bản có sẵn trước. Với bản quét, ứng dụng nhận dạng chữ trên thiết bị trong giới hạn cấu hình. Khi đủ nội dung để xử lý, PDF và phần chữ trích xuất được gửi theo quy trình gắn tài liệu với phiên luyện. Trạng thái “Đã sẵn sàng” cho biết người học có thể chuyển sang bước thiết lập. Hình 32 minh họa ba điểm kiểm tra mà người học nhìn thấy: chọn nguồn, xác nhận tài liệu đã sẵn sàng và chọn thông số buổi luyện [60]
+0546 [Normal] Sau khi hoàn tất, màn hình kết quả hiển thị trạng thái xử lý và cho phép thử chấm lại khi gặp lỗi. Khi kết quả sẵn sàng, người học có thể đọc nhận xét và mở mục Trợ lý AI để hỏi thêm về chính buổi luyện. Hình 34 lấy từ video trình diễn trong hồ sơ đặc tả. Điểm xuất hiện trên màn hình là kết quả của phiên minh họa [60].
+0562 [Normal] Kết quả đối chiếu CV trình bày điểm, các nhóm kỹ năng nhận diện được, phần còn thiếu và đoạn trích khi có. Nếu đạt ngưỡng của tin, giao diện có thể mở thiết lập buổi luyện với CV đã chọn. Nộp hồ sơ là thao tác riêng. Sau khi nộp, người học có thể xem trạng thái hồ sơ và nhận cập nhật hoặc lời mời từ nhà tuyển dụng. Hình 35 minh họa cả hai kết quả đối chiếu và trạng thái đã nộp; các tỷ lệ thuộc dữ liệu minh họa [60].
+0608 [Normal] Tài khoản nhà tuyển dụng và hồ sơ doanh nghiệp có hai lần rà soát riêng. Khi tự đăng ký, tài khoản chờ quản trị viên kích hoạt trước khi vào cổng. Sau khi vào cổng, nhà tuyển dụng tạo hồ sơ doanh nghiệp và gửi chờ xác minh. Tổ chức có thể chuẩn bị tin nháp. Quyền xuất bản chỉ mở khi tổ chức đủ điều kiện xác minh. Việc xử lý trạng thái của tài khoản và của tổ chức có thể theo dõi từ các màn hình tại Hình 36 và Hình 37 [60].
+0670 [Normal] Cổng quản trị có chín trang điều hướng: tổng quan, người học, bảng xếp hạng, xác minh tổ chức, tài khoản nhà tuyển dụng, kiểm duyệt tin tuyển dụng, báo cáo/lịch sử thao tác, AI và dữ liệu, cài đặt. Các ảnh Hình 21–25 và Hình 27–30 ghi lại các trang này trên cổng web đang triển khai.
+0765 [Normal] Dịch vụ Cloudflare là nơi tiếp nhận yêu cầu từ các giao diện được khảo sát, kiểm tra tài khoản và quyền trước khi xử lý. Dữ liệu nghiệp vụ, tệp và các việc cần xử lý sau được lưu hoặc chuyển theo những cơ chế khác nhau. Hình 5 minh họa các nhóm dữ liệu chính trong nhánh này; sơ đồ chỉ khái quát mối liên hệ, không liệt kê mọi trường dữ liệu [1], [11].
+0785 [Normal] Trong kho mã có hai mô hình dữ liệu riêng. Các giao diện được khảo sát cấu hình gọi dịch vụ Cloudflare Worker và ghi dữ liệu nghiệp vụ qua D1. Nhánh NestJS trong kho mã khai báo PostgreSQL theo cấu trúc riêng. Không có căn cứ trong phạm vi khảo sát để coi hai nơi là một cơ sở dữ liệu hay khẳng định chúng đồng bộ. Hình 5 minh họa các nhóm dữ liệu của nhánh Worker; sơ đồ giúp đọc những mối liên hệ chính, không thể hiện mọi trường dữ liệu.
+0790 [Normal] Bảng 12 gom các mục dữ liệu được khai báo trong D1 theo hoạt động của người dùng. Các nhóm này mô tả cấu trúc có trong mã nguồn, không cho biết số lượng bản ghi trên môi trường đang vận hành. Mã nguồn cũng quy định email tài khoản không trùng và mỗi phiên có tối đa một bản ghi đánh giá; đây là quy tắc thiết kế dữ liệu, không phải kết quả kiểm tra toàn bộ bản ghi thực tế [11].
+0796 [Normal] Nhánh NestJS mô tả dữ liệu qua PostgreSQL và Prisma nhưng là một cấu trúc khai báo độc lập. Bảng 13 chỉ nêu những khác biệt ảnh hưởng trực tiếp đến cách đọc các luồng: vai trò tài khoản, người tham gia hộp thư, trao đổi với AI coach và liên kết kết quả so khớp hồ sơ với tin tuyển dụng. Không gộp các đối tượng của hai nhánh thành một sơ đồ dữ liệu chung [12].
+0924 [Normal] Bảng 18 tách điều có thể xác nhận trong tài liệu và mã nguồn khỏi điều chưa được đo. Các ghi nhận mô tả hiện trạng của dự án, không phải dữ liệu thực nghiệm thu thập từ người học.
+0925 [Normal] Các tỷ trọng chấm điểm và so khớp hồ sơ được nêu tại Bảng 14–16 và mục 6.5. Đây là các giá trị được mã nguồn sử dụng; báo cáo chưa có kết quả thống kê xác nhận chúng phù hợp với hội đồng chuyên môn hoặc dự đoán kết quả tuyển dụng [3], [14].
+0932 [Normal] Các tiêu chí chấm nội dung và tín hiệu trình bày được mô tả trong tài liệu, mã nguồn và Bảng 14–17. Chưa có bộ đánh giá độc lập để kết luận điểm số thống nhất với chuyên gia [3], [14].
+0938 [Normal] Từ lúc mở ứng dụng đến khi xem góp ý, người học đi qua các bước xác thực, chuẩn bị tài liệu, nhận câu hỏi và lưu câu trả lời. Bảng 19 tóm tắt vai trò của các bước và những điều kiện có thể ảnh hưởng đến kết quả.
+0976 [Normal] Ví dụ cụ thể về cách áp dụng các tỷ trọng được trình bày tại mục 6.3.3 và Bảng 16; ví dụ đó chỉ giải thích phép tính, không phải dữ liệu của người dùng.
+0991 [Normal] Trong 55 ca ghi nhận ngày 18/10/2026, có 54 ca đạt tiêu chí và một ca chưa hoàn tất. Không có ca được ghi là lỗi hoặc bỏ qua. Nhóm giữ cả ca chưa hoàn tất trong tổng số để người đọc thấy đúng phạm vi của hồ sơ. Bảng 20 trình bày kết quả, còn phụ lục liệt kê từng ca.
+
+TEST TABLE ROWS:
+0 ['Mã ca', 'Hệ thống', 'Tính năng', 'Tầng kiểm thử', 'Trạng thái']
+1 ['MOB-AUTH-01', 'Flutter + Worker', 'Người học · Tài khoản', 'Worker integration + Flutter widget + Playwright auth mock', 'PASS']
+2 ['MOB-PRIV-01', 'Flutter + Worker', 'Người học · Hồ sơ và quyền riêng tư', 'Worker integration', 'PASS']
+3 ['MOB-CONSENT-01', 'Worker', 'Người học · Quyền xử lý dữ liệu', 'Worker integration', 'PASS']
+4 ['MOB-NAV-01', 'Flutter', 'Người học · Trang chủ và điều hướng', 'Widget/E2E', 'PASS']
+5 ['MOB-LEADER-01', 'Flutter + Worker', 'Người học · Bảng xếp hạng', 'Worker integration + widget', 'PASS']
+6 ['MOB-DOC-01', 'Flutter + Worker', 'Người học · Tài liệu', 'Worker integration + Flutter device', 'PASS']
+7 ['MOB-DOC-OCR-01', 'Flutter native', 'Người học · OCR PDF scan', 'Native device acceptance', 'PASS']
+8 ['MOB-PRACTICE-01', 'Flutter + Worker', 'Người học · Cấu hình luyện tập', 'Worker integration + widget', 'PASS']
+9 ['MOB-QUEST-01', 'Worker', 'Người học · Tạo câu hỏi', 'Worker integration + queue job', 'PASS']
+10 ['MOB-DEVICE-01', 'Flutter native', 'Người học · Kiểm tra thiết bị', 'Native device acceptance', 'PASS']
+11 ['MOB-CAMERA-UNIT-01', 'Flutter', 'Người học · Phân tích camera', 'Unit/widget', 'PASS']
+12 ['MOB-CAMERA-DEVICE-01', 'Flutter native', 'Người học · Phân tích camera trên thiết bị', 'Native device acceptance', 'PASS']
+13 ['MOB-SPEECH-01', 'Flutter', 'Người học · Trả lời bằng giọng nói', 'Unit/widget + native acceptance', 'BLOCKED']
+14 ['MOB-PROGRESS-01', 'Flutter + Worker', 'Người học · Lưu tiến độ', 'Worker integration + widget', 'PASS']
+15 ['MOB-SCORE-01', 'Worker + Flutter', 'Người học · Chấm điểm', 'Worker integration + widget', 'PASS']
+16 ['MOB-MULTI-01', 'Worker + Flutter', 'Người học · Tính điểm đa tín hiệu', 'Unit + Worker integration', 'PASS']
+17 ['MOB-CHAT-01', 'Worker + Flutter', 'Người học · Trò chuyện sau luyện', 'Worker integration', 'PASS']
+18 ['MOB-JOBS-01', 'Flutter + Worker', 'Người học · Việc làm', 'Worker integration + widget', 'PASS']
+19 ['MOB-CVMATCH-01', 'Worker', 'Người học · So khớp CV', 'Worker integration + local job', 'PASS']
+20 ['MOB-NOTIF-01', 'Worker + Flutter', 'Người học · Thông báo và lời mời', 'Worker integration', 'PASS']
+21 ['MOB-INBOX-01', 'Worker + Flutter', 'Người học · Hộp thư người dùng', 'Worker integration + widget', 'PASS']
+22 ['REC-AUTH-01', 'Recruiter web + Worker', 'Recruiter · Tài khoản', 'React Testing Library + Worker integration + Playwright', 'PASS']
+23 ['REC-ORG-01', 'Recruiter/Admin web + Worker', 'Recruiter · Tổ chức', 'Worker integration', 'PASS']
+24 ['REC-JOB-01', 'Recruiter web + Worker', 'Recruiter · Tin tuyển dụng', 'Worker integration + Playwright', 'PASS']
+25 ['REC-DASH-01', 'Recruiter web', 'Recruiter · Tổng quan', 'React component + Playwright', 'PASS']
+26 ['REC-CAND-01', 'Recruiter web + Worker', 'Recruiter · Danh sách ứng viên', 'Worker integration + component', 'PASS']
+27 ['REC-REVIEW-01', 'Recruiter web + Worker', 'Recruiter · Xem xét ứng viên', 'Worker integration + UI', 'PASS']
+28 ['REC-APP-01', 'Recruiter web + Worker', 'Recruiter · Xử lý đơn', 'Worker integration', 'PASS']
+29 ['REC-MSG-01', 'Recruiter web + Worker', 'Recruiter · Nhắn tin', 'Worker integration', 'PASS']
+30 ['REC-INBOX-01', 'Recruiter web + Worker', 'Recruiter · Hộp thư', 'Worker integration + Playwright', 'PASS']
+31 ['REC-WEIGHT-01', 'Recruiter web + Worker', 'Recruiter · Tiêu chí so khớp CV', 'Worker integration + unit', 'PASS']
+32 ['REC-SETTINGS-01', 'Recruiter web', 'Recruiter · Cài đặt', 'React component', 'PASS']
+33 ['ADM-AUTH-01', 'Admin web + Worker', 'Admin · Tài khoản quản trị', 'React Testing Library + Worker integration + Playwright', 'PASS']
+34 ['ADM-DASH-01', 'Admin web + Worker', 'Admin · Tổng quan', 'React component + Worker integration', 'PASS']
+35 ['ADM-LEARN-01', 'Admin web + Worker', 'Admin · Người học', 'Worker integration + UI', 'PASS']
+36 ['ADM-LEADER-01', 'Admin web + Worker', 'Admin · Bảng xếp hạng', 'Worker integration + UI', 'PASS']
+37 ['ADM-ORG-01', 'Admin web + Worker', 'Admin · Xác minh tổ chức', 'Worker integration', 'PASS']
+38 ['ADM-MOD-01', 'Admin web + Worker', 'Admin · Kiểm duyệt tin', 'Playwright + Worker integration', 'PASS']
+39 ['ADM-REPORT-01', 'Admin web + Worker', 'Admin · Báo cáo', 'React component + Worker integration', 'PASS']
+40 ['ADM-AUDIT-01', 'Admin web + Worker', 'Admin · Nhật ký kiểm toán', 'Worker integration + UI', 'PASS']
+41 ['ADM-AI-PRIV-01', 'Admin web + Worker', 'Admin · Quản trị dữ liệu AI', 'Worker integration + privacy audit', 'PASS']
+42 ['ADM-TELEMETRY-01', 'Admin web + Worker', 'Admin · Trạng thái AI', 'Worker integration', 'PASS']
+43 ['ADM-EXPORT-01', 'Admin web + Worker', 'Admin · Xuất dữ liệu', 'Worker integration + privacy audit', 'PASS']
+44 ['ADM-I18N-01', 'Admin web + Worker', 'Admin · Ngôn ngữ', 'Worker integration + web UI', 'PASS']
+45 ['ADM-SETTINGS-01', 'Admin web', 'Admin · Cài đặt', 'React component', 'PASS']
+46 ['SYS-RBAC-01', 'Worker', 'Nền tảng · Xác thực/phân quyền', 'Worker integration', 'PASS']
+47 ['SYS-D1-01', 'Worker + D1', 'Nền tảng · Migrations/schema local', 'Cloudflare Vitest integration', 'PASS']
+48 ['SYS-KV-01', 'Worker + KV', 'Nền tảng · Upload KV', 'Cloudflare Vitest integration', 'PASS']
+49 ['SYS-QUEUE-01', 'Worker + Queue', 'Nền tảng · Queue jobs/retry', 'Worker integration + local job execution', 'PASS']
+50 ['SYS-REALTIME-01', 'Worker + web/mobile', 'Nền tảng · Đồng bộ realtime', 'Worker integration', 'PASS']
+51 ['SYS-BACKENDS-01', 'System scope', 'Nền tảng · Ranh giới Worker và NestJS', 'Scope/configuration review', 'PASS']
+52 ['E2E-ADMIN-01', 'Admin web', 'Cổng Admin · Luồng trình duyệt', 'Playwright', 'PASS']
+53 ['E2E-RECRUITER-01', 'Recruiter web', 'Cổng Recruiter · Luồng trình duyệt', 'Playwright', 'PASS']
+54 ['MOB-INTEGRATION-01', 'Flutter learner', 'Người học · Sign-in integration', 'Flutter integration_test', 'PASS']
+55 ['MOB-GEMINI-01', 'Worker AI provider', 'Worker AI provider mock', 'Provider integration', 'PASS']
+
+TOC FIELD INSTRUCTIONS
+ TOC \o "1-3" \h \z \u 

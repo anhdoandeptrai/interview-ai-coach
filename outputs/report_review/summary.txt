@@ -1,0 +1,503 @@
+media files 117 bytes 25475147
+paragraphs 1269 tables 47 inline_shapes 116 sections 4
+0024 [TABLE 10x3] ['Từ viết tắt', 'Tiếng Anh', 'Tiếng Việt']
+0026 [Normal] Bảng 1. Quy ước mô tả trạng thái	4
+0027 [Normal] Bảng 2. Nội dung của tám chương	5
+0028 [Normal] Bảng 3. Đối chiếu các mạch nghiên cứu và cách áp dụng	9
+0029 [Normal] Bảng 4. Các thành phần chính và vai trò trong hệ thống	11
+0030 [Normal] Bảng 5. Các nhóm công việc được API hỗ trợ	11
+0031 [Normal] Bảng 6. Ca sử dụng chính của người học	83
+0032 [Normal] Bảng 7. Ca sử dụng chính của nhà tuyển dụng	84
+0033 [Normal] Bảng 8. Ca sử dụng chính của quản trị viên	85
+0034 [Normal] Bảng 9. Các tác nhân và ứng dụng	103
+0035 [Normal] Bảng 10. Vai trò các thành phần vận hành Cloudflare	104
+0036 [Normal] Bảng 11. Các lớp trong kiến trúc logic	106
+0037 [Normal] Bảng 12. Nhóm dữ liệu được khai báo cho các hoạt động trên hệ thống	108
+0038 [Normal] Bảng 13. Một số khác biệt giữa hai nhánh dữ liệu	109
+0039 [Normal] Bảng 14. Trọng số tiêu chí chấm nội dung	129
+0040 [Normal] Bảng 15. Trọng số tín hiệu trình bày	130
+0041 [Normal] Bảng 16. Ví dụ minh họa tổ hợp điểm	130
+0042 [Normal] Bảng 17. Tín hiệu trình bày và giới hạn diễn giải	133
+0043 [Normal] Bảng 18. Hiện trạng và điều kiện triển khai theo phân hệ	137
+0044 [Normal] Bảng 19. Cách hệ thống xử lý các chức năng chính	139
+0045 [Normal] Bảng 20. Tóm tắt trạng thái kiểm thử và kiểm tra hiện tại	146
+0047 [Normal] Bảng 21. Công nghệ trên ứng dụng di động	22
+0048 [Normal] Bảng 22. Công nghệ trên hai cổng web	26
+0049 [Normal] Bảng 23. Công nghệ máy chủ và xử lý nền	33
+0050 [Normal] Bảng 24. Công cụ AI, triển khai và kiểm thử	38
+0051 [Normal] Bảng 25. Màn hình và thao tác của người học	86
+0052 [Normal] Bảng 26. Màn hình và thao tác của nhà tuyển dụng	88
+0053 [Normal] Bảng 27. Màn hình và thao tác của quản trị viên	90
+0054 [Normal] Bảng 28. Ca sử dụng xác thực và khôi phục phiên	93
+0055 [Normal] Bảng 29. Ca sử dụng của người học trên điện thoại	94
+0056 [Normal] Bảng 30. Ca sử dụng của nhà tuyển dụng	96
+0057 [Normal] Bảng 31. Ca sử dụng của quản trị viên	98
+0058 [Normal] Bảng 32. Ca sử dụng xử lý nền và đồng bộ	99
+0059 [Normal] Bảng 33. Thành phần trong kho mã và nhiệm vụ	115
+0060 [Normal] Bảng 34. Phạm vi quyền theo vai trò	117
+0061 [Normal] Bảng 35. Dữ liệu lưu phía ứng dụng di động	118
+0062 [Normal] Bảng 36. Dữ liệu lưu phía trình duyệt	119
+0063 [Normal] Bảng 37. Danh mục bảng dữ liệu D1	120
+0064 [Normal] Bảng 38. Kho tệp, hàng đợi và dịch vụ đồng bộ	122
+0065 [Normal] Bảng 39. Nhóm giao tiếp giữa ứng dụng và máy chủ	123
+0066 [Normal] Bảng 40. Video trình diễn và nội dung quan sát	147
+0068 [Normal] Hình 1. Luồng người học từ tài liệu đầu vào đến phiên luyện và gửi dữ liệu phục vụ đánh giá.	56
+0069 [Normal] Hình 2. Luồng nhà tuyển dụng từ xác minh tổ chức đến xử lý hồ sơ ứng tuyển.	63
+0070 [Normal] Hình 3. Luồng quản trị, gồm kiểm tra vai trò, xử lý nghiệp vụ và kiểm soát thao tác xuất dữ liệu.	72
+0071 [Normal] Hình 4. Các thành phần và ranh giới giữa nhánh Cloudflare Worker với backend NestJS chạy riêng.	105
+0072 [Normal] Hình 5. Các nhóm dữ liệu theo vai trò và hoạt động chính	107
+0073 [Normal] Hình 6. Luồng áp dụng ma trận điểm theo loại phiên và tình trạng tín hiệu trình bày.	132
+0074 [Normal] Hình 7. Luồng tạo và xử lý đánh giá so khớp CV; kết quả là thông tin hỗ trợ, không tự quyết định tuyển dụng.	135
+0075 [Normal] Hình 8. Màn hình chính của ứng dụng người học	41
+0076 [Normal] Hình 9. Hồ sơ và tùy chọn của người học	42
+0077 [Normal] Hình 10. Thiết lập phiên phỏng vấn	46
+0078 [Normal] Hình 11. Thiết lập phiên thuyết trình	47
+0079 [Normal] Hình 12. Tùy chọn quyền riêng tư và đồng ý xử lý dữ liệu trên ứng dụng Android	52
+0080 [Normal] Hình 13. Hoạt động tuần, cơ hội việc làm và bảng xếp hạng trên ứng dụng người học	53
+0081 [Normal] Hình 14. Hộp thư trong ứng dụng người học	57
+0082 [Normal] Hình 15. Danh sách cơ hội việc làm của người học	59
+0083 [Normal] Hình 16. Tổng quan cổng nhà tuyển dụng	64
+0084 [Normal] Hình 17. Quản lý tin tuyển dụng	65
+0085 [Normal] Hình 18. Quản lý hồ sơ ứng viên	65
+0086 [Normal] Hình 19. Hộp thư của nhà tuyển dụng	66
+0087 [Normal] Hình 20. Cài đặt tổ chức nhà tuyển dụng	66
+0088 [Normal] Hình 21. Tổng quan cổng quản trị	73
+0089 [Normal] Hình 22. Quản lý người học trong portal admin	73
+0090 [Normal] Hình 23. Bảng xếp hạng trong portal admin	74
+0091 [Normal] Hình 24. Quản trị AI và dữ liệu	74
+0092 [Normal] Hình 25. Cài đặt hệ thống trong portal admin	75
+0093 [Normal] Hình 26. Chi tiết hồ sơ ứng viên và các chỉ số hiển thị cho recruiter	75
+0094 [Normal] Hình 27. Danh sách tổ chức theo trạng thái xác minh	76
+0095 [Normal] Hình 28. Danh sách tài khoản nhà tuyển dụng chờ kích hoạt	76
+0096 [Normal] Hình 29. Kiểm duyệt tin tuyển dụng trong cổng quản trị	77
+0097 [Normal] Hình 30. Báo cáo tổng hợp và lịch sử thao tác quản trị	77
+0098 [Normal] Hình 31. Đăng nhập và tạo tài khoản trên điện thoại	43
+0099 [Normal] Hình 32. Chọn PDF, kiểm tra trạng thái tài liệu và thiết lập phiên luyện	48
+0100 [Normal] Hình 33. Phòng luyện trước và trong khi thu lời nói	54
+0101 [Normal] Hình 34. Nhận xét sau buổi luyện và hỏi thêm trong mục Trợ lý AI	58
+0102 [Normal] Hình 35. Đối chiếu CV ở hai mức phù hợp và xác nhận đã nộp hồ sơ	60
+0103 [Normal] Hình 36. Tài khoản nhà tuyển dụng trước và sau khi quản trị viên kích hoạt	67
+0104 [Normal] Hình 37. Tổ chức chờ xác minh và trạng thái sau khi được duyệt	68
+0105 [Normal] Hình 38. Quản trị viên xác nhận thay đổi trạng thái tin tuyển dụng	79
+0106 [Normal] Hình 39. Lời mời phỏng vấn và trao đổi qua hộp thư trên điện thoại	81
+0107 [Normal] Hình 40. Trạng thái tải, đăng nhập sai và quay lại màn hình sau khi đăng xuất	44
+0108 [Normal] Hình 41. Chuẩn bị buổi luyện khi chưa có tài liệu và tiếp tục phiên đang dở	49
+0109 [Normal] Hình 42. Duyệt việc làm, đọc yêu cầu vị trí và kiểm tra hồ sơ vừa gửi	61
+0110 [Normal] Hình 43. Tạo tài khoản nhà tuyển dụng và màn hình chờ kích hoạt	69
+0111 [Normal] Hình 44. Chuẩn bị và lưu hồ sơ doanh nghiệp trên cổng nhà tuyển dụng	70
+0112 [Normal] Hình 45. Mở chi tiết tin kiểm duyệt và theo dõi báo cáo hoạt động	80
+0113 [Normal] Hình 46. Hộp thư từ trạng thái trống đến có hội thoại và thông báo	82
+0121 [Heading 1] MỞ ĐẦU
+0123 [Heading 2] 1.1. Thực trạng và những cách hỗ trợ hiện có
+0128 [Heading 2] 1.2. Lý do phát triển hệ thống
+0132 [Heading 2] 1.3. Mục tiêu nghiên cứu
+0136 [Heading 2] 1.4. Đối tượng và phạm vi nghiên cứu
+0139 [Heading 2] 1.5. Câu hỏi nghiên cứu
+0141 [Heading 2] 1.6. Ý nghĩa, đóng góp và giới hạn
+0145 [Heading 2] 1.7. Phương pháp và phạm vi khảo sát
+0148 [Heading 3] 1.7.1. Cách đọc trạng thái của chức năng
+0149 [Caption] Bảng 1. Quy ước mô tả trạng thái
+0152 [Heading 2] 1.8. Kết cấu báo cáo
+0155 [Caption] Bảng 2. Nội dung của tám chương
+0157 [Heading 1] CƠ SỞ LÝ LUẬN VÀ NGHIÊN CỨU LIÊN QUAN
+0160 [Heading 2] 2.1. Phỏng vấn có cấu trúc và tính nhất quán của đánh giá
+0164 [Heading 2] 2.2. Luyện tập có mục tiêu và phản hồi
+0168 [Heading 2] 2.3. Bằng chứng về luyện phỏng vấn ảo
+0171 [Heading 2] 2.4. Ứng viên tương tác với người phỏng vấn AI
+0174 [Heading 2] 2.5. Tín hiệu khuôn mặt và giới hạn suy luận
+0177 [Heading 2] 2.6. Quản trị rủi ro khi dùng mô hình tạo sinh
+0180 [Heading 2] 2.7. Khung phân tích và khoảng trống bằng chứng
+0183 [Caption] Bảng 3. Đối chiếu các mạch nghiên cứu và cách áp dụng
+0186 [Heading 2] 2.8. Hàm ý thiết kế và phạm vi đóng góp
+0191 [Heading 2] 2.9. Tổng quan các thành phần kỹ thuật
+0192 [Normal] Bảng 4 tóm tắt các nhóm công nghệ được tìm thấy trong mã nguồn và nơi chúng tham gia vào hệ thống. Danh mục này có vai trò tra cứu; nội dung chính tập trung giải thích cách các nhóm công nghệ hỗ trợ người dùng và giới hạn của bằng chứng hiện có.
+0193 [Caption] Bảng 4. Các thành phần chính và vai trò trong hệ thống
+0196 [Heading 3] 2.9.1. Giao tiếp giữa ứng dụng và dịch vụ
+0199 [Caption] Bảng 5. Các nhóm công việc được API hỗ trợ
+0202 [Heading 3] 2.9.2. Cách đọc bằng chứng về công nghệ
+0204 [Heading 3] 2.9.3. Hai cổng web nghiệp vụ
+0207 [Heading 3] 2.9.4. Ứng dụng di động và khả năng thiết bị
+0213 [Heading 3] 2.9.5. API vận hành trên Cloudflare
+0218 [Heading 3] 2.9.6. Backend NestJS trong kho mã
+0221 [Heading 3] 2.9.7. Các cách xử lý AI và phản hồi cục bộ
+0223 [Heading 3] 2.9.8. Môi trường phát triển và giới hạn xác minh
+0225 [Heading 3] 2.9.9. Nhận xét về lựa chọn và giới hạn công nghệ
+0227 [Heading 2] 2.10. Kết luận chương
+0229 [Heading 1] CÔNG NGHỆ SỬ DỤNG
+0231 [Heading 2] 3.1. Ứng dụng di động
+0232 [Heading 3] 3.1.1. Flutter
+0237 [Heading 3] 3.1.2. Dart
+0242 [Heading 3] 3.1.3. ChangeNotifier
+0247 [Heading 3] 3.1.4. Flutter Secure Storage
+0252 [Heading 3] 3.1.5. FilePicker
+0257 [Heading 3] 3.1.6. flutter_pdf_text
+0262 [Heading 3] 3.1.7. pdfx
+0267 [Heading 3] 3.1.8. Google ML Kit Text Recognition
+0272 [Heading 3] 3.1.9. Camera
+0277 [Heading 3] 3.1.10. Google ML Kit Face Detection
+0282 [Heading 3] 3.1.11. TensorFlow Lite
+0287 [Heading 3] 3.1.12. Speech to Text
+0292 [Caption] Bảng 21. Công nghệ trên ứng dụng di động
+0293 [TABLE 15x3] ['Công nghệ / Thư viện', 'Phiên bản', 'Dùng để làm gì trong Mobile App?']
+0295 [Heading 2] 3.2. Hai cổng web
+0296 [Heading 3] 3.2.1. React
+0301 [Heading 3] 3.2.2. TypeScript
+0306 [Heading 3] 3.2.3. Vite
+0311 [Heading 3] 3.2.4. Material UI
+0316 [Heading 3] 3.2.5. TanStack Query
+0321 [Heading 3] 3.2.6. SheetJS
+0326 [Caption] Bảng 22. Công nghệ trên hai cổng web
+0329 [Heading 2] 3.3. Máy chủ, lưu trữ và đồng bộ
+0330 [Heading 3] 3.3.1. Hono
+0335 [Heading 3] 3.3.2. Cloudflare Workers
+0340 [Heading 3] 3.3.3. Cloudflare D1
+0345 [Heading 3] 3.3.4. Cloudflare KV
+0350 [Heading 3] 3.3.5. Cloudflare Queues
+0355 [Heading 3] 3.3.6. Cloudflare Durable Objects
+0360 [Heading 3] 3.3.7. WebSocket
+0365 [Heading 3] 3.3.8. Firebase Cloud Messaging
+0370 [Heading 3] 3.3.9. ImgBB
+0375 [Heading 3] 3.3.10. NestJS
+0380 [Heading 3] 3.3.11. PostgreSQL
+0385 [Heading 3] 3.3.12. Prisma ORM
+0390 [Heading 3] 3.3.13. Redis
+0395 [Heading 3] 3.3.14. BullMQ
+0400 [Caption] Bảng 23. Công nghệ máy chủ và xử lý nền
+0401 [TABLE 11x4] ['Công nghệ / Thư viện', 'Phiên bản', 'Thuộc nhánh nào?', 'Dùng để làm gì ở tầng Máy chủ & Xử lý nền?']
+0403 [Heading 2] 3.4. Trí tuệ nhân tạo, triển khai và kiểm thử
+0404 [Heading 3] 3.4.1. Gemini
+0409 [Heading 3] 3.4.2. Python
+0414 [Heading 3] 3.4.3. scikit-learn
+0419 [Heading 3] 3.4.4. Vitest
+0424 [Heading 3] 3.4.5. Playwright
+0429 [Heading 3] 3.4.6. Flutter Test
+0434 [Heading 3] 3.4.7. pnpm
+0439 [Heading 3] 3.4.8. Wrangler
+0444 [Heading 3] 3.4.9. Vercel
+0449 [Caption] Bảng 24. Công cụ AI, triển khai và kiểm thử
+0452 [Heading 1] PHÂN TÍCH BÀI TOÁN, YÊU CẦU VÀ CÁC LUỒNG CHỨC NĂNG
+0455 [Heading 2] 4.1. Luồng người học: tài khoản và thiết lập
+0458 [Heading 3] 4.1.1. Tài khoản, hồ sơ và quyền riêng tư
+0466 [Caption] Hình 8. Màn hình chính của ứng dụng người học
+0469 [Caption] Hình 9. Hồ sơ và tùy chọn của người học
+0473 [Caption] Hình 31. Đăng nhập và tạo tài khoản trên điện thoại
+0476 [Caption] Hình 40. Trạng thái tải, đăng nhập sai và quay lại màn hình sau khi đăng xuất
+0478 [Heading 2] 4.2. Luồng tải tài liệu và tạo phiên luyện
+0479 [Heading 3] 4.2.1. Tài liệu đầu vào và bộ câu hỏi
+0491 [Caption] Hình 10. Thiết lập phiên phỏng vấn
+0494 [Caption] Hình 11. Thiết lập phiên thuyết trình
+0498 [Caption] Hình 32. Chọn PDF, kiểm tra trạng thái tài liệu và thiết lập phiên luyện
+0501 [Caption] Hình 41. Chuẩn bị buổi luyện khi chưa có tài liệu và tiếp tục phiên đang dở
+0503 [Heading 2] 4.3. Luồng kiểm tra thiết bị và luyện tập
+0506 [Heading 3] 4.3.1. Sẵn sàng thiết bị và chế độ trả lời
+0519 [Caption] Hình 12. Tùy chọn quyền riêng tư và đồng ý xử lý dữ liệu trên ứng dụng Android
+0522 [Caption] Hình 13. Hoạt động tuần, cơ hội việc làm và bảng xếp hạng trên ứng dụng người học
+0526 [Caption] Hình 33. Phòng luyện trước và trong khi thu lời nói
+0528 [Heading 2] 4.4. Luồng chấm điểm, kết quả và trao đổi với AI coach
+0529 [Heading 3] 4.4.1. Kết thúc phiên, xem phản hồi và luyện lại
+0541 [Caption] Hình 1. Luồng người học từ tài liệu đầu vào đến phiên luyện và gửi dữ liệu phục vụ đánh giá.
+0544 [Caption] Hình 14. Hộp thư trong ứng dụng người học
+0548 [Caption] Hình 34. Nhận xét sau buổi luyện và hỏi thêm trong mục Trợ lý AI
+0550 [Heading 2] 4.5. Luồng việc làm và ứng tuyển
+0551 [Heading 3] 4.5.1. Tìm cơ hội và sử dụng điểm phù hợp
+0560 [Caption] Hình 15. Danh sách cơ hội việc làm của người học
+0564 [Caption] Hình 35. Đối chiếu CV ở hai mức phù hợp và xác nhận đã nộp hồ sơ
+0567 [Caption] Hình 42. Duyệt việc làm, đọc yêu cầu vị trí và kiểm tra hồ sơ vừa gửi
+0569 [Heading 2] 4.6. Luồng nhà tuyển dụng
+0572 [Heading 3] 4.6.1. Tổ chức và quản lý tin tuyển dụng
+0575 [Heading 3] 4.6.2. Xem xét ứng viên và cập nhật hồ sơ
+0578 [Heading 3] 4.6.3. Hộp thư và cài đặt
+0586 [Caption] Hình 2. Luồng nhà tuyển dụng từ xác minh tổ chức đến xử lý hồ sơ ứng tuyển.
+0594 [Caption] Hình 16. Tổng quan cổng nhà tuyển dụng
+0597 [Caption] Hình 17. Quản lý tin tuyển dụng
+0600 [Caption] Hình 18. Quản lý hồ sơ ứng viên
+0603 [Caption] Hình 19. Hộp thư của nhà tuyển dụng
+0606 [Caption] Hình 20. Cài đặt tổ chức nhà tuyển dụng
+0610 [Caption] Hình 36. Tài khoản nhà tuyển dụng trước và sau khi quản trị viên kích hoạt
+0613 [Caption] Hình 37. Tổ chức chờ xác minh và trạng thái sau khi được duyệt
+0616 [Caption] Hình 43. Tạo tài khoản nhà tuyển dụng và màn hình chờ kích hoạt
+0619 [Caption] Hình 44. Chuẩn bị và lưu hồ sơ doanh nghiệp trên cổng nhà tuyển dụng
+0621 [Heading 2] 4.7. Luồng quản trị
+0624 [Heading 3] 4.7.1. Tổng quan, người học và bảng xếp hạng
+0626 [Heading 3] 4.7.2. Tổ chức, tài khoản tuyển dụng và kiểm duyệt
+0628 [Heading 3] 4.7.3. Báo cáo, dữ liệu AI và cài đặt
+0638 [Caption] Hình 3. Luồng quản trị, gồm kiểm tra vai trò, xử lý nghiệp vụ và kiểm soát thao tác xuất dữ liệu.
+0641 [Caption] Hình 21. Tổng quan cổng quản trị
+0644 [Caption] Hình 22. Quản lý người học trong portal admin
+0647 [Caption] Hình 23. Bảng xếp hạng trong portal admin
+0650 [Caption] Hình 24. Quản trị AI và dữ liệu
+0653 [Caption] Hình 25. Cài đặt hệ thống trong portal admin
+0656 [Caption] Hình 26. Chi tiết hồ sơ ứng viên và các chỉ số hiển thị cho recruiter
+0659 [Caption] Hình 27. Danh sách tổ chức theo trạng thái xác minh
+0662 [Caption] Hình 28. Danh sách tài khoản nhà tuyển dụng chờ kích hoạt
+0665 [Caption] Hình 29. Kiểm duyệt tin tuyển dụng trong cổng quản trị
+0668 [Caption] Hình 30. Báo cáo tổng hợp và lịch sử thao tác quản trị
+0678 [Caption] Hình 38. Quản trị viên xác nhận thay đổi trạng thái tin tuyển dụng
+0682 [Caption] Hình 45. Mở chi tiết tin kiểm duyệt và theo dõi báo cáo hoạt động
+0684 [Heading 2] 4.8. Luồng thông báo và hội thoại
+0688 [Caption] Hình 39. Lời mời phỏng vấn và trao đổi qua hộp thư trên điện thoại
+0692 [Caption] Hình 46. Hộp thư từ trạng thái trống đến có hội thoại và thông báo
+0694 [Heading 2] 4.9. Các tình huống sử dụng chính
+0699 [Heading 3] 4.9.1. Ca sử dụng của người học
+0700 [Caption] Bảng 6. Ca sử dụng chính của người học
+0701 [TABLE 13x4] ['ID / Ca sử dụng', 'Tác nhân và điều kiện', 'Luồng chính', 'Kết quả hoặc nhánh thay thế']
+0703 [Heading 3] 4.9.2. Ca sử dụng của nhà tuyển dụng
+0704 [Caption] Bảng 7. Ca sử dụng chính của nhà tuyển dụng
+0707 [Heading 3] 4.9.3. Ca sử dụng của quản trị viên
+0708 [Caption] Bảng 8. Ca sử dụng chính của quản trị viên
+0712 [Heading 3] 4.9.4. Danh mục màn hình và ca sử dụng chi tiết
+0714 [Caption] Bảng 25. Màn hình và thao tác của người học
+0715 [TABLE 10x4] ['Phân hệ (Module)', 'Màn hình / Widget / File nguồn', 'Cách mở (Navigation)', 'Chức năng chi tiết trên giao diện']
+0717 [Caption] Bảng 26. Màn hình và thao tác của nhà tuyển dụng
+0720 [Caption] Bảng 27. Màn hình và thao tác của quản trị viên
+0721 [TABLE 11x4] ['Phân hệ', 'Component / File nguồn', 'Chức năng & Thao tác quản trị chi tiết', 'Dữ liệu đầu ra / Nhật ký kiểm toán (audit_logs)']
+0723 [Caption] Bảng 28. Ca sử dụng xác thực và khôi phục phiên
+0726 [Caption] Bảng 29. Ca sử dụng của người học trên điện thoại
+0727 [TABLE 19x5] ['Mã UC', 'Tên Use Case', 'Phân hệ Mobile', 'Tiền điều kiện & Ràng buộc', 'Luồng xử lý chính & Kết quả đầu ra']
+0729 [Caption] Bảng 30. Ca sử dụng của nhà tuyển dụng
+0730 [TABLE 13x5] ['Mã UC', 'Tên Use Case', 'Phân hệ Recruiter Web', 'Tiền điều kiện & Ràng buộc', 'Luồng xử lý chính & Kết quả đầu ra']
+0732 [Caption] Bảng 31. Ca sử dụng của quản trị viên
+0733 [TABLE 13x5] ['Mã UC', 'Tên Use Case', 'Phân hệ Admin Web', 'Tiền điều kiện & Ràng buộc', 'Luồng xử lý chính & Kết quả đầu ra']
+0735 [Caption] Bảng 32. Ca sử dụng xử lý nền và đồng bộ
+0738 [Heading 2] 4.10. Yêu cầu chất lượng và tiêu chí chấp nhận
+0751 [Heading 2] 4.11. Kết luận chương
+0753 [Heading 1] KIẾN TRÚC VÀ THIẾT KẾ HỆ THỐNG
+0755 [Heading 2] 5.1. Các tác nhân và ứng dụng
+0757 [Caption] Bảng 9. Các tác nhân và ứng dụng
+0760 [Heading 2] 5.2. Kiến trúc vận hành qua Cloudflare
+0767 [Caption] Bảng 10. Vai trò các thành phần vận hành Cloudflare
+0771 [Caption] Hình 4. Các thành phần và ranh giới giữa nhánh Cloudflare Worker với backend NestJS chạy riêng.
+0773 [Heading 2] 5.3. Nhánh máy chủ riêng trong kho mã
+0775 [Heading 2] 5.4. Các lớp trong kiến trúc logic
+0779 [Caption] Bảng 11. Các lớp trong kiến trúc logic
+0782 [Heading 2] 5.5. DỮ LIỆU, BẢO MẬT VÀ QUYỀN RIÊNG TƯ
+0784 [Heading 3] 5.5.1. Dữ liệu theo hoạt động của người dùng
+0787 [Caption] Hình 5. Các nhóm dữ liệu theo vai trò và hoạt động chính
+0789 [Heading 3] 5.5.2. Dữ liệu trong dịch vụ đang kết nối
+0790 [Normal] Bảng 12 gom các mục dữ liệu được khai báo trong D1 theo hoạt động của người dùng. Các nhóm này mô tả cấu trúc có trong mã nguồn, không cho biết số lượng bản ghi trên môi trường đang vận hành. Mã nguồn cũng quy định email tài khoản không trùng và mỗi phiên có tối đa một bản ghi đánh giá; đây là quy t
+0791 [Caption] Bảng 12. Nhóm dữ liệu được khai báo cho các hoạt động trên hệ thống
+0795 [Heading 3] 5.5.3. Dữ liệu trong nhánh NestJS riêng
+0797 [Caption] Bảng 13. Một số khác biệt giữa hai nhánh dữ liệu
+0800 [Heading 3] 5.5.4. Khác biệt và giới hạn khi đối chiếu
+0802 [Heading 3] 5.5.5. Kiểm soát quyền
+0804 [Heading 3] 5.5.6. Sự đồng ý và giảm thiểu dữ liệu
+0808 [Heading 2] 5.6. Quyết định kiến trúc, ranh giới tin cậy và điều kiện vận hành
+0821 [Heading 2] 5.7. Mô hình dữ liệu theo miền nghiệp vụ
+0833 [Heading 3] 5.7.1. Các thành phần, quyền và nơi lưu dữ liệu
+0835 [Caption] Bảng 33. Thành phần trong kho mã và nhiệm vụ
+0836 [TABLE 14x4] ['Thư mục / Gói', 'Tên định danh gói', 'Loại ứng dụng / Nền tảng', 'Vai trò & Chức năng cốt lõi trong hệ thống']
+0838 [Caption] Bảng 34. Phạm vi quyền theo vai trò
+0841 [Caption] Bảng 35. Dữ liệu lưu phía ứng dụng di động
+0844 [Caption] Bảng 36. Dữ liệu lưu phía trình duyệt
+0847 [Caption] Bảng 37. Danh mục bảng dữ liệu D1
+0848 [TABLE 29x4] ['STT', 'Tên bảng D1', 'Migration', 'Dữ liệu lưu trữ chi tiết trong bảng']
+0850 [Caption] Bảng 38. Kho tệp, hàng đợi và dịch vụ đồng bộ
+0853 [Caption] Bảng 39. Nhóm giao tiếp giữa ứng dụng và máy chủ
+0854 [TABLE 13x4] ['Nhóm Nghiệp vụ', 'Phương thức & Đường dẫn chính', 'Quyền truy cập', 'Chức năng xử lý chính']
+0857 [Heading 2] 5.8. Kết luận chương
+0859 [Heading 1] TRIỂN KHAI THUẬT TOÁN VÀ TÍCH HỢP AI
+0861 [Heading 2] 6.1. Sinh câu hỏi
+0866 [Heading 2] 6.2. Chấm nội dung
+0871 [Heading 2] 6.3. Ma trận tính điểm phỏng vấn và thuyết trình
+0875 [Heading 3] 6.3.1. Điểm nội dung
+0876 [Caption] Bảng 14. Trọng số tiêu chí chấm nội dung
+0880 [Heading 3] 6.3.2. Điểm cho cách trình bày
+0881 [Caption] Bảng 15. Trọng số tín hiệu trình bày
+0885 [Heading 3] 6.3.3. Cách ghép điểm và ví dụ
+0887 [Caption] Bảng 16. Ví dụ minh họa tổ hợp điểm
+0892 [Caption] Hình 6. Luồng áp dụng ma trận điểm theo loại phiên và tình trạng tín hiệu trình bày.
+0894 [Heading 2] 6.4. Các chỉ số trình bày và giới hạn
+0899 [Caption] Bảng 17. Tín hiệu trình bày và giới hạn diễn giải
+0902 [Heading 2] 6.5. So khớp CV và trọng số tuyển dụng
+0908 [Caption] Hình 7. Luồng tạo và xử lý đánh giá so khớp CV; kết quả là thông tin hỗ trợ, không tự quyết định tuyển dụng.
+0910 [Heading 2] 6.6. Dữ liệu theo dõi AI và cách diễn giải
+0916 [Heading 2] 6.7. HIỆN TRẠNG TRIỂN KHAI VÀ MỨC ĐỘ HOÀN THIỆN
+0917 [Caption] Bảng 18. Hiện trạng và điều kiện triển khai theo phân hệ
+0920 [Heading 3] 6.7.1. Kết quả khảo sát có thể xác lập từ hồ sơ kỹ thuật
+0923 [Heading 3] 6.7.2. Dữ liệu hiện trạng: giá trị, nguồn và cách diễn giải
+0924 [Normal] Bảng 18 tách điều có thể xác nhận trong tài liệu và mã nguồn khỏi điều chưa được đo. Các ghi nhận mô tả hiện trạng của dự án, không phải dữ liệu thực nghiệm thu thập từ người học.
+0927 [Heading 3] 6.7.3. Các khẳng định chưa đủ cơ sở kết luận
+0929 [Heading 3] 6.7.4. Ma trận truy vết khẳng định – chứng cứ
+0935 [Heading 3] 6.7.5. Lộ trình kiểm chứng đề xuất (chưa thực hiện)
+0937 [Heading 2] 6.8. Cách hệ thống xử lý các chức năng chính
+0939 [Caption] Bảng 19. Cách hệ thống xử lý các chức năng chính
+0941 [Heading 3] 6.8.1. Đăng nhập và kiểm tra quyền
+0943 [Heading 3] 6.8.2. Sinh bộ câu hỏi
+0945 [Heading 3] 6.8.3. Đánh giá câu trả lời
+0947 [Heading 3] 6.8.4. So khớp hồ sơ với tin tuyển dụng
+0949 [Heading 3] 6.8.5. Phân tích hình ảnh trong buổi luyện
+0951 [Heading 3] 6.8.6. Đọc nội dung PDF trên ứng dụng
+0953 [Heading 3] 6.8.7. Nhánh NestJS riêng
+0956 [Heading 2] 6.9. Phân tích chu trình dữ liệu và phản hồi AI
+0968 [Heading 2] 6.10. Cách tính điểm và đối chiếu hồ sơ
+0978 [Heading 2] 6.11. Kết luận chương
+0980 [Heading 1] KIỂM THỬ VÀ ĐÁNH GIÁ HỆ THỐNG
+0982 [Heading 2] 7.1. Mục tiêu và phạm vi kiểm tra
+0985 [Heading 2] 7.2. Nguồn và phương pháp kiểm chứng
+0990 [Heading 2] 7.3. Kết quả có thể báo cáo
+0993 [Caption] Bảng 20. Tóm tắt trạng thái kiểm thử và kiểm tra hiện tại
+0997 [Caption] Bảng 40. Video trình diễn và nội dung quan sát
+1000 [Heading 2] 7.4. Phân tích ca bị chặn và rủi ro đo lường
+1002 [Heading 2] 7.5. Phạm vi của kết quả kiểm thử
+1004 [Heading 2] 7.6. Kế hoạch đánh giá tiếp theo
+1011 [Heading 2] 7.7. Đề cương chỉ số và tiêu chí cho nghiên cứu tiếp theo
+1021 [Heading 2] 7.8. Kết luận đánh giá
+1024 [Heading 2] 7.9. Cách đọc kết quả và thiết kế vòng đánh giá tiếp theo
+1031 [Heading 2] 7.10. Mối đe dọa đến tính hợp lệ và khả năng tái lập
+1039 [Heading 2] 7.11. Kết luận chương
+1041 [Heading 1] THẢO LUẬN, KẾT LUẬN VÀ KIẾN NGHỊ
+1046 [Heading 2] 8.1. Đối chiếu với cơ sở học thuật và nguyên tắc đánh giá
+1055 [Heading 2] 8.2. Khả năng ứng dụng trong hướng nghiệp
+1060 [Heading 2] 8.3. Rủi ro diễn giải đầu ra AI
+1067 [Heading 2] 8.4. Giới hạn của nghiên cứu hiện trạng
+1074 [Heading 2] 8.5. Thiết kế đánh giá thực nghiệm đề xuất – chưa có kết quả
+1088 [Heading 2] 8.6. Kết luận và kiến nghị
+1092 [Heading 1] TÀI LIỆU THAM KHẢO
+1093 [Normal] [1] Interview AI Coach. (2026). Wiki hệ thống: kiến trúc, tính năng, API/dữ liệu và vận hành. Tài liệu nội bộ trong kho mã: docs/wiki/ (mốc rà soát được ghi trong từng trang).
+1094 [Normal] [2] Interview AI Coach. (2026). Luồng luyện phỏng vấn và thuyết trình. docs/PRACTICE_FLOW.md.
+1095 [Normal] [3] Interview AI Coach. (2026). AI training and scoring boundary. docs/AI_TRAINING_PIPELINE.md.
+1096 [Normal] [4] Interview AI Coach. (2026). Cấu hình triển khai Gemini Worker. docs/GEMINI_DEPLOYMENT.md.
+1097 [Normal] [5] Cloudflare. (2026). Cloudflare Workers documentation. https://developers.cloudflare.com/workers/
+1098 [Normal] [6] Cloudflare. (2026). D1 documentation. https://developers.cloudflare.com/d1/
+1099 [Normal] [7] Cloudflare. (2026). Queues documentation. https://developers.cloudflare.com/queues/
+1100 [Normal] [8] Google for Developers. (2026). ML Kit Face Detection. https://developers.google.com/ml-kit/vision/face-detection
+1101 [Normal] [9] Barrett, L. F., Adolphs, R., Marsella, S., Martinez, A. M., & Pollak, S. D. (2019). Emotional Expressions Reconsidered: Challenges to Inferring Emotion From Human Facial Movements. Psychological Science in the Public Interest, 20(1), 1–68. https://doi.org/10.1177/1529100619832930
+1102 [Normal] [10] Interview AI Coach. (2026). Hợp đồng API OpenAPI 3.1. packages/contracts/openapi/openapi.yaml.
+1103 [Normal] [11] Interview AI Coach. (2026). Các migration Cloudflare D1, phiên bản 0001–0009. apps/mobile-edge-api/migrations/.
+1104 [Normal] [12] Interview AI Coach. (2026). Schema PostgreSQL dùng Prisma. apps/api/prisma/schema.prisma.
+1105 [Normal] [13] Interview AI Coach. (2026). Khởi tạo NestJS API và cấu hình Swagger. apps/api/src/main.ts.
+1106 [Normal] [14] Interview AI Coach. (2026). Xử lý tác vụ Worker, scoring và CV matching. apps/mobile-edge-api/src/jobs.ts, matching.ts.
+1107 [Normal] [15] Miao, F., & Holmes, W. (2023). Guidance for generative AI in education and research. UNESCO. https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research
+1108 [Normal] [16] Tabassi, E. (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. https://doi.org/10.6028/NIST.AI.100-1
+1109 [Normal] [17] High-Level Expert Group on Artificial Intelligence. (2019). Ethics Guidelines for Trustworthy AI. European Commission. https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trustworthy-ai
+1110 [Normal] [18] Cloudflare. (2026). Query a database – D1 documentation; Choosing a data or storage product – Workers documentation. https://developers.cloudflare.com/d1/best-practices/query-d1/ ; https://developers.cloudflare.com/workers/platform/storage-options/
+1111 [Normal] [19] Interview AI Coach. (2026). Repository snapshot tại commit 1b6095f, đọc ngày 11/11/2026 [Kho mã phần mềm; kiểm kê tĩnh].
+1112 [Normal] [20] Interview AI Coach. (2026). System-test-report-Interview-updated.xlsx, ma trận kiểm thử cập nhật 18/10/2026 [Workbook nội bộ, chưa xuất bản; kết quả lịch sử].
+1113 [Normal] [21] Huffcutt, A. I., Culbertson, S. S., & Weyhrauch, W. S. (2013). Employment interview reliability: New meta-analytic estimates by structure and format. International Journal of Selection and Assessment, 21(3), 264–276. https://doi.org/10.1111/ijsa.12036
+1114 [Normal] [22] Hattie, J., & Timperley, H. (2007). The power of feedback. Review of Educational Research, 77(1), 81–112. https://doi.org/10.3102/003465430298487
+1115 [Normal] [23] Langer, M., König, C. J., Gebhard, P., & André, E. (2016). Dear computer, teach me manners: Testing virtual employment interview training. International Journal of Selection and Assessment, 24(4), 312–323. https://doi.org/10.1111/ijsa.12150
+1116 [Normal] [24] Liu, B., Wei, L., Wu, M., & Luo, T. (2023). Speech production under uncertainty: How do job applicants experience and communicate with an AI interviewer? Journal of Computer-Mediated Communication, 28(4), zmad028. https://doi.org/10.1093/jcmc/zmad028
+1117 [Normal] [25] Autio, C., Schwartz, R., Dunietz, J., Jain, S., Stanley, M., Tabassi, E., Hall, P., & Roberts, K. (2024). Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile. NIST AI 600-1. https://doi.org/10.6028/NIST.AI.600-1
+1118 [Normal] [26] Cloudflare. (2026). Workers runtime APIs. https://developers.cloudflare.com/workers/runtime-apis/
+1119 [Normal] [27] Cloudflare. (2026). D1 documentation. https://developers.cloudflare.com/d1/
+1120 [Normal] [28] Cloudflare. (2026). Workers KV documentation. https://developers.cloudflare.com/kv/
+1121 [Normal] [29] Cloudflare. (2026). Queues documentation. https://developers.cloudflare.com/queues/
+1122 [Normal] [30] Hono. (2026). Hono documentation. https://hono.dev/docs
+1123 [Normal] [31] React. (2026). Quick Start. https://react.dev/learn
+1124 [Normal] [32] Vite. (2026). Getting Started. https://vite.dev/guide/
+1125 [Normal] [33] Flutter. (2026). Package dependency management. https://docs.flutter.dev/packages-and-plugins/dependency-management
+1126 [Normal] [34] Google for Developers. (2026). ML Kit text recognition v2. https://developers.google.com/ml-kit/vision/text-recognition/v2
+1127 [Normal] [35] Google AI for Developers. (2026). Gemini API generateContent. https://ai.google.dev/api/generate-content
+1128 [Normal] [36] Google AI for Developers. (2026). Gemini Interactions overview. https://ai.google.dev/gemini-api/docs/interactions-overview
+1129 [Normal] [37] NestJS. (2026). Providers. https://docs.nestjs.com/providers
+1130 [Normal] [38] Prisma. (2026). Prisma ORM v6 overview. https://www.prisma.io/docs/orm/v6/overview
+1131 [Normal] [39] Firebase. (2026). Firebase Cloud Messaging in Flutter. https://firebase.google.com/docs/cloud-messaging/flutter/get-started
+1132 [Normal] [40] Dart. (2026). Dart overview. https://dart.dev/overview
+1133 [Normal] [41] Flutter. (2026). Guide to app architecture. https://docs.flutter.dev/app-architecture/guide
+1134 [Normal] [42] React. (2026). Quick Start. https://react.dev/learn
+1135 [Normal] [43] TypeScript. (2026). The TypeScript Handbook. https://www.typescriptlang.org/docs/handbook/intro
+1136 [Normal] [44] Vite. (2026). Getting Started, Vite 6 documentation. https://v6.vite.dev/guide/
+1137 [Normal] [45] MUI. (2026). Material UI overview. https://mui.com/material-ui/getting-started/
+1138 [Normal] [46] Cloudflare. (2026). Workers KV FAQ: consistency and caching. https://developers.cloudflare.com/kv/reference/faq/
+1139 [Normal] [47] Cloudflare. (2026). How Queues Works. https://developers.cloudflare.com/queues/reference/how-queues-works/
+1140 [Normal] [48] PostgreSQL Global Development Group. (2026). PostgreSQL 16: Concepts. https://www.postgresql.org/docs/16/tutorial-concepts.html
+1141 [Normal] [49] FastAPI. (2026). FastAPI documentation. https://fastapi.tiangolo.com/
+1142 [Normal] [50] scikit-learn. (2026). Ridge regression. https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html
+1143 [Normal] [51] scikit-learn. (2026). RandomForestRegressor. https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestRegressor.html
+1144 [Normal] [52] Google AI for Developers. (2026). Structured outputs. https://ai.google.dev/gemini-api/docs/structured-output?lang=rest
+1145 [Normal] [53] TensorFlow. (2026). tflite_flutter package API. https://pub.dev/packages/tflite_flutter
+1146 [Normal] [54] AWS. (2026). AWS SDK for JavaScript v3: Amazon S3 examples. https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/javascript_s3_code_examples.html
+1147 [Normal] [55] Taskforce.sh. (2026). BullMQ documentation. https://docs.bullmq.io/
+1148 [Normal] [56] Cơ quan Thống kê Quốc gia Việt Nam. (2026). Thị trường lao động, việc làm của Việt Nam năm 2025: Những điểm sáng và hạn chế. https://www.nso.gov.vn/du-lieu-va-so-lieu-thong-ke/2026/01/thi-truong-lao-dong-viec-lam-cua-viet-nam-nam-2025-nhung-diem-sang-va-han-che/
+1149 [Normal] [57] International Labour Organization. (2025). From education to decent jobs: Why career development support matters for Viet Nam’s youth? https://www.ilo.org/resource/article/education-decent-jobs-why-career-development-support-matters-viet-nam%E2%80%99s
+1150 [Normal] [58] Trường Đại học Kinh tế – Tài chính Thành phố Hồ Chí Minh. (2026). Mock-Interview & Job Fair ngày 2: Sinh viên UEF chủ động “đọc vị” thị trường nghề nghiệp. https://www.uef.edu.vn/ctsv/hoat-dong-sinh-vien/mock-interview-job-fair-ngay-2-sinh-vien-uef-chu-dong-doc-vi-thi-truong-nghe-nghiep-37998
+1151 [Normal] [59] Cơ quan Thống kê Quốc gia. (2026). Thông cáo báo chí về tình hình lao động, việc làm quý III và 9 tháng năm 2026. https://www.nso.gov.vn/tin-tuc-thong-ke/2026/10/thong-cao-bao-chi-ve-tinh-hinh-lao-dong-viec-lam-quy-iii-va-9-thang-nam-2026/
+1152 [Normal] [60] Interview AI Coach. (2026). Tài liệu đặc tả kỹ thuật và nghiệp vụ của dự án, kèm ảnh giao diện ngày 20/11/2026 và ghi chú video trình diễn.
+1153 [Normal] [61] Flutter architectural overview. https://docs.flutter.dev/resources/architectural-overview
+1154 [Normal] [62] Introduction to Dart. https://dart.dev/language
+1155 [Normal] [63] Simple app state management. https://docs.flutter.dev/data-and-backend/state-mgmt/simple
+1156 [Normal] [64] flutter_secure_storage. https://pub.dev/packages/flutter_secure_storage
+1157 [Normal] [65] file_picker. https://pub.dev/packages/file_picker
+1158 [Normal] [66] flutter_pdf_text. https://pub.dev/packages/flutter_pdf_text
+1159 [Normal] [67] pdfx. https://pub.dev/packages/pdfx
+1160 [Normal] [68] ML Kit Text Recognition. https://developers.google.com/ml-kit/vision/text-recognition
+1161 [Normal] [69] camera Flutter plugin. https://pub.dev/packages/camera
+1162 [Normal] [70] LiteRT documentation. https://ai.google.dev/edge/litert
+1163 [Normal] [71] speech_to_text. https://pub.dev/packages/speech_to_text
+1164 [Normal] [72] TypeScript Handbook. https://www.typescriptlang.org/docs/handbook/intro.html
+1165 [Normal] [73] Material UI 6 Overview. https://v6.mui.com/material-ui/getting-started/
+1166 [Normal] [74] TanStack Query React Overview. https://tanstack.com/query/latest/docs/framework/react/overview
+1167 [Normal] [75] SheetJS Community Edition Documentation. https://docs.sheetjs.com/docs/
+1168 [Normal] [76] Cloudflare Durable Objects Overview. https://developers.cloudflare.com/durable-objects/
+1169 [Normal] [77] RFC 6455 The WebSocket Protocol. https://www.rfc-editor.org/rfc/rfc6455
+1170 [Normal] [78] Firebase Cloud Messaging. https://firebase.google.com/docs/cloud-messaging
+1171 [Normal] [79] ImgBB API. https://api.imgbb.com/
+1172 [Normal] [80] NestJS Documentation. https://docs.nestjs.com/
+1173 [Normal] [81] PostgreSQL Concepts. https://www.postgresql.org/docs/current/tutorial-concepts.html
+1174 [Normal] [82] What is Prisma ORM. https://www.prisma.io/docs/orm/overview/introduction/what-is-prisma
+1175 [Normal] [83] Redis Documentation. https://redis.io/docs/latest/
+1176 [Normal] [84] Gemini API Documentation. https://ai.google.dev/gemini-api/docs
+1177 [Normal] [85] The Python Tutorial. https://docs.python.org/3/tutorial/
+1178 [Normal] [86] scikit-learn User Guide. https://scikit-learn.org/stable/user_guide.html
+1179 [Normal] [87] Vitest Guide. https://vitest.dev/guide/
+1180 [Normal] [88] Playwright Documentation. https://playwright.dev/docs/intro
+1181 [Normal] [89] Testing Flutter Apps. https://docs.flutter.dev/testing/overview
+1182 [Normal] [90] pnpm Workspace. https://pnpm.io/workspaces
+1183 [Normal] [91] Wrangler Documentation. https://developers.cloudflare.com/workers/wrangler/
+1184 [Normal] [92] Vercel Documentation. https://vercel.com/docs
+1185 [Normal] [93] Apple Vision. https://developer.apple.com/documentation/vision
+1186 [Normal] [94] Dart cryptography package. https://pub.dev/packages/cryptography
+1187 [Normal] [95] Dart crypto package. https://pub.dev/packages/crypto
+1188 [Normal] [96] Dart http package. https://pub.dev/packages/http
+1189 [Normal] [97] web_socket_channel. https://pub.dev/packages/web_socket_channel
+1190 [Normal] [98] path_provider. https://pub.dev/packages/path_provider
+1191 [Normal] [99] Add Firebase to a Flutter app. https://firebase.google.com/docs/flutter/setup
+1192 [Normal] [100] React DOM APIs. https://react.dev/reference/react-dom
+1193 [Normal] [101] Emotion Introduction. https://emotion.sh/docs/introduction
+1194 [Normal] [102] W3C Web Cryptography API. https://www.w3.org/TR/WebCryptoAPI/
+1195 [Normal] [103] Introduction to Node.js. https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+1196 [Normal] [104] AWS SDK S3 request presigner. https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/Package/-aws-sdk-s3-request-presigner/
+1197 [Normal] [105] Cloudflare R2 S3 API. https://developers.cloudflare.com/r2/api/s3/
+1198 [Normal] [106] MinIO Documentation. https://min.io/docs/minio/linux/index.html
+1199 [Normal] [107] node-argon2. https://github.com/ranisalt/node-argon2
+1200 [Normal] [108] class-validator. https://github.com/typestack/class-validator
+1201 [Normal] [109] Zod Documentation. https://zod.dev/
+1202 [Normal] [110] PDF.js. https://mozilla.github.io/pdf.js/
+1203 [Normal] [111] Uvicorn. https://www.uvicorn.org/
+1204 [Normal] [112] NumPy Documentation. https://github.com/Kludex/uvicorn
+1205 [Normal] [113] Joblib Documentation. https://joblib.readthedocs.io/en/latest/
+1206 [Normal] [114] librosa Documentation. https://librosa.org/doc/latest/index.html
+1207 [Normal] [115] SoundFile Documentation. https://python-soundfile.readthedocs.io/en/latest/
+1208 [Normal] [116] OpenCV Documentation. https://docs.opencv.org/4.x/
+1209 [Normal] [117] Render Documentation. https://render.com/docs
+1210 [Normal] [118] Docker Compose. https://docs.docker.com/compose/
+1211 [Normal] [119] Testing Library. https://testing-library.com/docs/
+1212 [Normal] [120] Jest Getting Started. https://jestjs.io/docs/getting-started
+1213 [Normal] [121] Supertest. https://github.com/ladjs/supertest
+1214 [Normal] [122] GitHub Actions. https://docs.github.com/en/actions
+1215 [Normal] [123] ioredis. https://github.com/redis/ioredis
+1216 [Normal] [124] firebase_messaging. https://pub.dev/packages/firebase_messaging
+1217 [Normal] [125] Cloudflare Vitest integration. https://developers.cloudflare.com/workers/testing/vitest-integration/
+1218 [Normal] [126] Vite React plugin. https://github.com/vitejs/vite-plugin-react
+1219 [Normal] [127] google_mlkit_face_detection Flutter package. https://pub.dev/packages/google_mlkit_face_detection
+1220 [Normal] [128] google_mlkit_text_recognition Flutter package. https://pub.dev/packages/google_mlkit_text_recognition
+1221 [Normal] [129] NestJS. Modules. https://docs.nestjs.com/modules
+1222 [Normal] [130] NestJS. Controllers. https://docs.nestjs.com/controllers
+1223 [Normal] [131] NestJS. Providers. https://docs.nestjs.com/providers
+1224 [Normal] [132] Dart. Asynchronous programming. https://dart.dev/language/async
+1225 [Normal] [133] Cloudflare. Queues delivery guarantees. https://developers.cloudflare.com/queues/reference/delivery-guarantees/
+1226 [Normal] [134] Google. Gemini API structured output. https://ai.google.dev/gemini-api/docs/structured-output
+1227 [Heading 1] PHỤ LỤC. DANH SÁCH CA KIỂM THỬ
+1230 [TABLE 56x5] ['Mã ca', 'Hệ thống', 'Tính năng', 'Tầng kiểm thử', 'Trạng thái']
+1232 [Heading 1] PHỤ LỤC HÌNH ẢNH GIAO DIỆN INTERVIEW AI COACH
+1234 [Heading 2] A. Xác thực và phiên đăng nhập
+1236 [Heading 2] B. Trang chủ và bảng xếp hạng
+1238 [Heading 2] C. Tìm việc, đối chiếu CV và ứng tuyển
+1240 [Heading 2] D. Hồ sơ, tài liệu và phòng luyện
+1242 [Heading 2] E. Hộp thư và thông báo trên điện thoại
+1244 [Heading 2] F. Thao tác trên cổng nhà tuyển dụng
+1261 [Heading 2] G. Theo dõi hoạt động trên cổng quản trị
+1268 [Heading 2] H. Đăng ký và kích hoạt nhà tuyển dụng
+1281 [Heading 2] I. Lập hồ sơ và xác minh doanh nghiệp
+1290 [Heading 2] J. Kiểm duyệt, báo cáo, AI và cài đặt
+1307 [Heading 2] K. Khung hình từ video trình diễn
