@@ -1,84 +1,428 @@
-import { useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Card, CardContent, Divider, MenuItem, Paper, Select, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
-import { FileUploadOutlined, LanguageOutlined } from '@mui/icons-material';
-import type { UserProfile, UserSettings } from '@interview/contracts';
-import { api } from '../../infrastructure/apiClient';
-import { useTranslation } from '../../i18n';
-import { workspaceTokens } from '@interview/design-system';
-
+import { BaseLayout, useDialog } from "@cas/common-ui";
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Card,
+  CardContent,
+  Field,
+  FieldLabel,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Separator,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  Textarea,
+} from "@cas/common-ui/shadcn";
+import { LanguageCircleIcon, Upload01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import type { UserProfile, UserSettings } from "@interview/contracts";
+import { workspaceTokens } from "@interview/design-system";
+import type { CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "../../i18n";
+import { api } from "../../infrastructure/apiClient";
 const { primary, border } = workspaceTokens;
 const kebabCase = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-
-export function Settings({ token, user }: { token: string; user: UserProfile | null }) {
+export function Settings({
+  token,
+  user,
+}: {
+  token: string;
+  user: UserProfile | null;
+}) {
+  const dialog = useDialog();
   const { locale, setLocale, refreshCatalog, t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [settings, setSettings] = useState<UserSettings | null>(null);
-  const availableLocales: Array<{ locale: string; name: string }> = [
-    { locale: 'vi', name: 'Tiếng Việt' },
-    { locale: 'en', name: 'English' },
+  const availableLocales: Array<{
+    locale: string;
+    name: string;
+  }> = [
+    { locale: "vi", name: "Tiếng Việt" },
+    { locale: "en", name: "English" },
   ];
   const [tab, setTab] = useState(0);
-  const [profile, setProfile] = useState({ displayName: user?.displayName ?? '', phone: user?.phone ?? '', bio: user?.bio ?? '' });
-  const [message, setMessage] = useState('');
-  useEffect(() => { api.settings(token).then(setSettings).catch(() => undefined); }, [token]);
-  async function saveProfile() { try { await api.updateProfile(token, profile); setMessage(t('common-profile-saved')); } catch (cause) { setMessage(cause instanceof Error ? cause.message : t('common-profile-save-error')); } }
+  const [profile, setProfile] = useState({
+    displayName: user?.displayName ?? "",
+    phone: user?.phone ?? "",
+    bio: user?.bio ?? "",
+  });
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    api
+      .settings(token)
+      .then(setSettings)
+      .catch(() => undefined);
+  }, [token]);
+  async function saveProfile() {
+    try {
+      await api.updateProfile(token, profile);
+      setMessage(t("common-profile-saved"));
+    } catch (cause) {
+      void dialog.showErrorDialog(
+        cause instanceof Error ? cause.message : t("common-profile-save-error"),
+      );
+    }
+  }
   async function toggleNotifications() {
     if (!settings) return;
-    try { setSettings(await api.updateSettings(token, { notificationsEnabled: !settings.notificationsEnabled })); setMessage(t('common-notifications-updated')); }
-    catch (cause) { setMessage(cause instanceof Error ? cause.message : t('common-notifications-error')); }
+    try {
+      setSettings(
+        await api.updateSettings(token, {
+          notificationsEnabled: !settings.notificationsEnabled,
+        }),
+      );
+      setMessage(t("common-notifications-updated"));
+    } catch (cause) {
+      void dialog.showErrorDialog(
+        cause instanceof Error
+          ? cause.message
+          : t("common-notifications-error"),
+      );
+    }
   }
   async function importCatalog(file: File) {
     try {
       let rows: Record<string, unknown>[];
-      if (file.name.toLowerCase().endsWith('.json')) {
-        const parsed = JSON.parse(await file.text()) as { locale?: string; entries?: Record<string, string> } | Record<string, string>;
-        if ('entries' in parsed && parsed.entries) {
-          const localeColumn = 'locale' in parsed && parsed.locale ? parsed.locale : 'vi';
-          rows = Object.entries(parsed.entries).map(([key, value]) => ({ key, [localeColumn]: value }));
+      if (file.name.toLowerCase().endsWith(".json")) {
+        const parsed = JSON.parse(await file.text()) as
+          | {
+              locale?: string;
+              entries?: Record<string, string>;
+            }
+          | Record<string, string>;
+        if ("entries" in parsed && parsed.entries) {
+          const localeColumn =
+            "locale" in parsed && parsed.locale ? parsed.locale : "vi";
+          rows = Object.entries(parsed.entries).map(([key, value]) => ({
+            key,
+            [localeColumn]: value,
+          }));
         } else {
-          rows = Object.entries(parsed).map(([key, value]) => ({ key, vi: value }));
+          rows = Object.entries(parsed).map(([key, value]) => ({
+            key,
+            vi: value,
+          }));
         }
       } else {
-        const XLSX = await import('xlsx');
+        const XLSX = await import("xlsx");
         const buffer = await file.arrayBuffer();
-        const workbook = XLSX.read(buffer, { type: 'array' });
+        const workbook = XLSX.read(buffer, { type: "array" });
         const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        if (!firstSheet) throw new Error(t('admin-catalog-no-sheet'));
-        rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(firstSheet, { defval: '' });
+        if (!firstSheet) throw new Error(t("admin-catalog-no-sheet"));
+        rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(firstSheet, {
+          defval: "",
+        });
       }
       const entriesByLocale: Record<string, Record<string, string>> = {};
       const issues: string[] = [];
       rows.forEach((row, index) => {
         const line = index + 2;
-        const key = String(row.key ?? '').trim();
-        if (!key) { issues.push(t('admin-catalog-missing-key', { line })); return; }
-        if (!kebabCase.test(key)) { issues.push(t('admin-catalog-invalid-key', { line, key })); return; }
+        const key = String(row.key ?? "").trim();
+        if (!key) {
+          issues.push(t("admin-catalog-missing-key", { line }));
+          return;
+        }
+        if (!kebabCase.test(key)) {
+          issues.push(t("admin-catalog-invalid-key", { line, key }));
+          return;
+        }
         let translated = false;
         for (const [column, rawValue] of Object.entries(row)) {
           const localeCode = column.trim().toLowerCase();
-          if (localeCode === 'key' || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/u.test(localeCode)) continue;
-          const value = String(rawValue ?? '').trim();
+          if (
+            localeCode === "key" ||
+            !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/u.test(localeCode)
+          )
+            continue;
+          const value = String(rawValue ?? "").trim();
           if (!value) continue;
-          if (localeCode !== 'vi' && localeCode !== 'en') {
-            issues.push(t('admin-catalog-unsupported-locale', { line, locale: localeCode }));
+          if (localeCode !== "vi" && localeCode !== "en") {
+            issues.push(
+              t("admin-catalog-unsupported-locale", {
+                line,
+                locale: localeCode,
+              }),
+            );
             continue;
           }
           (entriesByLocale[localeCode] ??= {})[key] = value;
           translated = true;
         }
-        if (!translated) issues.push(t('admin-catalog-missing-translation', { line }));
+        if (!translated)
+          issues.push(t("admin-catalog-missing-translation", { line }));
       });
       const locales = Object.keys(entriesByLocale);
-      if (!locales.length) throw new Error(t('admin-catalog-empty', { details: issues.slice(0, 5).join('; ') }));
+      if (!locales.length)
+        throw new Error(
+          t("admin-catalog-empty", { details: issues.slice(0, 5).join("; ") }),
+        );
       for (const catalogLocale of locales) {
-        const name = catalogLocale === 'vi' ? 'Tiếng Việt' : catalogLocale === 'en' ? 'English' : catalogLocale;
-        await api.importTranslationCatalog(token, { locale: catalogLocale, name, entries: entriesByLocale[catalogLocale], sourceFile: file.name });
+        const name =
+          catalogLocale === "vi"
+            ? "Tiếng Việt"
+            : catalogLocale === "en"
+              ? "English"
+              : catalogLocale;
+        await api.importTranslationCatalog(token, {
+          locale: catalogLocale,
+          name,
+          entries: entriesByLocale[catalogLocale],
+          sourceFile: file.name,
+        });
       }
       if (locales.includes(locale)) refreshCatalog();
-      const count = locales.reduce((sum, code) => sum + Object.keys(entriesByLocale[code]).length, 0);
-      const warning = issues.length ? ` ${t('admin-catalog-skipped-rows', { count: issues.length, details: issues.slice(0, 3).join('; ') })}` : '';
-      setMessage(t('admin-catalog-import-success', { count, locales: locales.join(', '), warning }));
-    } catch (cause) { setMessage(cause instanceof Error ? cause.message : t('admin-catalog-import-error')); }
+      const count = locales.reduce(
+        (sum, code) => sum + Object.keys(entriesByLocale[code]).length,
+        0,
+      );
+      const warning = issues.length
+        ? ` ${t("admin-catalog-skipped-rows", { count: issues.length, details: issues.slice(0, 3).join("; ") })}`
+        : "";
+      setMessage(
+        t("admin-catalog-import-success", {
+          count,
+          locales: locales.join(", "),
+          warning,
+        }),
+      );
+    } catch (cause) {
+      void dialog.showErrorDialog(
+        cause instanceof Error
+          ? cause.message
+          : t("admin-catalog-import-error"),
+      );
+    }
   }
-  return <Stack spacing={2.5}><Box><Typography variant="h4" fontWeight={850}>{t('web-ui-008')}</Typography><Typography color="text.secondary" sx={{ mt: .6 }}>{t('web-ui-111')}</Typography></Box>{message && <Alert severity={message.startsWith(t('common-error-prefix')) || message.startsWith('Request failed') ? 'error' : 'success'}>{message}</Alert>}<Card sx={{ border: '1px solid ' + border, boxShadow: 'none', minWidth: 0 }}><Tabs value={tab} onChange={(_, value) => setTab(value)} variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile sx={{ px: { xs: 1, sm: 2 }, maxWidth: '100%' }}><Tab label={t('web-ui-112')} /><Tab label={t('web-ui-113')} /><Tab label={t('web-ui-114')} /></Tabs><Divider /><CardContent sx={{ p: { xs: 2, sm: 3 } }}>{tab === 0 && <Stack spacing={2} maxWidth={600}><TextField label={t('web-ui-115')} value={profile.displayName} onChange={(event) => setProfile({ ...profile, displayName: event.target.value })} /><TextField label={t('web-ui-013')} value={user?.email ?? ''} disabled /><TextField label={t('web-ui-116')} multiline minRows={3} value={profile.bio} onChange={(event) => setProfile({ ...profile, bio: event.target.value })} /><Button variant="contained" onClick={saveProfile} sx={{ alignSelf: 'flex-start', bgcolor: primary }}>{t('web-ui-117')}</Button></Stack>}{tab === 1 && <Stack spacing={2}><Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" gap={2}><Box><Typography fontWeight={800}>{t('web-ui-118')}</Typography><Typography variant="body2" color="text.secondary">{t('web-ui-119')}</Typography></Box><Select size="small" value={locale} onChange={(event) => setLocale(event.target.value)} sx={{ minWidth: 160 }}>{availableLocales.map((item) => <MenuItem key={item.locale} value={item.locale}>{item.locale === 'vi' ? t('web-ui-120') : item.locale === 'en' ? t('web-ui-121') : item.name}</MenuItem>)}</Select></Stack><Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: '#F4F8FF' }}><Stack direction={{ xs: 'column', md: 'row' }} spacing={1.4} alignItems={{ md: 'center' }}><LanguageOutlined sx={{ color: primary }} /><Box sx={{ minWidth: 0, flex: 1 }}><Typography fontWeight={700}>{t('web-ui-122')}</Typography><Typography variant="caption" color="text.secondary">{t('web-ui-123')}</Typography></Box><Button sx={{ color: primary, flexShrink: 0 }} onClick={() => inputRef.current?.click()} startIcon={<FileUploadOutlined />}>{t('web-ui-124')}</Button><input ref={inputRef} hidden type="file" accept=".xlsx,.xls,.csv,.json" onChange={(event) => { const file = event.target.files?.[0]; if (file) void importCatalog(file); event.target.value = ''; }} /></Stack></Paper></Stack>}{tab === 2 && <Stack spacing={1.5}><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} gap={1}><Box><Typography fontWeight={700}>{t('web-ui-125')}</Typography><Typography variant="body2" color="text.secondary">{t('web-ui-126')}</Typography></Box><Button disabled={!settings} size="small" variant={settings?.notificationsEnabled ? 'contained' : 'outlined'} onClick={() => void toggleNotifications()} sx={{ bgcolor: settings?.notificationsEnabled ? primary : undefined }}>{settings?.notificationsEnabled ? t('web-extra-ui-023') : t('web-extra-ui-024')}</Button></Stack></Stack>}</CardContent></Card></Stack>;
+  return (
+    <BaseLayout className="interview-page">
+      {
+        <div className={"iv-501"}>
+          <div>
+            <h1 className={"interview-type interview-h4 iv-462"}>
+              {t("web-ui-008")}
+            </h1>
+            <div className={"interview-type interview-body1 iv-463"}>
+              {t("web-ui-111")}
+            </div>
+          </div>
+          {message && (
+            <Alert variant={"default"}>
+              <AlertDescription>{message}</AlertDescription>
+            </Alert>
+          )}
+          <Card
+            className={"interview-card iv-500"}
+            style={{ "--iv-500-0": "1px solid " + border } as CSSProperties}
+          >
+            <Tabs
+              value={String(tab)}
+              onValueChange={(value) => setTab(Number(value))}
+            >
+              <TabsList className="interview-tabs">
+                <TabsTrigger value="0">{t("web-ui-112")}</TabsTrigger>
+                <TabsTrigger value="1">{t("web-ui-113")}</TabsTrigger>
+                <TabsTrigger value="2">{t("web-ui-114")}</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <Separator></Separator>
+            <CardContent className={"iv-499"}>
+              {tab === 0 && (
+                <div className={"iv-477"}>
+                  <Field className="interview-field">
+                    <FieldLabel htmlFor={"field-settings-470"}>
+                      {t("web-ui-115")}
+                    </FieldLabel>
+                    <Input
+                      id={"field-settings-470"}
+                      value={profile.displayName}
+                      onChange={(event) =>
+                        setProfile({
+                          ...profile,
+                          displayName: event.target.value,
+                        })
+                      }
+                      className={"interview-input"}
+                    ></Input>
+                  </Field>
+                  <Field className="interview-field">
+                    <FieldLabel htmlFor={"field-settings-472"}>
+                      {t("web-ui-013")}
+                    </FieldLabel>
+                    <Input
+                      id={"field-settings-472"}
+                      value={user?.email ?? ""}
+                      disabled
+                      className={"interview-input"}
+                    ></Input>
+                  </Field>
+                  <Field className="interview-field">
+                    <FieldLabel htmlFor={"field-settings-474"}>
+                      {t("web-ui-116")}
+                    </FieldLabel>
+                    <Textarea
+                      rows={3}
+                      id={"field-settings-474"}
+                      value={profile.bio}
+                      onChange={(event) =>
+                        setProfile({ ...profile, bio: event.target.value })
+                      }
+                      className={"interview-input"}
+                    ></Textarea>
+                  </Field>
+                  <Button
+                    variant={"default"}
+                    type={"button"}
+                    onClick={saveProfile}
+                    className={"iv-476"}
+                    style={{ "--iv-476-0": primary } as CSSProperties}
+                  >
+                    {t("web-ui-117")}
+                  </Button>
+                </div>
+              )}
+              {tab === 1 && (
+                <div className={"iv-492"}>
+                  <div className={"iv-482"}>
+                    <div>
+                      <div className={"interview-type interview-body1 iv-478"}>
+                        {t("web-ui-118")}
+                      </div>
+                      <div className={"interview-type interview-body2 iv-479"}>
+                        {t("web-ui-119")}
+                      </div>
+                    </div>
+                    <Select
+                      value={String(locale) || "__all__"}
+                      onValueChange={(value) =>
+                        setLocale(value === "__all__" ? "" : value)
+                      }
+                    >
+                      <SelectTrigger
+                        className="interview-select"
+                        aria-label={t("web-ui-118")}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableLocales.map((item) => (
+                          <SelectItem
+                            value={String(item.locale) || "__all__"}
+                            key={String(item.locale) || "__all__"}
+                          >
+                            {item.locale === "vi"
+                              ? t("web-ui-120")
+                              : item.locale === "en"
+                                ? t("web-ui-121")
+                                : item.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Card className={"interview-card iv-491"}>
+                    <div className={"iv-490"}>
+                      <HugeiconsIcon
+                        icon={LanguageCircleIcon}
+                        size={20}
+                        className={"iv-483"}
+                        style={
+                          {
+                            "--iv-483-0": "var(--interview-link)",
+                          } as CSSProperties
+                        }
+                      ></HugeiconsIcon>
+                      <div className={"iv-486"}>
+                        <div
+                          className={"interview-type interview-body1 iv-484"}
+                        >
+                          {t("web-ui-122")}
+                        </div>
+                        <span
+                          className={"interview-type interview-caption iv-485"}
+                        >
+                          {t("web-ui-123")}
+                        </span>
+                      </div>
+                      <Button
+                        variant={"ghost"}
+                        type={"button"}
+                        onClick={() => inputRef.current?.click()}
+                        className={"iv-488"}
+                        style={
+                          {
+                            "--iv-488-0": "var(--interview-link)",
+                          } as CSSProperties
+                        }
+                      >
+                        {
+                          <HugeiconsIcon
+                            icon={Upload01Icon}
+                            size={20}
+                          ></HugeiconsIcon>
+                        }
+                        {t("web-ui-124")}
+                      </Button>
+                      <input
+                        ref={inputRef}
+                        hidden
+                        type={"file"}
+                        accept={".xlsx,.xls,.csv,.json"}
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          if (file) void importCatalog(file);
+                          event.target.value = "";
+                        }}
+                      />
+                    </div>
+                  </Card>
+                </div>
+              )}
+              {tab === 2 && (
+                <div className={"iv-498"}>
+                  <div className={"iv-497"}>
+                    <div>
+                      <div className={"interview-type interview-body1 iv-493"}>
+                        {t("web-ui-125")}
+                      </div>
+                      <div className={"interview-type interview-body2 iv-494"}>
+                        {t("web-ui-126")}
+                      </div>
+                    </div>
+                    <Button
+                      variant={
+                        settings?.notificationsEnabled ? "default" : "outline"
+                      }
+                      size={"sm"}
+                      type={"button"}
+                      disabled={!settings}
+                      onClick={() => void toggleNotifications()}
+                      className={"iv-496"}
+                      style={
+                        {
+                          "--iv-496-0": settings?.notificationsEnabled
+                            ? primary
+                            : undefined,
+                        } as CSSProperties
+                      }
+                    >
+                      {settings?.notificationsEnabled
+                        ? t("web-extra-ui-023")
+                        : t("web-extra-ui-024")}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      }
+    </BaseLayout>
+  );
 }

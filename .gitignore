@@ -32,3 +32,7 @@ apps/*/vite.config.js
 apps/*/vite.config.d.ts
 design-system/**/pages/*.local.md
 .vercel
+
+# Local browser verification artifacts
+.playwright-cli/
+output/playwright/

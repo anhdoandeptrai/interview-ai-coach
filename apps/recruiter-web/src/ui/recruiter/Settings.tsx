@@ -1,24 +1,61 @@
-import { useEffect, useState } from 'react';
-import { Alert, Box, Button, Card, CardContent, Divider, MenuItem, Select, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
-import type { Organization, UserProfile, UserSettings } from '@interview/contracts';
-import { api } from '../../infrastructure/apiClient';
-import { useTranslation } from '../../i18n';
-import { workspaceTokens } from '@interview/design-system';
-
+import { BaseLayout, useDialog } from "@cas/common-ui";
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Card,
+  CardContent,
+  Field,
+  FieldLabel,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Separator,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  Textarea,
+} from "@cas/common-ui/shadcn";
+import type {
+  Organization,
+  UserProfile,
+  UserSettings,
+} from "@interview/contracts";
+import { workspaceTokens } from "@interview/design-system";
+import type { CSSProperties } from "react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "../../i18n";
+import { api } from "../../infrastructure/apiClient";
 const { primary, border } = workspaceTokens;
-
-export function Settings({ token, user }: { token: string; user: UserProfile | null }) {
+export function Settings({
+  token,
+  user,
+}: {
+  token: string;
+  user: UserProfile | null;
+}) {
+  const dialog = useDialog();
   const { locale, setLocale, t } = useTranslation();
   const [tab, setTab] = useState(0);
   const [organization, setOrganization] = useState<Organization | null>(null);
-  const availableLocales: Array<{ locale: string; name: string }> = [
-    { locale: 'vi', name: 'Tiếng Việt' },
-    { locale: 'en', name: 'English' },
+  const availableLocales: Array<{
+    locale: string;
+    name: string;
+  }> = [
+    { locale: "vi", name: "Tiếng Việt" },
+    { locale: "en", name: "English" },
   ];
   const [settings, setSettings] = useState<UserSettings | null>(null);
-  const [profile, setProfile] = useState({ displayName: user?.displayName ?? '', phone: user?.phone ?? '', bio: user?.bio ?? '' });
-  const [company, setCompany] = useState({ name: '', description: '' });
-  const [message, setMessage] = useState('');
+  const [profile, setProfile] = useState({
+    displayName: user?.displayName ?? "",
+    phone: user?.phone ?? "",
+    bio: user?.bio ?? "",
+  });
+  const [company, setCompany] = useState({ name: "", description: "" });
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -28,89 +65,360 @@ export function Settings({ token, user }: { token: string; user: UserProfile | n
         if (!active) return;
         const first = organizations[0] ?? null;
         setOrganization(first);
-        setCompany({ name: first?.name ?? '', description: first?.description ?? '' });
+        setCompany({
+          name: first?.name ?? "",
+          description: first?.description ?? "",
+        });
         setSettings(current);
       })
-      .catch((cause) => { if (active) setMessage(cause instanceof Error ? cause.message : t('recruiter-settings-load-error')); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .catch((cause) => {
+        if (active)
+          setMessage(
+            cause instanceof Error
+              ? cause.message
+              : t("recruiter-settings-load-error"),
+          );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [token]);
   useEffect(() => {
     let active = true;
     const refreshOrganization = (event: Event) => {
-      const type = (event as CustomEvent<{ type?: string }>).detail?.type;
-      if (type !== 'organization.status.updated') return;
-      void api.organizations(token).then((organizations) => {
-        if (!active) return;
-        const first = organizations[0] ?? null;
-        setOrganization(first);
-        setCompany({ name: first?.name ?? '', description: first?.description ?? '' });
-      }).catch(() => undefined);
+      const type = (
+        event as CustomEvent<{
+          type?: string;
+        }>
+      ).detail?.type;
+      if (type !== "organization.status.updated") return;
+      void api
+        .organizations(token)
+        .then((organizations) => {
+          if (!active) return;
+          const first = organizations[0] ?? null;
+          setOrganization(first);
+          setCompany({
+            name: first?.name ?? "",
+            description: first?.description ?? "",
+          });
+        })
+        .catch(() => undefined);
     };
-    window.addEventListener('interview:realtime', refreshOrganization);
+    window.addEventListener("interview:realtime", refreshOrganization);
     return () => {
       active = false;
-      window.removeEventListener('interview:realtime', refreshOrganization);
+      window.removeEventListener("interview:realtime", refreshOrganization);
     };
   }, [token]);
-  async function saveProfile() { try { await api.updateProfile(token, profile); setMessage(t('common-profile-saved')); } catch (cause) { setMessage(cause instanceof Error ? cause.message : t('common-profile-save-error')); } }
+  async function saveProfile() {
+    try {
+      await api.updateProfile(token, profile);
+      setMessage(t("common-profile-saved"));
+    } catch (cause) {
+      void dialog.showErrorDialog(
+        cause instanceof Error ? cause.message : t("common-profile-save-error"),
+      );
+    }
+  }
   async function saveCompany() {
     if (!organization) return;
     setBusy(true);
-    try { setOrganization(await api.updateOrganization(token, organization.id, company)); setMessage(t('recruiter-company-saved')); }
-    catch (cause) { setMessage(cause instanceof Error ? cause.message : t('recruiter-company-save-error')); }
-    finally { setBusy(false); }
+    try {
+      setOrganization(
+        await api.updateOrganization(token, organization.id, company),
+      );
+      setMessage(t("recruiter-company-saved"));
+    } catch (cause) {
+      void dialog.showErrorDialog(
+        cause instanceof Error
+          ? cause.message
+          : t("recruiter-company-save-error"),
+      );
+    } finally {
+      setBusy(false);
+    }
   }
   async function createCompany() {
     setBusy(true);
     try {
       const created = await api.createOrganization(token, company);
       setOrganization(created);
-      setMessage(t('recruiter-company-created'));
-    } catch (cause) { setMessage(cause instanceof Error ? cause.message : t('recruiter-company-create-error')); }
-    finally { setBusy(false); }
+      setMessage(t("recruiter-company-created"));
+    } catch (cause) {
+      void dialog.showErrorDialog(
+        cause instanceof Error
+          ? cause.message
+          : t("recruiter-company-create-error"),
+      );
+    } finally {
+      setBusy(false);
+    }
   }
   async function toggleNotifications() {
     if (!settings) return;
-    try { setSettings(await api.updateSettings(token, { notificationsEnabled: !settings.notificationsEnabled })); }
-    catch (cause) { setMessage(cause instanceof Error ? cause.message : t('common-notifications-error')); }
+    try {
+      setSettings(
+        await api.updateSettings(token, {
+          notificationsEnabled: !settings.notificationsEnabled,
+        }),
+      );
+    } catch (cause) {
+      void dialog.showErrorDialog(
+        cause instanceof Error
+          ? cause.message
+          : t("common-notifications-error"),
+      );
+    }
   }
-  if (loading) return <Typography color="text.secondary">{t('web-ui-177')}</Typography>;
-  return <Stack spacing={2.5}>
-    <Box><Typography variant="h4" fontWeight={850}>{t('web-ui-008')}</Typography><Typography color="text.secondary" sx={{ mt: .6 }}>{t('web-ui-178')}</Typography></Box>
-    {message && <Alert severity={message.startsWith(t('common-error-prefix')) || message.startsWith('Request failed') ? 'error' : 'info'}>{message}</Alert>}
-    <Card sx={{ border: '1px solid ' + border, boxShadow: 'none' }}>
-      <Tabs value={tab} onChange={(_, value) => setTab(value)} variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile sx={{ px: { xs: 1, sm: 2 }, maxWidth: '100%' }}>
-        <Tab label={t('web-ui-112')} /><Tab label={t('web-ui-179')} /><Tab label={t('web-ui-114')} /><Tab label={t('web-ui-113')} />
-      </Tabs>
-      <Divider />
-      <CardContent sx={{ p: 3 }}>
-        {tab === 0 && <Stack spacing={2} maxWidth={620}>
-          <TextField label={t('web-ui-115')} value={profile.displayName} onChange={(event) => setProfile({ ...profile, displayName: event.target.value })} />
-          <TextField label={t('web-ui-180')} value={profile.phone} onChange={(event) => setProfile({ ...profile, phone: event.target.value })} />
-          <TextField label={t('web-ui-013')} value={user?.email ?? ''} disabled />
-          <TextField label={t('web-ui-116')} multiline minRows={3} value={profile.bio} onChange={(event) => setProfile({ ...profile, bio: event.target.value })} />
-          <Button variant="contained" onClick={saveProfile} sx={{ alignSelf: 'flex-start', bgcolor: primary }}>{t('web-ui-181')}</Button>
-        </Stack>}
-        {tab === 1 && <Stack spacing={2} maxWidth={620}>
-          {!organization && <Alert severity="info">{t('recruiter-company-setup-note')}</Alert>}
-          <TextField label={t('web-ui-183')} value={company.name} onChange={(event) => setCompany({ ...company, name: event.target.value })} />
-          <TextField label={t('web-ui-184')} multiline minRows={4} value={company.description} onChange={(event) => setCompany({ ...company, description: event.target.value })} />
-          {organization && <Typography variant="caption" color="text.secondary">{t('web-ui-185')} {organization.status === 'VERIFIED' ? t('web-ui-090') : organization.status === 'SUSPENDED' ? t('web-ui-091') : t('web-ui-061')}</Typography>}
-          <Button variant="contained" disabled={busy || company.name.trim().length < 2} onClick={() => void (organization ? saveCompany() : createCompany())} sx={{ alignSelf: 'flex-start', bgcolor: primary }}>
-            {busy ? t('web-extra-ui-015') : organization ? t('web-extra-ui-039') : t('web-extra-ui-040')}</Button>
-        </Stack>}
-        {tab === 2 && <Stack spacing={1.5} maxWidth={620}>
-          <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} gap={1}>
-            <Typography>{t('web-ui-186')}</Typography>
-            <Button disabled={!settings} variant={settings?.notificationsEnabled ? 'contained' : 'outlined'} onClick={() => void toggleNotifications()} sx={{ bgcolor: settings?.notificationsEnabled ? primary : undefined }}>{settings?.notificationsEnabled ? t('web-extra-ui-023') : t('web-extra-ui-024')}</Button>
-          </Stack>
-        </Stack>}
-        {tab === 3 && <Stack spacing={2} maxWidth={620}>
-          <Typography color="text.secondary">{t('web-ui-187')}</Typography>
-          <Select value={locale} onChange={(event) => setLocale(event.target.value)}>{availableLocales.map((item) => <MenuItem key={item.locale} value={item.locale}>{item.locale === 'vi' ? t('web-ui-120') : item.locale === 'en' ? t('web-ui-121') : item.name}</MenuItem>)}</Select>
-        </Stack>}
-      </CardContent>
-    </Card>
-  </Stack>;
+  if (loading)
+    return (
+      <BaseLayout className="interview-page">
+        {
+          <div className={"interview-type interview-body1 iv-811"}>
+            {t("web-ui-177")}
+          </div>
+        }
+      </BaseLayout>
+    );
+  return (
+    <BaseLayout className="interview-page">
+      {
+        <div className={"iv-848"}>
+          <div>
+            <h1 className={"interview-type interview-h4 iv-812"}>
+              {t("web-ui-008")}
+            </h1>
+            <div className={"interview-type interview-body1 iv-813"}>
+              {t("web-ui-178")}
+            </div>
+          </div>
+          {message && (
+            <Alert variant={"default"}>
+              <AlertDescription>{message}</AlertDescription>
+            </Alert>
+          )}
+          <Card
+            className={"interview-card iv-847"}
+            style={{ "--iv-847-0": "1px solid " + border } as CSSProperties}
+          >
+            <Tabs
+              value={String(tab)}
+              onValueChange={(value) => setTab(Number(value))}
+            >
+              <TabsList className="interview-tabs">
+                <TabsTrigger value="0">{t("web-ui-112")}</TabsTrigger>
+                <TabsTrigger value="1">{t("web-ui-179")}</TabsTrigger>
+                <TabsTrigger value="2">{t("web-ui-114")}</TabsTrigger>
+                <TabsTrigger value="3">{t("web-ui-113")}</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <Separator></Separator>
+            <CardContent className={"iv-846"}>
+              {tab === 0 && (
+                <div className={"iv-830"}>
+                  <Field className="interview-field">
+                    <FieldLabel htmlFor={"field-settings-821"}>
+                      {t("web-ui-115")}
+                    </FieldLabel>
+                    <Input
+                      id={"field-settings-821"}
+                      value={profile.displayName}
+                      onChange={(event) =>
+                        setProfile({
+                          ...profile,
+                          displayName: event.target.value,
+                        })
+                      }
+                      className={"interview-input"}
+                    ></Input>
+                  </Field>
+                  <Field className="interview-field">
+                    <FieldLabel htmlFor={"field-settings-823"}>
+                      {t("web-ui-180")}
+                    </FieldLabel>
+                    <Input
+                      id={"field-settings-823"}
+                      value={profile.phone}
+                      onChange={(event) =>
+                        setProfile({ ...profile, phone: event.target.value })
+                      }
+                      className={"interview-input"}
+                    ></Input>
+                  </Field>
+                  <Field className="interview-field">
+                    <FieldLabel htmlFor={"field-settings-825"}>
+                      {t("web-ui-013")}
+                    </FieldLabel>
+                    <Input
+                      id={"field-settings-825"}
+                      value={user?.email ?? ""}
+                      disabled
+                      className={"interview-input"}
+                    ></Input>
+                  </Field>
+                  <Field className="interview-field">
+                    <FieldLabel htmlFor={"field-settings-827"}>
+                      {t("web-ui-116")}
+                    </FieldLabel>
+                    <Textarea
+                      rows={3}
+                      id={"field-settings-827"}
+                      value={profile.bio}
+                      onChange={(event) =>
+                        setProfile({ ...profile, bio: event.target.value })
+                      }
+                      className={"interview-input"}
+                    ></Textarea>
+                  </Field>
+                  <Button
+                    variant={"default"}
+                    type={"button"}
+                    onClick={saveProfile}
+                    className={"iv-829"}
+                    style={{ "--iv-829-0": primary } as CSSProperties}
+                  >
+                    {t("web-ui-181")}
+                  </Button>
+                </div>
+              )}
+              {tab === 1 && (
+                <div className={"iv-838"}>
+                  {!organization && (
+                    <Alert variant={"default"}>
+                      <AlertDescription>
+                        {t("recruiter-company-setup-note")}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  <Field className="interview-field">
+                    <FieldLabel htmlFor={"field-settings-832"}>
+                      {t("web-ui-183")}
+                    </FieldLabel>
+                    <Input
+                      id={"field-settings-832"}
+                      value={company.name}
+                      onChange={(event) =>
+                        setCompany({ ...company, name: event.target.value })
+                      }
+                      className={"interview-input"}
+                    ></Input>
+                  </Field>
+                  <Field className="interview-field">
+                    <FieldLabel htmlFor={"field-settings-834"}>
+                      {t("web-ui-184")}
+                    </FieldLabel>
+                    <Textarea
+                      rows={4}
+                      id={"field-settings-834"}
+                      value={company.description}
+                      onChange={(event) =>
+                        setCompany({
+                          ...company,
+                          description: event.target.value,
+                        })
+                      }
+                      className={"interview-input"}
+                    ></Textarea>
+                  </Field>
+                  {organization && (
+                    <span className={"interview-type interview-caption iv-836"}>
+                      {t("web-ui-185")}{" "}
+                      {organization.status === "VERIFIED"
+                        ? t("web-ui-090")
+                        : organization.status === "SUSPENDED"
+                          ? t("web-ui-091")
+                          : t("web-ui-061")}
+                    </span>
+                  )}
+                  <Button
+                    variant={"default"}
+                    type={"button"}
+                    disabled={busy || company.name.trim().length < 2}
+                    onClick={() =>
+                      void (organization ? saveCompany() : createCompany())
+                    }
+                    className={"iv-837"}
+                    style={{ "--iv-837-0": primary } as CSSProperties}
+                  >
+                    {busy
+                      ? t("web-extra-ui-015")
+                      : organization
+                        ? t("web-extra-ui-039")
+                        : t("web-extra-ui-040")}
+                  </Button>
+                </div>
+              )}
+              {tab === 2 && (
+                <div className={"iv-842"}>
+                  <div className={"iv-841"}>
+                    <div className={"interview-type interview-body1"}>
+                      {t("web-ui-186")}
+                    </div>
+                    <Button
+                      variant={
+                        settings?.notificationsEnabled ? "default" : "outline"
+                      }
+                      type={"button"}
+                      disabled={!settings}
+                      onClick={() => void toggleNotifications()}
+                      className={"iv-840"}
+                      style={
+                        {
+                          "--iv-840-0": settings?.notificationsEnabled
+                            ? primary
+                            : undefined,
+                        } as CSSProperties
+                      }
+                    >
+                      {settings?.notificationsEnabled
+                        ? t("web-extra-ui-023")
+                        : t("web-extra-ui-024")}
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {tab === 3 && (
+                <div className={"iv-845"}>
+                  <div className={"interview-type interview-body1 iv-843"}>
+                    {t("web-ui-187")}
+                  </div>
+                  <Select
+                    value={String(locale) || "__all__"}
+                    onValueChange={(value) =>
+                      setLocale(value === "__all__" ? "" : value)
+                    }
+                  >
+                    <SelectTrigger
+                      className="interview-select"
+                      aria-label={t("web-ui-118")}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableLocales.map((item) => (
+                        <SelectItem
+                          value={String(item.locale) || "__all__"}
+                          key={String(item.locale) || "__all__"}
+                        >
+                          {item.locale === "vi"
+                            ? t("web-ui-120")
+                            : item.locale === "en"
+                              ? t("web-ui-121")
+                              : item.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      }
+    </BaseLayout>
+  );
 }

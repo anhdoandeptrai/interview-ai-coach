@@ -1,30 +1,133 @@
-import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from 'react';
-import { DEFAULT_WEB_CATALOGS, translate, type TranslationEntries } from '@interview/i18n';
-import { API_URL } from './infrastructure/apiClient';
-const LOCALE_STORAGE_KEY = 'interview.locale';
-const normalizeLocale = (value: string) => value.toLowerCase().startsWith('vi') ? 'vi' : 'en';
-type I18nContextValue = { locale: string; loading: boolean; setLocale: (locale: string) => void; refreshCatalog: () => void; t: (key: string, values?: Record<string, string | number>) => string };
-const I18nContext = createContext<I18nContextValue>({ locale: 'vi', loading: false, setLocale: () => undefined, refreshCatalog: () => undefined, t: (key) => key });
+import {
+  CommonProvider,
+  themePresets,
+  useLocale,
+  useTranslationAdapter,
+  type CommonConfig,
+} from "@cas/common-ui";
+import { WorkspaceLoading } from "@interview/design-system";
+import {
+  DEFAULT_WEB_CATALOGS,
+  translate as translateEntries,
+  type TranslationEntries,
+} from "@interview/i18n";
+import { useCallback, useEffect, useMemo, type PropsWithChildren } from "react";
+import { API_URL } from "./infrastructure/apiClient";
 
-export function I18nProvider({ children }: PropsWithChildren) {
-  const [locale, setLocaleState] = useState(() => normalizeLocale(localStorage.getItem(LOCALE_STORAGE_KEY) ?? 'vi'));
-  const [catalogRevision, setCatalogRevision] = useState(0);
-  const [entries, setEntries] = useState<TranslationEntries>({});
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    const catalogUrl = API_URL ? `${API_URL}/i18n/catalog?locale=${encodeURIComponent(locale)}` : null;
-    if (!catalogUrl) { setEntries({}); setLoading(false); return () => { cancelled = true; }; }
-    fetch(catalogUrl)
-      .then((response) => response.ok ? response.json() as Promise<{ entries: TranslationEntries }> : Promise.reject(new Error('Could not load language catalog')))
-      .then((catalog) => { if (!cancelled) setEntries(catalog.entries); })
-      .catch(() => { if (!cancelled) setEntries({}); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [catalogRevision, locale]);
-  const value = useMemo<I18nContextValue>(() => ({ locale, loading, setLocale: (next) => { const normalized = normalizeLocale(next); localStorage.setItem(LOCALE_STORAGE_KEY, normalized); setLocaleState(normalized); }, refreshCatalog: () => setCatalogRevision((revision) => revision + 1), t: (key, values) => translate({ ...(locale === 'vi' ? DEFAULT_WEB_CATALOGS.vi : DEFAULT_WEB_CATALOGS.en), ...entries }, key, values) }), [entries, loading, locale]);
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+const localeCode = (locale: string) =>
+  locale.toLowerCase().startsWith("vi") ? "vi" : "en";
+const commonLocale = (locale: string) =>
+  localeCode(locale) === "vi" ? "vi-VN" : "en-US";
+const resource = (entries: TranslationEntries) =>
+  Object.fromEntries(
+    Object.entries(entries).map(([key, value]) => [
+      key,
+      value.replace(/\{(\w+)\}/g, "{{$1}}"),
+    ]),
+  );
+async function loadCatalog(locale: string, signal?: AbortSignal) {
+  if (!API_URL) return {};
+  try {
+    const response = await fetch(
+      API_URL + "/i18n/catalog?locale=" + localeCode(locale),
+      { signal },
+    );
+    if (!response.ok) return {};
+    const catalog = (await response.json()) as { entries: TranslationEntries };
+    return resource(catalog.entries);
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return {};
+  }
 }
-
-export function useTranslation() { return useContext(I18nContext); }
+export function I18nProvider({
+  children,
+  userId,
+}: PropsWithChildren<{ userId?: string }>) {
+  const config = useMemo<CommonConfig>(
+    () => ({
+      projectId: "interview-recruiter",
+      userId,
+      theme: {
+        mode: "system",
+        tokens: { ...themePresets["shadcn-mira-sky"], density: "adaptive" },
+      },
+      persistence: { enabled: true, namespace: "interview-recruiter" },
+      i18n: {
+        enabled: true,
+        defaultLocale: commonLocale(
+          localStorage.getItem("interview.locale") ?? "vi",
+        ),
+        fallbackLocale: "en-US",
+        supportedLocales: ["vi-VN", "en-US"],
+        namespaces: [
+          "common",
+          "validation",
+          "table",
+          "filter",
+          "layout",
+          "theme",
+          "accessibility",
+          "errors",
+        ],
+        defaultNamespace: "common",
+        persist: true,
+        resources: {
+          "vi-VN": { common: resource(DEFAULT_WEB_CATALOGS.vi) },
+          "en-US": { common: resource(DEFAULT_WEB_CATALOGS.en) },
+        },
+        loadResource: (locale, namespace, signal) =>
+          namespace === "common"
+            ? loadCatalog(locale, signal)
+            : Promise.resolve({}),
+      },
+    }),
+    [userId],
+  );
+  return (
+    <CommonProvider config={config}>
+      <LocaleReady>{children}</LocaleReady>
+    </CommonProvider>
+  );
+}
+function LocaleReady({ children }: PropsWithChildren) {
+  const { ready } = useTranslationAdapter("common");
+  return ready ? children : <WorkspaceLoading />;
+}
+export function useTranslation() {
+  const common = useLocale();
+  const { t: translate, ready } = useTranslationAdapter("common");
+  // The API still expects the existing short locale codes.
+  const locale = localeCode(common.locale);
+  useEffect(() => {
+    localStorage.setItem("interview.locale", locale);
+  }, [locale]);
+  const setLocale = useCallback(
+    (next: string) => {
+      void common.changeLanguage(commonLocale(next));
+    },
+    [common.changeLanguage],
+  );
+  const refreshCatalog = useCallback(() => {
+    void loadCatalog(common.locale)
+      .then((entries) => {
+        common.i18n.addResourceBundle(
+          common.locale,
+          "common",
+          entries,
+          true,
+          true,
+        );
+        return common.retry();
+      })
+      .catch(() => undefined);
+  }, [common.locale, common.i18n, common.retry]);
+  const t = useCallback(
+    (key: string, values?: Record<string, string | number>) =>
+      ready
+        ? String(translate(key, values ?? {}))
+        : translateEntries(DEFAULT_WEB_CATALOGS[locale], key, values),
+    [translate, ready, locale],
+  );
+  return { locale, loading: common.isLoading, setLocale, refreshCatalog, t };
+}

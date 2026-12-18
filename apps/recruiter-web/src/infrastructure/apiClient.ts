@@ -175,8 +175,8 @@ export const api = {
 
 export const sessionStore = {
   read: () => { try { return JSON.parse(sessionStorage.getItem('interview.recruiter.session') ?? 'null') as Session | null; } catch { return null; } },
-  write: (session: Session) => sessionStorage.setItem('interview.recruiter.session', JSON.stringify(session)),
-  clear: () => sessionStorage.removeItem('interview.recruiter.session'),
+  write: (session: Session) => { sessionStorage.setItem('interview.recruiter.session', JSON.stringify(session)); window.dispatchEvent(new Event('interview:session-changed')); },
+  clear: () => { sessionStorage.removeItem('interview.recruiter.session'); window.dispatchEvent(new Event('interview:session-changed')); },
 };
 
 export type RealtimeEvent = { id?: string; type: string; data: unknown };

@@ -1,107 +1,529 @@
-import { useTranslation } from '../../i18n';
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, Box, Button, Card, CardContent, MenuItem, Select, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
-import { AssessmentOutlined, CheckCircleOutlineOutlined, DownloadOutlined, PeopleAltOutlined, StarBorderOutlined } from '@mui/icons-material';
-import type { AnalyticsActivityPoint, AnalyticsOverview, AuditLog } from '@interview/contracts';
-import { api } from '../../infrastructure/apiClient';
-import { useWorkspaceRefreshListener, WorkspaceKpi, WorkspaceLoading, workspaceTokens } from '@interview/design-system';
-
+import { BaseLayout, DataTable } from "@cas/common-ui";
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Card,
+  CardContent,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@cas/common-ui/shadcn";
+import {
+  Analytics01Icon,
+  CheckmarkCircle01Icon,
+  Download01Icon,
+  StarIcon,
+  UserGroupIcon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import type {
+  AnalyticsActivityPoint,
+  AnalyticsOverview,
+  AuditLog,
+} from "@interview/contracts";
+import {
+  useWorkspaceRefreshListener,
+  WorkspaceKpi,
+  WorkspaceLoading,
+  workspaceTokens,
+} from "@interview/design-system";
+import type { CSSProperties } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "../../i18n";
+import { api } from "../../infrastructure/apiClient";
 const { border, primary } = workspaceTokens;
-
 function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
+  const link = document.createElement("a");
   link.href = url;
   link.download = filename;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-
 export function Reports({ token }: { token: string }) {
   const { t, locale } = useTranslation();
-  
   const [days, setDays] = useState(30);
   const [overview, setOverview] = useState<AnalyticsOverview | null>(null);
   const [activity, setActivity] = useState<AnalyticsActivityPoint[]>([]);
   const [audit, setAudit] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState('');
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
-
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const load = useCallback(() => {
-    setError('');
-    Promise.all([api.analytics(token), api.activity(token, days), api.audit(token)])
+    setError("");
+    Promise.all([
+      api.analytics(token),
+      api.activity(token, days),
+      api.audit(token),
+    ])
       .then(([summary, points, logs]) => {
         setOverview(summary);
         setActivity(points);
         setAudit(logs);
       })
-      .catch((cause) => setError(cause instanceof Error ? cause.message : t('admin-reports-load-error')))
+      .catch((cause) =>
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : t("admin-reports-load-error"),
+        ),
+      )
       .finally(() => setLoading(false));
   }, [days, t, token]);
-
-  useEffect(() => { setLoading(true); load(); }, [load]);
+  useEffect(() => {
+    setLoading(true);
+    load();
+  }, [load]);
   useWorkspaceRefreshListener(load);
-
-  async function exportFile(kind: 'overview' | 'learners' | 'audit') {
+  async function exportFile(kind: "overview" | "learners" | "audit") {
     setBusy(kind);
-    setError('');
+    setError("");
     try {
-      const blob = kind === 'overview' ? await api.exportOverview(token, days)
-        : kind === 'learners' ? await api.exportLearners(token)
-          : await api.exportAudit(token);
-      download(blob, kind === 'overview' ? 'interview-ai-overview.csv' : kind === 'learners' ? 'interview-ai-learners.csv' : 'interview-ai-audit.csv');
-      setMessage(t('common-report-downloaded'));
-    } catch (cause) { setError(cause instanceof Error ? cause.message : t('admin-report-export-error')); }
-    finally { setBusy(''); }
+      const blob =
+        kind === "overview"
+          ? await api.exportOverview(token, days)
+          : kind === "learners"
+            ? await api.exportLearners(token)
+            : await api.exportAudit(token);
+      download(
+        blob,
+        kind === "overview"
+          ? "interview-ai-overview.csv"
+          : kind === "learners"
+            ? "interview-ai-learners.csv"
+            : "interview-ai-audit.csv",
+      );
+      setMessage(t("common-report-downloaded"));
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : t("admin-report-export-error"),
+      );
+    } finally {
+      setBusy("");
+    }
   }
-
-  if (loading) return <WorkspaceLoading />;
-  if (error && !overview) return <Alert severity="error">{error}</Alert>;
-  return <Stack spacing={2.5}>
-    <Stack direction={{ xs: 'column', xl: 'row' }} justifyContent="space-between" alignItems={{ xl: 'center' }} gap={1}>
-      <Box><Typography variant="h4" fontWeight={850}>{t('web-ui-097')}</Typography><Typography color="text.secondary" sx={{ mt: .6 }}>{t('web-ui-098')}</Typography></Box>
-      <Select size="small" value={days} onChange={(event) => setDays(Number(event.target.value))} sx={{ minWidth: 140, alignSelf: { md: 'center' } }}>
-        <MenuItem value={7}>{t('admin-date-range-7d')}</MenuItem><MenuItem value={30}>{t('admin-date-range-30d')}</MenuItem><MenuItem value={90}>{t('admin-date-range-90d')}</MenuItem>
-      </Select>
-    </Stack>
-    {error && <Alert severity="error">{error}</Alert>}
-    {message && <Alert severity="success">{message}</Alert>}
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', xl: 'repeat(4, 1fr)' }, gap: 1.8 }}>
-      <WorkspaceKpi icon={<PeopleAltOutlined />} label={t('web-ui-002')} value={overview?.activeLearners ?? 0} trend={t('admin-report-learner-accounts')} color="#DBEAFE" />
-      <WorkspaceKpi icon={<CheckCircleOutlineOutlined />} label={t('web-ui-056')} value={overview?.completedSessions ?? 0} trend={t('admin-report-whole-system')} color="#E0F2FE" />
-      <WorkspaceKpi icon={<AssessmentOutlined />} label={t('web-ui-026')} value={overview?.evaluationsSucceeded ?? 0} trend={t('admin-report-worker-results')} color="#E3F5EE" />
-      <WorkspaceKpi icon={<StarBorderOutlined />} label={t('web-ui-019')} value={overview?.averageScore == null ? '—' : overview.averageScore.toFixed(1)} trend={t('admin-report-current-score-scale')} color="#FFF0D9" />
-    </Box>
-    <Card sx={{ border: '1px solid ' + border, boxShadow: 'none' }}><CardContent>
-      <Stack direction={{ xs: 'column', xl: 'row' }} justifyContent="space-between" gap={1.5} alignItems={{ xl: 'center' }}>
-        <Box><Typography fontWeight={850}>{t('web-ui-063')}</Typography><Typography variant="body2" color="text.secondary">{t('web-ui-099')}</Typography></Box>
-        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" justifyContent={{ xs: 'flex-start', sm: 'flex-end' }} sx={{ minWidth: 0 }}>
-          <Button size="small" disabled={Boolean(busy)} onClick={() => void exportFile('overview')} startIcon={<DownloadOutlined />} sx={{ color: primary }}>{busy === 'overview' ? t('web-extra-ui-002') : t('web-extra-ui-020')}</Button>
-          <Button size="small" disabled={Boolean(busy)} onClick={() => void exportFile('learners')} startIcon={<DownloadOutlined />} sx={{ color: primary }}>{busy === 'learners' ? t('web-extra-ui-002') : t('web-ui-002')}</Button>
-          <Button size="small" disabled={Boolean(busy)} onClick={() => void exportFile('audit')} startIcon={<DownloadOutlined />} sx={{ color: primary }}>{busy === 'audit' ? t('web-extra-ui-002') : t('web-extra-ui-021')}</Button>
-        </Stack>
-      </Stack>
-      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>{t('web-ui-100')} {days} {t('web-ui-101')}</Typography>
-    </CardContent></Card>
-    <Card sx={{ border: '1px solid ' + border, boxShadow: 'none', overflow: 'auto' }}><CardContent>
-      <Typography fontWeight={850}>{t('web-ui-102')}</Typography>
-      <Table size="small" sx={{ mt: 1 }}>
-        <TableHead><TableRow><TableCell>{t('web-ui-103')}</TableCell><TableCell>{t('web-ui-056')}</TableCell><TableCell>{t('web-ui-026')}</TableCell><TableCell>{t('web-ui-019')}</TableCell></TableRow></TableHead>
-        <TableBody>{activity.map((point) => <TableRow key={point.date}><TableCell>{new Date(point.date + 'T00:00:00').toLocaleDateString(locale)}</TableCell><TableCell>{point.completedSessions}</TableCell><TableCell>{point.evaluationsSucceeded}</TableCell><TableCell>{point.averageScore == null ? '—' : point.averageScore.toFixed(1)}</TableCell></TableRow>)}
-          {!activity.length && <TableRow><TableCell colSpan={4}><Typography color="text.secondary" sx={{ py: 2 }}>{t('web-ui-104')}</Typography></TableCell></TableRow>}
-        </TableBody>
-      </Table>
-    </CardContent></Card>
-    <Card sx={{ border: '1px solid ' + border, boxShadow: 'none', overflow: 'auto' }}><CardContent>
-      <Typography fontWeight={850}>{t('web-ui-105')}</Typography>
-      <Table size="small" sx={{ mt: 1 }}>
-        <TableHead><TableRow><TableCell>{t('web-ui-106')}</TableCell><TableCell>{t('web-ui-107')}</TableCell><TableCell>{t('web-ui-079')}</TableCell><TableCell>{t('web-ui-108')}</TableCell><TableCell>{t('web-ui-109')}</TableCell></TableRow></TableHead>
-        <TableBody>{audit.slice(0, 50).map((entry) => <TableRow key={entry.id}><TableCell>{new Date(entry.createdAt).toLocaleString(locale)}</TableCell><TableCell>{entry.actor?.displayName ?? entry.actor?.email ?? t('web-extra-ui-022')}</TableCell><TableCell>{entry.action}</TableCell><TableCell>{entry.target ?? '—'}</TableCell><TableCell>{entry.result ?? '—'}</TableCell></TableRow>)}
-          {!audit.length && <TableRow><TableCell colSpan={5}><Typography color="text.secondary" sx={{ py: 2 }}>{t('web-ui-110')}</Typography></TableCell></TableRow>}
-        </TableBody>
-      </Table>
-    </CardContent></Card>
-  </Stack>;
+  if (loading)
+    return (
+      <BaseLayout className="interview-page">{<WorkspaceLoading />}</BaseLayout>
+    );
+  if (error && !overview)
+    return (
+      <BaseLayout className="interview-page">
+        {
+          <Alert variant={"destructive"}>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        }
+      </BaseLayout>
+    );
+  return (
+    <BaseLayout className="interview-page">
+      {
+        <div className={"iv-461"}>
+          <div className={"iv-401"}>
+            <div>
+              <h1 className={"interview-type interview-h4 iv-395"}>
+                {t("web-ui-097")}
+              </h1>
+              <div className={"interview-type interview-body1 iv-396"}>
+                {t("web-ui-098")}
+              </div>
+            </div>
+            <Select
+              value={String(days) || "__all__"}
+              onValueChange={(value) =>
+                setDays(Number(value === "__all__" ? "" : value))
+              }
+            >
+              <SelectTrigger
+                className="interview-select"
+                aria-label={t("interview-period")}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  value={String(7) || "__all__"}
+                  key={String(7) || "__all__"}
+                >
+                  {t("admin-date-range-7d")}
+                </SelectItem>
+                <SelectItem
+                  value={String(30) || "__all__"}
+                  key={String(30) || "__all__"}
+                >
+                  {t("admin-date-range-30d")}
+                </SelectItem>
+                <SelectItem
+                  value={String(90) || "__all__"}
+                  key={String(90) || "__all__"}
+                >
+                  {t("admin-date-range-90d")}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {error && (
+            <Alert variant={"destructive"}>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+          {message && (
+            <Alert variant={"default"}>
+              <AlertDescription>{message}</AlertDescription>
+            </Alert>
+          )}
+          <div className={"iv-408"}>
+            <WorkspaceKpi
+              icon={
+                <HugeiconsIcon icon={UserGroupIcon} size={20}></HugeiconsIcon>
+              }
+              label={t("web-ui-002")}
+              value={overview?.activeLearners ?? 0}
+              trend={t("admin-report-learner-accounts")}
+            />
+            <WorkspaceKpi
+              icon={
+                <HugeiconsIcon
+                  icon={CheckmarkCircle01Icon}
+                  size={20}
+                ></HugeiconsIcon>
+              }
+              label={t("web-ui-056")}
+              value={overview?.completedSessions ?? 0}
+              trend={t("admin-report-whole-system")}
+            />
+            <WorkspaceKpi
+              icon={
+                <HugeiconsIcon icon={Analytics01Icon} size={20}></HugeiconsIcon>
+              }
+              label={t("web-ui-026")}
+              value={overview?.evaluationsSucceeded ?? 0}
+              trend={t("admin-report-worker-results")}
+            />
+            <WorkspaceKpi
+              icon={<HugeiconsIcon icon={StarIcon} size={20}></HugeiconsIcon>}
+              label={t("web-ui-019")}
+              value={
+                overview?.averageScore == null
+                  ? "\u2014"
+                  : overview.averageScore.toFixed(1)
+              }
+              trend={t("admin-report-current-score-scale")}
+            />
+          </div>
+          <Card
+            className={"interview-card iv-422"}
+            style={{ "--iv-422-0": "1px solid " + border } as CSSProperties}
+          >
+            <CardContent>
+              <div className={"iv-419"}>
+                <div>
+                  <div className={"interview-type interview-body1 iv-409"}>
+                    {t("web-ui-063")}
+                  </div>
+                  <div className={"interview-type interview-body2 iv-410"}>
+                    {t("web-ui-099")}
+                  </div>
+                </div>
+                <div className={"iv-418"}>
+                  <Button
+                    variant={"ghost"}
+                    size={"sm"}
+                    type={"button"}
+                    disabled={Boolean(busy)}
+                    onClick={() => void exportFile("overview")}
+                    className={"iv-413"}
+                    style={
+                      { "--iv-413-0": "var(--interview-link)" } as CSSProperties
+                    }
+                  >
+                    {
+                      <HugeiconsIcon
+                        icon={Download01Icon}
+                        size={20}
+                      ></HugeiconsIcon>
+                    }
+                    {busy === "overview"
+                      ? t("web-extra-ui-002")
+                      : t("web-extra-ui-020")}
+                  </Button>
+                  <Button
+                    variant={"ghost"}
+                    size={"sm"}
+                    type={"button"}
+                    disabled={Boolean(busy)}
+                    onClick={() => void exportFile("learners")}
+                    className={"iv-415"}
+                    style={
+                      { "--iv-415-0": "var(--interview-link)" } as CSSProperties
+                    }
+                  >
+                    {
+                      <HugeiconsIcon
+                        icon={Download01Icon}
+                        size={20}
+                      ></HugeiconsIcon>
+                    }
+                    {busy === "learners"
+                      ? t("web-extra-ui-002")
+                      : t("web-ui-002")}
+                  </Button>
+                  <Button
+                    variant={"ghost"}
+                    size={"sm"}
+                    type={"button"}
+                    disabled={Boolean(busy)}
+                    onClick={() => void exportFile("audit")}
+                    className={"iv-417"}
+                    style={
+                      { "--iv-417-0": "var(--interview-link)" } as CSSProperties
+                    }
+                  >
+                    {
+                      <HugeiconsIcon
+                        icon={Download01Icon}
+                        size={20}
+                      ></HugeiconsIcon>
+                    }
+                    {busy === "audit"
+                      ? t("web-extra-ui-002")
+                      : t("web-extra-ui-021")}
+                  </Button>
+                </div>
+              </div>
+              <span className={"interview-type interview-caption iv-420"}>
+                {t("web-ui-100")} {days} {t("web-ui-101")}
+              </span>
+            </CardContent>
+          </Card>
+          <Card
+            className={"interview-card iv-440"}
+            style={{ "--iv-440-0": "1px solid " + border } as CSSProperties}
+          >
+            <CardContent>
+              <div className={"interview-type interview-body1 iv-423"}>
+                {t("web-ui-102")}
+              </div>
+              <DataTable
+                mobileLayout="scroll"
+                pageSize={Math.max(activity.length, 1)}
+                persistence={{ enabled: false, tableId: "Reports.tsx" }}
+                data={activity}
+                columns={[
+                  {
+                    id: "column-0",
+                    header: () => <>{t("web-ui-103")}</>,
+                    minSize: 140,
+                    enableSorting: false,
+                    cell: ({
+                      row: tableRow,
+                    }: {
+                      row: {
+                        original: (typeof activity)[number];
+                        index: number;
+                      };
+                    }) => {
+                      const point = tableRow.original;
+                      return (
+                        <>
+                          {new Date(
+                            point.date + "T00:00:00",
+                          ).toLocaleDateString(locale)}
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-1",
+                    header: () => <>{t("web-ui-056")}</>,
+                    minSize: 140,
+                    enableSorting: false,
+                    cell: ({
+                      row: tableRow,
+                    }: {
+                      row: {
+                        original: (typeof activity)[number];
+                        index: number;
+                      };
+                    }) => {
+                      const point = tableRow.original;
+                      return <>{point.completedSessions}</>;
+                    },
+                  },
+                  {
+                    id: "column-2",
+                    header: () => <>{t("web-ui-026")}</>,
+                    minSize: 140,
+                    enableSorting: false,
+                    cell: ({
+                      row: tableRow,
+                    }: {
+                      row: {
+                        original: (typeof activity)[number];
+                        index: number;
+                      };
+                    }) => {
+                      const point = tableRow.original;
+                      return <>{point.evaluationsSucceeded}</>;
+                    },
+                  },
+                  {
+                    id: "column-3",
+                    header: () => <>{t("web-ui-019")}</>,
+                    minSize: 140,
+                    enableSorting: false,
+                    cell: ({
+                      row: tableRow,
+                    }: {
+                      row: {
+                        original: (typeof activity)[number];
+                        index: number;
+                      };
+                    }) => {
+                      const point = tableRow.original;
+                      return (
+                        <>
+                          {point.averageScore == null
+                            ? "\u2014"
+                            : point.averageScore.toFixed(1)}
+                        </>
+                      );
+                    },
+                  },
+                ]}
+                pagination="none"
+                total="none"
+                disableView
+                enableRowSelection={false}
+                showRowNumber={false}
+                className="interview-data-table"
+              />
+            </CardContent>
+          </Card>
+          <Card
+            className={"interview-card iv-460"}
+            style={{ "--iv-460-0": "1px solid " + border } as CSSProperties}
+          >
+            <CardContent>
+              <div className={"interview-type interview-body1 iv-441"}>
+                {t("web-ui-105")}
+              </div>
+              <DataTable
+                mobileLayout="scroll"
+                pageSize={Math.max(audit.slice(0, 50).length, 1)}
+                persistence={{ enabled: false, tableId: "Reports.tsx" }}
+                data={audit.slice(0, 50)}
+                columns={[
+                  {
+                    id: "column-0",
+                    header: () => <>{t("web-ui-106")}</>,
+                    minSize: 140,
+                    enableSorting: false,
+                    cell: ({
+                      row: tableRow,
+                    }: {
+                      row: {
+                        original: (typeof audit)[number];
+                        index: number;
+                      };
+                    }) => {
+                      const entry = tableRow.original;
+                      return (
+                        <>{new Date(entry.createdAt).toLocaleString(locale)}</>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-1",
+                    header: () => <>{t("web-ui-107")}</>,
+                    minSize: 140,
+                    enableSorting: false,
+                    cell: ({
+                      row: tableRow,
+                    }: {
+                      row: {
+                        original: (typeof audit)[number];
+                        index: number;
+                      };
+                    }) => {
+                      const entry = tableRow.original;
+                      return (
+                        <>
+                          {entry.actor?.displayName ??
+                            entry.actor?.email ??
+                            t("web-extra-ui-022")}
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-2",
+                    header: () => <>{t("web-ui-079")}</>,
+                    minSize: 140,
+                    enableSorting: false,
+                    cell: ({
+                      row: tableRow,
+                    }: {
+                      row: {
+                        original: (typeof audit)[number];
+                        index: number;
+                      };
+                    }) => {
+                      const entry = tableRow.original;
+                      return <>{entry.action}</>;
+                    },
+                  },
+                  {
+                    id: "column-3",
+                    header: () => <>{t("web-ui-108")}</>,
+                    minSize: 140,
+                    enableSorting: false,
+                    cell: ({
+                      row: tableRow,
+                    }: {
+                      row: {
+                        original: (typeof audit)[number];
+                        index: number;
+                      };
+                    }) => {
+                      const entry = tableRow.original;
+                      return <>{entry.target ?? "\u2014"}</>;
+                    },
+                  },
+                  {
+                    id: "column-4",
+                    header: () => <>{t("web-ui-109")}</>,
+                    minSize: 140,
+                    enableSorting: false,
+                    cell: ({
+                      row: tableRow,
+                    }: {
+                      row: {
+                        original: (typeof audit)[number];
+                        index: number;
+                      };
+                    }) => {
+                      const entry = tableRow.original;
+                      return <>{entry.result ?? "\u2014"}</>;
+                    },
+                  },
+                ]}
+                pagination="none"
+                total="none"
+                disableView
+                enableRowSelection={false}
+                showRowNumber={false}
+                className="interview-data-table"
+              />
+            </CardContent>
+          </Card>
+        </div>
+      }
+    </BaseLayout>
+  );
 }

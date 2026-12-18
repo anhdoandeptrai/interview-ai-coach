@@ -219,8 +219,9 @@ export const sessionStore = {
   },
   write(session: Session) {
     sessionStorage.setItem('interview.session', JSON.stringify(session));
+    window.dispatchEvent(new Event('interview:session-changed'));
   },
-  clear() { sessionStorage.removeItem('interview.session'); },
+  clear() { sessionStorage.removeItem('interview.session'); window.dispatchEvent(new Event('interview:session-changed')); },
 };
 
 export type RealtimeEvent = { id?: string; type: string; data: unknown };

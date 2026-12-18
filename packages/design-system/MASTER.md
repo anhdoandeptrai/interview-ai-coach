@@ -1,6 +1,6 @@
 # Interview AI Coach — Blue Design System
 
-The shared implementation tokens live in `packages/design-system/tokens.json`. Flutter and both MUI portals use the same blue-forward palette and spacing scale.
+Flutter keeps its existing tokens in `packages/design-system/tokens.json`. Admin and Recruiter use the published `@cas/common-ui` package, with the blue `shadcn-mira-sky` preset, adaptive density, and project/user-scoped preferences.
 
 ## Brand and color
 

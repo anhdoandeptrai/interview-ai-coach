@@ -74,7 +74,7 @@ Role boundaries:
 - Learner mobile: personal CV/profile, interview or presentation practice, camera/media coaching, public ranking, opportunities, CV-to-job matching and application messaging.
 - Recruiter web: organization, job creation/publishing, public talent discovery, candidate practice signals, per-session interview evidence, shortlist/reject, interview invitation and application messaging.
 - University admin web: operational overview, learner explorer, public ranking oversight, recruiter verification, settings and audit trail.
-- Shared web UI: Admin and Recruiter consume the same `@interview/design-system` MUI theme and common primitives for sidebar, page headers, KPI cards, status chips and loading/empty states.
+- Shared web UI: Admin and Recruiter use `@cas/common-ui` 0.220.1 on React 19. Each portal mounts one `CommonProvider` and one authenticated `AdminTemplate`; each page owns a content-only `BaseLayout`. Tables, fields, dialogs, locale and themes use the public CAS components. `@interview/design-system` retains Interview branding, product layouts, KPIs and realtime/notification adapters. Theme and shell preferences are scoped by portal and user.
 
 Flutter shell:
 
