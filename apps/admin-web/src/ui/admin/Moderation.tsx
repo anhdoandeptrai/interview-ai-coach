@@ -1,34 +1,40 @@
-import { BaseLayout, DataTable, DialogCAS, useDialog } from "@cas/common-ui";
+import {
+  BaseLayout,
+  DataTable,
+  DialogCAS,
+  type DataTableColumnDef,
+  useDialog,
+} from "@cas/common-ui";
 import {
   Alert,
   AlertDescription,
   Badge,
   Button,
-  Card,
-  CardContent,
   Dialog,
-  Field,
-  FieldLabel,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
 } from "@cas/common-ui/shadcn";
+import {
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Search01Icon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import type { OpportunityStatus } from "@interview/contracts";
 import {
   WORKSPACE_REALTIME_EVENT,
   WORKSPACE_REFRESH_EVENT,
-  WorkspaceLoading,
   workspaceTokens,
 } from "@interview/design-system";
-import type { CSSProperties } from "react";
-import { useEffect, useState } from "react";
+import type { CSSProperties, ChangeEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "../../i18n";
 import type { AdminOpportunity } from "../../infrastructure/apiClient";
 import { api } from "../../infrastructure/apiClient";
-const { border, primary } = workspaceTokens;
+const { primary } = workspaceTokens;
+const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 type ChangeRequest = {
   row: AdminOpportunity;
   status: OpportunityStatus;
@@ -88,7 +94,10 @@ export function Moderation({ token }: { token: string }) {
       if (
         document.visibilityState === "visible" &&
         type &&
-        type !== "realtime.disconnected"
+        type !== "realtime.connected" &&
+        type !== "realtime.disconnected" &&
+        type !== "notification.read" &&
+        type !== "notification.read-all"
       )
         void loadRows();
     };
@@ -104,20 +113,29 @@ export function Moderation({ token }: { token: string }) {
       window.removeEventListener(WORKSPACE_REFRESH_EVENT, onRefresh);
       window.removeEventListener(WORKSPACE_REALTIME_EVENT, onRealtime);
     };
-  }, [token, search, status, locale]);
+  }, [token, search, status]);
   async function confirmChange() {
     if (!pending) return;
     setBusy(true);
     setError("");
+    setMessage("");
     try {
       await api.updateOpportunityStatus(token, pending.row.id, pending.status);
-      setMessage(
+      const updatedMessage =
         pending.status === "CLOSED"
           ? t("admin-job-closed")
-          : t("admin-job-published"),
-      );
+          : t("admin-job-published");
       setPending(null);
-      setRows(await api.opportunities(token, search, status));
+      setMessage(updatedMessage);
+      try {
+        setRows(await api.opportunities(token, search, status));
+      } catch (reloadCause) {
+        setError(
+          reloadCause instanceof Error
+            ? reloadCause.message
+            : t("admin-jobs-load-error"),
+        );
+      }
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : t("admin-job-update-error"),
@@ -129,313 +147,224 @@ export function Moderation({ token }: { token: string }) {
       setBusy(false);
     }
   }
-  return (
-    <BaseLayout className="interview-page">
+  const columns = useMemo<DataTableColumnDef<AdminOpportunity>[]>(
+    () => [
       {
-        <div className={"iv-303"}>
-          <div>
-            <h1 className={"interview-type interview-h4 iv-217"}>
-              {t("web-ui-068")}
-            </h1>
-            <div className={"interview-type interview-body1 iv-218"}>
-              {t("web-ui-069")}
-            </div>
-            <span className={"interview-type interview-caption iv-219"}>
-              {t("admin-jobs-live-refresh")}
-            </span>
-          </div>
-          {error && (
-            <Alert variant={"destructive"}>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-          {message && (
-            <Alert variant={"default"}>
-              <AlertDescription>{message}</AlertDescription>
-            </Alert>
-          )}
-          <Card
-            className={"interview-card iv-231"}
-            style={{ "--iv-231-0": "1px solid " + border } as CSSProperties}
-          >
-            <CardContent>
-              <div className={"iv-229"}>
-                <Field className="interview-field">
-                  <FieldLabel htmlFor={"field-moderation-223"}>
-                    {t("web-ui-070")}
-                  </FieldLabel>
-                  <Input
-                    id={"field-moderation-223"}
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    className={"interview-input iv-224"}
-                  ></Input>
-                </Field>
-                <Select
-                  value={String(status) || "__all__"}
-                  onValueChange={(value) =>
-                    setStatus(value === "__all__" ? "" : value)
-                  }
-                >
-                  <SelectTrigger
-                    className="interview-select"
-                    aria-label={t("web-ui-078")}
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem
-                      value={String("") || "__all__"}
-                      key={String("") || "__all__"}
-                    >
-                      {t("web-ui-071")}
-                    </SelectItem>
-                    <SelectItem
-                      value={String("DRAFT") || "__all__"}
-                      key={String("DRAFT") || "__all__"}
-                    >
-                      {t("web-ui-072")}
-                    </SelectItem>
-                    <SelectItem
-                      value={String("PUBLISHED") || "__all__"}
-                      key={String("PUBLISHED") || "__all__"}
-                    >
-                      {t("web-ui-073")}
-                    </SelectItem>
-                    <SelectItem
-                      value={String("CLOSED") || "__all__"}
-                      key={String("CLOSED") || "__all__"}
-                    >
-                      {t("web-ui-074")}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
+        accessorKey: "title",
+        header: t("web-ui-075"),
+        minSize: 220,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "search",
+            placeholder: t("web-ui-070"),
+          },
+        },
+        cell: ({ row: tableRow }) => {
+          const row = tableRow.original;
+          return (
+            <Button
+              variant={"ghost"}
+              type={"button"}
+              onClick={() => setSelected(row)}
+              className={"iv-258"}
+              style={{ "--iv-258-0": "var(--interview-link)" } as CSSProperties}
+            >
+              {row.title}
+            </Button>
+          );
+        },
+      },
+      {
+        id: "organization",
+        accessorFn: (row) => row.organization.name,
+        header: t("web-ui-076"),
+        minSize: 200,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "search",
+            placeholder: t("web-ui-076"),
+          },
+        },
+        cell: ({ row: tableRow }) => {
+          const row = tableRow.original;
+          return (
+            <div>
+              <div className={"interview-type interview-body1 iv-259"}>
+                {row.organization.name}
               </div>
-            </CardContent>
-          </Card>
-          <Card
-            className={"interview-card iv-266"}
-            style={{ "--iv-266-0": "1px solid " + border } as CSSProperties}
-          >
-            <CardContent className={"iv-265"}>
-              {loading ? (
-                <WorkspaceLoading />
-              ) : (
-                <DataTable
-                  mobileLayout="scroll"
-                  pageSize={Math.max(rows.length, 1)}
-                  persistence={{ enabled: false, tableId: "Moderation.tsx" }}
-                  data={rows}
-                  columns={[
-                    {
-                      id: "column-0",
-                      header: () => <>{t("web-ui-075")}</>,
-                      minSize: 140,
-                      enableSorting: false,
-                      cell: ({
-                        row: tableRow,
-                      }: {
-                        row: {
-                          original: (typeof rows)[number];
-                          index: number;
-                        };
-                      }) => {
-                        const row = tableRow.original;
-                        return (
-                          <>
-                            <Button
-                              variant={"ghost"}
-                              type={"button"}
-                              onClick={() => setSelected(row)}
-                              className={"iv-258"}
-                              style={
-                                {
-                                  "--iv-258-0": "var(--interview-link)",
-                                } as CSSProperties
-                              }
-                            >
-                              {row.title}
-                            </Button>
-                          </>
-                        );
-                      },
-                    },
-                    {
-                      id: "column-1",
-                      header: () => <>{t("web-ui-076")}</>,
-                      minSize: 140,
-                      enableSorting: false,
-                      cell: ({
-                        row: tableRow,
-                      }: {
-                        row: {
-                          original: (typeof rows)[number];
-                          index: number;
-                        };
-                      }) => {
-                        const row = tableRow.original;
-                        return (
-                          <>
-                            <div
-                              className={
-                                "interview-type interview-body1 iv-259"
-                              }
-                            >
-                              {row.organization.name}
-                            </div>
-                            <span
-                              className={
-                                "interview-type interview-caption iv-260"
-                              }
-                            >
-                              {row.organization.status === "VERIFIED"
-                                ? t("web-ui-090")
-                                : row.organization.status === "SUSPENDED"
-                                  ? t("web-ui-091")
-                                  : t("web-ui-061")}
-                            </span>
-                          </>
-                        );
-                      },
-                    },
-                    {
-                      id: "column-2",
-                      header: () => <>{t("web-ui-077")}</>,
-                      minSize: 140,
-                      enableSorting: false,
-                      cell: ({
-                        row: tableRow,
-                      }: {
-                        row: {
-                          original: (typeof rows)[number];
-                          index: number;
-                        };
-                      }) => {
-                        const row = tableRow.original;
-                        return <>{row.applicationCount}</>;
-                      },
-                    },
-                    {
-                      id: "column-3",
-                      header: () => <>{t("web-ui-078")}</>,
-                      minSize: 140,
-                      enableSorting: false,
-                      cell: ({
-                        row: tableRow,
-                      }: {
-                        row: {
-                          original: (typeof rows)[number];
-                          index: number;
-                        };
-                      }) => {
-                        const row = tableRow.original;
-                        return (
-                          <>
-                            <Badge
-                              data-tone={
-                                row.status === "PUBLISHED"
-                                  ? "success"
-                                  : row.status === "CLOSED"
-                                    ? "default"
-                                    : "warning"
-                              }
-                              className={"interview-status"}
-                            >
-                              {row.status === "PUBLISHED"
-                                ? t("web-ui-073")
-                                : row.status === "CLOSED"
-                                  ? t("web-ui-074")
-                                  : t("web-ui-072")}
-                            </Badge>
-                          </>
-                        );
-                      },
-                    },
-                    {
-                      id: "column-4",
-                      header: () => <>{t("web-ui-021")}</>,
-                      minSize: 140,
-                      enableSorting: false,
-                      cell: ({
-                        row: tableRow,
-                      }: {
-                        row: {
-                          original: (typeof rows)[number];
-                          index: number;
-                        };
-                      }) => {
-                        const row = tableRow.original;
-                        return (
-                          <>
-                            {new Date(row.updatedAt).toLocaleDateString(locale)}
-                          </>
-                        );
-                      },
-                    },
-                    {
-                      id: "column-5",
-                      header: () => <>{t("web-ui-079")}</>,
-                      minSize: 140,
-                      enableSorting: false,
-                      cell: ({
-                        row: tableRow,
-                      }: {
-                        row: {
-                          original: (typeof rows)[number];
-                          index: number;
-                        };
-                      }) => {
-                        const row = tableRow.original;
-                        return (
-                          <>
-                            <div className={"iv-264"}>
-                              {row.status !== "CLOSED" && (
-                                <Button
-                                  variant={"ghost"}
-                                  size={"sm"}
-                                  type={"button"}
-                                  onClick={() =>
-                                    setPending({ row, status: "CLOSED" })
-                                  }
-                                >
-                                  {t("web-ui-080")}
-                                </Button>
-                              )}
-                              {row.status !== "PUBLISHED" && (
-                                <Button
-                                  variant={"default"}
-                                  size={"sm"}
-                                  type={"button"}
-                                  disabled={
-                                    row.organization.status !== "VERIFIED"
-                                  }
-                                  onClick={() =>
-                                    setPending({ row, status: "PUBLISHED" })
-                                  }
-                                  className={"iv-263"}
-                                  style={
-                                    { "--iv-263-0": primary } as CSSProperties
-                                  }
-                                >
-                                  {t("web-ui-081")}
-                                </Button>
-                              )}
-                            </div>
-                          </>
-                        );
-                      },
-                    },
-                  ]}
-                  pagination="none"
-                  total="none"
-                  disableView
-                  enableRowSelection={false}
-                  showRowNumber={false}
-                  className="interview-data-table"
-                />
+              <span className={"interview-type interview-caption iv-260"}>
+                {row.organization.status === "VERIFIED"
+                  ? t("web-ui-090")
+                  : row.organization.status === "SUSPENDED"
+                    ? t("web-ui-091")
+                    : t("web-ui-061")}
+              </span>
+            </div>
+          );
+        },
+      },
+      {
+        accessorKey: "applicationCount",
+        header: t("web-ui-077"),
+        type: "number",
+        minSize: 120,
+      },
+      {
+        accessorKey: "status",
+        header: t("web-ui-078"),
+        textAlign: "center",
+        minSize: 150,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "faceted",
+            placeholder: t("web-ui-078"),
+            options: [
+              { value: "DRAFT", label: t("web-ui-072") },
+              { value: "PUBLISHED", label: t("web-ui-073") },
+              { value: "CLOSED", label: t("web-ui-074") },
+            ],
+          },
+        },
+        cell: ({ row: tableRow }) => {
+          const row = tableRow.original;
+          return (
+            <Badge
+              appearance="raised"
+              variant="secondary"
+              data-tone={
+                row.status === "PUBLISHED"
+                  ? "success"
+                  : row.status === "CLOSED"
+                    ? "neutral"
+                    : "warning"
+              }
+              className={"table-badge interview-status"}
+            >
+              <HugeiconsIcon
+                icon={
+                  row.status === "PUBLISHED"
+                    ? CheckmarkCircle02Icon
+                    : row.status === "CLOSED"
+                      ? Cancel01Icon
+                      : Clock01Icon
+                }
+                size={12}
+                aria-hidden="true"
+              />
+              {row.status === "PUBLISHED"
+                ? t("web-ui-073")
+                : row.status === "CLOSED"
+                  ? t("web-ui-074")
+                  : t("web-ui-072")}
+            </Badge>
+          );
+        },
+      },
+      {
+        accessorKey: "updatedAt",
+        header: t("web-ui-021"),
+        type: "dateTime",
+        minSize: 140,
+        cell: ({ row: tableRow }) => (
+          <>{new Date(tableRow.original.updatedAt).toLocaleDateString(locale)}</>
+        ),
+      },
+      {
+        id: "actions",
+        header: t("web-ui-079"),
+        textAlign: "center",
+        minSize: 180,
+        enableSorting: false,
+        cell: ({ row: tableRow }) => {
+          const row = tableRow.original;
+          return (
+            <div className={"iv-264"}>
+              {row.status !== "CLOSED" && (
+                <Button
+                  variant={"ghost"}
+                  size={"sm"}
+                  type={"button"}
+                  onClick={() => setPending({ row, status: "CLOSED" })}
+                >
+                  {t("web-ui-080")}
+                </Button>
               )}
-            </CardContent>
-          </Card>
+              {row.status !== "PUBLISHED" && (
+                <Button
+                  variant={"default"}
+                  size={"sm"}
+                  type={"button"}
+                  disabled={row.organization.status !== "VERIFIED"}
+                  onClick={() => setPending({ row, status: "PUBLISHED" })}
+                  className={"iv-263"}
+                  style={{ "--iv-263-0": primary } as CSSProperties}
+                >
+                  {t("web-ui-081")}
+                </Button>
+              )}
+            </div>
+          );
+        },
+      },
+    ],
+    [locale, t],
+  );
+
+  return (
+    <BaseLayout fillHeight className="interview-page">
+      <div className="interview-table-shell">
+        {error && (
+          <Alert variant={"destructive"}>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        {message && (
+          <Alert variant={"default"}>
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        )}
+        <DataTable
+          tableId="admin-moderation"
+          data={rows}
+          columns={columns}
+          getRowId={(row) => row.id}
+          loading={loading}
+          skeletonRows={10}
+          fillHeight
+          stickyHeader
+          stripedRows
+          enableSorting
+          enableColumnPinning
+          enableColumnResizing
+          enableColumnReordering
+          enableRowGrouping
+          filterDisplay="popover"
+          mobileLayout="scroll"
+          pageSize={20}
+          pageSizeOptions={DEFAULT_PAGE_SIZE_OPTIONS}
+          className="interview-data-table"
+          toolbarLeading={
+            <div className="interview-table-toolbar">
+              <InputGroup className="app-search-field">
+                <InputGroupInput
+                  id={"field-moderation-223"}
+                  aria-label={t("web-ui-070")}
+                  placeholder={t("web-ui-070")}
+                  value={search}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    setSearch(event.target.value)
+                  }
+                />
+                <InputGroupAddon align="inline-end">
+                  <HugeiconsIcon icon={Search01Icon} size={16} />
+                </InputGroupAddon>
+              </InputGroup>
+            </div>
+          }
+        />
           <Dialog
             open={Boolean(selected)}
             onOpenChange={(open) => {
@@ -545,7 +474,6 @@ export function Moderation({ token }: { token: string }) {
             </DialogCAS>
           </Dialog>
         </div>
-      }
     </BaseLayout>
   );
 }

@@ -16,7 +16,7 @@ const checks = [
 let failed = false;
 for (const [name, [command, ...args], cwd] of checks) {
   process.stdout.write(`\n=== ${name} ===\n$ ${command} ${args.join(' ')}\n`);
-  const result = spawnSync(command, args, { cwd, stdio: 'inherit', env: process.env });
+  const result = spawnSync(command, args, { cwd, stdio: 'inherit', env: process.env, shell: process.platform === 'win32' });
   if (result.error) {
     process.stderr.write(`${name}: ${result.error.message}\n`);
     failed = true;

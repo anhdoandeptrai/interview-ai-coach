@@ -331,6 +331,8 @@ class CoachingEventBuffer {
   CoachingEventBuffer() : _feedback = StreamController<String>.broadcast();
   final StreamController<String> _feedback;
   Stream<String> get feedback => _feedback.stream;
-  void add(String message) => _feedback.add(message);
+  void add(String message) {
+    if (!_feedback.isClosed) _feedback.add(message);
+  }
   Future<void> dispose() => _feedback.close();
 }

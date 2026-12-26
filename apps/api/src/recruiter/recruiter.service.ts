@@ -166,7 +166,7 @@ export class RecruiterService {
   async updateOpportunity(userId: string, id: string, input: UpdateOpportunityDto) {
     const opportunity = await this.prisma.opportunity.findFirst({
       where: { id, organization: { members: { some: { userId } } } },
-      select: { id: true, status: true, requiredWeight: true, preferredWeight: true, contextWeight: true },
+      select: { id: true, status: true, requiredWeight: true, preferredWeight: true, contextWeight: true, matchThreshold: true },
     });
     if (!opportunity) throw new NotFoundException({ code: 'OPPORTUNITY_NOT_FOUND', message: 'Opportunity not found' });
     if (opportunity.status === OpportunityStatus.CLOSED) {
@@ -176,7 +176,7 @@ export class RecruiterService {
       requiredWeight: input.requiredWeight ?? opportunity.requiredWeight,
       preferredWeight: input.preferredWeight ?? opportunity.preferredWeight,
       contextWeight: input.contextWeight ?? opportunity.contextWeight,
-      matchThreshold: input.matchThreshold,
+      matchThreshold: input.matchThreshold ?? opportunity.matchThreshold,
     });
     const updated = await this.prisma.opportunity.update({
       where: { id },
@@ -261,6 +261,7 @@ export class RecruiterService {
             displayName: true,
             email: true,
             bio: true,
+            settings: { select: { publicEmail: true, publicBio: true, publicCv: true } },
             practiceSessions: {
               where: { status: 'COMPLETED' },
               orderBy: { completedAt: 'desc' },
@@ -333,9 +334,12 @@ export class RecruiterService {
           };
         }),
       }));
+      const showEmail = learner.settings?.publicEmail ?? true;
+      const showBio = learner.settings?.publicBio ?? true;
+      const showCv = learner.settings?.publicCv ?? true;
       return {
         ...application,
-        learner: { id: learner.id, displayName: learner.displayName, email: learner.email, bio: learner.bio },
+        learner: { id: learner.id, displayName: learner.displayName, email: showEmail ? learner.email : null, bio: showBio ? learner.bio : null },
         practiceSummary: {
           completedSessions: learner.practiceSessions.length,
           evaluatedSessions: scores.length,
@@ -349,7 +353,7 @@ export class RecruiterService {
         matchingSkills: compatibility?.matchedRequiredSkills ?? [],
         requiredSkills: opportunity.requiredSkills,
         matchThreshold: opportunity.matchThreshold,
-        cv: cv ? { id: cv.id, filename: cv.filename, extractedText: cv.extractedText?.slice(0, 12000) ?? null, updatedAt: cv.updatedAt } : null,
+        cv: cv && showCv ? { id: cv.id, filename: cv.filename, extractedText: cv.extractedText?.slice(0, 12000) ?? null, updatedAt: cv.updatedAt } : null,
       };
     });
     return ranked
@@ -395,7 +399,7 @@ export class RecruiterService {
     }
     await this.notifications.create({
       userId: updated.learnerId,
-      type: NotificationType.PRACTICE_READY,
+      type: NotificationType.APPLICATION_STATUS,
       title: 'Interview invitation',
       body: `You have been invited to continue with an interview for ${application.opportunity.title}.`,
       data: { action: 'INTERVIEW_INVITE', applicationId: updated.id, opportunityId: updated.opportunityId, threshold: application.opportunity.matchThreshold },

@@ -7,6 +7,17 @@ import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
 
+class ForegroundPushNotification {
+  const ForegroundPushNotification({
+    required this.title,
+    required this.body,
+    required this.data,
+  });
+  final String? title;
+  final String? body;
+  final Map<String, dynamic> data;
+}
+
 class PushNotificationService {
   PushNotificationService._();
 
@@ -33,7 +44,8 @@ class PushNotificationService {
       _messagingSenderId.isNotEmpty &&
       _projectId.isNotEmpty;
 
-  final _foregroundMessages = StreamController<void>.broadcast();
+  final _foregroundMessages =
+      StreamController<ForegroundPushNotification>.broadcast();
   final _openedMessages = StreamController<Map<String, dynamic>>.broadcast();
   bool _ready = false;
   RemoteMessage? _initialMessage;
@@ -44,7 +56,8 @@ class PushNotificationService {
   String? _registeredAccessToken;
   String? _registeredToken;
 
-  Stream<void> get onForegroundMessage => _foregroundMessages.stream;
+  Stream<ForegroundPushNotification> get onForegroundMessage =>
+      _foregroundMessages.stream;
   Stream<Map<String, dynamic>> get onOpenedMessage => _openedMessages.stream;
 
   Future<void> initialize() async {
@@ -61,8 +74,16 @@ class PushNotificationService {
         badge: true,
         sound: true,
       );
-      _foregroundSubscription = FirebaseMessaging.onMessage.listen((_) {
-        if (!_foregroundMessages.isClosed) _foregroundMessages.add(null);
+      _foregroundSubscription = FirebaseMessaging.onMessage.listen((message) {
+        if (!_foregroundMessages.isClosed) {
+          _foregroundMessages.add(ForegroundPushNotification(
+            title: message.notification?.title ??
+                message.data['title']?.toString(),
+            body: message.notification?.body ??
+                message.data['body']?.toString(),
+            data: message.data,
+          ));
+        }
       });
       _openedSubscription =
           FirebaseMessaging.onMessageOpenedApp.listen(_publishOpenedMessage);
@@ -121,8 +142,11 @@ class PushNotificationService {
         _registeredToken = nextToken;
         unawaited(() async {
           try {
+            final activeToken = api.currentSession?.accessToken ??
+                _registeredAccessToken ??
+                accessToken;
             await api.registerPushToken(nextToken,
-                accessToken: _registeredAccessToken ?? accessToken,
+                accessToken: activeToken,
                 platform: Platform.isIOS ? 'ios' : 'android');
           } catch (error) {
             debugPrint('Push token refresh registration failed: $error');
@@ -143,9 +167,10 @@ class PushNotificationService {
     _registeredAccessToken = null;
     await _tokenSubscription?.cancel();
     _tokenSubscription = null;
-    if (token == null || api == null || accessToken == null) return;
+    final activeToken = api?.currentSession?.accessToken ?? accessToken;
+    if (token == null || api == null || activeToken == null) return;
     try {
-      await api.unregisterPushToken(token, accessToken: accessToken);
+      await api.unregisterPushToken(token, accessToken: activeToken);
     } catch (error) {
       debugPrint('Push token removal failed: $error');
     }

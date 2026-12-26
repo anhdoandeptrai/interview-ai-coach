@@ -9,7 +9,7 @@
   },
   "types": "./index.ts",
   "dependencies": {
-    "@cas/common-ui": "0.220.1",
+    "@cas/common-ui": "0.221.0",
     "@hugeicons/core-free-icons": "^4.5.0",
     "@hugeicons/react": "^1.1.11",
     "recharts": "^3.11.3"

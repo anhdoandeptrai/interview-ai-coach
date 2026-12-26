@@ -3,13 +3,14 @@ import {
   Alert,
   AlertDescription,
   Button,
-  Card,
-  CardContent,
   Dialog,
   Field,
   FieldDescription,
   FieldLabel,
   Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
   Select,
   SelectContent,
   SelectItem,
@@ -17,7 +18,7 @@ import {
   SelectValue,
   Textarea,
 } from "@cas/common-ui/shadcn";
-import { Add01Icon, FilterHorizontalIcon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type {
   Opportunity,
@@ -28,12 +29,12 @@ import {
   useWorkspaceRefreshListener,
   workspaceTokens,
 } from "@interview/design-system";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ChangeEvent } from "react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "../../i18n";
 import { api } from "../../infrastructure/apiClient";
 import { OpportunityTable } from "./Dashboard-OpportunityTable";
-const { primary, border, ink } = workspaceTokens;
+const { primary } = workspaceTokens;
 type Page = "dashboard" | "opportunities" | "talent" | "inbox" | "settings";
 type FormState = {
   title: string;
@@ -65,12 +66,14 @@ const parseSkills = (value: string) =>
     .map((item) => item.trim())
     .filter(Boolean);
 const validScoring = (form: FormState) => {
-  const values = [
+  const raw = [
     form.requiredWeight,
     form.preferredWeight,
     form.contextWeight,
     form.matchThreshold,
-  ].map(Number);
+  ];
+  if (raw.some((item) => !item.trim())) return false;
+  const values = raw.map(Number);
   return (
     values.every(
       (value) => Number.isInteger(value) && value >= 0 && value <= 100,
@@ -207,8 +210,12 @@ export function Opportunities({
       });
       setSelected(null);
       setForm(emptyForm);
-      await reload();
       setMessage(t("recruiter-draft-created"));
+      try {
+        await reload();
+      } catch {
+        /* keep draft created confirmation */
+      }
     } catch (cause) {
       void dialog.showErrorDialog(
         cause instanceof Error
@@ -224,9 +231,13 @@ export function Opportunities({
     setBusy(true);
     try {
       await api.updateOpportunity(token, selected.id, input);
-      await reload();
       setSelected(null);
       setMessage(t("recruiter-job-saved"));
+      try {
+        await reload();
+      } catch {
+        /* keep saved confirmation */
+      }
     } catch (cause) {
       void dialog.showErrorDialog(
         cause instanceof Error
@@ -241,8 +252,12 @@ export function Opportunities({
     setBusy(true);
     try {
       await action();
-      await reload();
       setSelected(null);
+      try {
+        await reload();
+      } catch {
+        /* keep mutation success */
+      }
     } catch (cause) {
       void dialog.showErrorDialog(
         cause instanceof Error
@@ -254,18 +269,54 @@ export function Opportunities({
     }
   }
   return (
-    <BaseLayout className="interview-page">
-      {
-        <div className={"iv-810"}>
-          <div className={"iv-708"}>
-            <div>
-              <h1 className={"interview-type interview-h4 iv-703"}>
-                {t("web-ui-094")}
-              </h1>
-              <div className={"interview-type interview-body1 iv-704"}>
-                {t("recruiter-create-role-description")}
-              </div>
+    <BaseLayout fillHeight className="interview-page">
+      <div className="interview-table-shell">
+        {!orgs.length && (
+          <Alert variant={"default"}>
+            <AlertDescription>
+              {t("recruiter-company-setup-note")}
+            </AlertDescription>
+            <Button
+              variant={"ghost"}
+              size={"sm"}
+              type={"button"}
+              onClick={() => onGo("settings")}
+            >
+              {t("web-ui-151")}
+            </Button>
+          </Alert>
+        )}
+        {message && (
+          <Alert variant={"default"}>
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        )}
+        <OpportunityTable
+          rows={rows}
+          onSelect={openEdit}
+          fillHeight
+          loading={loading}
+          tableId="recruiter-opportunities"
+          pageSize={20}
+          toolbarLeading={
+            <div className="interview-table-toolbar">
+              <InputGroup className="app-search-field">
+                <InputGroupInput
+                  id={"field-opportunities-712"}
+                  aria-label={t("web-ui-153")}
+                  value={search}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    setSearch(event.target.value)
+                  }
+                  placeholder={t("web-ui-153")}
+                />
+                <InputGroupAddon align="inline-end">
+                  <HugeiconsIcon icon={Search01Icon} size={16} />
+                </InputGroupAddon>
+              </InputGroup>
             </div>
+          }
+          toolbarActions={
             <Button
               variant={"default"}
               type={"button"}
@@ -274,122 +325,12 @@ export function Opportunities({
               className={"iv-707"}
               style={{ "--iv-707-0": primary } as CSSProperties}
             >
-              {<HugeiconsIcon icon={Add01Icon} size={20}></HugeiconsIcon>}
+              <HugeiconsIcon icon={Add01Icon} size={16} />
               {t("web-ui-150")}
             </Button>
-          </div>
-          {!orgs.length && (
-            <Alert variant={"default"}>
-              <AlertDescription>
-                {t("recruiter-company-setup-note")}
-              </AlertDescription>
-              {
-                <Button
-                  variant={"ghost"}
-                  size={"sm"}
-                  type={"button"}
-                  onClick={() => onGo("settings")}
-                >
-                  {t("web-ui-151")}
-                </Button>
-              }
-            </Alert>
-          )}
-          {message && (
-            <Alert variant={"default"}>
-              <AlertDescription>{message}</AlertDescription>
-            </Alert>
-          )}
-          <div className={"iv-809"}>
-            <Card
-              className={"interview-card iv-723"}
-              style={{ "--iv-723-0": "1px solid " + border } as CSSProperties}
-            >
-              <CardContent className={"iv-722"}>
-                <div className={"iv-720"}>
-                  <Field className="interview-field">
-                    <Input
-                      id={"field-opportunities-712"}
-                      aria-label={t("web-ui-153")}
-                      value={search}
-                      onChange={(event) => setSearch(event.target.value)}
-                      placeholder={t("web-ui-153")}
-                      className={"interview-input iv-713"}
-                    ></Input>
-                  </Field>
-                  <Select
-                    value={String(status) || "__all__"}
-                    onValueChange={(value) =>
-                      setStatus(value === "__all__" ? "" : value)
-                    }
-                  >
-                    <SelectTrigger
-                      className="interview-select"
-                      aria-label={t("web-ui-078")}
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem
-                        value={String("") || "__all__"}
-                        key={String("") || "__all__"}
-                      >
-                        {t("web-ui-071")}
-                      </SelectItem>
-                      <SelectItem
-                        value={String("DRAFT") || "__all__"}
-                        key={String("DRAFT") || "__all__"}
-                      >
-                        {t("web-ui-072")}
-                      </SelectItem>
-                      <SelectItem
-                        value={String("PUBLISHED") || "__all__"}
-                        key={String("PUBLISHED") || "__all__"}
-                      >
-                        {t("web-ui-073")}
-                      </SelectItem>
-                      <SelectItem
-                        value={String("CLOSED") || "__all__"}
-                        key={String("CLOSED") || "__all__"}
-                      >
-                        {t("web-ui-074")}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    variant={"outline"}
-                    type={"button"}
-                    onClick={() => {
-                      setSearch("");
-                      setStatus("");
-                    }}
-                    className={"iv-719"}
-                    style={
-                      {
-                        "--iv-719-0": border,
-                        "--iv-719-1": ink,
-                      } as CSSProperties
-                    }
-                  >
-                    {
-                      <HugeiconsIcon
-                        icon={FilterHorizontalIcon}
-                        size={20}
-                      ></HugeiconsIcon>
-                    }
-                    {t("web-ui-062")}
-                  </Button>
-                </div>
-                {loading ? (
-                  <div className={"interview-type interview-body1 iv-721"}>
-                    {t("web-ui-154")}
-                  </div>
-                ) : (
-                  <OpportunityTable rows={rows} onSelect={openEdit} />
-                )}
-              </CardContent>
-            </Card>
-            <Dialog
+          }
+        />
+        <Dialog
               open={Boolean(selected)}
               onOpenChange={(open) => {
                 if (!open)
@@ -561,48 +502,51 @@ export function Opportunities({
                               className={"interview-input"}
                             ></Input>
                           </Field>
-                          <Select
-                            value={String(form.workplace) || "__all__"}
-                            onValueChange={(value) =>
-                              setForm({
-                                ...form,
-                                workplace: value === "__all__" ? "" : value,
-                              })
-                            }
-                          >
-                            <SelectTrigger
-                              className="interview-select"
-                              aria-label={t("web-ui-160")}
+                          <Field className="interview-field">
+                            <FieldLabel>{t("web-ui-159")}</FieldLabel>
+                            <Select
+                              value={String(form.workplace) || "__all__"}
+                              onValueChange={(value) =>
+                                setForm({
+                                  ...form,
+                                  workplace: value === "__all__" ? "" : value,
+                                })
+                              }
                             >
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem
-                                value={String("") || "__all__"}
-                                key={String("") || "__all__"}
+                              <SelectTrigger
+                                className="interview-select"
+                                aria-label={t("web-ui-159")}
                               >
-                                <em>{t("web-ui-159")}</em>
-                              </SelectItem>
-                              <SelectItem
-                                value={String("Hybrid") || "__all__"}
-                                key={String("Hybrid") || "__all__"}
-                              >
-                                {t("recruiter-workplace-hybrid")}
-                              </SelectItem>
-                              <SelectItem
-                                value={String("Onsite") || "__all__"}
-                                key={String("Onsite") || "__all__"}
-                              >
-                                {t("web-ui-161")}
-                              </SelectItem>
-                              <SelectItem
-                                value={String("Remote") || "__all__"}
-                                key={String("Remote") || "__all__"}
-                              >
-                                {t("web-ui-162")}
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem
+                                  value={String("") || "__all__"}
+                                  key={String("") || "__all__"}
+                                >
+                                  <em>{t("web-ui-159")}</em>
+                                </SelectItem>
+                                <SelectItem
+                                  value={String("Hybrid") || "__all__"}
+                                  key={String("Hybrid") || "__all__"}
+                                >
+                                  {t("recruiter-workplace-hybrid")}
+                                </SelectItem>
+                                <SelectItem
+                                  value={String("Onsite") || "__all__"}
+                                  key={String("Onsite") || "__all__"}
+                                >
+                                  {t("web-ui-161")}
+                                </SelectItem>
+                                <SelectItem
+                                  value={String("Remote") || "__all__"}
+                                  key={String("Remote") || "__all__"}
+                                >
+                                  {t("web-ui-162")}
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </Field>
                         </div>
                         <Field className="interview-field">
                           <FieldLabel htmlFor={"field-opportunities-784"}>
@@ -754,9 +698,7 @@ export function Opportunities({
                 )}
               </DialogCAS>
             </Dialog>
-          </div>
-        </div>
-      }
+      </div>
     </BaseLayout>
   );
 }

@@ -2577,7 +2577,7 @@
 @media (min-width: 1280px) {
   .iv-720 {
     grid-template-columns:
-      minmax(200px, 1fr) minmax(220px, 1.2fr) minmax(140px, 0.7fr)
+      minmax(220px, 1.2fr) minmax(140px, 0.7fr)
       auto;
   }
 }

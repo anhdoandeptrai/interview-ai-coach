@@ -1,4 +1,8 @@
-import { BaseLayout, DataTable } from "@cas/common-ui";
+import {
+  BaseLayout,
+  DataTable,
+  type DataTableColumnDef,
+} from "@cas/common-ui";
 import {
   Alert,
   AlertDescription,
@@ -31,7 +35,7 @@ import {
   workspaceTokens,
 } from "@interview/design-system";
 import type { CSSProperties } from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "../../i18n";
 import { api } from "../../infrastructure/apiClient";
 const { border, primary } = workspaceTokens;
@@ -53,7 +57,9 @@ export function Reports({ token }: { token: string }) {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const requestIdRef = useRef(0);
   const load = useCallback(() => {
+    const reqId = ++requestIdRef.current;
     setError("");
     Promise.all([
       api.analytics(token),
@@ -61,19 +67,23 @@ export function Reports({ token }: { token: string }) {
       api.audit(token),
     ])
       .then(([summary, points, logs]) => {
+        if (reqId !== requestIdRef.current) return;
         setOverview(summary);
         setActivity(points);
         setAudit(logs);
       })
-      .catch((cause) =>
+      .catch((cause) => {
+        if (reqId !== requestIdRef.current) return;
         setError(
           cause instanceof Error
             ? cause.message
             : t("admin-reports-load-error"),
-        ),
-      )
-      .finally(() => setLoading(false));
-  }, [days, t, token]);
+        );
+      })
+      .finally(() => {
+        if (reqId === requestIdRef.current) setLoading(false);
+      });
+  }, [days, token]);
   useEffect(() => {
     setLoading(true);
     load();
@@ -82,6 +92,7 @@ export function Reports({ token }: { token: string }) {
   async function exportFile(kind: "overview" | "learners" | "audit") {
     setBusy(kind);
     setError("");
+    setMessage("");
     try {
       const blob =
         kind === "overview"
@@ -310,97 +321,62 @@ export function Reports({ token }: { token: string }) {
                 {t("web-ui-102")}
               </div>
               <DataTable
+                tableId="admin-reports-activity"
                 mobileLayout="scroll"
-                pageSize={Math.max(activity.length, 1)}
-                persistence={{ enabled: false, tableId: "Reports.tsx" }}
+                pageSize={10}
+                pageSizeOptions={[10, 20, 50]}
+                getRowId={(point) => point.date}
                 data={activity}
-                columns={[
-                  {
-                    id: "column-0",
-                    header: () => <>{t("web-ui-103")}</>,
-                    minSize: 140,
-                    enableSorting: false,
-                    cell: ({
-                      row: tableRow,
-                    }: {
-                      row: {
-                        original: (typeof activity)[number];
-                        index: number;
-                      };
-                    }) => {
-                      const point = tableRow.original;
-                      return (
+                stickyHeader
+                stripedRows
+                enableSorting
+                enableColumnPinning
+                enableColumnResizing
+                enableColumnReordering
+                filterDisplay="popover"
+                columns={
+                  [
+                    {
+                      accessorKey: "date",
+                      header: t("web-ui-103"),
+                      type: "dateTime",
+                      minSize: 140,
+                      cell: ({ row: tableRow }) => (
                         <>
                           {new Date(
-                            point.date + "T00:00:00",
+                            tableRow.original.date + "T00:00:00",
                           ).toLocaleDateString(locale)}
                         </>
-                      );
+                      ),
                     },
-                  },
-                  {
-                    id: "column-1",
-                    header: () => <>{t("web-ui-056")}</>,
-                    minSize: 140,
-                    enableSorting: false,
-                    cell: ({
-                      row: tableRow,
-                    }: {
-                      row: {
-                        original: (typeof activity)[number];
-                        index: number;
-                      };
-                    }) => {
-                      const point = tableRow.original;
-                      return <>{point.completedSessions}</>;
+                    {
+                      accessorKey: "completedSessions",
+                      header: t("web-ui-056"),
+                      type: "number",
+                      minSize: 140,
                     },
-                  },
-                  {
-                    id: "column-2",
-                    header: () => <>{t("web-ui-026")}</>,
-                    minSize: 140,
-                    enableSorting: false,
-                    cell: ({
-                      row: tableRow,
-                    }: {
-                      row: {
-                        original: (typeof activity)[number];
-                        index: number;
-                      };
-                    }) => {
-                      const point = tableRow.original;
-                      return <>{point.evaluationsSucceeded}</>;
+                    {
+                      accessorKey: "evaluationsSucceeded",
+                      header: t("web-ui-026"),
+                      type: "number",
+                      minSize: 140,
                     },
-                  },
-                  {
-                    id: "column-3",
-                    header: () => <>{t("web-ui-019")}</>,
-                    minSize: 140,
-                    enableSorting: false,
-                    cell: ({
-                      row: tableRow,
-                    }: {
-                      row: {
-                        original: (typeof activity)[number];
-                        index: number;
-                      };
-                    }) => {
-                      const point = tableRow.original;
-                      return (
+                    {
+                      id: "averageScore",
+                      accessorFn: (point) => point.averageScore ?? -1,
+                      header: t("web-ui-019"),
+                      type: "number",
+                      minSize: 140,
+                      cell: ({ row: tableRow }) => (
                         <>
-                          {point.averageScore == null
+                          {tableRow.original.averageScore == null
                             ? "\u2014"
-                            : point.averageScore.toFixed(1)}
+                            : tableRow.original.averageScore.toFixed(1)}
                         </>
-                      );
+                      ),
                     },
-                  },
-                ]}
-                pagination="none"
-                total="none"
-                disableView
-                enableRowSelection={false}
-                showRowNumber={false}
+                  ] satisfies DataTableColumnDef<AnalyticsActivityPoint>[]
+                }
                 className="interview-data-table"
               />
             </CardContent>
@@ -414,110 +390,76 @@ export function Reports({ token }: { token: string }) {
                 {t("web-ui-105")}
               </div>
               <DataTable
+                tableId="admin-reports-audit"
                 mobileLayout="scroll"
-                pageSize={Math.max(audit.slice(0, 50).length, 1)}
-                persistence={{ enabled: false, tableId: "Reports.tsx" }}
-                data={audit.slice(0, 50)}
-                columns={[
-                  {
-                    id: "column-0",
-                    header: () => <>{t("web-ui-106")}</>,
-                    minSize: 140,
-                    enableSorting: false,
-                    cell: ({
-                      row: tableRow,
-                    }: {
-                      row: {
-                        original: (typeof audit)[number];
-                        index: number;
-                      };
-                    }) => {
-                      const entry = tableRow.original;
-                      return (
-                        <>{new Date(entry.createdAt).toLocaleString(locale)}</>
-                      );
-                    },
-                  },
-                  {
-                    id: "column-1",
-                    header: () => <>{t("web-ui-107")}</>,
-                    minSize: 140,
-                    enableSorting: false,
-                    cell: ({
-                      row: tableRow,
-                    }: {
-                      row: {
-                        original: (typeof audit)[number];
-                        index: number;
-                      };
-                    }) => {
-                      const entry = tableRow.original;
-                      return (
+                pageSize={10}
+                pageSizeOptions={[10, 20, 50, 100]}
+                getRowId={(entry) => entry.id}
+                data={audit}
+                stickyHeader
+                stripedRows
+                enableSorting
+                enableColumnPinning
+                enableColumnResizing
+                enableColumnReordering
+                filterDisplay="popover"
+                columns={
+                  [
+                    {
+                      accessorKey: "createdAt",
+                      header: t("web-ui-106"),
+                      type: "dateTime",
+                      minSize: 165,
+                      cell: ({ row: tableRow }) => (
                         <>
-                          {entry.actor?.displayName ??
-                            entry.actor?.email ??
-                            t("web-extra-ui-022")}
+                          {new Date(tableRow.original.createdAt).toLocaleString(
+                            locale,
+                          )}
                         </>
-                      );
+                      ),
                     },
-                  },
-                  {
-                    id: "column-2",
-                    header: () => <>{t("web-ui-079")}</>,
-                    minSize: 140,
-                    enableSorting: false,
-                    cell: ({
-                      row: tableRow,
-                    }: {
-                      row: {
-                        original: (typeof audit)[number];
-                        index: number;
-                      };
-                    }) => {
-                      const entry = tableRow.original;
-                      return <>{entry.action}</>;
+                    {
+                      id: "actor",
+                      accessorFn: (entry) =>
+                        entry.actor?.displayName ??
+                        entry.actor?.email ??
+                        t("web-extra-ui-022"),
+                      header: t("web-ui-107"),
+                      minSize: 160,
+                      enableColumnFilter: true,
+                      meta: {
+                        filter: {
+                          variant: "search",
+                          placeholder: t("web-ui-107"),
+                        },
+                      },
                     },
-                  },
-                  {
-                    id: "column-3",
-                    header: () => <>{t("web-ui-108")}</>,
-                    minSize: 140,
-                    enableSorting: false,
-                    cell: ({
-                      row: tableRow,
-                    }: {
-                      row: {
-                        original: (typeof audit)[number];
-                        index: number;
-                      };
-                    }) => {
-                      const entry = tableRow.original;
-                      return <>{entry.target ?? "\u2014"}</>;
+                    {
+                      accessorKey: "action",
+                      header: t("web-ui-079"),
+                      minSize: 160,
+                      enableColumnFilter: true,
+                      meta: {
+                        filter: {
+                          variant: "search",
+                          placeholder: t("web-ui-079"),
+                        },
+                      },
                     },
-                  },
-                  {
-                    id: "column-4",
-                    header: () => <>{t("web-ui-109")}</>,
-                    minSize: 140,
-                    enableSorting: false,
-                    cell: ({
-                      row: tableRow,
-                    }: {
-                      row: {
-                        original: (typeof audit)[number];
-                        index: number;
-                      };
-                    }) => {
-                      const entry = tableRow.original;
-                      return <>{entry.result ?? "\u2014"}</>;
+                    {
+                      id: "target",
+                      accessorFn: (entry) => entry.target ?? "\u2014",
+                      header: t("web-ui-108"),
+                      minSize: 160,
                     },
-                  },
-                ]}
-                pagination="none"
-                total="none"
-                disableView
-                enableRowSelection={false}
-                showRowNumber={false}
+                    {
+                      id: "result",
+                      accessorFn: (entry) => entry.result ?? "\u2014",
+                      header: t("web-ui-109"),
+                      minSize: 140,
+                    },
+                  ] satisfies DataTableColumnDef<AuditLog>[]
+                }
                 className="interview-data-table"
               />
             </CardContent>

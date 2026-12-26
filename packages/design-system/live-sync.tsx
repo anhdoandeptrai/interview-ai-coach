@@ -49,7 +49,16 @@ export function useWorkspaceRefreshListener(
     const onRealtime = (event: Event) => {
       if (document.visibilityState !== "visible") return;
       const type = (event as CustomEvent<{ type?: string }>).detail?.type;
-      if (type && type !== "realtime.disconnected") void refreshRef.current();
+      if (
+        type &&
+        type !== "realtime.connected" &&
+        type !== "realtime.disconnected" &&
+        type !== "notification.read" &&
+        type !== "notification.read-all" &&
+        type !== "conversation.read"
+      ) {
+        void refreshRef.current();
+      }
     };
     window.addEventListener(WORKSPACE_REFRESH_EVENT, onRefresh);
     window.addEventListener(WORKSPACE_REALTIME_EVENT, onRealtime);

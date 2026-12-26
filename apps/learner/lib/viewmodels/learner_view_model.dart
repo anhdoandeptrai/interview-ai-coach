@@ -316,7 +316,8 @@ class LearnerViewModel extends ChangeNotifier {
         allowedExtensions: const ['pdf'],
         withData: true,
       );
-      final file = result?.files.single;
+      final file =
+          (result == null || result.files.isEmpty) ? null : result.files.first;
       if (file == null || file.bytes == null) return;
       if (file.size > 20 * 1024 * 1024) {
         throw ApiException('PDF must be at most 20 MiB');
@@ -459,7 +460,8 @@ class LearnerViewModel extends ChangeNotifier {
           type: FileType.custom,
           allowedExtensions: const ['pdf'],
           withData: true);
-      final file = result?.files.single;
+      final file =
+          (result == null || result.files.isEmpty) ? null : result.files.first;
       if (file == null || file.bytes == null) return null;
       if (file.size > 20 * 1024 * 1024) {
         throw ApiException('PDF must be at most 20 MiB');
@@ -476,7 +478,7 @@ class LearnerViewModel extends ChangeNotifier {
         upload.documentId,
         extractedText: extractedText,
       );
-      document = current;
+      _setPracticeDocument(current);
       notifyListeners();
       for (var attempt = 0;
           attempt < 20 &&
@@ -485,7 +487,7 @@ class LearnerViewModel extends ChangeNotifier {
           attempt += 1) {
         await Future<void>.delayed(const Duration(milliseconds: 1200));
         current = await _api.document(accessToken, upload.documentId);
-        document = current;
+        _setPracticeDocument(current);
         notifyListeners();
       }
       if (current.status != 'READY') {
@@ -653,14 +655,14 @@ class LearnerViewModel extends ChangeNotifier {
     }
   }
 
-  void closeConversation(String conversationId) {
+  void closeConversation(String conversationId, {bool notify = true}) {
     if (activeConversationId != conversationId) return;
     activeConversationId = null;
     _viewingConversation = false;
     _messageRequestVersion++;
     messagesLoading = false;
     activeMessages = const [];
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   Future<MessageAttachment> uploadConversationImage(
@@ -689,7 +691,9 @@ class LearnerViewModel extends ChangeNotifier {
         attachments: attachments,
       );
       if (activeConversationId == conversationId) {
-        activeMessages = [...activeMessages, message];
+        if (!activeMessages.any((item) => item.id == message.id)) {
+          activeMessages = [...activeMessages, message];
+        }
         notifyListeners();
       }
       await loadConversations();
@@ -887,6 +891,7 @@ class LearnerViewModel extends ChangeNotifier {
     notifyListeners();
     final key = pendingIdempotencyKey ??
         'answer-${DateTime.now().microsecondsSinceEpoch}';
+    pendingIdempotencyKey = key;
     try {
       final saved = await _api.saveAnswer(
         accessToken,

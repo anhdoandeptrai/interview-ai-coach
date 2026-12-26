@@ -20,13 +20,15 @@ async function bootstrap() {
   app.enableCors({ origin: allowedOrigins, credentials: true });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true, forbidUnknownValues: true }));
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Interview AI Coach API')
-    .setDescription('Contract-first API for learner practice and admin operations.')
-    .setVersion('0.1.0')
-    .addBearerAuth()
-    .build();
-  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, swaggerConfig));
+  if (config.get<string>('NODE_ENV') !== 'production' || config.get<string>('ENABLE_SWAGGER') === 'true') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Interview AI Coach API')
+      .setDescription('Contract-first API for learner practice and admin operations.')
+      .setVersion('0.1.0')
+      .addBearerAuth()
+      .build();
+    SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, swaggerConfig));
+  }
 
   const port = Number(config.get<string>('API_PORT') ?? config.get<string>('PORT') ?? '3000');
   const host = config.get<string>('API_HOST', '0.0.0.0');

@@ -2,10 +2,11 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { createMiddleware } from 'hono/factory';
 import { DEFAULT_WEB_CATALOGS } from '@interview/i18n';
-import { addEvent, base64Url, bool, fromBase64Url, id, nowIso, parseMessageAttachments, randomToken, readJson, sha256, type AppEnv, type Bindings, type MobileJob } from './shared';
+import { addEvent, addRoleEvent, base64Url, bool, fromBase64Url, id, nowIso, parseMessageAttachments, randomToken, readJson, sha256, type AppEnv, type Bindings, type MobileJob } from './shared';
 import { processJob } from './jobs';
 import { createAdminRoutes, createRecruiterRoutes } from './web-routes';
-import { sendPushToUser } from './push';
+import { formatMessagePushPreview, sendPushToUser } from './push';
+import { UEF_NOTI_LOGO_BASE64 } from './brand-logo';
 import { CONSENT_VERSIONS, generateJsonWithGemini, hasCurrentExternalTextConsent, hasCurrentFacialConsent, recordAiRun, redactExternalText } from './ai';
 
 const app = new Hono<AppEnv>();
@@ -133,6 +134,16 @@ async function issueSession(db: D1Database, user: UserRow, familyId = id()) {
 app.use('*', cors({ origin: '*', allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowHeaders: ['Authorization', 'Content-Type', 'Accept', 'X-Admin-Bootstrap-Token'], maxAge: 86400 }));
 app.get('/', (c) => c.json({ name: 'Interview Mobile API', status: 'ok', mode: 'local-v1' }));
 app.get('/health', (c) => c.json({ status: 'ok', service: 'interview-mobile-edge-api' }));
+app.get('/brand/uef-noti-logo.png', () => {
+  const binary = atob(UEF_NOTI_LOGO_BASE64);
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return new Response(bytes, {
+    headers: {
+      'content-type': 'image/png',
+      'cache-control': 'public, max-age=86400',
+    },
+  });
+});
 
 api.post('/auth/register', async (c) => {
   const body = await readBody(c);
@@ -155,6 +166,9 @@ api.post('/auth/register', async (c) => {
       c.env.DB.prepare('INSERT INTO user_settings(user_id, updated_at) VALUES (?, ?)').bind(userId, now),
       c.env.DB.prepare('INSERT INTO notifications(id, user_id, type, title, body, data_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id(), userId, requestedRole === 'RECRUITER' ? 'RECRUITER_ACCESS_PENDING' : 'WELCOME', requestedRole === 'RECRUITER' ? 'Recruiter account pending approval' : 'Welcome to Interview Coach', requestedRole === 'RECRUITER' ? 'A university administrator must activate your account before you can sign in.' : 'Your account is ready.', '{}', now),
     ]);
+    if (requestedRole === 'RECRUITER') {
+      await addRoleEvent(c.env, 'UNIVERSITY_ADMIN', 'recruiter.registered', { userId, email, displayName, status: accountStatus });
+    }
     return c.json({ id: userId, email, displayName, roles: [requestedRole], status: accountStatus }, 201);
   } catch (error) {
     if (String(error).toLowerCase().includes('unique')) return fail(c, 409, 'An account with this email already exists');
@@ -201,12 +215,11 @@ api.post('/auth/challenge', async (c) => {
     .first<{ id: string; password_salt: string }>();
   const challengeId = id();
   const nonce = randomToken(32);
-  const salt = user?.password_salt ?? randomToken(16);
+  const fallbackSaltBytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`challenge-salt:${c.env.ADMIN_BOOTSTRAP_TOKEN ?? 'challenge-salt-v1'}:${email}`))).slice(0, 16);
+  const salt = user?.password_salt ?? base64Url(fallbackSaltBytes);
   const expiresAt = new Date(Date.now() + 5 * 60_000).toISOString();
-  await db.batch([
-    db.prepare('DELETE FROM auth_challenges WHERE email = ?').bind(email),
-    db.prepare('INSERT INTO auth_challenges(id, email, nonce, salt, expires_at) VALUES (?, ?, ?, ?, ?)').bind(challengeId, email, nonce, salt, expiresAt),
-  ]);
+  await db.prepare('INSERT INTO auth_challenges(id, email, nonce, salt, expires_at) VALUES (?, ?, ?, ?, ?)')
+    .bind(challengeId, email, nonce, salt, expiresAt).run();
   return c.json({ challengeId, nonce, salt, iterations: PASSWORD_ITERATIONS, expiresIn: 300 });
 });
 
@@ -591,9 +604,9 @@ api.post('/question-sets/generate', async (c) => {
   if (!document) return fail(c, 400, 'A ready PDF is required before generating questions');
   const questionSetId = id();
   const now = nowIso();
-  const count = Math.max(1, Math.min(20, Number(body.questionCount ?? 5)));
+  const count = clampInt(body.questionCount, 5, 1, 20);
   await c.env.DB.prepare('INSERT INTO question_sets(id, owner_id, document_id, title, mode, language, duration_seconds, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(questionSetId, ownerId, documentId, String(body.title ?? 'Practice session').slice(0, 160), body.mode === 'PRESENTATION' ? 'PRESENTATION' : 'INTERVIEW', body.language === 'en' ? 'en' : 'vi', Math.max(60, Math.min(7200, Number(body.durationSeconds ?? 900))), 'GENERATING', now, now).run();
+    .bind(questionSetId, ownerId, documentId, String(body.title ?? 'Practice session').slice(0, 160), body.mode === 'PRESENTATION' ? 'PRESENTATION' : 'INTERVIEW', body.language === 'en' ? 'en' : 'vi', clampInt(body.durationSeconds, 900, 60, 7200), 'GENERATING', now, now).run();
   await enqueue(c.env, { type: 'generate_questions', ownerId, questionSetId, questionCount: count });
   const questionSet = await getQuestionSet(c.env.DB, ownerId, questionSetId);
   return c.json(questionSet, 202);
@@ -659,7 +672,7 @@ api.put('/practice/sessions/:id/answers/:questionId', async (c) => {
   if (prior) return c.json({ answer: { id: prior.id, questionId: prior.question_id, response: prior.response, revision: prior.revision, answeredAt: prior.answered_at }, session: { currentQuestionOrder: prior.current_question_order } });
   const existing = await c.env.DB.prepare('SELECT id, revision FROM session_answers WHERE session_id = ? AND question_id = ?').bind(sessionId, questionId).first<{ id: string; revision: number }>();
   const answerId = existing?.id ?? id();
-  const revision = Math.max(existing ? existing.revision + 1 : 1, Number(body.revision ?? 1));
+  const revision = Math.max(existing ? existing.revision + 1 : 1, clampInt(body.revision, 1, 1, 1_000_000));
   const response = String(body.response ?? '').slice(0, 20_000);
   const now = nowIso();
   const answerStatement = existing
@@ -895,13 +908,22 @@ api.post('/practice/sessions/:sessionId/media/:captureId/complete', async (c) =>
   return c.json({ ok: true, status: 'PROCESSING', sha256: digest });
 });
 
+function clampInt(value: unknown, fallback: number, min: number, max: number): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.max(min, Math.min(max, Math.trunc(parsed)));
+}
+
 api.get('/leaderboard', async (c) => {
-  const limit = Math.max(1, Math.min(50, Number(c.req.query('limit') ?? 50)));
+  const limit = clampInt(c.req.query('limit'), 50, 1, 50);
+  const search = (c.req.query('search') ?? '').trim().toLowerCase();
   const rows = await c.env.DB.prepare(`SELECT u.id, u.display_name, COUNT(e.id) AS completed_sessions, AVG(e.score) AS average_score
     FROM users u JOIN practice_sessions s ON s.owner_id = u.id JOIN practice_evaluations e ON e.session_id = s.id AND e.status = 'SUCCEEDED'
     WHERE u.roles_json LIKE '%"LEARNER"%'
-    GROUP BY u.id, u.display_name HAVING COUNT(e.id) > 0 ORDER BY average_score DESC, completed_sessions DESC LIMIT ?`).bind(limit).all<{ id: string; display_name: string; completed_sessions: number; average_score: number }>();
-  return c.json(rows.results.map((row, index) => ({ rank: index + 1, id: row.id, displayName: row.display_name, averageScore: Number(row.average_score ?? 0), completedSessions: row.completed_sessions })));
+    GROUP BY u.id, u.display_name HAVING COUNT(e.id) > 0 ORDER BY average_score DESC, completed_sessions DESC`).all<{ id: string; display_name: string; completed_sessions: number; average_score: number }>();
+  const ranked = rows.results.map((row, index) => ({ rank: index + 1, id: row.id, displayName: row.display_name, averageScore: Number(row.average_score ?? 0), completedSessions: row.completed_sessions }));
+  const filtered = search ? ranked.filter((entry) => entry.displayName.toLowerCase().includes(search)) : ranked;
+  return c.json(filtered.slice(0, limit));
 });
 
 api.get('/leaderboard/:id', async (c) => {
@@ -910,7 +932,7 @@ api.get('/leaderboard/:id', async (c) => {
   if (!learner) return fail(c, 404, 'Learner not found');
   const settings = await c.env.DB.prepare('SELECT public_email, public_bio, public_cv FROM user_settings WHERE user_id = ?').bind(learnerId).first<Record<string, unknown>>();
   const stats = await c.env.DB.prepare(`SELECT COUNT(e.id) AS completed_sessions, AVG(e.score) AS average_score FROM practice_sessions s JOIN practice_evaluations e ON e.session_id = s.id AND e.status = 'SUCCEEDED' WHERE s.owner_id = ?`).bind(learnerId).first<{ completed_sessions: number; average_score: number | null }>();
-  const rankRows = await c.env.DB.prepare(`SELECT u.id, AVG(e.score) AS average_score FROM users u JOIN practice_sessions s ON s.owner_id = u.id JOIN practice_evaluations e ON e.session_id = s.id AND e.status = 'SUCCEEDED' GROUP BY u.id ORDER BY average_score DESC`).all<{ id: string; average_score: number }>();
+  const rankRows = await c.env.DB.prepare(`SELECT u.id, COUNT(e.id) AS completed_sessions, AVG(e.score) AS average_score FROM users u JOIN practice_sessions s ON s.owner_id = u.id JOIN practice_evaluations e ON e.session_id = s.id AND e.status = 'SUCCEEDED' WHERE u.roles_json LIKE '%"LEARNER"%' GROUP BY u.id ORDER BY average_score DESC, completed_sessions DESC`).all<{ id: string; completed_sessions: number; average_score: number }>();
   const rank = rankRows.results.findIndex((row) => row.id === learnerId);
   const cv = bool(settings?.public_cv as number) ? await c.env.DB.prepare("SELECT id, filename, extracted_text, updated_at FROM documents WHERE owner_id = ? AND kind = 'CV' AND extraction_status = 'READY' ORDER BY updated_at DESC LIMIT 1").bind(learnerId).first<{ id: string; filename: string; extracted_text: string | null; updated_at: string }>() : null;
   return c.json({ id: learner.id, displayName: learner.display_name, email: bool(settings?.public_email as number) ? learner.email : null, bio: bool(settings?.public_bio as number) ? learner.bio : null, rank: rank < 0 ? null : rank + 1, averageScore: stats?.average_score == null ? null : Number(stats.average_score), completedSessions: stats?.completed_sessions ?? 0, cv: cv ? { id: cv.id, filename: cv.filename, extractedText: cv.extracted_text, updatedAt: cv.updated_at } : null });
@@ -926,19 +948,19 @@ function opportunityJson(row: Record<string, unknown>) {
     publishedAt: row.published_at ?? null,
     organization: {
       id: String(row.organization_id ?? ''),
-      name: row.organization_name ?? row.organization_joined_name ?? '',
+      name: row.organization_joined_name ?? row.organization_name ?? '',
       slug: row.organization_slug ?? '',
-      status: row.organization_status ?? row.organization_joined_status ?? 'PENDING',
+      status: row.organization_joined_status ?? row.organization_status ?? 'PENDING',
     },
   };
 }
 
 api.get('/opportunities', async (c) => {
   const search = (c.req.query('search') ?? '').trim().toLowerCase();
-  const limit = Math.max(1, Math.min(50, Number(c.req.query('limit') ?? 50)));
+  const limit = clampInt(c.req.query('limit'), 50, 1, 50);
   const rows = await c.env.DB.prepare(`SELECT o.*, org.name AS organization_joined_name, org.slug AS organization_slug, org.status AS organization_joined_status
     FROM opportunities o LEFT JOIN organizations org ON org.id = o.organization_id
-    WHERE o.status = 'PUBLISHED' ORDER BY o.published_at DESC LIMIT ?`).bind(limit).all<Record<string, unknown>>();
+    WHERE o.status = 'PUBLISHED' AND (org.status IS NULL OR org.status != 'SUSPENDED') ORDER BY o.published_at DESC LIMIT ?`).bind(limit).all<Record<string, unknown>>();
   return c.json(rows.results.filter((row) => !search || `${row.title} ${row.description} ${row.location} ${row.required_skills_json} ${row.preferred_skills_json} ${row.organization_name} ${row.organization_joined_name}`.toLowerCase().includes(search)).map(opportunityJson));
 });
 
@@ -983,8 +1005,10 @@ api.post('/opportunities/:id/apply', async (c) => {
   await addEvent(c.env, ownerId, 'notification.created', { notificationId, type: 'APPLICATION_CREATED' });
   if (opportunity.organization_id) {
     const recruiters = await c.env.DB.prepare('SELECT user_id FROM organization_members WHERE organization_id = ?').bind(opportunity.organization_id).all<{ user_id: string }>();
-    await c.env.DB.batch(recruiters.results.map((recruiter) => c.env.DB.prepare('INSERT INTO notifications(id, user_id, type, title, body, data_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(id(), recruiter.user_id, 'APPLICATION_CREATED', 'New application received', `A learner applied for ${opportunity.title}.`, JSON.stringify({ opportunityId, applicationId }), now)));
+    if (recruiters.results.length) {
+      await c.env.DB.batch(recruiters.results.map((recruiter) => c.env.DB.prepare('INSERT INTO notifications(id, user_id, type, title, body, data_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(id(), recruiter.user_id, 'APPLICATION_CREATED', 'New application received', `A learner applied for ${opportunity.title}.`, JSON.stringify({ opportunityId, applicationId }), now)));
+    }
     for (const recruiter of recruiters.results) {
       await addEvent(c.env, recruiter.user_id, 'application.created', { opportunityId, applicationId });
       await addEvent(c.env, recruiter.user_id, 'notification.created', { type: 'APPLICATION_CREATED', applicationId });
@@ -1148,10 +1172,13 @@ api.post('/conversations/:id/messages', async (c) => {
       .bind(notificationId, conversation.recruiter_id, 'MESSAGE', 'New learner message', (messageBody || 'Image').slice(0, 180), JSON.stringify({ conversationId }), now).run();
     await addEvent(c.env, conversation.recruiter_id, 'message.created', { conversationId, messageId });
     await addEvent(c.env, conversation.recruiter_id, 'notification.created', { notificationId, type: 'MESSAGE', conversationId });
+    const preview = formatMessagePushPreview(messageBody, attachments.length);
+    const senderName = c.get('displayName') || 'Ứng viên';
     c.executionCtx.waitUntil(sendPushToUser(c.env, conversation.recruiter_id, {
-      title: 'Tin nhắn mới',
-      body: 'Bạn có tin nhắn mới. Mở UEF Coach để xem.',
-      data: { type: 'MESSAGE', conversationId, notificationId },
+      title: `${preview.contentTypeLabel} · ${senderName}`,
+      body: preview.preview,
+      image: attachments[0]?.thumbnailUrl ?? attachments[0]?.url,
+      data: { type: 'MESSAGE', contentType: preview.contentType, conversationId, notificationId },
     }));
   }
   return c.json({ id: messageId, conversationId, senderId: ownerId, sender: { id: ownerId, displayName: c.get('displayName') }, body: messageBody, attachments, createdAt: now, readAt: null }, 201);
@@ -1280,6 +1307,7 @@ export default {
       env.DB.prepare('DELETE FROM sessions WHERE expires_at < ? OR revoked_at < ?').bind(nowIso(), new Date(Date.now() - 7 * 24 * 60 * 60_000).toISOString()).run(),
       env.DB.prepare('DELETE FROM upload_tokens WHERE expires_at < ? OR used_at < ?').bind(nowIso(), new Date(Date.now() - 24 * 60 * 60_000).toISOString()).run(),
       env.DB.prepare("DELETE FROM realtime_events WHERE created_at < ?").bind(new Date(Date.now() - 7 * 24 * 60 * 60_000).toISOString()).run(),
+      env.DB.prepare('DELETE FROM realtime_tickets WHERE expires_at < ?').bind(nowIso()).run(),
     ]));
   },
 };

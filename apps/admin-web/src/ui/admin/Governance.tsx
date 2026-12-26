@@ -28,6 +28,7 @@ export function Governance({ token }: { token: string }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const load = useCallback(() => {
+    setError("");
     api
       .analytics(token)
       .then(setAnalytics)
@@ -36,7 +37,7 @@ export function Governance({ token }: { token: string }) {
           cause instanceof Error ? cause.message : t("admin-ai-load-error"),
         ),
       );
-  }, [t, token]);
+  }, [token]);
   useEffect(() => {
     load();
   }, [load]);

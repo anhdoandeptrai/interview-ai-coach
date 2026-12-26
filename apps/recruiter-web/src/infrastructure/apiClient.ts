@@ -36,13 +36,16 @@ async function refreshSession(refreshToken: string): Promise<Session | null> {
       false,
     )
       .then((session) => {
+        if (!sessionStore.read()) return null;
         sessionStore.write(session);
         notifySessionRefreshed(session);
         return session;
       })
-      .catch(() => {
-        sessionStore.clear();
-        notifySessionExpired();
+      .catch((cause) => {
+        if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) {
+          sessionStore.clear();
+          notifySessionExpired();
+        }
         return null;
       })
       .finally(() => { refreshInFlight = null; });
@@ -80,7 +83,10 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string, 
     try { const body = await response.json() as { message?: string | string[] }; message = Array.isArray(body.message) ? body.message.join(', ') : body.message ?? message; } catch { /* keep fallback */ }
     throw new ApiError(response.status, message);
   }
-  return response.json() as Promise<T>;
+  if (response.status === 204) return undefined as T;
+  const text = await response.text();
+  if (!text) return undefined as T;
+  return JSON.parse(text) as T;
 }
 
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
@@ -170,7 +176,7 @@ export const api = {
   realtimeTicket: (token: string) => request<{ ticket: string }>('/realtime/ticket', { method: 'POST', body: '{}' }, token),
   markNotificationRead: (token: string, id: string) => request<{ ok: boolean }>(`/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' }, token),
   markAllNotificationsRead: (token: string) => request<{ count: number }>('/notifications/read-all', { method: 'PATCH' }, token),
-  logout: (refreshToken: string) => request<{ success: boolean }>('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) }),
+  logout: (refreshToken: string) => request<{ ok?: boolean; success?: boolean }>('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) }),
 };
 
 export const sessionStore = {
@@ -206,8 +212,9 @@ export function connectRealtime(token: string, onEvent: (event: RealtimeEvent) =
       const { ticket } = await api.realtimeTicket(currentToken);
       currentToken = sessionStore.read()?.accessToken ?? currentToken;
       if (stopped) return;
-      const socketUrl = `${API_URL.replace(/^http/u, 'ws').replace(/\/+$/u, '')}/realtime/socket?ticket=${encodeURIComponent(ticket)}`;
-      const connection = new WebSocket(socketUrl);
+      const resolved = new URL(`${API_URL.replace(/\/+$/u, '')}/realtime/socket?ticket=${encodeURIComponent(ticket)}`, window.location.origin);
+      resolved.protocol = resolved.protocol === 'https:' ? 'wss:' : 'ws:';
+      const connection = new WebSocket(resolved.toString());
       socket = connection;
       connection.onopen = () => {
         if (stopped) { connection.close(1000, 'Client stopped'); return; }

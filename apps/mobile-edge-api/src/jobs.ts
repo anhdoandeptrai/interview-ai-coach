@@ -1,4 +1,5 @@
 import { addEvent, nowIso, readJson, type Bindings, type MobileJob } from './shared';
+import { sendPushToUser } from './push';
 import { CONSENT_VERSIONS, generateJsonWithGemini, hasCurrentExternalTextConsent, hasCurrentFacialConsent, recordAiRun, redactExternalText } from './ai';
 import { matchCvText } from './matching';
 
@@ -369,6 +370,16 @@ export async function processJob(env: Bindings, job: MobileJob): Promise<void> {
     ]);
     if (!writes[0]?.meta.changes) return;
     await addEvent(env, job.ownerId, 'practice.evaluation.ready', { sessionId: session.id });
+    const summaryPreview = typeof result.feedback?.summary === 'string'
+      ? result.feedback.summary.replace(/\s+/gu, ' ').trim().slice(0, 110)
+      : '';
+    await sendPushToUser(env, job.ownerId, {
+      title: session.language === 'en' ? '[AI Feedback] Evaluation ready' : '[Kết quả AI] Đã chấm xong phiên luyện tập',
+      body: session.language === 'en'
+        ? `Score: ${result.score}/100${summaryPreview ? ` · ${summaryPreview}` : ''}`
+        : `Điểm: ${result.score}/100${summaryPreview ? ` · ${summaryPreview}` : ''}`,
+      data: { type: 'EVALUATION_READY', contentType: 'EVALUATION', sessionId: session.id },
+    });
     return;
   }
 

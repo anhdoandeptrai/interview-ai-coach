@@ -49,8 +49,10 @@ export function RecruiterAuth({
         return;
       }
       const session = await api.login(email, password);
-      if (!session.user.roles.includes("RECRUITER"))
+      if (!session.user.roles.includes("RECRUITER")) {
+        void api.logout?.(session.refreshToken)?.catch(() => undefined);
         throw new Error(t("auth-role-recruiter-error"));
+      }
       sessionStore.write(session);
       onLogin(session);
     } catch (cause) {

@@ -1,8 +1,11 @@
-import { Controller, DefaultValuePipe, Get, Param, ParseIntPipe, ParseUUIDPipe, Query } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Controller, DefaultValuePipe, Get, Param, ParseIntPipe, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AdminAnalyticsService } from './admin-analytics.service';
 
 @ApiTags('leaderboard')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Controller('leaderboard')
 export class PublicLeaderboardController {
   constructor(private readonly analytics: AdminAnalyticsService) {}

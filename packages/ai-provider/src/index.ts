@@ -23,7 +23,7 @@ function normalizeJsonSchema(value: unknown): unknown {
 function geminiConfig() {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) throw new Error('GEMINI_API_KEY_NOT_CONFIGURED');
-  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
+  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
   const timeoutMs = Math.max(1000, Number(process.env.GEMINI_TIMEOUT_MS ?? 30000));
   return { apiKey, model, timeoutMs };
 }
@@ -67,12 +67,8 @@ export async function callGeminiJson<T>(input: {
     {
       contents: [{ role: 'user', parts: [{ text: input.prompt }] }],
       generationConfig: {
-        responseFormat: {
-          text: {
-            mimeType: 'application/json',
-            schema: normalizeJsonSchema(input.schema),
-          },
-        },
+        responseMimeType: 'application/json',
+        responseSchema: normalizeJsonSchema(input.schema),
         temperature: 0.2,
       },
     },

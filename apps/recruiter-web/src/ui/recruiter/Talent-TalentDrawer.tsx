@@ -1,4 +1,10 @@
-import { BaseLayout, DataTable, DialogCAS, useDialog } from "@cas/common-ui";
+import {
+  BaseLayout,
+  DataTable,
+  DialogCAS,
+  type DataTableColumnDef,
+  useDialog,
+} from "@cas/common-ui";
 import {
   Alert,
   AlertDescription,
@@ -9,8 +15,9 @@ import {
   Card,
   CardContent,
   Dialog,
-  Field,
-  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
   Progress,
   Select,
   SelectContent,
@@ -19,19 +26,25 @@ import {
   SelectValue,
   Separator,
 } from "@cas/common-ui/shadcn";
-import { FilterHorizontalIcon } from "@hugeicons/core-free-icons";
+import {
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  InformationCircleIcon,
+  Search01Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Opportunity, RecruiterApplication } from "@interview/contracts";
 import {
   useWorkspaceRefreshListener,
   workspaceTokens,
 } from "@interview/design-system";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ChangeEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "../../i18n";
 import { api } from "../../infrastructure/apiClient";
-const { primary, border, ink, primarySoft, primaryTint, success, warning } =
-  workspaceTokens;
+const { primary, primarySoft, primaryTint, success, warning } = workspaceTokens;
+const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 export function Talent({
   token,
   onOpenConversation,
@@ -49,26 +62,46 @@ export function Talent({
   const applyRows = (items: RecruiterApplication[]) => {
     setApps(items);
     setSelected((current) =>
-      current
-        ? (items.find((item) => item.id === current.id) ?? current)
-        : null,
+      current ? (items.find((item) => item.id === current.id) ?? null) : null,
     );
   };
   useEffect(() => {
+    let active = true;
     api
       .opportunities(token)
       .then((items) => {
+        if (!active) return;
         setOpps(items);
-        if (items[0]) setJob(items[0].id);
+        setJob((current) =>
+          current && items.some((item) => item.id === current)
+            ? current
+            : (items[0]?.id ?? ""),
+        );
       })
-      .catch(() => setOpps([]));
+      .catch(() => {
+        if (active) setOpps([]);
+      });
+    return () => {
+      active = false;
+    };
   }, [token]);
   useEffect(() => {
-    if (job)
-      api
-        .applications(token, job)
-        .then(applyRows)
-        .catch(() => applyRows([]));
+    if (!job) {
+      applyRows([]);
+      return undefined;
+    }
+    let active = true;
+    api
+      .applications(token, job)
+      .then((items) => {
+        if (active) applyRows(items);
+      })
+      .catch(() => {
+        if (active) applyRows([]);
+      });
+    return () => {
+      active = false;
+    };
   }, [token, job]);
   const refreshFromServer = () => {
     void api
@@ -100,330 +133,241 @@ export function Talent({
       ),
     [apps, query, status],
   );
-  return (
-    <BaseLayout className="interview-page">
+  const columns = useMemo<DataTableColumnDef<RecruiterApplication>[]>(
+    () => [
       {
-        <div className={"iv-897"}>
-          <div>
-            <h1 className={"interview-type interview-h4 iv-849"}>
-              {t("web-ui-077")}
-            </h1>
-            <div className={"interview-type interview-body1 iv-850"}>
-              {t("web-ui-188")}
-            </div>
-          </div>
-          <Card
-            className={"interview-card iv-864"}
-            style={{ "--iv-864-0": "1px solid " + border } as CSSProperties}
-          >
-            <CardContent className={"iv-863"}>
-              <div className={"iv-862"}>
-                <Select
-                  value={String(job) || "__all__"}
-                  onValueChange={(value) =>
-                    setJob(value === "__all__" ? "" : value)
-                  }
-                >
-                  <SelectTrigger
-                    className="interview-select"
-                    aria-label={t("web-ui-078")}
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem
-                      value={String("") || "__all__"}
-                      key={String("") || "__all__"}
-                    >
-                      {t("web-ui-189")}
-                    </SelectItem>
-                    {opps.map((item) => (
-                      <SelectItem
-                        value={String(item.id) || "__all__"}
-                        key={String(item.id) || "__all__"}
-                      >
-                        {item.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Field className="interview-field">
-                  <Input
-                    id={"field-talent-talentdrawer-854"}
-                    aria-label={t("web-ui-190")}
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder={t("web-ui-190")}
-                    className={"interview-input iv-855"}
-                  ></Input>
-                </Field>
-                <Select
-                  value={String(status) || "__all__"}
-                  onValueChange={(value) =>
-                    setStatus(value === "__all__" ? "" : value)
-                  }
-                >
-                  <SelectTrigger
-                    className="interview-select"
-                    aria-label={t("web-ui-078")}
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem
-                      value={String("") || "__all__"}
-                      key={String("") || "__all__"}
-                    >
-                      {t("web-ui-071")}
-                    </SelectItem>
-                    <SelectItem
-                      value={String("APPLIED") || "__all__"}
-                      key={String("APPLIED") || "__all__"}
-                    >
-                      {t("web-ui-191")}
-                    </SelectItem>
-                    <SelectItem
-                      value={String("SHORTLISTED") || "__all__"}
-                      key={String("SHORTLISTED") || "__all__"}
-                    >
-                      {t("recruiter-shortlisted")}
-                    </SelectItem>
-                    <SelectItem
-                      value={String("REJECTED") || "__all__"}
-                      key={String("REJECTED") || "__all__"}
-                    >
-                      {t("web-ui-192")}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-                <Button
-                  variant={"outline"}
-                  type={"button"}
-                  onClick={() => {
-                    setQuery("");
-                    setStatus("");
-                  }}
-                  className={"iv-861"}
-                  style={
-                    { "--iv-861-0": border, "--iv-861-1": ink } as CSSProperties
-                  }
-                >
+        id: "applicant",
+        accessorFn: (app) => `${app.learner.displayName} ${app.learner.email ?? ""}`,
+        header: t("web-ui-077"),
+        minSize: 220,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "search",
+            placeholder: t("web-ui-190"),
+          },
+        },
+        cell: ({ row: tableRow }) => {
+          const app = tableRow.original;
+          return (
+            <div className={"iv-893"}>
+              <Avatar
+                className={"iv-889"}
+                style={
                   {
-                    <HugeiconsIcon
-                      icon={FilterHorizontalIcon}
-                      size={20}
-                    ></HugeiconsIcon>
+                    "--iv-889-0": primaryTint,
+                    "--iv-889-1": "var(--interview-link)",
+                  } as CSSProperties
+                }
+              >
+                <AvatarFallback>
+                  {app.learner.displayName.slice(0, 1)}
+                </AvatarFallback>
+              </Avatar>
+              <div className={"iv-892"}>
+                <div
+                  className={
+                    "interview-type interview-body1 interview-truncate iv-890"
                   }
-                  {t("web-ui-062")}
-                </Button>
+                >
+                  {app.learner.displayName}
+                </div>
+                <span className={"interview-type interview-caption iv-891"}>
+                  {app.learner.email ?? t("web-extra-ui-041")}
+                </span>
               </div>
-            </CardContent>
-          </Card>
-          <Card
-            className={"interview-card iv-896"}
-            style={{ "--iv-896-0": "1px solid " + border } as CSSProperties}
-          >
-            <DataTable
-              mobileLayout="scroll"
-              pageSize={Math.max(filtered.length, 1)}
-              persistence={{
-                enabled: false,
-                tableId: "Talent-TalentDrawer.tsx",
-              }}
-              data={filtered}
-              columns={[
+            </div>
+          );
+        },
+      },
+      {
+        id: "compatibilityScore",
+        accessorFn: (app) => app.compatibilityScore ?? -1,
+        header: t("web-ui-193"),
+        type: "number",
+        minSize: 130,
+        cell: ({ row: tableRow }) => {
+          const app = tableRow.original;
+          return (
+            <div
+              className={"interview-type interview-body1 iv-894"}
+              style={
                 {
-                  id: "column-0",
-                  header: () => <>{t("web-ui-077")}</>,
-                  minSize: 140,
-                  enableSorting: false,
-                  cell: ({
-                    row: tableRow,
-                  }: {
-                    row: {
-                      original: (typeof filtered)[number];
-                      index: number;
-                    };
-                  }) => {
-                    const app = tableRow.original;
-                    return (
-                      <>
-                        <div className={"iv-893"}>
-                          <Avatar
-                            className={"iv-889"}
-                            style={
-                              {
-                                "--iv-889-0": primaryTint,
-                                "--iv-889-1": "var(--interview-link)",
-                              } as CSSProperties
-                            }
-                          >
-                            <AvatarFallback>
-                              {app.learner.displayName.slice(0, 1)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className={"iv-892"}>
-                            <div
-                              className={
-                                "interview-type interview-body1 interview-truncate iv-890"
-                              }
-                            >
-                              {app.learner.displayName}
-                            </div>
-                            <span
-                              className={
-                                "interview-type interview-caption iv-891"
-                              }
-                            >
-                              {app.learner.email ?? t("web-extra-ui-041")}
-                            </span>
-                          </div>
-                        </div>
-                      </>
-                    );
-                  },
-                },
-                {
-                  id: "column-1",
-                  header: () => <>{t("web-ui-193")}</>,
-                  minSize: 140,
-                  enableSorting: false,
-                  cell: ({
-                    row: tableRow,
-                  }: {
-                    row: {
-                      original: (typeof filtered)[number];
-                      index: number;
-                    };
-                  }) => {
-                    const app = tableRow.original;
-                    return (
-                      <>
-                        <div
-                          className={"interview-type interview-body1 iv-894"}
-                          style={
-                            {
-                              "--iv-894-0":
-                                app.compatibilityScore != null &&
-                                app.compatibilityScore >= app.matchThreshold
-                                  ? success
-                                  : warning,
-                            } as CSSProperties
-                          }
-                        >
-                          {app.compatibilityScore?.toFixed(0) ?? "\u2014"}%
-                        </div>
-                      </>
-                    );
-                  },
-                },
-                {
-                  id: "column-2",
-                  header: () => <>{t("web-ui-194")}</>,
-                  minSize: 140,
-                  enableSorting: false,
-                  cell: ({
-                    row: tableRow,
-                  }: {
-                    row: {
-                      original: (typeof filtered)[number];
-                      index: number;
-                    };
-                  }) => {
-                    const app = tableRow.original;
-                    return <>{app.readinessScore?.toFixed(0) ?? "\u2014"}</>;
-                  },
-                },
-                {
-                  id: "column-3",
-                  header: () => <>{t("web-ui-195")}</>,
-                  minSize: 140,
-                  enableSorting: false,
-                  cell: ({
-                    row: tableRow,
-                  }: {
-                    row: {
-                      original: (typeof filtered)[number];
-                      index: number;
-                    };
-                  }) => {
-                    const app = tableRow.original;
-                    return (
-                      <>
-                        {app.practiceSummary.averageScore?.toFixed(1) ??
-                          "\u2014"}
-                      </>
-                    );
-                  },
-                },
-                {
-                  id: "column-4",
-                  header: () => <>{t("web-ui-078")}</>,
-                  minSize: 140,
-                  enableSorting: false,
-                  cell: ({
-                    row: tableRow,
-                  }: {
-                    row: {
-                      original: (typeof filtered)[number];
-                      index: number;
-                    };
-                  }) => {
-                    const app = tableRow.original;
-                    return (
-                      <>
-                        <Badge
-                          data-tone={
-                            app.status === "SHORTLISTED"
-                              ? "success"
-                              : app.status === "REJECTED"
-                                ? "error"
-                                : app.status === "APPLIED"
-                                  ? "info"
-                                  : "default"
-                          }
-                          className={"interview-status"}
-                        >
-                          {app.status === "APPLIED"
-                            ? t("web-ui-191")
-                            : app.status === "SHORTLISTED"
-                              ? t("recruiter-shortlisted")
-                              : app.status === "REJECTED"
-                                ? t("web-ui-192")
-                                : t("web-extra-ui-048")}
-                        </Badge>
-                      </>
-                    );
-                  },
-                },
-              ]}
-              onRowClick={(app) => {
-                (() => setSelected(app))();
-              }}
-              pagination="none"
-              total="none"
-              disableView
-              enableRowSelection={false}
-              showRowNumber={false}
-              className="interview-data-table"
-            />
-          </Card>
-          <TalentDialog
-            token={token}
-            application={selected}
-            onClose={() => setSelected(null)}
-            onOpenConversation={onOpenConversation}
-            onUpdated={(updated) => {
-              setApps((current) =>
-                current.map((item) =>
-                  item.id === updated.id ? updated : item,
-                ),
-              );
-              setSelected(updated);
-            }}
-          />
-        </div>
-      }
+                  "--iv-894-0":
+                    app.compatibilityScore != null &&
+                    app.compatibilityScore >= app.matchThreshold
+                      ? success
+                      : warning,
+                } as CSSProperties
+              }
+            >
+              {app.compatibilityScore == null
+                ? "\u2014"
+                : `${app.compatibilityScore.toFixed(0)}%`}
+            </div>
+          );
+        },
+      },
+      {
+        id: "readinessScore",
+        accessorFn: (app) => app.readinessScore ?? -1,
+        header: t("web-ui-194"),
+        type: "number",
+        minSize: 130,
+        cell: ({ row: tableRow }) => (
+          <>{tableRow.original.readinessScore?.toFixed(0) ?? "\u2014"}</>
+        ),
+      },
+      {
+        id: "practiceScore",
+        accessorFn: (app) => app.practiceSummary.averageScore ?? -1,
+        header: t("web-ui-195"),
+        type: "number",
+        minSize: 140,
+        cell: ({ row: tableRow }) => (
+          <>
+            {tableRow.original.practiceSummary.averageScore?.toFixed(1) ??
+              "\u2014"}
+          </>
+        ),
+      },
+      {
+        accessorKey: "status",
+        header: t("web-ui-078"),
+        textAlign: "center",
+        minSize: 155,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "faceted",
+            placeholder: t("web-ui-078"),
+            options: [
+              { value: "APPLIED", label: t("web-ui-191") },
+              { value: "SHORTLISTED", label: t("recruiter-shortlisted") },
+              { value: "REJECTED", label: t("web-ui-192") },
+            ],
+          },
+        },
+        cell: ({ row: tableRow }) => {
+          const app = tableRow.original;
+          return (
+            <Badge
+              appearance="raised"
+              variant="secondary"
+              data-tone={
+                app.status === "SHORTLISTED"
+                  ? "success"
+                  : app.status === "REJECTED"
+                    ? "danger"
+                    : app.status === "APPLIED"
+                      ? "info"
+                      : "neutral"
+              }
+              className={"table-badge interview-status"}
+            >
+              <HugeiconsIcon
+                icon={
+                  app.status === "SHORTLISTED"
+                    ? CheckmarkCircle02Icon
+                    : app.status === "REJECTED"
+                      ? Cancel01Icon
+                      : app.status === "APPLIED"
+                        ? InformationCircleIcon
+                        : Clock01Icon
+                }
+                size={12}
+                aria-hidden="true"
+              />
+              {app.status === "APPLIED"
+                ? t("web-ui-191")
+                : app.status === "SHORTLISTED"
+                  ? t("recruiter-shortlisted")
+                  : app.status === "REJECTED"
+                    ? t("web-ui-192")
+                    : t("web-extra-ui-048")}
+            </Badge>
+          );
+        },
+      },
+    ],
+    [t],
+  );
+
+  return (
+    <BaseLayout fillHeight className="interview-page">
+      <div className="interview-table-shell">
+        <DataTable
+          tableId="recruiter-talent"
+          mobileLayout="scroll"
+          pageSize={20}
+          pageSizeOptions={DEFAULT_PAGE_SIZE_OPTIONS}
+          getRowId={(app) => app.id}
+          data={filtered}
+          columns={columns}
+          fillHeight
+          stickyHeader
+          stripedRows
+          enableSorting
+          enableColumnPinning
+          enableColumnResizing
+          enableColumnReordering
+          enableRowGrouping
+          filterDisplay="popover"
+          onRowClick={(app) => setSelected(app)}
+          className="interview-data-table"
+          toolbarLeading={
+            <div className="interview-table-toolbar">
+              <Select
+                value={String(job) || "__all__"}
+                onValueChange={(value) =>
+                  setJob(value === "__all__" ? "" : value)
+                }
+              >
+                <SelectTrigger
+                  className="interview-select"
+                  aria-label={t("web-ui-189")}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__all__">{t("web-ui-189")}</SelectItem>
+                  {opps.map((item) => (
+                    <SelectItem value={String(item.id)} key={item.id}>
+                      {item.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <InputGroup className="app-search-field">
+                <InputGroupInput
+                  id={"field-talent-talentdrawer-854"}
+                  aria-label={t("web-ui-190")}
+                  value={query}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    setQuery(event.target.value)
+                  }
+                  placeholder={t("web-ui-190")}
+                />
+                <InputGroupAddon align="inline-end">
+                  <HugeiconsIcon icon={Search01Icon} size={16} />
+                </InputGroupAddon>
+              </InputGroup>
+            </div>
+          }
+        />
+        <TalentDialog
+          token={token}
+          application={selected}
+          onClose={() => setSelected(null)}
+          onOpenConversation={onOpenConversation}
+          onUpdated={(updated) => {
+            setApps((current) =>
+              current.map((item) => (item.id === updated.id ? updated : item)),
+            );
+            setSelected(updated);
+          }}
+        />
+      </div>
     </BaseLayout>
   );
 }
@@ -444,6 +388,9 @@ export function TalentDialog({
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [messageError, setMessageError] = useState("");
+  useEffect(() => {
+    setMessageError("");
+  }, [application?.id]);
   async function updateStatus(status: RecruiterApplication["status"]) {
     if (!application) return;
     setBusy(true);
@@ -615,7 +562,9 @@ export function TalentDialog({
                       } as CSSProperties
                     }
                   >
-                    {application.compatibilityScore?.toFixed(0) ?? "\u2014"}%
+                    {application.compatibilityScore == null
+                      ? "\u2014"
+                      : `${application.compatibilityScore.toFixed(0)}%`}
                   </div>
                   <Progress
                     value={application.compatibilityScore ?? 0}

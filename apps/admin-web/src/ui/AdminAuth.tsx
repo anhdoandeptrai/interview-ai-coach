@@ -39,8 +39,10 @@ export function AdminAuth({
     setError("");
     try {
       const session = await api.login(email, password);
-      if (!session.user.roles.includes("UNIVERSITY_ADMIN"))
+      if (!session.user.roles.includes("UNIVERSITY_ADMIN")) {
+        void api.logout?.(session.refreshToken)?.catch(() => undefined);
         throw new Error(t("auth-role-admin-error"));
+      }
       sessionStore.write(session);
       onLogin(session);
     } catch (cause) {

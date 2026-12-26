@@ -35,7 +35,12 @@ class OpportunitiesTab extends StatelessWidget {
           ]),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+            padding: EdgeInsets.fromLTRB(
+              14,
+              8,
+              14,
+              88 + MediaQuery.viewPaddingOf(context).bottom,
+            ),
             children: [
               Text(
                 context.tr('jobs-page-title'),
@@ -259,7 +264,8 @@ class _ApplicationsSummary extends StatelessWidget {
               color: const Color(0xFFF0FDF4),
               borderRadius: BorderRadius.circular(99),
             ),
-            child: Text(application.status,
+            child: Text(
+                _localizedApplicationStatus(context, application.status),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: const Color(0xFF15803D),
                       fontSize: 9,
@@ -614,10 +620,12 @@ class _OpportunityDetailPageState extends State<_OpportunityDetailPage> {
                   initialLanguage: practiceLanguage,
                 )));
     if (config == null || !mounted) return;
+    final viewModel = widget.viewModel;
+    final onPracticeReady = widget.onPracticeReady;
     Navigator.of(context).pop();
-    await widget.viewModel.startPracticeFromMatch(result, config);
-    if (mounted && widget.viewModel.practiceSession != null) {
-      await widget.onPracticeReady();
+    await viewModel.startPracticeFromMatch(result, config);
+    if (viewModel.practiceSession != null) {
+      await onPracticeReady();
     }
   }
 
@@ -953,5 +961,22 @@ class _MatchResultDialog extends StatelessWidget {
               child: Text(context.tr('jobs-choose-practice-mode'))),
       ],
     );
+  }
+}
+
+String _localizedApplicationStatus(BuildContext context, String status) {
+  final isVietnamese =
+      Localizations.localeOf(context).languageCode.toLowerCase() == 'vi';
+  switch (status.toUpperCase()) {
+    case 'APPLIED':
+      return isVietnamese ? 'Đã ứng tuyển' : 'Applied';
+    case 'SHORTLISTED':
+      return isVietnamese ? 'Ưu tiên' : 'Shortlisted';
+    case 'INTERVIEW_INVITED':
+      return isVietnamese ? 'Mời phỏng vấn' : 'Invited';
+    case 'REJECTED':
+      return isVietnamese ? 'Không phù hợp' : 'Rejected';
+    default:
+      return status;
   }
 }

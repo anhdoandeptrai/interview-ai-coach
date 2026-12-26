@@ -1,5 +1,12 @@
-import { BaseLayout, DataTable, DialogCAS } from "@cas/common-ui";
 import {
+  BaseLayout,
+  DataTable,
+  DialogCAS,
+  type DataTableColumnDef,
+} from "@cas/common-ui";
+import {
+  Alert,
+  AlertDescription,
   Avatar,
   AvatarFallback,
   Badge,
@@ -7,30 +14,29 @@ import {
   Card,
   CardContent,
   Dialog,
-  Field,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
 } from "@cas/common-ui/shadcn";
 import {
+  CheckmarkCircle02Icon,
+  Clock01Icon,
   Download01Icon,
-  FilterHorizontalIcon,
+  InformationCircleIcon,
+  Search01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { AdminLearner, LeaderboardEntry } from "@interview/contracts";
 import {
   useWorkspaceRefreshListener,
-  WorkspaceLoading,
   workspaceTokens,
 } from "@interview/design-system";
-import type { CSSProperties } from "react";
-import { useCallback, useEffect, useState } from "react";
+import type { CSSProperties, ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "../../i18n";
 import { api } from "../../infrastructure/apiClient";
-const { primary, border, ink, primaryTint, primarySoft } = workspaceTokens;
+const { primary, primaryTint, primarySoft } = workspaceTokens;
+const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 type LearnerRow = AdminLearner | LeaderboardEntry;
 export function LearnerDialog({
   learner,
@@ -54,7 +60,7 @@ export function LearnerDialog({
         footer={
           <>
             <Button variant={"ghost"} type={"button"} onClick={onClose}>
-              {t("web-ui-087")}
+              {t("web-ui-086")}
             </Button>
           </>
         }
@@ -154,34 +160,60 @@ export function Learners({
   const [readiness, setReadiness] = useState("");
   const [selected, setSelected] = useState<LearnerRow | null>(null);
   const [busy, setBusy] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
-  const load = useCallback(() => {
-    setError("");
-    (leaderboard ? api.leaderboard(token) : api.learners(token, query))
-      .then((items) => {
-        setRows(items);
-        setSelected((current) =>
-          current
-            ? (items.find((item) => item.id === current.id) ?? current)
-            : null,
-        );
-      })
-      .catch((cause) =>
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : t("admin-learners-load-error"),
-        ),
-      )
-      .finally(() => setBusy(false));
-  }, [leaderboard, query, t, token]);
+  const [exportError, setExportError] = useState("");
+  const requestIdRef = useRef(0);
+  const load = useCallback(
+    (searchValue = "") => {
+      const reqId = ++requestIdRef.current;
+      setError("");
+      (leaderboard ? api.leaderboard(token) : api.learners(token, searchValue))
+        .then((items) => {
+          if (reqId !== requestIdRef.current) return;
+          setRows(items);
+          setSelected((current) =>
+            current
+              ? (items.find((item) => item.id === current.id) ?? current)
+              : null,
+          );
+        })
+        .catch((cause) => {
+          if (reqId !== requestIdRef.current) return;
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : t("admin-learners-load-error"),
+          );
+        })
+        .finally(() => {
+          if (reqId === requestIdRef.current) setBusy(false);
+        });
+    },
+    [leaderboard, token],
+  );
   useEffect(() => {
+    if (!leaderboard) return undefined;
     setBusy(true);
     load();
-  }, [load]);
-  useWorkspaceRefreshListener(load);
+    return undefined;
+  }, [leaderboard, load]);
+  useEffect(() => {
+    if (leaderboard) return undefined;
+    setBusy(true);
+    const timer = setTimeout(() => load(query), query ? 250 : 0);
+    return () => clearTimeout(timer);
+  }, [leaderboard, load, query]);
+  useWorkspaceRefreshListener(() => load(leaderboard ? "" : query));
+  const normalizedQuery = query.trim().toLowerCase();
   const filtered = leaderboard
-    ? rows
+    ? rows.filter(
+        (row) =>
+          !normalizedQuery ||
+          `${row.displayName} ${row.email ?? ""}`
+            .toLowerCase()
+            .includes(normalizedQuery),
+      )
     : rows.filter(
         (row) =>
           !readiness ||
@@ -189,6 +221,9 @@ export function Learners({
           row.mediaReadiness === readiness,
       );
   async function exportRows() {
+    if (exporting) return;
+    setExporting(true);
+    setExportError("");
     try {
       const blob = await api.exportLearners(token, query);
       const url = URL.createObjectURL(blob);
@@ -196,284 +231,259 @@ export function Learners({
       link.href = url;
       link.download = "interview-ai-learners.csv";
       link.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (cause) {
-      setError(
+      setExportError(
         cause instanceof Error
           ? cause.message
           : t("admin-learners-export-error"),
       );
+    } finally {
+      setExporting(false);
     }
   }
-  return (
-    <BaseLayout className="interview-page">
+  const columns = useMemo<DataTableColumnDef<LearnerRow>[]>(() => {
+    const statusOptions = [
+      { value: "READY", label: t("web-extra-ui-001") },
+      { value: "PENDING", label: t("web-ui-061") },
+      { value: "INSUFFICIENT_DATA", label: t("web-ui-060") },
+    ];
+    const baseColumns: DataTableColumnDef<LearnerRow>[] = [
       {
-        <div className={"iv-216"}>
-          <div>
-            <h1 className={"interview-type interview-h4 iv-163"}>
-              {leaderboard ? t("web-ui-003") : t("web-ui-002")}
-            </h1>
-            <div className={"interview-type interview-body1 iv-164"}>
-              {leaderboard ? t("web-extra-ui-007") : t("web-extra-ui-008")}
-            </div>
-          </div>
-          <Card
-            className={"interview-card iv-178"}
-            style={{ "--iv-178-0": "1px solid " + border } as CSSProperties}
-          >
-            <CardContent className={"iv-177"}>
-              <div
-                className={"iv-176"}
+        id: "learner",
+        accessorFn: (row) => `${row.displayName} ${row.email}`,
+        header: t("web-ui-002"),
+        minSize: 220,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "search",
+            placeholder: t("web-ui-057"),
+          },
+        },
+        cell: ({ row: tableRow }) => {
+          const row = tableRow.original;
+          if (leaderboard) {
+            return (
+              <div className={"interview-type interview-body1 iv-213"}>
+                {row.displayName}
+              </div>
+            );
+          }
+          return (
+            <div className={"iv-212"}>
+              <Avatar
+                className={"iv-208"}
                 style={
                   {
-                    "--iv-176-0": leaderboard
-                      ? "minmax(240px, 1fr) auto"
-                      : "minmax(240px, 1.1fr) minmax(180px, .9fr) auto auto",
+                    "--iv-208-0": primaryTint,
+                    "--iv-208-1": "var(--interview-link)",
                   } as CSSProperties
                 }
               >
-                <Field className="interview-field">
-                  <Input
-                    id={"field-learnerdrawer-learners-166"}
-                    aria-label={t("web-ui-057")}
-                    placeholder={t("web-ui-057")}
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    className={"interview-input iv-167"}
-                  ></Input>
-                </Field>
-                {!leaderboard && (
-                  <Select
-                    value={String(readiness) || "__all__"}
-                    onValueChange={(value) =>
-                      setReadiness(value === "__all__" ? "" : value)
-                    }
-                  >
-                    <SelectTrigger
-                      className="interview-select"
-                      aria-label={t("web-ui-020")}
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem
-                        value={String("") || "__all__"}
-                        key={String("") || "__all__"}
-                      >
-                        {t("web-ui-058")}
-                      </SelectItem>
-                      <SelectItem
-                        value={String("READY") || "__all__"}
-                        key={String("READY") || "__all__"}
-                      >
-                        {t("web-ui-059")}
-                      </SelectItem>
-                      <SelectItem
-                        value={String("INSUFFICIENT_DATA") || "__all__"}
-                        key={String("INSUFFICIENT_DATA") || "__all__"}
-                      >
-                        {t("web-ui-060")}
-                      </SelectItem>
-                      <SelectItem
-                        value={String("PENDING") || "__all__"}
-                        key={String("PENDING") || "__all__"}
-                      >
-                        {t("web-ui-061")}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-                <Button
-                  variant={"outline"}
-                  type={"button"}
-                  onClick={() => {
-                    setQuery("");
-                    setReadiness("");
-                  }}
-                  className={"iv-173"}
-                  style={
-                    { "--iv-173-0": border, "--iv-173-1": ink } as CSSProperties
+                <AvatarFallback>{row.displayName.slice(0, 1)}</AvatarFallback>
+              </Avatar>
+              <div className={"iv-211"}>
+                <div
+                  className={
+                    "interview-type interview-body1 interview-truncate iv-209"
                   }
                 >
-                  {
-                    <HugeiconsIcon
-                      icon={FilterHorizontalIcon}
-                      size={20}
-                    ></HugeiconsIcon>
-                  }
-                  {t("web-ui-062")}
-                </Button>
-                {!leaderboard && (
-                  <Button
-                    variant={"default"}
-                    type={"button"}
-                    onClick={() => void exportRows()}
-                    className={"iv-175"}
-                    style={{ "--iv-175-0": primary } as CSSProperties}
-                  >
-                    {
-                      <HugeiconsIcon
-                        icon={Download01Icon}
-                        size={20}
-                      ></HugeiconsIcon>
-                    }
-                    {t("web-ui-063")}
-                  </Button>
-                )}
+                  {row.displayName}
+                </div>
+                <span className={"interview-type interview-caption iv-210"}>
+                  {row.email}
+                </span>
               </div>
-            </CardContent>
-          </Card>
-          <Card
-            className={"interview-card iv-215"}
-            style={{ "--iv-215-0": "1px solid " + border } as CSSProperties}
-          >
-            {busy ? (
-              <WorkspaceLoading />
-            ) : error ? (
-              <div className={"interview-type interview-body1 iv-179"}>
-                {error}
-              </div>
-            ) : (
-              <DataTable
-                mobileLayout="scroll"
-                pageSize={Math.max(filtered.length, 1)}
-                persistence={{
-                  enabled: false,
-                  tableId: "LearnerDrawer-Learners.tsx",
-                }}
-                data={filtered}
-                columns={[
-                  <>{leaderboard ? t("web-extra-ui-009") : t("web-ui-002")}</>,
-                  leaderboard && <>{t("web-ui-002")}</>,
-                  <>{t("web-ui-064")}</>,
-                  <>{t("web-ui-055")}</>,
-                  <>{t("web-ui-065")}</>,
-                  <>{t("web-ui-066")}</>,
-                ]
-                  .filter(Boolean)
-                  .map((header, columnIndex) => ({
-                    id: String(columnIndex),
-                    header: () => header,
-                    minSize: 140,
-                    enableSorting: false,
-                    cell: ({
-                      row: tableRow,
-                    }: {
-                      row: {
-                        original: (typeof filtered)[number];
-                        index: number;
-                      };
-                    }) =>
-                      ((row, _index) => {
-                        const rank = "rank" in row ? row.rank : 0;
-                        const status = row.coachingStatus;
-                        return [
-                          leaderboard && (
-                            <>
-                              <div
-                                className={
-                                  "interview-type interview-body1 iv-207"
-                                }
-                                style={
-                                  {
-                                    "--iv-207-0":
-                                      rank > 0 && rank <= 3
-                                        ? "var(--interview-link)"
-                                        : ink,
-                                  } as CSSProperties
-                                }
-                              >
-                                #{rank}
-                              </div>
-                            </>
-                          ),
-                          <>
-                            {!leaderboard && (
-                              <div className={"iv-212"}>
-                                <Avatar
-                                  className={"iv-208"}
-                                  style={
-                                    {
-                                      "--iv-208-0": primaryTint,
-                                      "--iv-208-1": "var(--interview-link)",
-                                    } as CSSProperties
-                                  }
-                                >
-                                  <AvatarFallback>
-                                    {row.displayName.slice(0, 1)}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <div className={"iv-211"}>
-                                  <div
-                                    className={
-                                      "interview-type interview-body1 interview-truncate iv-209"
-                                    }
-                                  >
-                                    {row.displayName}
-                                  </div>
-                                  <span
-                                    className={
-                                      "interview-type interview-caption iv-210"
-                                    }
-                                  >
-                                    {row.email}
-                                  </span>
-                                </div>
-                              </div>
-                            )}
-                            {leaderboard && (
-                              <div
-                                className={
-                                  "interview-type interview-body1 iv-213"
-                                }
-                              >
-                                {row.displayName}
-                              </div>
-                            )}
-                          </>,
-                          <>
-                            {row.completedSessions}/{row.sessions}
-                          </>,
-                          <>{row.averageScore?.toFixed(1) ?? "\u2014"}</>,
-                          <>{row.bestScore?.toFixed(1) ?? "\u2014"}</>,
-                          <>
-                            <Badge
-                              data-tone={
-                                status === "READY"
-                                  ? "success"
-                                  : status === "PENDING"
-                                    ? "warning"
-                                    : "default"
-                              }
-                              className={"interview-status iv-214"}
-                            >
-                              {status === "READY"
-                                ? t("web-extra-ui-001")
-                                : status === "PENDING"
-                                  ? t("web-ui-061")
-                                  : t("web-ui-060")}
-                            </Badge>
-                          </>,
-                        ].filter(Boolean);
-                      })(tableRow.original, tableRow.index)[columnIndex],
-                  }))}
-                onRowClick={(row) => {
-                  const rank = "rank" in row ? row.rank : 0;
-                  const status = row.coachingStatus;
-                  (() => setSelected(row))();
-                }}
-                pagination="none"
-                total="none"
-                disableView
-                enableRowSelection={false}
-                showRowNumber={false}
-                className="interview-data-table"
+            </div>
+          );
+        },
+      },
+      {
+        id: "sessions",
+        accessorFn: (row) => row.completedSessions,
+        header: t("web-ui-064"),
+        type: "number",
+        minSize: 130,
+        cell: ({ row: tableRow }) => (
+          <>
+            {tableRow.original.completedSessions}/{tableRow.original.sessions}
+          </>
+        ),
+      },
+      {
+        id: "averageScore",
+        accessorFn: (row) => row.averageScore ?? -1,
+        header: t("web-ui-055"),
+        type: "number",
+        minSize: 130,
+        cell: ({ row: tableRow }) => (
+          <>{tableRow.original.averageScore?.toFixed(1) ?? "\u2014"}</>
+        ),
+      },
+      {
+        id: "bestScore",
+        accessorFn: (row) => row.bestScore ?? -1,
+        header: t("web-ui-065"),
+        type: "number",
+        minSize: 130,
+        cell: ({ row: tableRow }) => (
+          <>{tableRow.original.bestScore?.toFixed(1) ?? "\u2014"}</>
+        ),
+      },
+      {
+        id: "coachingStatus",
+        accessorFn: (row) => row.coachingStatus ?? "PENDING",
+        header: t("web-ui-066"),
+        textAlign: "center",
+        minSize: 155,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "faceted",
+            options: statusOptions,
+            placeholder: t("web-ui-066"),
+          },
+        },
+        cell: ({ row: tableRow }) => {
+          const status = tableRow.original.coachingStatus;
+          return (
+            <Badge
+              appearance="raised"
+              variant="secondary"
+              data-tone={
+                status === "READY"
+                  ? "success"
+                  : status === "PENDING"
+                    ? "warning"
+                    : "neutral"
+              }
+              className={"table-badge interview-status iv-214"}
+            >
+              <HugeiconsIcon
+                icon={
+                  status === "READY"
+                    ? CheckmarkCircle02Icon
+                    : status === "PENDING"
+                      ? Clock01Icon
+                      : InformationCircleIcon
+                }
+                size={12}
+                aria-hidden="true"
               />
-            )}
-          </Card>
-          <LearnerDialog learner={selected} onClose={() => setSelected(null)} />
-        </div>
-      }
+              {status === "READY"
+                ? t("web-extra-ui-001")
+                : status === "PENDING"
+                  ? t("web-ui-061")
+                  : t("web-ui-060")}
+            </Badge>
+          );
+        },
+      },
+    ];
+    if (!leaderboard) return baseColumns;
+    return [
+      {
+        id: "rank",
+        accessorFn: (row) => ("rank" in row ? row.rank : 0),
+        header: t("web-extra-ui-009"),
+        type: "number",
+        textAlign: "center",
+        size: 90,
+        minSize: 80,
+        cell: ({ row: tableRow }) => {
+          const rank = "rank" in tableRow.original ? tableRow.original.rank : 0;
+          return (
+            <div
+              className={"interview-type interview-body1 iv-207"}
+              style={
+                {
+                  "--iv-207-0":
+                    rank > 0 && rank <= 3
+                      ? "var(--interview-link)"
+                      : "var(--foreground)",
+                } as CSSProperties
+              }
+            >
+              #{rank}
+            </div>
+          );
+        },
+      },
+      ...baseColumns,
+    ];
+  }, [leaderboard, t]);
+
+  return (
+    <BaseLayout fillHeight className="interview-page">
+      <div className="interview-table-shell">
+        {error && (
+          <Alert variant={"destructive"}>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        {exportError && (
+          <Alert variant={"destructive"}>
+            <AlertDescription>{exportError}</AlertDescription>
+          </Alert>
+        )}
+        <DataTable
+          tableId={leaderboard ? "admin-leaderboard" : "admin-learners"}
+          data={filtered}
+          columns={columns}
+          getRowId={(row) => row.id}
+          loading={busy}
+          skeletonRows={10}
+          fillHeight
+          stickyHeader
+          stripedRows
+          enableSorting
+          enableColumnPinning
+          enableColumnResizing
+          enableColumnReordering
+          enableRowGrouping
+          filterDisplay="popover"
+          mobileLayout="scroll"
+          pageSize={20}
+          pageSizeOptions={DEFAULT_PAGE_SIZE_OPTIONS}
+          onRowClick={(row) => setSelected(row)}
+          className="interview-data-table"
+          toolbarLeading={
+            <div className="interview-table-toolbar">
+              <InputGroup className="app-search-field">
+                <InputGroupInput
+                  id={"field-learnerdrawer-learners-166"}
+                  aria-label={t("web-ui-057")}
+                  placeholder={t("web-ui-057")}
+                  value={query}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    setQuery(event.target.value)
+                  }
+                />
+                <InputGroupAddon align="inline-end">
+                  <HugeiconsIcon icon={Search01Icon} size={16} />
+                </InputGroupAddon>
+              </InputGroup>
+            </div>
+          }
+          toolbarActions={
+            !leaderboard ? (
+              <Button
+                variant={"default"}
+                type={"button"}
+                disabled={exporting}
+                onClick={() => void exportRows()}
+                className={"iv-175"}
+                style={{ "--iv-175-0": primary } as CSSProperties}
+              >
+                <HugeiconsIcon icon={Download01Icon} size={16} />
+                {t("web-ui-063")}
+              </Button>
+            ) : undefined
+          }
+        />
+        <LearnerDialog learner={selected} onClose={() => setSelected(null)} />
+      </div>
     </BaseLayout>
   );
 }

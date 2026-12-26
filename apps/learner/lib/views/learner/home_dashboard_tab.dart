@@ -26,7 +26,16 @@ class HomeDashboardTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = profile.displayName.trim().split(RegExp(r'\s+')).first;
+    final parts = profile.displayName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
+    final isVietnamese =
+        Localizations.localeOf(context).languageCode.toLowerCase() == 'vi';
+    final name = parts.isEmpty
+        ? ''
+        : (isVietnamese ? parts.last : parts.first);
     final current = viewModel.practiceSession;
     final resumable = current?.status == 'IN_PROGRESS' &&
         current?.questionSet.questions.isNotEmpty == true;
@@ -62,7 +71,12 @@ class HomeDashboardTab extends StatelessWidget {
         ]),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            88 + MediaQuery.viewPaddingOf(context).bottom,
+          ),
           children: [
             Text(context.tr('home-greeting', {'name': name}),
                 maxLines: 2,

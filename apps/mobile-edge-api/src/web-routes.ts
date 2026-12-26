@@ -3,7 +3,7 @@ import { createMiddleware } from 'hono/factory';
 import type { AppEnv } from './shared';
 import { addEvent, addOrganizationEvent, addRoleEvent, id, nowIso, parseMessageAttachments, readJson } from './shared';
 import { matchCvText } from './matching';
-import { sendPushToUser } from './push';
+import { formatMessagePushPreview, sendPushToUser } from './push';
 
 type UserRole = 'UNIVERSITY_ADMIN' | 'RECRUITER';
 type OrganizationRow = { id: string; name: string; slug: string; description: string | null; status: string; created_at: string; updated_at: string };
@@ -226,6 +226,7 @@ export function createRecruiterRoutes() {
       c.env.DB.prepare('INSERT INTO organization_members(organization_id, user_id, role, created_at) VALUES (?, ?, ?, ?)').bind(organizationId, c.get('userId'), 'OWNER', now),
     ]);
     await recordAudit(c, c.get('userId'), 'recruiter.organization.created', organizationId, { slug });
+    await addRoleEvent(c.env, 'UNIVERSITY_ADMIN', 'organization.created', { organizationId, name, status: 'PENDING' });
     return c.json(organizationJson({ id: organizationId, name, slug, description, status: 'PENDING', created_at: now, updated_at: now }), 201);
   });
 
@@ -372,13 +373,22 @@ export function createRecruiterRoutes() {
       .bind(id(), application.learner_id, 'APPLICATION_STATUS', 'Application updated', `Your application status changed to ${status}.`, JSON.stringify({ applicationId, status }), now).run();
     await addEvent(c.env, application.learner_id, 'application.status.updated', { applicationId, status });
     await addEvent(c.env, application.learner_id, 'notification.created', { type: 'APPLICATION_STATUS', applicationId });
+    const opportunityMeta = await c.env.DB.prepare('SELECT o.title, o.organization_id, org.name AS org_name FROM opportunities o LEFT JOIN organizations org ON org.id = o.organization_id WHERE o.id=?')
+      .bind(application.opportunity_id).first<{ title: string | null; organization_id: string | null; org_name: string | null }>();
+    const statusLabels: Record<string, string> = {
+      APPLIED: 'Đã nộp hồ sơ',
+      SHORTLISTED: 'Đã chọn vào vòng phỏng vấn',
+      REJECTED: 'Chưa phù hợp ở đợt này',
+      WITHDRAWN: 'Đã rút hồ sơ',
+    };
+    const oppTitle = opportunityMeta?.title || 'Hồ sơ ứng tuyển';
+    const orgPrefix = opportunityMeta?.org_name ? `${opportunityMeta.org_name}: ` : '';
     c.executionCtx.waitUntil(sendPushToUser(c.env, application.learner_id, {
-      title: 'Cập nhật hồ sơ ứng tuyển',
-      body: 'Trạng thái hồ sơ của bạn vừa được cập nhật. Mở UEF Coach để xem.',
-      data: { type: 'APPLICATION_STATUS', applicationId },
+      title: `[Ứng tuyển] ${oppTitle}`,
+      body: `${orgPrefix}${statusLabels[status] ?? status}`,
+      data: { type: 'APPLICATION_STATUS', contentType: status, applicationId },
     }));
-    const opportunityOrg = await c.env.DB.prepare('SELECT organization_id FROM opportunities WHERE id=?').bind(application.opportunity_id).first<{ organization_id: string | null }>();
-    if (opportunityOrg?.organization_id) await addOrganizationEvent(c.env, opportunityOrg.organization_id, 'application.updated', { applicationId, status });
+    if (opportunityMeta?.organization_id) await addOrganizationEvent(c.env, opportunityMeta.organization_id, 'application.updated', { applicationId, status });
     await recordAudit(c, c.get('userId'), 'recruiter.application.status.updated', applicationId, { status });
     const results = await recruiterApplications(c, application.opportunity_id);
     return c.json(results?.find((item: any) => item.id === applicationId) ?? { id: applicationId, status, updatedAt: now });
@@ -396,13 +406,16 @@ export function createRecruiterRoutes() {
       .bind(id(), application.learner_id, 'APPLICATION_STATUS', 'Interview invitation', 'A recruiter invited you to interview.', JSON.stringify({ applicationId, status: 'SHORTLISTED' }), now).run();
     await addEvent(c.env, application.learner_id, 'application.invited', { applicationId });
     await addEvent(c.env, application.learner_id, 'notification.created', { type: 'APPLICATION_STATUS', applicationId });
+    const inviteMeta = await c.env.DB.prepare('SELECT o.title, o.organization_id, org.name AS org_name FROM opportunities o LEFT JOIN organizations org ON org.id = o.organization_id WHERE o.id=?')
+      .bind(application.opportunity_id).first<{ title: string | null; organization_id: string | null; org_name: string | null }>();
+    const inviteOppTitle = inviteMeta?.title || 'Vị trí ứng tuyển';
+    const inviteOrgName = inviteMeta?.org_name || 'Nhà tuyển dụng';
     c.executionCtx.waitUntil(sendPushToUser(c.env, application.learner_id, {
-      title: 'Bạn được mời phỏng vấn',
-      body: 'Có lời mời phỏng vấn mới. Mở UEF Coach để xem.',
-      data: { type: 'APPLICATION_STATUS', applicationId },
+      title: `[Mời phỏng vấn] ${inviteOppTitle}`,
+      body: `${inviteOrgName} vừa mời bạn tham gia phỏng vấn. Chạm để xem chi tiết.`,
+      data: { type: 'APPLICATION_STATUS', contentType: 'INTERVIEW_INVITE', applicationId },
     }));
-    const opportunityOrg = await c.env.DB.prepare('SELECT organization_id FROM opportunities WHERE id=?').bind(application.opportunity_id).first<{ organization_id: string | null }>();
-    if (opportunityOrg?.organization_id) await addOrganizationEvent(c.env, opportunityOrg.organization_id, 'application.updated', { applicationId, status: 'SHORTLISTED' });
+    if (inviteMeta?.organization_id) await addOrganizationEvent(c.env, inviteMeta.organization_id, 'application.updated', { applicationId, status: 'SHORTLISTED' });
     const results = await recruiterApplications(c, application.opportunity_id);
     return c.json(results?.find((item: any) => item.id === applicationId) ?? { id: applicationId, status: 'SHORTLISTED', updatedAt: now });
   });
@@ -423,7 +436,7 @@ export function createRecruiterRoutes() {
     }
     if (!learnerId) return fail(c, 400, 'A learner or application is required');
     const learner = await c.env.DB.prepare(`SELECT u.id, u.display_name, us.allow_recruiter_messages FROM users u
-      LEFT JOIN user_settings us ON us.user_id=u.id WHERE u.id=?`).bind(learnerId).first<{ id: string; display_name: string; allow_recruiter_messages: number | null }>();
+      LEFT JOIN user_settings us ON us.user_id=u.id WHERE u.id=? AND u.roles_json LIKE '%"LEARNER"%'`).bind(learnerId).first<{ id: string; display_name: string; allow_recruiter_messages: number | null }>();
     if (!learner || learner.allow_recruiter_messages === 0) return fail(c, 404, 'Learner is not available for recruiter messages');
     let conversation = applicationId
       ? await c.env.DB.prepare('SELECT id, recruiter_id FROM conversations WHERE application_id=?').bind(applicationId).first<{ id: string; recruiter_id: string | null }>()
@@ -546,6 +559,8 @@ export function createRecruiterRoutes() {
     const recruiterId = c.get('userId');
     const conversation = await c.env.DB.prepare('SELECT id, learner_id FROM conversations WHERE id=? AND recruiter_id=?').bind(conversationId, recruiterId).first<{ id: string; learner_id: string }>();
     if (!conversation) return fail(c, 404, 'Conversation not found');
+    const learnerSettings = await c.env.DB.prepare('SELECT allow_recruiter_messages FROM user_settings WHERE user_id=?').bind(conversation.learner_id).first<{ allow_recruiter_messages: number | null }>();
+    if (learnerSettings?.allow_recruiter_messages === 0) return fail(c, 403, 'Learner is not accepting recruiter messages');
     const body = await readBody(c);
     const text = String(body.body ?? '').trim().slice(0, 4000);
     const attachments = parseMessageAttachments(body.attachments);
@@ -561,10 +576,13 @@ export function createRecruiterRoutes() {
     await addEvent(c.env, conversation.learner_id, 'message.created', { conversationId, messageId });
     await addEvent(c.env, conversation.learner_id, 'notification.created', { type: 'MESSAGE', conversationId });
     await addEvent(c.env, recruiterId, 'message.created', { conversationId, messageId });
+    const preview = formatMessagePushPreview(text, attachments.length);
+    const senderName = c.get('displayName') || 'Nhà tuyển dụng';
     c.executionCtx.waitUntil(sendPushToUser(c.env, conversation.learner_id, {
-      title: 'Tin nhắn mới',
-      body: 'Bạn có tin nhắn mới. Mở UEF Coach để xem.',
-      data: { type: 'MESSAGE', conversationId },
+      title: `${preview.contentTypeLabel} · ${senderName}`,
+      body: preview.preview,
+      image: attachments[0]?.thumbnailUrl ?? attachments[0]?.url,
+      data: { type: 'MESSAGE', contentType: preview.contentType, conversationId },
     }));
     return c.json({ id: messageId, conversationId, senderId: recruiterId, sender: { id: recruiterId, displayName: c.get('displayName') }, body: text, attachments, createdAt: now, readAt: null }, 201);
   });
@@ -687,7 +705,7 @@ export function createAdminRoutes() {
       c.env.DB.prepare("SELECT COUNT(*) AS count, AVG(score) AS average FROM practice_evaluations WHERE status='SUCCEEDED'").first<{ count: number; average: number | null }>(),
       c.env.DB.prepare("SELECT COUNT(*) AS count FROM media_captures").first<{ count: number }>(),
       c.env.DB.prepare("SELECT COUNT(*) AS count FROM media_captures WHERE status='ANALYZED'").first<{ count: number }>(),
-      c.env.DB.prepare("SELECT COUNT(*) AS count, SUM(CASE WHEN coaching_status='READY' THEN 1 ELSE 0 END) AS ready FROM practice_sessions WHERE coaching_status!='PENDING'").first<{ count: number; ready: number | null }>(),
+      c.env.DB.prepare("SELECT COUNT(*) AS count, SUM(CASE WHEN coaching_status IN ('READY', 'SUCCEEDED') THEN 1 ELSE 0 END) AS ready FROM practice_sessions WHERE coaching_status!='PENDING'").first<{ count: number; ready: number | null }>(),
       c.env.DB.prepare(`SELECT COUNT(*) AS count, SUM(CASE WHEN status='FAILED' THEN 1 ELSE 0 END) AS failures,
           AVG(latency_ms) AS average_latency, SUM(cost_micros) AS known_cost, SUM(CASE WHEN cost_micros IS NULL THEN 1 ELSE 0 END) AS unknown_cost
         FROM ai_runs`).first<{ count: number; failures: number | null; average_latency: number | null; known_cost: number | null; unknown_cost: number | null }>(),
@@ -725,13 +743,19 @@ export function createAdminRoutes() {
     });
   });
 
+  const clampInt = (value: unknown, fallback: number, min: number, max: number) => {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return fallback;
+    return Math.max(min, Math.min(max, Math.trunc(parsed)));
+  };
+
   routes.get('/analytics/activity', async (c) => {
-    const days = Math.max(1, Math.min(90, Number(c.req.query('days') ?? 30)));
+    const days = clampInt(c.req.query('days'), 30, 1, 90);
     return c.json(await adminActivity(c.env.DB, days));
   });
 
   routes.get('/analytics/overview/export', async (c) => {
-    const days = Math.max(1, Math.min(90, Number(c.req.query('days') ?? 30)));
+    const days = clampInt(c.req.query('days'), 30, 1, 90);
     const rows = await adminActivity(c.env.DB, days);
     const csv = ['date,completedSessions,evaluationsSucceeded,averageScore', ...rows.map((row) => [row.date, row.completedSessions, row.evaluationsSucceeded, row.averageScore ?? ''].join(','))].join('\n') + '\n';
     return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="interview-ai-overview.csv"' } });
@@ -739,13 +763,13 @@ export function createAdminRoutes() {
 
   routes.get('/analytics/learners', async (c) => {
     const search = (c.req.query('search') ?? '').trim();
-    const limit = Math.max(1, Math.min(100, Number(c.req.query('limit') ?? 100)));
+    const limit = clampInt(c.req.query('limit'), 100, 1, 100);
     return c.json(await adminLearners(c.env.DB, search, limit));
   });
 
   routes.get('/analytics/learners/export', async (c) => {
     const search = (c.req.query('search') ?? '').trim();
-    const limit = Math.max(1, Math.min(100, Number(c.req.query('limit') ?? 100)));
+    const limit = clampInt(c.req.query('limit'), 100, 1, 100);
     const items = await adminLearners(c.env.DB, search, limit);
     const fields = ['displayName', 'email', 'createdAt', 'lastActiveAt', 'sessions', 'completedSessions', 'averageScore', 'bestScore', 'confidence', 'mediaCaptures', 'analyzedMedia', 'mediaReadiness', 'coachingStatus'] as const;
     const csv = [fields.join(','), ...items.map((item) => fields.map((field) => csvEscape(item[field])).join(','))].join('\n') + '\n';
@@ -753,7 +777,7 @@ export function createAdminRoutes() {
   });
 
   routes.get('/analytics/leaderboard', async (c) => {
-    const limit = Math.max(1, Math.min(100, Number(c.req.query('limit') ?? 20)));
+    const limit = clampInt(c.req.query('limit'), 20, 1, 100);
     const learners = await adminLearners(c.env.DB, '', 100);
     return c.json(learners.filter((learner) => learner.averageScore !== null)
       .sort((left, right) => (right.averageScore ?? 0) - (left.averageScore ?? 0) || right.completedSessions - left.completedSessions)
@@ -769,7 +793,7 @@ export function createAdminRoutes() {
       FROM opportunities o LEFT JOIN organizations org ON org.id=o.organization_id
       WHERE (? IS NULL OR o.status=?) AND (?='' OR lower(o.title || ' ' || o.description || ' ' || COALESCE(org.name,o.organization_name)) LIKE '%' || lower(?) || '%')
       ORDER BY COALESCE(o.updated_at,o.created_at) DESC LIMIT ?`)
-      .bind(status, status, search, search, Math.max(1, Math.min(100, Number(c.req.query('limit') ?? 100))))
+      .bind(status, status, search, search, clampInt(c.req.query('limit'), 100, 1, 100))
       .all<Record<string, unknown>>();
     return c.json(rows.results.map((row) => ({
       id: row.id,
@@ -828,7 +852,7 @@ export function createAdminRoutes() {
       (SELECT COUNT(*) FROM organization_members m WHERE m.organization_id=o.id) AS members,
       (SELECT COUNT(*) FROM opportunities p WHERE p.organization_id=o.id) AS opportunities
       FROM organizations o WHERE (? IS NULL OR o.status=?) ORDER BY o.created_at DESC LIMIT ?`)
-      .bind(status || null, status || null, Math.max(1, Math.min(100, Number(c.req.query('limit') ?? 100))))
+      .bind(status || null, status || null, clampInt(c.req.query('limit'), 100, 1, 100))
       .all<OrganizationRow & { members: number; opportunities: number }>();
     return c.json(rows.results.map((row) => ({ ...organizationJson(row), _count: { members: row.members, opportunities: row.opportunities } })));
   });
@@ -841,21 +865,29 @@ export function createAdminRoutes() {
     const organization = await c.env.DB.prepare('SELECT * FROM organizations WHERE id=?').bind(organizationId).first<OrganizationRow>();
     if (!organization) return fail(c, 404, 'Organization not found');
     const now = nowIso();
-    await c.env.DB.prepare('UPDATE organizations SET status=?, updated_at=? WHERE id=?').bind(status, now, organizationId).run();
+    await c.env.DB.batch([
+      c.env.DB.prepare('UPDATE organizations SET status=?, updated_at=? WHERE id=?').bind(status, now, organizationId),
+      c.env.DB.prepare('UPDATE opportunities SET organization_status=?, updated_at=? WHERE organization_id=?').bind(status, now, organizationId),
+    ]);
     const members = await c.env.DB.prepare('SELECT user_id FROM organization_members WHERE organization_id=?').bind(organizationId).all<{ user_id: string }>();
-    await c.env.DB.batch(members.results.map((member) =>
-      c.env.DB.prepare('INSERT INTO notifications(id,user_id,type,title,body,data_json,created_at) VALUES (?,?,?,?,?,?,?)')
-        .bind(id(), member.user_id, 'ORGANIZATION_STATUS', 'Organization status updated', `Organization status changed to ${status}.`, JSON.stringify({ organizationId, status }), now)));
-    await Promise.all(members.results.flatMap((member) => [
-      addEvent(c.env, member.user_id, 'notification.created', { type: 'ORGANIZATION_STATUS', organizationId }),
-      addEvent(c.env, member.user_id, 'organization.status.updated', { organizationId, status }),
-    ]));
+    if (members.results.length) {
+      await c.env.DB.batch(members.results.map((member) =>
+        c.env.DB.prepare('INSERT INTO notifications(id,user_id,type,title,body,data_json,created_at) VALUES (?,?,?,?,?,?,?)')
+          .bind(id(), member.user_id, 'ORGANIZATION_STATUS', 'Organization status updated', `Organization status changed to ${status}.`, JSON.stringify({ organizationId, status }), now)));
+    }
+    await Promise.all([
+      ...members.results.flatMap((member) => [
+        addEvent(c.env, member.user_id, 'notification.created', { type: 'ORGANIZATION_STATUS', organizationId }),
+        addEvent(c.env, member.user_id, 'organization.status.updated', { organizationId, status }),
+      ]),
+      addRoleEvent(c.env, 'UNIVERSITY_ADMIN', 'organization.status.updated', { organizationId, status }),
+    ]);
     await recordAudit(c, c.get('userId'), 'admin.organization.status.updated', organizationId, { status });
     return c.json(organizationJson({ ...organization, status, updated_at: now }));
   });
 
   routes.get('/audit', async (c) => {
-    const limit = Math.max(1, Math.min(200, Number(c.req.query('limit') ?? 100)));
+    const limit = clampInt(c.req.query('limit'), 100, 1, 200);
     const action = c.req.query('action') ?? null;
     const rows = await c.env.DB.prepare(`SELECT a.*, u.email AS actor_email, u.display_name AS actor_name FROM audit_logs a
       LEFT JOIN users u ON u.id=a.actor_id WHERE (? IS NULL OR a.action=?) ORDER BY a.created_at DESC LIMIT ?`)
@@ -868,7 +900,7 @@ export function createAdminRoutes() {
   });
 
   routes.get('/audit/export', async (c) => {
-    const limit = Math.max(1, Math.min(200, Number(c.req.query('limit') ?? 200)));
+    const limit = clampInt(c.req.query('limit'), 200, 1, 200);
     const action = c.req.query('action') ?? null;
     const rows = await c.env.DB.prepare(`SELECT a.*, u.email AS actor_email, u.display_name AS actor_name FROM audit_logs a
       LEFT JOIN users u ON u.id=a.actor_id WHERE (? IS NULL OR a.action=?) ORDER BY a.created_at DESC LIMIT ?`)
@@ -900,19 +932,18 @@ export function createAdminRoutes() {
   });
 
   routes.get('/analytics/ai-dataset/export', async (c) => {
-    const limit = Math.max(1, Math.min(5000, Number(c.req.query('limit') ?? 5000)));
-    const consented = await c.env.DB.prepare("SELECT user_id,research_consent_version,research_consented_at FROM user_settings WHERE research_data_consent=1 AND research_consent_version='research.v1'").all<Record<string, unknown>>();
-    const ids = consented.results.map((row) => row.user_id as string);
+    const limit = clampInt(c.req.query('limit'), 5000, 1, 5000);
     const output = [JSON.stringify({ type: 'manifest', datasetVersion: 'research.v1', generatedAt: nowIso(), sessions: 0, examples: 0 })];
-    if (ids.length) {
-      const placeholders = ids.map(() => '?').join(',');
-      const rows = await c.env.DB.prepare(`SELECT s.id AS session_id,s.owner_id,q.prompt,q.category,q.difficulty,q.question_order,a.response,e.score,e.feedback_json,
-          us.research_consent_version,us.research_consented_at
-        FROM practice_sessions s JOIN question_sets qs ON qs.id=s.question_set_id
-        JOIN session_answers a ON a.session_id=s.id JOIN questions q ON q.id=a.question_id
-        LEFT JOIN practice_evaluations e ON e.session_id=s.id LEFT JOIN user_settings us ON us.user_id=s.owner_id
-        WHERE s.status='COMPLETED' AND s.owner_id IN (${placeholders}) ORDER BY s.completed_at ASC LIMIT ?`)
-        .bind(...ids, limit).all<Record<string, unknown>>();
+    const rows = await c.env.DB.prepare(`SELECT s.id AS session_id,s.owner_id,q.prompt,q.category,q.difficulty,q.question_order,a.response,e.score,e.feedback_json,
+        us.research_consent_version,us.research_consented_at
+      FROM practice_sessions s JOIN question_sets qs ON qs.id=s.question_set_id
+      JOIN session_answers a ON a.session_id=s.id JOIN questions q ON q.id=a.question_id
+      LEFT JOIN practice_evaluations e ON e.session_id=s.id
+      JOIN user_settings us ON us.user_id=s.owner_id
+      WHERE s.status='COMPLETED' AND us.research_data_consent=1 AND us.research_consent_version='research.v1'
+      ORDER BY s.completed_at ASC LIMIT ?`)
+      .bind(limit).all<Record<string, unknown>>();
+    if (rows.results.length) {
       for (const row of rows.results) output.push(JSON.stringify({ type: 'answer', exampleId: `${row.session_id}:${row.question_order}`, learnerRef: String(row.owner_id).slice(0, 12), prompt: row.prompt, category: row.category, difficulty: row.difficulty, response: row.response, score: row.score, evaluation: asObjectJson(row.feedback_json), consentVersion: row.research_consent_version, consentedAt: row.research_consented_at }));
       output[0] = JSON.stringify({ type: 'manifest', datasetVersion: 'research.v1', generatedAt: nowIso(), sessions: new Set(rows.results.map((row) => row.session_id)).size, examples: rows.results.length });
     }
@@ -921,7 +952,7 @@ export function createAdminRoutes() {
   });
 
   routes.get('/analytics/ai-dataset/media-label-queue', async (c) => {
-    const limit = Math.max(1, Math.min(100, Number(c.req.query('limit') ?? 100)));
+    const limit = clampInt(c.req.query('limit'), 100, 1, 100);
     const rows = await c.env.DB.prepare(`SELECT m.id,m.owner_id,m.session_id,m.modality,m.status,m.analysis_json,m.consent_version,m.consented_at,m.created_at
       FROM media_captures m JOIN user_settings s ON s.user_id=m.owner_id
       WHERE m.status='ANALYZED' AND s.research_data_consent=1 AND s.research_consent_version='research.v1' ORDER BY m.created_at DESC LIMIT ?`).bind(limit).all<Record<string, unknown>>();

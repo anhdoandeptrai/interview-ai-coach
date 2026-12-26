@@ -29,7 +29,7 @@ export function localizedApiError(message: string, locale: string, status?: numb
   if (/failed to fetch|networkerror|fetch failed|socketexception|connection refused|timed out|failed host lookup/u.test(normalized)) {
     english = 'Could not connect to the server. Check your connection and try again.';
     vietnamese = 'Không thể kết nối với máy chủ. Hãy kiểm tra mạng rồi thử lại.';
-  } else if (normalized.includes('vite_api_url is required')) {
+  } else if (/vite_(?:admin_|recruiter_)?api_url is required/u.test(normalized)) {
     english = 'The service is not configured. Please contact support.';
     vietnamese = 'Dịch vụ chưa được cấu hình. Vui lòng liên hệ bộ phận hỗ trợ.';
   } else if (status === 401 && /invalid|credential|password|email/u.test(normalized)) {

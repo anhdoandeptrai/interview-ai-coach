@@ -102,5 +102,8 @@ describe("Admin recruiter activation", () => {
       await screen.findByText("Recruiter One can now sign in as a recruiter."),
     ).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Activate" }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -86,11 +86,17 @@ export class MessagingService {
       include: { participants: { select: { userId: true } } },
     });
     if (!conversation) throw new NotFoundException({ code: 'CONVERSATION_NOT_FOUND', message: 'Conversation not found' });
-    if (conversation.applicationId) {
-      const application = await this.prisma.opportunityApplication.findUnique({ where: { id: conversation.applicationId }, select: { learnerId: true } });
-      const learnerId = application?.learnerId;
-      const learnerSettings = learnerId ? await this.prisma.userSettings.findUnique({ where: { userId: learnerId }, select: { allowRecruiterMessages: true } }) : null;
-      if (learnerId && userId !== learnerId && learnerSettings && !learnerSettings.allowRecruiterMessages) throw new ForbiddenException({ code: 'RECRUITER_MESSAGING_NOT_CONSENTED', message: 'This learner is not accepting recruiter messages' });
+    const otherParticipantIds = conversation.participants
+      .map((participant) => participant.userId)
+      .filter((participantId) => participantId !== userId);
+    if (otherParticipantIds.length) {
+      const blockedRecipient = await this.prisma.userSettings.findFirst({
+        where: { userId: { in: otherParticipantIds }, allowRecruiterMessages: false },
+        select: { userId: true },
+      });
+      if (blockedRecipient) {
+        throw new ForbiddenException({ code: 'RECRUITER_MESSAGING_NOT_CONSENTED', message: 'This learner is not accepting recruiter messages' });
+      }
     }
     const message = await this.prisma.message.create({ data: { conversationId, senderId: userId, body: input.body.trim() }, include: { sender: { select: { id: true, displayName: true } } } });
     await this.prisma.conversation.update({ where: { id: conversationId }, data: { updatedAt: new Date() } });

@@ -59,7 +59,8 @@ class _AuthGateState extends State<AuthGate> {
             return LoginPage(viewModel: _viewModel);
           }
           return LearnerHomePage(
-            key: ValueKey(session.accessToken),
+            key: ValueKey(
+                session.user['id'] ?? session.user['email'] ?? 'learner'),
             api: widget.api,
             session: session,
             profile: profile,

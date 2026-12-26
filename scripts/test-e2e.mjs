@@ -11,7 +11,7 @@ const env = { ...process.env, INTERVIEW_E2E_STATE: workerState };
 const migration = spawnSync('pnpm', [
   '--filter', '@interview/mobile-edge-api', 'exec', 'wrangler', 'd1', 'migrations', 'apply',
   'interview-mobile-demo', '--local', '--persist-to', persistPath,
-], { cwd: root, stdio: 'inherit', env });
+], { cwd: root, stdio: 'inherit', env, shell: process.platform === 'win32' });
 if (migration.error || migration.status !== 0) {
   process.stderr.write(`${migration.error?.message ?? 'Could not apply the isolated local D1 migrations.'}\n`);
   process.exit(1);
@@ -21,6 +21,7 @@ const result = spawnSync('pnpm', ['exec', 'playwright', 'test', ...process.argv.
   cwd: root,
   stdio: 'inherit',
   env,
+  shell: process.platform === 'win32',
 });
 
 if (result.error) {

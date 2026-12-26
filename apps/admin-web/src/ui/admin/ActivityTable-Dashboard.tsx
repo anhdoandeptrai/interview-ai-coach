@@ -1,4 +1,8 @@
-import { BaseLayout, DataTable } from "@cas/common-ui";
+import {
+  BaseLayout,
+  DataTable,
+  type DataTableColumnDef,
+} from "@cas/common-ui";
 import {
   Alert,
   AlertDescription,
@@ -17,7 +21,10 @@ import {
 import {
   AiBrain01Icon,
   Analytics01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
   Download01Icon,
+  InformationCircleIcon,
   Shield01Icon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
@@ -34,7 +41,7 @@ import {
   workspaceTokens,
 } from "@interview/design-system";
 import type { CSSProperties } from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "../../i18n";
 import { api } from "../../infrastructure/apiClient";
 const {
@@ -49,169 +56,162 @@ const {
 } = workspaceTokens;
 export function ActivityTable({ rows }: { rows: AdminLearner[] }) {
   const { t, locale } = useTranslation();
-  if (!rows.length)
-    return (
-      <div className={"interview-type interview-body1 iv-1"}>
-        {t("web-ui-017")}
-      </div>
-    );
+  const columns = useMemo<DataTableColumnDef<AdminLearner>[]>(
+    () => [
+      {
+        id: "learner",
+        accessorFn: (row) => `${row.displayName} ${row.email}`,
+        header: t("web-ui-002"),
+        minSize: 220,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "search",
+            placeholder: t("web-ui-057"),
+          },
+        },
+        cell: ({ row: tableRow }) => {
+          const row = tableRow.original;
+          return (
+            <div className={"iv-26"}>
+              <Avatar
+                className={"iv-22"}
+                style={
+                  {
+                    "--iv-22-0": primaryTint,
+                    "--iv-22-1": "var(--interview-link)",
+                  } as CSSProperties
+                }
+              >
+                <AvatarFallback>{row.displayName.slice(0, 1)}</AvatarFallback>
+              </Avatar>
+              <div className={"iv-25"}>
+                <div
+                  className={
+                    "interview-type interview-body1 interview-truncate iv-23"
+                  }
+                >
+                  {row.displayName}
+                </div>
+                <span className={"interview-type interview-caption iv-24"}>
+                  {row.email}
+                </span>
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: "sessions",
+        accessorFn: (row) => row.completedSessions,
+        header: t("web-ui-018"),
+        type: "number",
+        minSize: 130,
+        cell: ({ row: tableRow }) => (
+          <>
+            {tableRow.original.completedSessions}/{tableRow.original.sessions}
+          </>
+        ),
+      },
+      {
+        id: "averageScore",
+        accessorFn: (row) => row.averageScore ?? -1,
+        header: t("web-ui-019"),
+        type: "number",
+        minSize: 130,
+        cell: ({ row: tableRow }) => (
+          <>
+            {tableRow.original.averageScore == null
+              ? "\u2014"
+              : tableRow.original.averageScore.toFixed(1)}
+          </>
+        ),
+      },
+      {
+        id: "mediaReadiness",
+        accessorKey: "mediaReadiness",
+        header: t("web-ui-020"),
+        textAlign: "center",
+        minSize: 155,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "faceted",
+            placeholder: t("web-ui-020"),
+            options: [
+              { value: "READY", label: t("web-extra-ui-001") },
+              { value: "PENDING", label: t("web-ui-061") },
+              { value: "INSUFFICIENT_DATA", label: t("web-ui-060") },
+            ],
+          },
+        },
+        cell: ({ row: tableRow }) => {
+          const row = tableRow.original;
+          return (
+            <Badge
+              appearance="raised"
+              variant="secondary"
+              data-tone={
+                row.mediaReadiness === "READY"
+                  ? "success"
+                  : row.mediaReadiness === "PENDING"
+                    ? "warning"
+                    : "neutral"
+              }
+              className={"table-badge interview-status iv-27"}
+            >
+              <HugeiconsIcon
+                icon={
+                  row.mediaReadiness === "READY"
+                    ? CheckmarkCircle02Icon
+                    : row.mediaReadiness === "PENDING"
+                      ? Clock01Icon
+                      : InformationCircleIcon
+                }
+                size={12}
+                aria-hidden="true"
+              />
+              {row.mediaReadiness === "READY"
+                ? t("web-extra-ui-001")
+                : row.mediaReadiness === "PENDING"
+                  ? t("web-ui-061")
+                  : t("web-ui-060")}
+            </Badge>
+          );
+        },
+      },
+      {
+        accessorKey: "lastActiveAt",
+        header: t("web-ui-021"),
+        type: "dateTime",
+        minSize: 140,
+        cell: ({ row: tableRow }) => (
+          <>
+            {new Date(tableRow.original.lastActiveAt).toLocaleDateString(
+              locale,
+            )}
+          </>
+        ),
+      },
+    ],
+    [locale, t],
+  );
   return (
     <DataTable
+      tableId="admin-dashboard-activity"
       mobileLayout="scroll"
-      pageSize={Math.max(rows.length, 1)}
-      persistence={{ enabled: false, tableId: "ActivityTable-Dashboard.tsx" }}
+      pageSize={10}
+      pageSizeOptions={[10, 20, 50]}
+      getRowId={(row) => row.id}
       data={rows}
-      columns={[
-        {
-          id: "column-0",
-          header: () => <>{t("web-ui-002")}</>,
-          minSize: 140,
-          enableSorting: false,
-          cell: ({
-            row: tableRow,
-          }: {
-            row: {
-              original: (typeof rows)[number];
-              index: number;
-            };
-          }) => {
-            const row = tableRow.original;
-            return (
-              <>
-                <div className={"iv-26"}>
-                  <Avatar
-                    className={"iv-22"}
-                    style={
-                      {
-                        "--iv-22-0": primaryTint,
-                        "--iv-22-1": "var(--interview-link)",
-                      } as CSSProperties
-                    }
-                  >
-                    <AvatarFallback>
-                      {row.displayName.slice(0, 1)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className={"iv-25"}>
-                    <div
-                      className={
-                        "interview-type interview-body1 interview-truncate iv-23"
-                      }
-                    >
-                      {row.displayName}
-                    </div>
-                    <span className={"interview-type interview-caption iv-24"}>
-                      {row.email}
-                    </span>
-                  </div>
-                </div>
-              </>
-            );
-          },
-        },
-        {
-          id: "column-1",
-          header: () => <>{t("web-ui-018")}</>,
-          minSize: 140,
-          enableSorting: false,
-          cell: ({
-            row: tableRow,
-          }: {
-            row: {
-              original: (typeof rows)[number];
-              index: number;
-            };
-          }) => {
-            const row = tableRow.original;
-            return (
-              <>
-                {row.completedSessions}/{row.sessions}
-              </>
-            );
-          },
-        },
-        {
-          id: "column-2",
-          header: () => <>{t("web-ui-019")}</>,
-          minSize: 140,
-          enableSorting: false,
-          cell: ({
-            row: tableRow,
-          }: {
-            row: {
-              original: (typeof rows)[number];
-              index: number;
-            };
-          }) => {
-            const row = tableRow.original;
-            return (
-              <>
-                {row.averageScore == null
-                  ? "\u2014"
-                  : row.averageScore.toFixed(1)}
-              </>
-            );
-          },
-        },
-        {
-          id: "column-3",
-          header: () => <>{t("web-ui-020")}</>,
-          minSize: 140,
-          enableSorting: false,
-          cell: ({
-            row: tableRow,
-          }: {
-            row: {
-              original: (typeof rows)[number];
-              index: number;
-            };
-          }) => {
-            const row = tableRow.original;
-            return (
-              <>
-                <Badge
-                  data-tone={
-                    row.mediaReadiness === "READY"
-                      ? "success"
-                      : row.mediaReadiness === "PENDING"
-                        ? "warning"
-                        : "default"
-                  }
-                  className={"interview-status iv-27"}
-                >
-                  {row.mediaReadiness === "READY"
-                    ? t("web-extra-ui-001")
-                    : row.mediaReadiness === "PENDING"
-                      ? t("web-ui-061")
-                      : t("web-ui-060")}
-                </Badge>
-              </>
-            );
-          },
-        },
-        {
-          id: "column-4",
-          header: () => <>{t("web-ui-021")}</>,
-          minSize: 140,
-          enableSorting: false,
-          cell: ({
-            row: tableRow,
-          }: {
-            row: {
-              original: (typeof rows)[number];
-              index: number;
-            };
-          }) => {
-            const row = tableRow.original;
-            return <>{new Date(row.lastActiveAt).toLocaleDateString(locale)}</>;
-          },
-        },
-      ]}
-      pagination="none"
-      total="none"
-      disableView
-      enableRowSelection={false}
-      showRowNumber={false}
+      columns={columns}
+      stickyHeader
+      stripedRows
+      enableSorting
+      enableColumnPinning
+      enableColumnResizing
+      enableColumnReordering
+      filterDisplay="popover"
       className="interview-data-table"
     />
   );
@@ -263,8 +263,10 @@ export function Dashboard({ token }: { token: string }) {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [exporting, setExporting] = useState(false);
+  const requestIdRef = useRef(0);
   const load = useCallback(
     (showLoading = false) => {
+      const reqId = ++requestIdRef.current;
       if (showLoading) setBusy(true);
       setError("");
       Promise.all([
@@ -273,20 +275,24 @@ export function Dashboard({ token }: { token: string }) {
         api.learners(token),
       ])
         .then(([overview, points, rows]) => {
+          if (reqId !== requestIdRef.current) return;
           setAnalytics(overview);
           setActivity(points);
           setLearners(rows);
         })
-        .catch((cause) =>
+        .catch((cause) => {
+          if (reqId !== requestIdRef.current) return;
           setError(
             cause instanceof Error
               ? cause.message
               : t("admin-dashboard-load-error"),
-          ),
-        )
-        .finally(() => setBusy(false));
+          );
+        })
+        .finally(() => {
+          if (reqId === requestIdRef.current) setBusy(false);
+        });
     },
-    [days, t, token],
+    [days, token],
   );
   useEffect(() => {
     load(true);
@@ -301,7 +307,13 @@ export function Dashboard({ token }: { token: string }) {
       link.href = url;
       link.download = `interview-ai-overview-${days}d.csv`;
       link.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : t("admin-dashboard-load-error"),
+      );
     } finally {
       setExporting(false);
     }
@@ -310,7 +322,7 @@ export function Dashboard({ token }: { token: string }) {
     return (
       <BaseLayout className="interview-page">{<WorkspaceLoading />}</BaseLayout>
     );
-  if (error)
+  if (error && !analytics)
     return (
       <BaseLayout className="interview-page">
         {
@@ -356,6 +368,11 @@ export function Dashboard({ token }: { token: string }) {
               {exporting ? t("web-extra-ui-002") : t("web-extra-ui-003")}
             </Button>
           </div>
+          {error && (
+            <Alert variant={"destructive"}>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
           <div className={"iv-42"}>
             <WorkspaceKpi
               icon={

@@ -33,9 +33,11 @@ const { primary, border } = workspaceTokens;
 export function Settings({
   token,
   user,
+  onProfileUpdated,
 }: {
   token: string;
   user: UserProfile | null;
+  onProfileUpdated?: (profile: UserProfile) => void;
 }) {
   const dialog = useDialog();
   const { locale, setLocale, t } = useTranslation();
@@ -54,6 +56,18 @@ export function Settings({
     phone: user?.phone ?? "",
     bio: user?.bio ?? "",
   });
+  const [profileDirty, setProfileDirty] = useState(false);
+  const [companyDirty, setCompanyDirty] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingNotifications, setSavingNotifications] = useState(false);
+  useEffect(() => {
+    if (!user || profileDirty) return;
+    setProfile({
+      displayName: user.displayName ?? "",
+      phone: user.phone ?? "",
+      bio: user.bio ?? "",
+    });
+  }, [user, profileDirty]);
   const [company, setCompany] = useState({ name: "", description: "" });
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
@@ -65,10 +79,14 @@ export function Settings({
         if (!active) return;
         const first = organizations[0] ?? null;
         setOrganization(first);
-        setCompany({
-          name: first?.name ?? "",
-          description: first?.description ?? "",
-        });
+        setCompany((prev) =>
+          companyDirty
+            ? prev
+            : {
+                name: first?.name ?? "",
+                description: first?.description ?? "",
+              },
+        );
         setSettings(current);
       })
       .catch((cause) => {
@@ -101,10 +119,14 @@ export function Settings({
           if (!active) return;
           const first = organizations[0] ?? null;
           setOrganization(first);
-          setCompany({
-            name: first?.name ?? "",
-            description: first?.description ?? "",
-          });
+          setCompany((prev) =>
+            companyDirty
+              ? prev
+              : {
+                  name: first?.name ?? "",
+                  description: first?.description ?? "",
+                },
+          );
         })
         .catch(() => undefined);
     };
@@ -113,24 +135,31 @@ export function Settings({
       active = false;
       window.removeEventListener("interview:realtime", refreshOrganization);
     };
-  }, [token]);
+  }, [token, companyDirty]);
   async function saveProfile() {
+    if (savingProfile) return;
+    setSavingProfile(true);
     try {
-      await api.updateProfile(token, profile);
+      const updated = await api.updateProfile(token, profile);
+      setProfileDirty(false);
+      onProfileUpdated?.(updated);
       setMessage(t("common-profile-saved"));
     } catch (cause) {
       void dialog.showErrorDialog(
         cause instanceof Error ? cause.message : t("common-profile-save-error"),
       );
+    } finally {
+      setSavingProfile(false);
     }
   }
   async function saveCompany() {
-    if (!organization) return;
+    if (!organization || busy) return;
     setBusy(true);
     try {
       setOrganization(
         await api.updateOrganization(token, organization.id, company),
       );
+      setCompanyDirty(false);
       setMessage(t("recruiter-company-saved"));
     } catch (cause) {
       void dialog.showErrorDialog(
@@ -143,10 +172,12 @@ export function Settings({
     }
   }
   async function createCompany() {
+    if (busy) return;
     setBusy(true);
     try {
       const created = await api.createOrganization(token, company);
       setOrganization(created);
+      setCompanyDirty(false);
       setMessage(t("recruiter-company-created"));
     } catch (cause) {
       void dialog.showErrorDialog(
@@ -159,7 +190,8 @@ export function Settings({
     }
   }
   async function toggleNotifications() {
-    if (!settings) return;
+    if (!settings || savingNotifications) return;
+    setSavingNotifications(true);
     try {
       setSettings(
         await api.updateSettings(token, {
@@ -172,6 +204,8 @@ export function Settings({
           ? cause.message
           : t("common-notifications-error"),
       );
+    } finally {
+      setSavingNotifications(false);
     }
   }
   if (loading)
@@ -227,12 +261,13 @@ export function Settings({
                     <Input
                       id={"field-settings-821"}
                       value={profile.displayName}
-                      onChange={(event) =>
+                      onChange={(event) => {
+                        setProfileDirty(true);
                         setProfile({
                           ...profile,
                           displayName: event.target.value,
-                        })
-                      }
+                        });
+                      }}
                       className={"interview-input"}
                     ></Input>
                   </Field>
@@ -243,9 +278,10 @@ export function Settings({
                     <Input
                       id={"field-settings-823"}
                       value={profile.phone}
-                      onChange={(event) =>
-                        setProfile({ ...profile, phone: event.target.value })
-                      }
+                      onChange={(event) => {
+                        setProfileDirty(true);
+                        setProfile({ ...profile, phone: event.target.value });
+                      }}
                       className={"interview-input"}
                     ></Input>
                   </Field>
@@ -268,15 +304,17 @@ export function Settings({
                       rows={3}
                       id={"field-settings-827"}
                       value={profile.bio}
-                      onChange={(event) =>
-                        setProfile({ ...profile, bio: event.target.value })
-                      }
+                      onChange={(event) => {
+                        setProfileDirty(true);
+                        setProfile({ ...profile, bio: event.target.value });
+                      }}
                       className={"interview-input"}
                     ></Textarea>
                   </Field>
                   <Button
                     variant={"default"}
                     type={"button"}
+                    disabled={savingProfile || profile.displayName.trim().length < 2}
                     onClick={saveProfile}
                     className={"iv-829"}
                     style={{ "--iv-829-0": primary } as CSSProperties}
@@ -301,9 +339,10 @@ export function Settings({
                     <Input
                       id={"field-settings-832"}
                       value={company.name}
-                      onChange={(event) =>
-                        setCompany({ ...company, name: event.target.value })
-                      }
+                      onChange={(event) => {
+                        setCompanyDirty(true);
+                        setCompany({ ...company, name: event.target.value });
+                      }}
                       className={"interview-input"}
                     ></Input>
                   </Field>
@@ -315,12 +354,13 @@ export function Settings({
                       rows={4}
                       id={"field-settings-834"}
                       value={company.description}
-                      onChange={(event) =>
+                      onChange={(event) => {
+                        setCompanyDirty(true);
                         setCompany({
                           ...company,
                           description: event.target.value,
-                        })
-                      }
+                        });
+                      }}
                       className={"interview-input"}
                     ></Textarea>
                   </Field>
@@ -363,7 +403,7 @@ export function Settings({
                         settings?.notificationsEnabled ? "default" : "outline"
                       }
                       type={"button"}
-                      disabled={!settings}
+                      disabled={!settings || savingNotifications}
                       onClick={() => void toggleNotifications()}
                       className={"iv-840"}
                       style={

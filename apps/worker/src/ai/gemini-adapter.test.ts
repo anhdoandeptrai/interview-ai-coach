@@ -30,10 +30,12 @@ test('Gemini structured output uses the server-only key and validates parsed JSO
     });
     assert.match(calledUrl, /models\/gemini-test-model:generateContent/);
     assert.equal(new Headers(sentHeaders).get('x-goog-api-key'), 'test-only-secret');
-    const responseFormat = (sentBody.generationConfig as Record<string, unknown>).responseFormat as Record<string, unknown>;
-    assert.deepEqual(responseFormat.text, {
-      mimeType: 'application/json',
-      schema: { type: 'object', properties: { rating: { type: 'integer' } }, required: ['rating'] },
+    const generationConfig = sentBody.generationConfig as Record<string, unknown>;
+    assert.equal(generationConfig.responseMimeType, 'application/json');
+    assert.deepEqual(generationConfig.responseSchema, {
+      type: 'object',
+      properties: { rating: { type: 'integer' } },
+      required: ['rating'],
     });
     assert.deepEqual(result.value, { rating: 82 });
     assert.equal(result.inputTokens, 11);

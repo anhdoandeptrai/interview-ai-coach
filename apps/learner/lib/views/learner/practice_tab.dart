@@ -37,11 +37,13 @@ class PracticeTab extends StatefulWidget {
 
 class _PracticeTabState extends State<PracticeTab> {
   late PracticeMode _mode;
+  String? _lastActiveSessionId;
 
   @override
   void initState() {
     super.initState();
     final active = widget.viewModel.practiceSession;
+    _lastActiveSessionId = active?.id;
     _mode = active?.questionSet.mode == 'PRESENTATION'
         ? PracticeMode.presentation
         : PracticeMode.interview;
@@ -51,8 +53,9 @@ class _PracticeTabState extends State<PracticeTab> {
   void didUpdateWidget(covariant PracticeTab oldWidget) {
     super.didUpdateWidget(oldWidget);
     final active = widget.viewModel.practiceSession;
-    if (active?.status == 'IN_PROGRESS') {
-      _mode = active!.questionSet.mode == 'PRESENTATION'
+    if (active?.status == 'IN_PROGRESS' && active?.id != _lastActiveSessionId) {
+      _lastActiveSessionId = active!.id;
+      _mode = active.questionSet.mode == 'PRESENTATION'
           ? PracticeMode.presentation
           : PracticeMode.interview;
     }
@@ -80,7 +83,12 @@ class _PracticeTabState extends State<PracticeTab> {
         ]),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            88 + MediaQuery.viewPaddingOf(context).bottom,
+          ),
           children: [
             Text(
               context.tr('practice-flow-title'),

@@ -15,8 +15,8 @@ importers:
   apps/admin-web:
     dependencies:
       '@cas/common-ui':
-        specifier: 0.220.1
-        version: 0.220.1(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(babel-plugin-macros@3.1.0)(class-transformer@0.5.1)(class-validator@0.14.4)(effect@3.21.0)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(recharts@3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1)(redux@5.0.1))(typescript@5.9.3)(use-sync-external-store@1.7.0(react@19.3.1))(vite@6.4.3(@types/node@22.20.1)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.13))
+        specifier: 0.221.0
+        version: 0.221.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(babel-plugin-macros@3.1.0)(class-transformer@0.5.1)(class-validator@0.14.4)(effect@3.21.0)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(recharts@3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1)(redux@5.0.1))(typescript@5.9.3)(use-sync-external-store@1.7.0(react@19.3.1))(vite@6.4.3(@types/node@22.20.1)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.13))
       '@hugeicons/core-free-icons':
         specifier: ^4.5.0
         version: 4.5.0
@@ -216,8 +216,8 @@ importers:
   apps/recruiter-web:
     dependencies:
       '@cas/common-ui':
-        specifier: 0.220.1
-        version: 0.220.1(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(babel-plugin-macros@3.1.0)(class-transformer@0.5.1)(class-validator@0.14.4)(effect@3.21.0)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(recharts@3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1)(redux@5.0.1))(typescript@5.9.3)(use-sync-external-store@1.7.0(react@19.3.1))(vite@6.4.3(@types/node@22.20.1)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.13))
+        specifier: 0.221.0
+        version: 0.221.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(babel-plugin-macros@3.1.0)(class-transformer@0.5.1)(class-validator@0.14.4)(effect@3.21.0)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(recharts@3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1)(redux@5.0.1))(typescript@5.9.3)(use-sync-external-store@1.7.0(react@19.3.1))(vite@6.4.3(@types/node@22.20.1)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.13))
       '@hugeicons/core-free-icons':
         specifier: ^4.5.0
         version: 4.5.0
@@ -331,8 +331,8 @@ importers:
   packages/design-system:
     dependencies:
       '@cas/common-ui':
-        specifier: 0.220.1
-        version: 0.220.1(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(babel-plugin-macros@3.1.0)(class-transformer@0.5.1)(class-validator@0.14.4)(effect@3.21.0)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(recharts@3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1)(redux@5.0.1))(typescript@5.9.3)(use-sync-external-store@1.7.0(react@19.3.1))(vite@6.4.3(@types/node@22.20.1)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.13))
+        specifier: 0.221.0
+        version: 0.221.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(babel-plugin-macros@3.1.0)(class-transformer@0.5.1)(class-validator@0.14.4)(effect@3.21.0)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(recharts@3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1)(redux@5.0.1))(typescript@5.9.3)(use-sync-external-store@1.7.0(react@19.3.1))(vite@6.4.3(@types/node@22.20.1)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.13))
       '@hugeicons/core-free-icons':
         specifier: ^4.5.0
         version: 4.5.0
@@ -806,8 +806,8 @@ packages:
     resolution: {integrity: sha512-0GEz8qJWokkUVYQYRukmkSHIFNoBH8QTreeHrAFbvz1XFYc3Y+puhMs8PQ5x8GNugiC2l5jvDBXKLbBIByeSBw==}
     hasBin: true
 
-  '@cas/common-ui@0.220.1':
-    resolution: {integrity: sha1-/2O52C0M35gpuV9QQ4YeF/NVrEc=, tarball: http://192.168.1.22/api/v4/projects/35/packages/npm/@cas/common-ui/-/@cas/common-ui-0.220.1.tgz}
+  '@cas/common-ui@0.221.0':
+    resolution: {integrity: sha1-IlGvIB2XzC2DsqVNZliTS99EN80=, tarball: http://192.168.1.22/api/v4/projects/35/packages/npm/@cas/common-ui/-/@cas/common-ui-0.221.0.tgz}
     engines: {node: '>=22.13.0'}
     peerDependencies:
       react: '>=18'
@@ -7809,7 +7809,7 @@ snapshots:
     dependencies:
       css-tree: 3.2.1
 
-  '@cas/common-ui@0.220.1(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(babel-plugin-macros@3.1.0)(class-transformer@0.5.1)(class-validator@0.14.4)(effect@3.21.0)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(recharts@3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1)(redux@5.0.1))(typescript@5.9.3)(use-sync-external-store@1.7.0(react@19.3.1))(vite@6.4.3(@types/node@22.20.1)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.13))':
+  '@cas/common-ui@0.221.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(babel-plugin-macros@3.1.0)(class-transformer@0.5.1)(class-validator@0.14.4)(effect@3.21.0)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(recharts@3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1)(redux@5.0.1))(typescript@5.9.3)(use-sync-external-store@1.7.0(react@19.3.1))(vite@6.4.3(@types/node@22.20.1)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.13))':
     dependencies:
       '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@codemirror/autocomplete': 6.20.4

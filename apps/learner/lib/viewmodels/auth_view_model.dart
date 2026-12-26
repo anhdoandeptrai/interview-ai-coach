@@ -106,7 +106,7 @@ class AuthViewModel extends ChangeNotifier {
           'This mobile app is for learner accounts. Please use the recruiter or university admin workspace.');
     }
     await _hydrate(signedIn);
-    await _store.write(signedIn);
+    await _store.write(session ?? signedIn);
   }
 
   void _persistRefreshedSession(Session refreshed) {
@@ -114,5 +114,13 @@ class AuthViewModel extends ChangeNotifier {
     _store.write(refreshed);
     if (profile == null || settings == null) return;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    if (_api.onSessionRefreshed == _persistRefreshedSession) {
+      _api.onSessionRefreshed = null;
+    }
+    super.dispose();
   }
 }

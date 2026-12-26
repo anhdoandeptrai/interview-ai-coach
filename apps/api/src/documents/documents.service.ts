@@ -34,7 +34,8 @@ export class DocumentsService {
 
   async createUploadUrl(ownerId: string, input: CreateUploadUrlDto) {
     if (input.mime !== 'application/pdf') throw new BadRequestException({ code: 'UNSUPPORTED_MIME', message: 'Only PDF documents are accepted' });
-    const objectKey = `users/${ownerId}/documents/${randomUUID()}-${input.filename}`;
+    const safeFilename = input.filename.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '') || 'document.pdf';
+    const objectKey = `users/${ownerId}/documents/${randomUUID()}-${safeFilename}`;
     const document = await this.prisma.document.create({ data: { ownerId, kind: input.kind, objectKey, filename: input.filename, mime: input.mime, size: input.size } });
     const uploadUrl = await getSignedUrl(this.publicStorage, new PutObjectCommand({ Bucket: this.bucket, Key: objectKey, ContentType: input.mime }), { expiresIn: 900 });
     return { documentId: document.id, objectKey, uploadUrl, expiresIn: 900, status: document.extractionStatus };

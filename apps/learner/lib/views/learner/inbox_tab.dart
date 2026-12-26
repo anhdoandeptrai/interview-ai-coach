@@ -142,7 +142,12 @@ class _InboxTabState extends State<InboxTab> {
     }
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+      padding: EdgeInsets.fromLTRB(
+        14,
+        4,
+        14,
+        88 + MediaQuery.viewPaddingOf(context).bottom,
+      ),
       itemCount: conversations.length,
       separatorBuilder: (_, __) => const SizedBox(height: 2),
       itemBuilder: (context, index) {
@@ -297,16 +302,6 @@ class _ConversationListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 4),
-              if (unread)
-                Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: scheme.primary,
-                    shape: BoxShape.circle,
-                  ),
-                ),
             ],
           ),
         ),
@@ -877,7 +872,10 @@ class _ConversationBodyState extends State<_ConversationBody> {
       setState(_selectedImages.clear);
       _scrollToLatest();
     } catch (_) {
-      if (mounted) await _showMessage(context.tr('inbox-send-image-error'));
+      if (mounted) {
+        await _showMessage(context.tr(
+            images.isNotEmpty ? 'inbox-send-image-error' : 'common-error'));
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -931,7 +929,7 @@ class _ConversationBodyState extends State<_ConversationBody> {
 
   @override
   void dispose() {
-    widget.viewModel.closeConversation(widget.conversation.id);
+    widget.viewModel.closeConversation(widget.conversation.id, notify: false);
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();

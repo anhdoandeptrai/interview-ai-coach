@@ -1155,11 +1155,15 @@ class ApiClient {
     try {
       return await _requestOnce(path, token: token, method: method, body: body);
     } on ApiException catch (exception) {
-      final canRefresh = exception.statusCode == 401 &&
+      final canRecover = exception.statusCode == 401 &&
           token != null &&
           path != '/auth/refresh' &&
-          _session?.accessToken == token;
-      if (!canRefresh) rethrow;
+          _session != null;
+      if (!canRecover) rethrow;
+      if (_session!.accessToken != token) {
+        return _requestOnce(path,
+            token: _session!.accessToken, method: method, body: body);
+      }
       final refreshed = await _refreshSession();
       return _requestOnce(path,
           token: refreshed.accessToken, method: method, body: body);
@@ -1207,6 +1211,18 @@ class ApiClient {
 
     void scheduleReconnect() {
       if (stopped || reconnectTimer != null) return;
+      heartbeatTimer?.cancel();
+      heartbeatTimer = null;
+      final activeSubscription = socketSubscription;
+      socketSubscription = null;
+      if (activeSubscription != null) {
+        unawaited(activeSubscription.cancel());
+      }
+      final activeChannel = channel;
+      channel = null;
+      if (activeChannel != null) {
+        unawaited(activeChannel.sink.close());
+      }
       failures += 1;
       final seconds = math.min(30, 1 << math.min(failures - 1, 5));
       reconnectTimer = Timer(Duration(seconds: seconds), () {
@@ -1487,9 +1503,9 @@ class ApiClient {
           {String? displayName, String? phone, String? bio}) async =>
       UserProfile.fromJson(
           await _request('/me', token: token, method: 'PATCH', body: {
-        'displayName': displayName,
-        'phone': phone,
-        'bio': bio,
+        if (displayName != null) 'displayName': displayName,
+        if (phone != null) 'phone': phone,
+        if (bio != null) 'bio': bio,
       }));
   Future<UserSettings> settings(String token) async =>
       UserSettings.fromJson(await _request('/me/settings', token: token));
@@ -1828,12 +1844,13 @@ class ApiClient {
         bytes: bytes,
       );
     } on ApiException catch (exception) {
-      final canRefresh =
-          exception.statusCode == 401 && _session?.accessToken == token;
-      if (!canRefresh) rethrow;
-      final refreshed = await _refreshSession();
+      final canRecover = exception.statusCode == 401 && _session != null;
+      if (!canRecover) rethrow;
+      final nextToken = _session!.accessToken != token
+          ? _session!.accessToken
+          : (await _refreshSession()).accessToken;
       return _uploadConversationImageOnce(
-        refreshed.accessToken,
+        nextToken,
         conversationId,
         filename: filename,
         bytes: bytes,

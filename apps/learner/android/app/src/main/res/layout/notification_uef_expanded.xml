@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="top"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingEnd="10dp">
+
+            <TextView
+                android:id="@+id/noti_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="#111827"
+                android:textSize="14.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/noti_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:lineSpacingExtra="2dp"
+                android:maxLines="8"
+                android:textColor="#374151"
+                android:textSize="13.5sp" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/noti_brand_logo"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="Logo UEF"
+            android:scaleType="fitCenter"
+            android:src="@drawable/uef_noti_logo" />
+    </LinearLayout>
+
+    <!-- Only shown when the message actually contains an attached image -->
+    <ImageView
+        android:id="@+id/noti_attached_photo"
+        android:layout_width="match_parent"
+        android:layout_height="150dp"
+        android:layout_marginTop="8dp"
+        android:contentDescription="Hình ảnh đính kèm"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+</LinearLayout>

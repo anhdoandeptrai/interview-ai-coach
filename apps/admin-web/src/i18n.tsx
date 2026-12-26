@@ -30,7 +30,7 @@ async function loadCatalog(locale: string, signal?: AbortSignal) {
   try {
     const response = await fetch(
       API_URL + "/i18n/catalog?locale=" + localeCode(locale),
-      { signal },
+      { cache: "no-store", signal },
     );
     if (!response.ok) return {};
     const catalog = (await response.json()) as { entries: TranslationEntries };

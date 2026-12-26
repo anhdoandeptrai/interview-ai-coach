@@ -71,13 +71,14 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
   }
 
   Future<void> _sendChatMessage([String? prompt]) async {
+    if (widget.viewModel.practiceChatSending) return;
     if (prompt != null) _chatController.text = prompt;
     final message = (prompt ?? _chatController.text).trim();
-    if (message.isEmpty || widget.viewModel.practiceChatSending) return;
+    if (message.isEmpty) return;
     try {
       await widget.viewModel
           .sendPracticeChatMessage(widget.session.id, message);
-      _chatController.clear();
+      if (mounted) _chatController.clear();
     } catch (_) {
       if (mounted) {
         final l10n = AppLocalizations.of(context);

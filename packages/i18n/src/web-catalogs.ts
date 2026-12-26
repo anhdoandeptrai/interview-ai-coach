@@ -313,6 +313,7 @@ function buildCatalog(locale: 'en' | 'vi'): TranslationEntries {
     'inbox-empty-title': ['Your inbox is clear', 'Hộp thư đang trống'],
     'inbox-empty-message': ['Start a conversation from an applicant profile to follow up here.', 'Bắt đầu từ hồ sơ ứng viên để tiếp tục trao đổi tại đây.'],
     'inbox-search': ['Search conversations', 'Tìm cuộc hội thoại'],
+    'inbox-search-empty-message': ['No matching conversations.', 'Không tìm thấy cuộc hội thoại nào.'],
     'inbox-select-conversation': ['Select a conversation to view messages.', 'Chọn một cuộc hội thoại để xem tin nhắn.'],
     'inbox-write-message': ['Write a message…', 'Nhập tin nhắn…'],
     'inbox-sent': ['Sent', 'Đã gửi'],
@@ -437,6 +438,12 @@ function buildCatalog(locale: 'en' | 'vi'): TranslationEntries {
     'recruiter-match-threshold': ['Match threshold (%)', 'Ngưỡng phù hợp (%)'],
     'recruiter-weights-total-helper': ['Weights must total 100. The threshold determines whether a CV meets the criteria.', 'Tổng tỷ trọng phải bằng 100%. Ngưỡng phù hợp dùng để xác định CV có đạt yêu cầu hay không.'],
     'recruiter-no-matching-candidates': ['No matching candidates.', 'Không tìm thấy ứng viên phù hợp.'],
+    'nav-group-overview': ['Overview', 'Tổng quan'],
+    'nav-group-learning': ['Learning & Learners', 'Đào tạo & Người học'],
+    'nav-group-recruitment': ['Employers & Recruitment', 'Doanh nghiệp & Tuyển dụng'],
+    'nav-group-system': ['System & Governance', 'Hệ thống & Quản trị'],
+    'nav-group-hiring': ['Hiring & Candidates', 'Tuyển dụng & Ứng viên'],
+    'nav-group-workspace': ['Settings', 'Thiết lập'],
   };
   for (const [key, values] of Object.entries(semantic)) entries[key] = values[locale === 'en' ? 0 : 1];
   for (const [index, [, english, vietnamese]] of extraCopy.entries()) {

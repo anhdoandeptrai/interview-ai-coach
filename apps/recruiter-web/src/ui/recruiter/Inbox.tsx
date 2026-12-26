@@ -67,6 +67,9 @@ export function Inbox({ token, userId, initialConversationId }: Props) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const initialConversationRef = useRef(initialConversationId);
+  const conversationsRef = useRef<Conversation[]>([]);
+  const mountedInitialRef = useRef(false);
+  const selectedIdRef = useRef<string | undefined>(undefined);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const selectedImagesRef = useRef<SelectedImage[]>([]);
   const messageScrollerRef = useRef<HTMLDivElement | null>(null);
@@ -110,30 +113,44 @@ export function Inbox({ token, userId, initialConversationId }: Props) {
     }
   }, [t, token]);
   useEffect(() => {
+    conversationsRef.current = conversations;
+  }, [conversations]);
+  useEffect(() => {
     void loadConversations();
   }, [loadConversations]);
   useEffect(() => {
+    if (!mountedInitialRef.current) {
+      mountedInitialRef.current = true;
+      return;
+    }
     if (!initialConversationId) return;
     initialConversationRef.current = initialConversationId;
-    const existing = conversations.find(
+    const existing = conversationsRef.current.find(
       (item) => item.id === initialConversationId,
     );
-    if (existing) setSelected(existing);
-    else void loadConversations();
-  }, [conversations, initialConversationId, loadConversations]);
+    if (existing) {
+      initialConversationRef.current = null;
+      setSelected(existing);
+    } else {
+      void loadConversations();
+    }
+  }, [initialConversationId, loadConversations]);
   const selectedId = selected?.id;
+  selectedIdRef.current = selectedId;
   const canMarkSelectedRead = () =>
     document.visibilityState === "visible" && document.hasFocus();
   const refreshSelectedMessages = useCallback(async () => {
     if (!selectedId) return;
+    const targetId = selectedId;
     try {
-      const items = await api.messages(token, selectedId);
+      const items = await api.messages(token, targetId);
+      if (selectedIdRef.current !== targetId) return;
       setMessages(items);
       const hasUnreadIncoming = items.some(
         (message) => message.senderId !== userId && !message.readAt,
       );
       if (hasUnreadIncoming && canMarkSelectedRead()) {
-        void api.markConversationRead(token, selectedId).catch(() => undefined);
+        void api.markConversationRead(token, targetId).catch(() => undefined);
       }
     } catch {
       /* Keep the last successful messages while the connection recovers. */
@@ -181,7 +198,7 @@ export function Inbox({ token, userId, initialConversationId }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [selectedId, t, token, userId]);
+  }, [selectedId, token, userId]);
   useEffect(() => {
     if (!selectedId || messagesLoading) return;
     const shouldScroll =
@@ -233,24 +250,33 @@ export function Inbox({ token, userId, initialConversationId }: Props) {
   async function send() {
     if (!selected || (!body.trim() && selectedImages.length === 0) || sending)
       return;
+    const targetId = selected.id;
+    const draftBody = body.trim();
+    const draftImages = [...selectedImages];
     setSending(true);
     try {
       const attachments: MessageAttachment[] = [];
-      for (const image of selectedImages) {
+      for (const image of draftImages) {
         attachments.push(
-          await api.uploadConversationImage(token, selected.id, image.file),
+          await api.uploadConversationImage(token, targetId, image.file),
         );
       }
       const message = await api.sendMessage(
         token,
-        selected.id,
-        body.trim(),
+        targetId,
+        draftBody,
         attachments,
       );
-      forceScrollToLatestRef.current = true;
-      setMessages((current) => [...current, message]);
-      setBody("");
-      clearSelectedImages();
+      if (selectedIdRef.current === targetId) {
+        forceScrollToLatestRef.current = true;
+        setMessages((current) =>
+          current.some((item) => item.id === message.id)
+            ? current
+            : [...current, message],
+        );
+        setBody("");
+        clearSelectedImages();
+      }
       await loadConversations();
     } catch (cause) {
       setError(
@@ -385,7 +411,7 @@ export function Inbox({ token, userId, initialConversationId }: Props) {
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                       placeholder={t("inbox-search")}
-                      className={"interview-input iv-639"}
+                      className={"interview-input"}
                     ></Input>
                   </Field>
                 </div>
@@ -416,6 +442,10 @@ export function Inbox({ token, userId, initialConversationId }: Props) {
                         type={"button"}
                         key={item.id}
                         onClick={() => {
+                          if (selected?.id !== item.id) {
+                            setBody("");
+                            clearSelectedImages();
+                          }
                           setSelected(item);
                           setError(null);
                         }}
@@ -953,7 +983,11 @@ export function Inbox({ token, userId, initialConversationId }: Props) {
                             value={body}
                             onChange={(event) => setBody(event.target.value)}
                             onKeyDown={(event) => {
-                              if (event.key === "Enter" && !event.shiftKey) {
+                              if (
+                                event.key === "Enter" &&
+                                !event.shiftKey &&
+                                !event.nativeEvent.isComposing
+                              ) {
                                 event.preventDefault();
                                 void send();
                               }
@@ -1050,8 +1084,10 @@ export function Inbox({ token, userId, initialConversationId }: Props) {
   );
 }
 function formatTime(value: string, locale: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
-  }).format(new Date(value));
+  }).format(date);
 }

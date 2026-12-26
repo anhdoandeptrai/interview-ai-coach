@@ -49,7 +49,8 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
   bool _appPaused = false;
   bool _syncInFlight = false;
   late final AppLifecycleListener _lifecycleListener;
-  late final StreamSubscription<void> _pushForegroundSubscription;
+  late final StreamSubscription<ForegroundPushNotification>
+      _pushForegroundSubscription;
   late final StreamSubscription<Map<String, dynamic>> _pushOpenedSubscription;
   bool _startingPractice = false;
   bool _openingPracticeRoom = false;
@@ -64,7 +65,79 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
       ..initialize();
     final pushNotifications = PushNotificationService.instance;
     _pushForegroundSubscription = pushNotifications.onForegroundMessage.listen(
-      (_) => unawaited(_viewModel.loadNotifications()),
+      (message) {
+        unawaited(_viewModel.loadNotifications());
+        if (!mounted) return;
+        final title = message.title?.trim() ?? '';
+        final body = message.body?.trim() ?? '';
+        if (title.isEmpty && body.isEmpty) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Row(
+                children: [
+                  Image.asset(
+                    'assets/brand/uef-noti-logo.png',
+                    width: 28,
+                    height: 28,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'UEF ',
+                                style: TextStyle(
+                                  color: Color(0xFFE31837),
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              TextSpan(
+                                text: 'Coach',
+                                style: TextStyle(
+                                  color: Color(0xFF0068B7),
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (title.isNotEmpty)
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        if (body.isNotEmpty)
+                          Text(
+                            body,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              behavior: SnackBarBehavior.floating,
+              action: SnackBarAction(
+                label: AppLocalizations.of(context).t('common-view'),
+                onPressed: () => unawaited(_handlePushOpen(message.data)),
+              ),
+            ),
+          );
+      },
     );
     _pushOpenedSubscription = pushNotifications.onOpenedMessage.listen(
       (data) => unawaited(_handlePushOpen(data)),
@@ -97,7 +170,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     if (initialMessage != null) unawaited(_handlePushOpen(initialMessage));
     await push.registerForUser(
       api: widget.api,
-      accessToken: widget.session.accessToken,
+      accessToken: _viewModel.accessToken,
       notificationsEnabled: _settings.notificationsEnabled,
     );
   }
@@ -159,7 +232,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
 
   Future<void> _updatePrivacy(String field, bool value) async {
     final next = await widget.api.updateSettings(
-      widget.session.accessToken,
+      _viewModel.accessToken,
       publicEmail: field == 'email' ? value : null,
       publicBio: field == 'bio' ? value : null,
       publicCv: field == 'cv' ? value : null,
@@ -177,7 +250,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     required String bio,
   }) async {
     final next = await widget.api.updateProfile(
-      widget.session.accessToken,
+      _viewModel.accessToken,
       displayName: displayName.trim(),
       phone: phone.trim().isEmpty ? null : phone.trim(),
       bio: bio.trim(),

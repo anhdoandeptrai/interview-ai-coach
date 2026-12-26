@@ -450,6 +450,7 @@
   border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
   border-top-color: var(--primary);
   border-radius: 44%;
+  transform: rotate(24deg);
   animation: interview-orbit 5s linear infinite;
 }
 .interview-splash-mark > span:nth-child(2) {

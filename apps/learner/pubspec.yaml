@@ -46,6 +46,7 @@ flutter:
   assets:
     - assets/brand/logo-horizontal.png
     - assets/brand/logo-icon.png
+    - assets/brand/uef-noti-logo.png
     - assets/brand/coach-hero.png
     - assets/fer7_emotion_model_quantized.tflite
     - assets/FER_MODEL_NOTICE.md

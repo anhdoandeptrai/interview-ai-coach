@@ -32,9 +32,11 @@ const kebabCase = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 export function Settings({
   token,
   user,
+  onProfileUpdated,
 }: {
   token: string;
   user: UserProfile | null;
+  onProfileUpdated?: (profile: UserProfile) => void;
 }) {
   const dialog = useDialog();
   const { locale, setLocale, refreshCatalog, t } = useTranslation();
@@ -50,28 +52,65 @@ export function Settings({
   const [tab, setTab] = useState(0);
   const [profile, setProfile] = useState({
     displayName: user?.displayName ?? "",
-    phone: user?.phone ?? "",
     bio: user?.bio ?? "",
   });
+  const [profileDirty, setProfileDirty] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingNotifications, setSavingNotifications] = useState(false);
+  const [importingCatalog, setImportingCatalog] = useState(false);
+  const [settingsError, setSettingsError] = useState("");
+  useEffect(() => {
+    if (!user || profileDirty) return;
+    setProfile({
+      displayName: user.displayName ?? "",
+      bio: user.bio ?? "",
+    });
+  }, [user, profileDirty]);
   const [message, setMessage] = useState("");
   useEffect(() => {
+    let active = true;
+    setSettingsError("");
     api
       .settings(token)
-      .then(setSettings)
-      .catch(() => undefined);
+      .then((next) => {
+        if (active) setSettings(next);
+      })
+      .catch((cause) => {
+        if (active)
+          setSettingsError(
+            cause instanceof Error
+              ? cause.message
+              : t("common-notifications-error"),
+          );
+      });
+    return () => {
+      active = false;
+    };
   }, [token]);
   async function saveProfile() {
+    if (savingProfile) return;
+    setSavingProfile(true);
+    setMessage("");
     try {
-      await api.updateProfile(token, profile);
+      const updated = await api.updateProfile(token, {
+        displayName: profile.displayName.trim(),
+        bio: profile.bio,
+      });
+      setProfileDirty(false);
+      onProfileUpdated?.(updated);
       setMessage(t("common-profile-saved"));
     } catch (cause) {
       void dialog.showErrorDialog(
         cause instanceof Error ? cause.message : t("common-profile-save-error"),
       );
+    } finally {
+      setSavingProfile(false);
     }
   }
   async function toggleNotifications() {
-    if (!settings) return;
+    if (!settings || savingNotifications) return;
+    setSavingNotifications(true);
+    setMessage("");
     try {
       setSettings(
         await api.updateSettings(token, {
@@ -85,29 +124,43 @@ export function Settings({
           ? cause.message
           : t("common-notifications-error"),
       );
+    } finally {
+      setSavingNotifications(false);
     }
   }
   async function importCatalog(file: File) {
+    if (importingCatalog) return;
+    setImportingCatalog(true);
+    setMessage("");
+    let importedLocales: string[] = [];
     try {
       let rows: Record<string, unknown>[];
       if (file.name.toLowerCase().endsWith(".json")) {
-        const parsed = JSON.parse(await file.text()) as
-          | {
-              locale?: string;
-              entries?: Record<string, string>;
-            }
-          | Record<string, string>;
-        if ("entries" in parsed && parsed.entries) {
+        const parsed = JSON.parse(await file.text()) as unknown;
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new Error(t("admin-catalog-import-error"));
+        }
+        const record = parsed as Record<string, unknown>;
+        if (
+          "entries" in record &&
+          record.entries &&
+          typeof record.entries === "object" &&
+          !Array.isArray(record.entries)
+        ) {
           const localeColumn =
-            "locale" in parsed && parsed.locale ? parsed.locale : "vi";
-          rows = Object.entries(parsed.entries).map(([key, value]) => ({
-            key,
-            [localeColumn]: value,
-          }));
+            typeof record.locale === "string" && record.locale.trim()
+              ? record.locale.trim().toLowerCase()
+              : locale;
+          rows = Object.entries(record.entries as Record<string, unknown>).map(
+            ([key, value]) => ({
+              key,
+              [localeColumn]: value,
+            }),
+          );
         } else {
-          rows = Object.entries(parsed).map(([key, value]) => ({
+          rows = Object.entries(record).map(([key, value]) => ({
             key,
-            vi: value,
+            [locale]: value,
           }));
         }
       } else {
@@ -124,7 +177,10 @@ export function Settings({
       const issues: string[] = [];
       rows.forEach((row, index) => {
         const line = index + 2;
-        const key = String(row.key ?? "").trim();
+        const keyEntry = Object.entries(row).find(
+          ([column]) => column.trim().toLowerCase() === "key",
+        );
+        const key = String(keyEntry?.[1] ?? "").trim();
         if (!key) {
           issues.push(t("admin-catalog-missing-key", { line }));
           return;
@@ -176,8 +232,8 @@ export function Settings({
           entries: entriesByLocale[catalogLocale],
           sourceFile: file.name,
         });
+        importedLocales.push(catalogLocale);
       }
-      if (locales.includes(locale)) refreshCatalog();
       const count = locales.reduce(
         (sum, code) => sum + Object.keys(entriesByLocale[code]).length,
         0,
@@ -198,6 +254,9 @@ export function Settings({
           ? cause.message
           : t("admin-catalog-import-error"),
       );
+    } finally {
+      if (importedLocales.includes(locale)) refreshCatalog();
+      setImportingCatalog(false);
     }
   }
   return (
@@ -242,12 +301,13 @@ export function Settings({
                     <Input
                       id={"field-settings-470"}
                       value={profile.displayName}
-                      onChange={(event) =>
+                      onChange={(event) => {
+                        setProfileDirty(true);
                         setProfile({
                           ...profile,
                           displayName: event.target.value,
-                        })
-                      }
+                        });
+                      }}
                       className={"interview-input"}
                     ></Input>
                   </Field>
@@ -270,15 +330,17 @@ export function Settings({
                       rows={3}
                       id={"field-settings-474"}
                       value={profile.bio}
-                      onChange={(event) =>
-                        setProfile({ ...profile, bio: event.target.value })
-                      }
+                      onChange={(event) => {
+                        setProfileDirty(true);
+                        setProfile({ ...profile, bio: event.target.value });
+                      }}
                       className={"interview-input"}
                     ></Textarea>
                   </Field>
                   <Button
                     variant={"default"}
                     type={"button"}
+                    disabled={savingProfile}
                     onClick={saveProfile}
                     className={"iv-476"}
                     style={{ "--iv-476-0": primary } as CSSProperties}
@@ -353,6 +415,7 @@ export function Settings({
                       <Button
                         variant={"ghost"}
                         type={"button"}
+                        disabled={importingCatalog}
                         onClick={() => inputRef.current?.click()}
                         className={"iv-488"}
                         style={
@@ -395,13 +458,18 @@ export function Settings({
                         {t("web-ui-126")}
                       </div>
                     </div>
+                    {settingsError && (
+                      <Alert variant={"destructive"}>
+                        <AlertDescription>{settingsError}</AlertDescription>
+                      </Alert>
+                    )}
                     <Button
                       variant={
                         settings?.notificationsEnabled ? "default" : "outline"
                       }
                       size={"sm"}
                       type={"button"}
-                      disabled={!settings}
+                      disabled={!settings || savingNotifications}
                       onClick={() => void toggleNotifications()}
                       className={"iv-496"}
                       style={

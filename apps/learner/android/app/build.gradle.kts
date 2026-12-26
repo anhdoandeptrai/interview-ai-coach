@@ -8,7 +8,7 @@ plugins {
 android {
     namespace = "com.example.interview_learner"
     compileSdk = 36
-    ndkVersion = "27.0.12077973"
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -44,6 +44,8 @@ flutter {
 }
 
 dependencies {
+    implementation(platform("com.google.firebase:firebase-bom:33.10.0"))
+    implementation("com.google.firebase:firebase-messaging")
     // The ML Kit Flutter plugin references these optional script classes from
     // its native switch even when the app selects Latin. Package them so R8
     // can resolve all branches in release builds.

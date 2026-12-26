@@ -43,13 +43,16 @@ async function refreshSession(refreshToken: string): Promise<Session | null> {
       false,
     )
       .then((session) => {
+        if (!sessionStore.read()) return null;
         sessionStore.write(session);
         notifySessionRefreshed(session);
         return session;
       })
-      .catch(() => {
-        sessionStore.clear();
-        notifySessionExpired();
+      .catch((cause) => {
+        if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) {
+          sessionStore.clear();
+          notifySessionExpired();
+        }
         return null;
       })
       .finally(() => { refreshInFlight = null; });
@@ -94,7 +97,10 @@ async function request<T>(path: string, init: RequestInit = {}, accessToken?: st
     } catch { /* keep the HTTP fallback */ }
     throw new ApiError(response.status, message);
   }
-  return response.json() as Promise<T>;
+  if (response.status === 204) return undefined as T;
+  const text = await response.text();
+  if (!text) return undefined as T;
+  return JSON.parse(text) as T;
 }
 
 async function requestBlob(path: string, accessToken: string, retryOnUnauthorized = true): Promise<Blob> {
@@ -168,7 +174,7 @@ export const api = {
   health: () => request<Health>('/health'),
   availableLocales: () => request<Array<{ locale: string; name: string }>>('/i18n/locales'),
   login: loginWithPassword,
-  logout: (refreshToken: string) => request<{ success: boolean }>('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) }),
+  logout: (refreshToken: string) => request<{ ok?: boolean; success?: boolean }>('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) }),
   me: (token: string) => request<UserProfile>('/me', {}, token),
   settings: (token: string) => request<UserSettings>('/me/settings', {}, token),
   updateProfile: (token: string, input: Partial<Pick<UserProfile, 'displayName' | 'phone' | 'bio'>>) => request<UserProfile>('/me', { method: 'PATCH', body: JSON.stringify(input) }, token),
@@ -178,7 +184,7 @@ export const api = {
   markNotificationRead: (token: string, id: string) => request<{ ok: boolean }>(`/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' }, token),
   markAllNotificationsRead: (token: string) => request<{ count: number }>('/notifications/read-all', { method: 'PATCH' }, token),
   createUploadUrl: (token: string, input: { kind: DocumentKind; filename: string; mime: string; size: number }) => request<DocumentUpload>('/documents/upload-url', { method: 'POST', body: JSON.stringify(input) }, token),
-  completeDocument: (token: string, id: string) => request<Document>(`/documents/${id}/complete`, { method: 'POST', body: JSON.stringify({}) }, token),
+  completeDocument: (token: string, id: string, extractedText?: string) => request<Document>(`/documents/${id}/complete`, { method: 'POST', body: JSON.stringify(extractedText !== undefined ? { extractedText } : {}) }, token),
   document: (token: string, id: string) => request<Document>(`/documents/${id}`, {}, token),
   analytics: (token: string) => request<AnalyticsOverview>('/admin/analytics/overview', {}, token),
   activity: (token: string, days = 30) => request<AnalyticsActivityPoint[]>(`/admin/analytics/activity?days=${days}`, {}, token),
@@ -251,8 +257,9 @@ export function connectRealtime(token: string, onEvent: (event: RealtimeEvent) =
       const { ticket } = await api.realtimeTicket(currentToken);
       currentToken = sessionStore.read()?.accessToken ?? currentToken;
       if (stopped) return;
-      const socketUrl = `${API_URL.replace(/^http/u, 'ws').replace(/\/+$/u, '')}/realtime/socket?ticket=${encodeURIComponent(ticket)}`;
-      const connection = new WebSocket(socketUrl);
+      const resolved = new URL(`${API_URL.replace(/\/+$/u, '')}/realtime/socket?ticket=${encodeURIComponent(ticket)}`, window.location.origin);
+      resolved.protocol = resolved.protocol === 'https:' ? 'wss:' : 'ws:';
+      const connection = new WebSocket(resolved.toString());
       socket = connection;
       connection.onopen = () => {
         if (stopped) { connection.close(1000, 'Client stopped'); return; }

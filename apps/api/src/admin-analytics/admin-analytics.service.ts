@@ -15,8 +15,9 @@ export class AdminAnalyticsService {
 
   constructor(private readonly prisma: PrismaService, private readonly notifications: NotificationsService, private readonly audit: AuditService, config: ConfigService) {
     this.bucket = config.getOrThrow<string>('S3_BUCKET');
+    const endpoint = config.get<string>('S3_ENDPOINT', 'http://localhost:9000');
     this.storage = new S3Client({
-      endpoint: config.get<string>('S3_ENDPOINT', 'http://localhost:9000'),
+      endpoint: config.get<string>('S3_PUBLIC_ENDPOINT', endpoint),
       region: config.get<string>('S3_REGION', 'us-east-1'),
       forcePathStyle: true,
       credentials: { accessKeyId: config.getOrThrow<string>('S3_ACCESS_KEY'), secretAccessKey: config.getOrThrow<string>('S3_SECRET_KEY') },
@@ -347,6 +348,8 @@ export class AdminAnalyticsService {
   }
 
   async updateOrganizationStatus(actorId: string, id: string, status: OrganizationStatus) {
+    const existing = await this.prisma.organization.findUnique({ where: { id }, select: { id: true } });
+    if (!existing) throw new NotFoundException({ code: 'ORGANIZATION_NOT_FOUND', message: 'Organization not found' });
     const organization = await this.prisma.organization.update({ where: { id }, data: { status }, select: { id: true, name: true, slug: true, description: true, status: true, createdAt: true, updatedAt: true, members: { select: { userId: true } } } });
     await this.notifications.createMany(organization.members.map((member) => ({
       userId: member.userId,

@@ -1,58 +1,64 @@
-import { BaseLayout, DataTable, useDialog } from "@cas/common-ui";
+import {
+  BaseLayout,
+  DataTable,
+  type DataTableColumnDef,
+  useDialog,
+} from "@cas/common-ui";
 import {
   Alert,
   AlertDescription,
   Badge,
   Button,
-  Card,
-  CardContent,
-  Field,
-  FieldLabel,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
 } from "@cas/common-ui/shadcn";
-import type {
-  RecruiterAccount,
-  RecruiterAccountStatus,
-} from "@interview/contracts";
+import {
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Refresh03Icon,
+  Search01Icon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import type { RecruiterAccount } from "@interview/contracts";
 import {
   useWorkspaceRefreshListener,
-  WorkspaceLoading,
   workspaceTokens,
 } from "@interview/design-system";
-import type { CSSProperties } from "react";
-import { useCallback, useEffect, useState } from "react";
+import type { CSSProperties, ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "../../i18n";
 import { api } from "../../infrastructure/apiClient";
-const { border, primary } = workspaceTokens;
+const { primary } = workspaceTokens;
+const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 export function Recruiters({ token }: { token: string }) {
   const dialog = useDialog();
   const { t, locale } = useTranslation();
   const [rows, setRows] = useState<RecruiterAccount[]>([]);
-  const [status, setStatus] = useState<RecruiterAccountStatus | "">("PENDING");
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const requestIdRef = useRef(0);
   const load = useCallback(async () => {
+    const reqId = ++requestIdRef.current;
     setError("");
     try {
-      setRows(await api.recruiters(token, status, search));
+      const items = await api.recruiters(token, "", search);
+      if (reqId === requestIdRef.current) setRows(items);
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : t("admin-recruiters-load-error"),
-      );
+      if (reqId === requestIdRef.current) {
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : t("admin-recruiters-load-error"),
+        );
+      }
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) setLoading(false);
     }
-  }, [search, status, t, token]);
+  }, [search, token]);
   useEffect(() => {
     setLoading(true);
     const timer = window.setTimeout(() => void load(), 200);
@@ -84,243 +90,185 @@ export function Recruiters({ token }: { token: string }) {
       setBusyId("");
     }
   }
-  return (
-    <BaseLayout className="interview-page">
+  const columns = useMemo<DataTableColumnDef<RecruiterAccount>[]>(
+    () => [
       {
-        <div className={"iv-393"}>
-          <div>
-            <h1 className={"interview-type interview-h4 iv-355"}>
-              {t("admin-recruiters-title")}
-            </h1>
-            <div className={"interview-type interview-body1 iv-356"}>
-              {t("admin-recruiters-description")}
-            </div>
+        accessorKey: "displayName",
+        header: t("admin-recruiter-name"),
+        minSize: 180,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "search",
+            placeholder: t("admin-recruiter-name"),
+          },
+        },
+        cell: ({ row: tableRow }) => (
+          <div className={"interview-type interview-body1 iv-388"}>
+            {tableRow.original.displayName}
           </div>
-          {error && (
-            <Alert variant={"destructive"}>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-          {message && (
-            <Alert variant={"default"}>
-              <AlertDescription>{message}</AlertDescription>
-            </Alert>
-          )}
-          <Card
-            className={"interview-card iv-367"}
-            style={{ "--iv-367-0": `1px solid ${border}` } as CSSProperties}
-          >
-            <CardContent>
-              <div className={"iv-365"}>
-                <Field className="interview-field">
-                  <FieldLabel htmlFor={"field-recruiters-360"}>
-                    {t("admin-recruiters-search")}
-                  </FieldLabel>
-                  <Input
-                    id={"field-recruiters-360"}
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    className={"interview-input"}
-                  ></Input>
-                </Field>
-                <Select
-                  value={String(status) || "__all__"}
-                  onValueChange={(value) =>
-                    setStatus(
-                      (value === "__all__" ? "" : value) as
-                        RecruiterAccountStatus | "",
-                    )
-                  }
+        ),
+      },
+      {
+        accessorKey: "email",
+        header: t("admin-recruiter-email"),
+        minSize: 220,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "search",
+            placeholder: t("admin-recruiter-email"),
+          },
+        },
+      },
+      {
+        accessorKey: "createdAt",
+        header: t("admin-recruiter-created"),
+        type: "dateTime",
+        minSize: 140,
+        cell: ({ row: tableRow }) => (
+          <>{new Date(tableRow.original.createdAt).toLocaleDateString(locale)}</>
+        ),
+      },
+      {
+        accessorKey: "status",
+        header: t("admin-recruiter-status"),
+        textAlign: "center",
+        minSize: 160,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "faceted",
+            placeholder: t("admin-recruiter-status"),
+            options: [
+              { value: "PENDING", label: t("admin-recruiter-status-pending") },
+              { value: "ACTIVE", label: t("admin-recruiter-status-active") },
+            ],
+          },
+        },
+        cell: ({ row: tableRow }) => {
+          const row = tableRow.original;
+          return (
+            <Badge
+              appearance="raised"
+              variant="secondary"
+              data-tone={row.status === "ACTIVE" ? "success" : "warning"}
+              className={"table-badge interview-status"}
+            >
+              <HugeiconsIcon
+                icon={
+                  row.status === "ACTIVE" ? CheckmarkCircle02Icon : Clock01Icon
+                }
+                size={12}
+                aria-hidden="true"
+              />
+              {row.status === "ACTIVE"
+                ? t("admin-recruiter-status-active")
+                : t("admin-recruiter-status-pending")}
+            </Badge>
+          );
+        },
+      },
+      {
+        id: "actions",
+        header: t("web-ui-079"),
+        textAlign: "center",
+        minSize: 140,
+        enableSorting: false,
+        cell: ({ row: tableRow }) => {
+          const row = tableRow.original;
+          return (
+            <>
+              {row.status === "PENDING" && (
+                <Button
+                  variant={"default"}
+                  size={"sm"}
+                  type={"button"}
+                  disabled={Boolean(busyId)}
+                  onClick={() => void activate(row)}
+                  className={"iv-390"}
+                  style={{ "--iv-390-0": primary } as CSSProperties}
                 >
-                  <SelectTrigger
-                    className="interview-select"
-                    aria-label={t("web-ui-078")}
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem
-                      value={String("PENDING") || "__all__"}
-                      key={String("PENDING") || "__all__"}
-                    >
-                      {t("admin-recruiter-status-pending")}
-                    </SelectItem>
-                    <SelectItem
-                      value={String("ACTIVE") || "__all__"}
-                      key={String("ACTIVE") || "__all__"}
-                    >
-                      {t("admin-recruiter-status-active")}
-                    </SelectItem>
-                    <SelectItem
-                      value={String("") || "__all__"}
-                      key={String("") || "__all__"}
-                    >
-                      {t("admin-recruiter-status-all")}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
-          <Card
-            className={"interview-card iv-392"}
-            style={{ "--iv-392-0": `1px solid ${border}` } as CSSProperties}
-          >
-            <CardContent className={"iv-391"}>
-              {loading ? (
-                <WorkspaceLoading />
-              ) : (
-                <DataTable
-                  mobileLayout="scroll"
-                  pageSize={Math.max(rows.length, 1)}
-                  persistence={{ enabled: false, tableId: "Recruiters.tsx" }}
-                  data={rows}
-                  columns={[
-                    {
-                      id: "column-0",
-                      header: () => <>{t("admin-recruiter-name")}</>,
-                      minSize: 140,
-                      enableSorting: false,
-                      cell: ({
-                        row: tableRow,
-                      }: {
-                        row: {
-                          original: (typeof rows)[number];
-                          index: number;
-                        };
-                      }) => {
-                        const row = tableRow.original;
-                        return (
-                          <>
-                            <div
-                              className={
-                                "interview-type interview-body1 iv-388"
-                              }
-                            >
-                              {row.displayName}
-                            </div>
-                          </>
-                        );
-                      },
-                    },
-                    {
-                      id: "column-1",
-                      header: () => <>{t("admin-recruiter-email")}</>,
-                      minSize: 140,
-                      enableSorting: false,
-                      cell: ({
-                        row: tableRow,
-                      }: {
-                        row: {
-                          original: (typeof rows)[number];
-                          index: number;
-                        };
-                      }) => {
-                        const row = tableRow.original;
-                        return <>{row.email}</>;
-                      },
-                    },
-                    {
-                      id: "column-2",
-                      header: () => <>{t("admin-recruiter-created")}</>,
-                      minSize: 140,
-                      enableSorting: false,
-                      cell: ({
-                        row: tableRow,
-                      }: {
-                        row: {
-                          original: (typeof rows)[number];
-                          index: number;
-                        };
-                      }) => {
-                        const row = tableRow.original;
-                        return (
-                          <>
-                            {new Date(row.createdAt).toLocaleDateString(locale)}
-                          </>
-                        );
-                      },
-                    },
-                    {
-                      id: "column-3",
-                      header: () => <>{t("admin-recruiter-status")}</>,
-                      minSize: 140,
-                      enableSorting: false,
-                      cell: ({
-                        row: tableRow,
-                      }: {
-                        row: {
-                          original: (typeof rows)[number];
-                          index: number;
-                        };
-                      }) => {
-                        const row = tableRow.original;
-                        return (
-                          <>
-                            <Badge
-                              data-tone={
-                                row.status === "ACTIVE" ? "success" : "warning"
-                              }
-                              className={"interview-status"}
-                            >
-                              {row.status === "ACTIVE"
-                                ? t("admin-recruiter-status-active")
-                                : t("admin-recruiter-status-pending")}
-                            </Badge>
-                          </>
-                        );
-                      },
-                    },
-                    {
-                      id: "column-4",
-                      header: () => <>{t("web-ui-079")}</>,
-                      minSize: 140,
-                      enableSorting: false,
-                      cell: ({
-                        row: tableRow,
-                      }: {
-                        row: {
-                          original: (typeof rows)[number];
-                          index: number;
-                        };
-                      }) => {
-                        const row = tableRow.original;
-                        return (
-                          <>
-                            {row.status === "PENDING" && (
-                              <Button
-                                variant={"default"}
-                                size={"sm"}
-                                type={"button"}
-                                disabled={Boolean(busyId)}
-                                onClick={() => void activate(row)}
-                                className={"iv-390"}
-                                style={
-                                  { "--iv-390-0": primary } as CSSProperties
-                                }
-                              >
-                                {busyId === row.id
-                                  ? t("admin-recruiter-activating")
-                                  : t("admin-recruiter-activate")}
-                              </Button>
-                            )}
-                          </>
-                        );
-                      },
-                    },
-                  ]}
-                  pagination="none"
-                  total="none"
-                  disableView
-                  enableRowSelection={false}
-                  showRowNumber={false}
-                  className="interview-data-table"
-                />
+                  {busyId === row.id
+                    ? t("admin-recruiter-activating")
+                    : t("admin-recruiter-activate")}
+                </Button>
               )}
-            </CardContent>
-          </Card>
-        </div>
-      }
+            </>
+          );
+        },
+      },
+    ],
+    [activate, busyId, locale, t],
+  );
+
+  return (
+    <BaseLayout fillHeight className="interview-page">
+      <div className="interview-table-shell">
+        {error && (
+          <Alert variant={"destructive"}>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        {message && (
+          <Alert variant={"default"}>
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        )}
+        <DataTable
+          tableId="admin-recruiters"
+          data={rows}
+          columns={columns}
+          getRowId={(row) => row.id}
+          loading={loading}
+          skeletonRows={10}
+          fillHeight
+          stickyHeader
+          stripedRows
+          enableSorting
+          enableColumnPinning
+          enableColumnResizing
+          enableColumnReordering
+          enableRowGrouping
+          filterDisplay="popover"
+          mobileLayout="scroll"
+          pageSize={20}
+          pageSizeOptions={DEFAULT_PAGE_SIZE_OPTIONS}
+          className="interview-data-table"
+          toolbarLeading={
+            <div className="interview-table-toolbar">
+              <InputGroup className="app-search-field">
+                <InputGroupInput
+                  id={"field-recruiters-360"}
+                  aria-label={t("admin-recruiters-search")}
+                  placeholder={t("admin-recruiters-search")}
+                  value={search}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    setSearch(event.target.value)
+                  }
+                />
+                <InputGroupAddon align="inline-end">
+                  <HugeiconsIcon icon={Search01Icon} size={16} />
+                </InputGroupAddon>
+              </InputGroup>
+              <Button
+                variant="outline"
+                size="icon"
+                type="button"
+                disabled={loading}
+                aria-label={t("admin-jobs-refresh")}
+                title={t("admin-jobs-refresh")}
+                onClick={() => {
+                  setLoading(true);
+                  void load();
+                }}
+              >
+                <HugeiconsIcon icon={Refresh03Icon} size={16} />
+              </Button>
+            </div>
+          }
+        />
+      </div>
     </BaseLayout>
   );
 }

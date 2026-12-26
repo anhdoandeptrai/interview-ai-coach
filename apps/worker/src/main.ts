@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'node:crypto';
 import { AiRunStatus, DocumentStatus, MediaCaptureStatus, NotificationType, PrismaClient, PracticeMode, QuestionSetStatus } from '@prisma/client';
@@ -16,6 +16,8 @@ const workerHeartbeatKey = 'interview:worker:heartbeat';
 const prisma = new PrismaClient();
 const redis = new IORedis(process.env.REDIS_URL ?? 'redis://localhost:6379', { maxRetriesPerRequest: null });
 const realtimeRedis = redis.duplicate();
+redis.on('error', (error) => console.error(JSON.stringify({ event: 'worker.redis.error', error: error.message })));
+realtimeRedis.on('error', (error) => console.error(JSON.stringify({ event: 'worker.realtime-redis.error', error: error.message })));
 const realtimeChannel = 'interview:realtime:v1';
 const realtimeSourceId = randomUUID();
 const heartbeatIntervalMs = 10000;
@@ -74,7 +76,7 @@ const worker = new Worker<DocumentExtractionJob>(queueName, async (job: Job<Docu
     const data = job.data as unknown as SessionEvaluationJob;
     await prisma.aiRun.update({ where: { id: data.aiRunId }, data: { status: AiRunStatus.RUNNING, startedAt: new Date(), errorCode: null } });
     await prisma.practiceEvaluation.update({ where: { id: data.evaluationId }, data: { status: 'RUNNING', errorCode: null } });
-    const session = await prisma.practiceSession.findFirst({ where: { id: data.sessionId, ownerId: data.ownerId }, include: { questionSet: { select: { language: true, mode: true } }, answers: { include: { question: true }, orderBy: { updatedAt: 'asc' } } } });
+    const session = await prisma.practiceSession.findFirst({ where: { id: data.sessionId, ownerId: data.ownerId }, include: { questionSet: { select: { language: true, mode: true, questions: { orderBy: { order: 'asc' }, select: { id: true, prompt: true } } } }, answers: { include: { question: true }, orderBy: { updatedAt: 'asc' } } } });
     if (!session) throw new Error('Practice session is unavailable for evaluation');
     const started = Date.now();
     const [ownerSettings, owner] = await Promise.all([
@@ -88,8 +90,12 @@ const worker = new Worker<DocumentExtractionJob>(queueName, async (job: Job<Docu
     const scoringSummary = storedSummary && !hasFacialScoringConsent
       ? { ...storedSummary, confidence: 0, facialExpressions: null, nonVerbal: null }
       : storedSummary;
+    const answersByQuestionId = new Map(session.answers.map((answer) => [answer.questionId, answer.response]));
+    const evaluationInputs = session.questionSet.questions.length
+      ? session.questionSet.questions.map((question) => ({ prompt: question.prompt, response: answersByQuestionId.get(question.id) ?? '' }))
+      : session.answers.map((answer) => ({ prompt: answer.question.prompt, response: answer.response }));
     const result = await evaluateAnswers(
-      session.answers.map((answer) => ({ prompt: answer.question.prompt, response: answer.response })),
+      evaluationInputs,
       session.questionSet.language,
       session.questionSet.mode,
       scoringSummary,
@@ -128,6 +134,9 @@ const worker = new Worker<DocumentExtractionJob>(queueName, async (job: Job<Docu
         analysis: { ...analysis, modality: capture.modality },
       },
     });
+    if (!capture.retainRawMedia) {
+      await storage.send(new DeleteObjectCommand({ Bucket: bucket, Key: capture.objectKey })).catch(() => undefined);
+    }
     await publishRealtime(data.ownerId, 'media.analyzed', { sessionId: data.sessionId, captureId: data.captureId, status: analysis.status, modality: capture.modality });
     console.log(JSON.stringify({ event: 'media.analyzed', captureId: data.captureId, status: analysis.status, provider: analysis.provider, modelVersion: analysis.modelVersion }));
     return;
@@ -218,7 +227,7 @@ const worker = new Worker<DocumentExtractionJob>(queueName, async (job: Job<Docu
   }
   if (job.name !== 'document.extract') return;
   const object = await storage.send(new GetObjectCommand({ Bucket: bucket, Key: job.data.objectKey }));
-  const buffer = await bodyToBuffer(object.Body);
+  const buffer = await bodyToBuffer(object.Body, Number(process.env.DOCUMENT_MAX_BYTES ?? 25 * 1024 * 1024));
   const pdfDocument = await getDocument({ data: new Uint8Array(buffer) }).promise;
   const pages: string[] = [];
   for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber += 1) {
@@ -235,7 +244,7 @@ const worker = new Worker<DocumentExtractionJob>(queueName, async (job: Job<Docu
 
 worker.on('failed', async (job, error) => {
   if (!job) return;
-  const finalAttempt = job.attemptsMade + 1 >= (job.opts.attempts ?? 1);
+  const finalAttempt = job.attemptsMade >= (job.opts.attempts ?? 1);
   if (finalAttempt && job.name === 'document.extract') await prisma.document.update({ where: { id: job.data.documentId }, data: { extractionStatus: DocumentStatus.FAILED } }).catch(() => undefined);
   if (finalAttempt && job.name === 'question-set.generate') await prisma.questionSet.update({ where: { id: (job.data as unknown as QuestionGenerationJob).questionSetId }, data: { status: QuestionSetStatus.FAILED, generationError: error.message.slice(0, 500) } }).catch(() => undefined);
   if (job.name === 'question-set.generate') await prisma.aiRun.update({ where: { id: (job.data as unknown as QuestionGenerationJob).aiRunId }, data: finalAttempt ? { status: AiRunStatus.FAILED, errorCode: error.message.slice(0, 120), completedAt: new Date() } : { status: AiRunStatus.QUEUED, errorCode: error.message.slice(0, 120) } }).catch(() => undefined);

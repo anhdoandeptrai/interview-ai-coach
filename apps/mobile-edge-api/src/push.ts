@@ -12,7 +12,34 @@ type PushMessage = {
   title: string;
   body: string;
   data: Record<string, string>;
+  image?: string;
 };
+
+export const DEFAULT_PUSH_LOGO_URL = 'https://interview-mobile-edge-api.doanda22.workers.dev/brand/uef-noti-logo.png';
+
+export function formatMessagePushPreview(text: string, attachmentsCount: number): {
+  contentType: 'TEXT' | 'IMAGE';
+  contentTypeLabel: string;
+  preview: string;
+} {
+  const cleaned = text.replace(/\s+/gu, ' ').trim();
+  if (attachmentsCount > 0) {
+    return {
+      contentType: 'IMAGE',
+      contentTypeLabel: 'Tin nhắn hình ảnh',
+      preview: cleaned
+        ? `[Hình ảnh] ${cleaned.slice(0, 260)}`
+        : attachmentsCount > 1
+          ? `Đã gửi ${attachmentsCount} hình ảnh`
+          : 'Đã gửi một hình ảnh',
+    };
+  }
+  return {
+    contentType: 'TEXT',
+    contentTypeLabel: 'Tin nhắn',
+    preview: cleaned.slice(0, 300) || 'Bạn có tin nhắn mới.',
+  };
+}
 
 let cachedAccessToken: { account: string; token: string; expiresAt: number } | null = null;
 
@@ -77,30 +104,59 @@ export async function sendPushToUser(env: Bindings, userId: string, message: Pus
     const preference = await env.DB.prepare('SELECT notifications_enabled FROM user_settings WHERE user_id=?')
       .bind(userId).first<{ notifications_enabled: number }>();
     if (preference && preference.notifications_enabled === 0) return;
-    const devices = await env.DB.prepare('SELECT token FROM push_tokens WHERE user_id=?')
-      .bind(userId).all<{ token: string }>();
+    const devices = await env.DB.prepare('SELECT token, platform FROM push_tokens WHERE user_id=?')
+      .bind(userId).all<{ token: string; platform: string | null }>();
     if (!devices.results.length) return;
     const token = await accessToken(account);
+    const imageUrl = message.image || DEFAULT_PUSH_LOGO_URL;
     await Promise.all(devices.results.map(async (device) => {
       try {
+        const isAndroid = (device.platform ?? '').toLowerCase() === 'android';
+        const payload = isAndroid
+          ? {
+            token: device.token,
+            data: {
+              ...message.data,
+              title: message.title,
+              body: message.body,
+              image: imageUrl,
+            },
+            android: {
+              priority: 'high',
+            },
+          }
+          : {
+            token: device.token,
+            notification: {
+              title: message.title,
+              body: message.body,
+              image: imageUrl,
+            },
+            data: {
+              ...message.data,
+              title: message.title,
+              body: message.body,
+              image: imageUrl,
+            },
+            android: {
+              priority: 'high',
+              notification: {
+                channel_id: 'uef_coach_high_priority',
+                sound: 'default',
+                color: '#0068B7',
+                image: imageUrl,
+              },
+            },
+            apns: {
+              headers: { 'apns-priority': '10' },
+              payload: { aps: { sound: 'default', 'mutable-content': 1 } },
+              fcm_options: { image: imageUrl },
+            },
+          };
         const response = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`, {
           method: 'POST',
           headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-          body: JSON.stringify({
-            message: {
-              token: device.token,
-              notification: { title: message.title, body: message.body },
-              data: message.data,
-              android: {
-                priority: 'high',
-                notification: { sound: 'default' },
-              },
-              apns: {
-                headers: { 'apns-priority': '10' },
-                payload: { aps: { sound: 'default' } },
-              },
-            },
-          }),
+          body: JSON.stringify({ message: payload }),
         });
         if (!response.ok) {
           const error = await response.text();

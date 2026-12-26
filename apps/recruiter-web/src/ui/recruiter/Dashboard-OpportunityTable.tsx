@@ -1,5 +1,12 @@
-import { BaseLayout, DataTable, DialogCAS } from "@cas/common-ui";
 import {
+  BaseLayout,
+  DataTable,
+  DialogCAS,
+  type DataTableColumnDef,
+} from "@cas/common-ui";
+import {
+  Alert,
+  AlertDescription,
   Avatar,
   AvatarFallback,
   Badge,
@@ -12,6 +19,9 @@ import {
   Add01Icon,
   Analytics01Icon,
   Briefcase01Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
   Message01Icon,
   MoreHorizontalIcon,
   UserGroupIcon,
@@ -28,8 +38,8 @@ import {
   WorkspaceLoading,
   workspaceTokens,
 } from "@interview/design-system";
-import type { CSSProperties } from "react";
-import { useCallback, useEffect, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "../../i18n";
 import { api } from "../../infrastructure/apiClient";
 const {
@@ -58,8 +68,10 @@ export function Dashboard({
   const [selectedOpportunity, setSelectedOpportunity] =
     useState<Opportunity | null>(null);
   const [busy, setBusy] = useState(true);
+  const [error, setError] = useState("");
   const load = useCallback(async () => {
     try {
+      setError("");
       const [items, chats] = await Promise.all([
         api.opportunities(token),
         api.conversations(token),
@@ -70,10 +82,16 @@ export function Dashboard({
         items.map((item) => api.applications(token, item.id).catch(() => [])),
       );
       setApplications(all.flat());
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : t("common-something-went-wrong"),
+      );
     } finally {
       setBusy(false);
     }
-  }, [token]);
+  }, [t, token]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -120,6 +138,11 @@ export function Dashboard({
               {t("web-ui-135")}
             </Button>
           </div>
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
           <div className={"iv-535"}>
             <WorkspaceKpi
               icon={
@@ -234,9 +257,16 @@ export function Dashboard({
                     const lastMessage =
                       conversation.messages[conversation.messages.length - 1];
                     const sentByMe = lastMessage?.senderId === userId;
+                    const previewBody =
+                      lastMessage?.body?.trim() ||
+                      (lastMessage?.attachments?.length ? t("inbox-image") : "");
                     const preview = lastMessage
-                      ? `${sentByMe ? `${t("inbox-you-prefix")} ` : ""}${lastMessage.body}`
+                      ? `${sentByMe ? `${t("inbox-you-prefix")} ` : ""}${previewBody}`
                       : t("web-extra-ui-034");
+                    const participant =
+                      conversation.participants.find(
+                        (entry) => entry.userId !== userId,
+                      ) ?? conversation.participants[0];
                     return (
                       <Card
                         key={conversation.id}
@@ -253,7 +283,7 @@ export function Dashboard({
                             }
                           >
                             <AvatarFallback>
-                              {conversation.participants[0]?.user.displayName.slice(
+                              {participant?.user.displayName.slice(
                                 0,
                                 1,
                               ) ?? "U"}
@@ -265,7 +295,7 @@ export function Dashboard({
                                 "interview-type interview-body1 interview-truncate iv-553"
                               }
                             >
-                              {conversation.participants[0]?.user.displayName ??
+                              {participant?.user.displayName ??
                                 t("recruiter-candidate")}
                             </div>
                             <div className={"iv-556"}>
@@ -401,12 +431,12 @@ export function Dashboard({
                         {selectedOpportunity.description}
                       </div>
                       <div className={"interview-type interview-body2"}>
-                        <strong>{t("web-ui-083")}:</strong>{" "}
+                        <strong>{t("web-ui-083")}</strong>{" "}
                         {selectedOpportunity.requiredSkills.join(", ") ||
                           t("web-extra-ui-010")}
                       </div>
                       <div className={"interview-type interview-body2"}>
-                        <strong>{t("web-ui-084")}:</strong>{" "}
+                        <strong>{t("web-ui-084")}</strong>{" "}
                         {selectedOpportunity.preferredSkills.join(", ") ||
                           t("web-extra-ui-010")}
                       </div>
@@ -431,156 +461,167 @@ export function Dashboard({
 export function OpportunityTable({
   rows,
   onSelect,
+  fillHeight = false,
+  loading = false,
+  tableId = "recruiter-dashboard-opportunities",
+  pageSize = 10,
+  toolbarLeading,
+  toolbarActions,
 }: {
   rows: Opportunity[];
   onSelect?: (row: Opportunity) => void;
+  fillHeight?: boolean;
+  loading?: boolean;
+  tableId?: string;
+  pageSize?: number;
+  toolbarLeading?: ReactNode;
+  toolbarActions?: ReactNode;
 }) {
   const { t } = useTranslation();
-  if (!rows.length)
-    return (
-      <div className={"interview-type interview-body1 iv-606"}>
-        {t("web-ui-147")}
-      </div>
-    );
+  const columns = useMemo<DataTableColumnDef<Opportunity>[]>(
+    () => [
+      {
+        accessorKey: "title",
+        header: t("web-ui-075"),
+        minSize: 240,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "search",
+            placeholder: t("web-ui-153"),
+          },
+        },
+        cell: ({ row: tableRow }) => {
+          const row = tableRow.original;
+          return (
+            <div>
+              <div className={"interview-type interview-body1 iv-625"}>
+                {row.title}
+              </div>
+              <span className={"interview-type interview-caption iv-626"}>
+                {row.requiredSkills.slice(0, 3).join(" \u00B7 ")}
+              </span>
+            </div>
+          );
+        },
+      },
+      {
+        id: "organization",
+        accessorFn: (row) => row.organization.name,
+        header: t("web-ui-076"),
+        minSize: 200,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "search",
+            placeholder: t("web-ui-076"),
+          },
+        },
+      },
+      {
+        id: "location",
+        accessorFn: (row) => row.location ?? t("web-extra-ui-035"),
+        header: t("web-ui-148"),
+        minSize: 150,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "search",
+            placeholder: t("web-ui-148"),
+          },
+        },
+      },
+      {
+        accessorKey: "status",
+        header: t("web-ui-078"),
+        textAlign: "center",
+        minSize: 145,
+        enableColumnFilter: true,
+        meta: {
+          filter: {
+            variant: "faceted",
+            placeholder: t("web-ui-078"),
+            options: [
+              { value: "DRAFT", label: t("web-ui-072") },
+              { value: "PUBLISHED", label: t("web-ui-073") },
+              { value: "CLOSED", label: t("web-ui-074") },
+            ],
+          },
+        },
+        cell: ({ row: tableRow }) => {
+          const row = tableRow.original;
+          return (
+            <Badge
+              appearance="raised"
+              variant="secondary"
+              data-tone={
+                row.status === "PUBLISHED"
+                  ? "success"
+                  : row.status === "CLOSED"
+                    ? "neutral"
+                    : "warning"
+              }
+              className={"table-badge interview-status iv-627"}
+            >
+              <HugeiconsIcon
+                icon={
+                  row.status === "PUBLISHED"
+                    ? CheckmarkCircle02Icon
+                    : row.status === "CLOSED"
+                      ? Cancel01Icon
+                      : Clock01Icon
+                }
+                size={12}
+                aria-hidden="true"
+              />
+              {row.status === "PUBLISHED"
+                ? t("web-ui-073")
+                : row.status === "CLOSED"
+                  ? t("web-ui-074")
+                  : t("web-ui-072")}
+            </Badge>
+          );
+        },
+      },
+      {
+        id: "actions",
+        header: t("web-ui-079"),
+        textAlign: "center",
+        size: 100,
+        minSize: 90,
+        enableSorting: false,
+        cell: () => (
+          <HugeiconsIcon icon={MoreHorizontalIcon} size={18} aria-hidden="true" />
+        ),
+      },
+    ],
+    [t],
+  );
   return (
     <DataTable
+      tableId={tableId}
       mobileLayout="scroll"
-      pageSize={Math.max(rows.length, 1)}
-      persistence={{
-        enabled: false,
-        tableId: "Dashboard-OpportunityTable.tsx",
-      }}
+      pageSize={pageSize}
+      pageSizeOptions={[10, 20, 50, 100]}
+      getRowId={(row) => row.id}
       data={rows}
-      columns={[
-        {
-          id: "column-0",
-          header: () => <>{t("web-ui-075")}</>,
-          minSize: 140,
-          enableSorting: false,
-          cell: ({
-            row: tableRow,
-          }: {
-            row: {
-              original: (typeof rows)[number];
-              index: number;
-            };
-          }) => {
-            const row = tableRow.original;
-            return (
-              <>
-                <div className={"interview-type interview-body1 iv-625"}>
-                  {row.title}
-                </div>
-                <span className={"interview-type interview-caption iv-626"}>
-                  {row.requiredSkills.slice(0, 3).join(" \u00B7 ")}
-                </span>
-              </>
-            );
-          },
-        },
-        {
-          id: "column-1",
-          header: () => <>{t("web-ui-076")}</>,
-          minSize: 140,
-          enableSorting: false,
-          cell: ({
-            row: tableRow,
-          }: {
-            row: {
-              original: (typeof rows)[number];
-              index: number;
-            };
-          }) => {
-            const row = tableRow.original;
-            return <>{row.organization.name}</>;
-          },
-        },
-        {
-          id: "column-2",
-          header: () => <>{t("web-ui-148")}</>,
-          minSize: 140,
-          enableSorting: false,
-          cell: ({
-            row: tableRow,
-          }: {
-            row: {
-              original: (typeof rows)[number];
-              index: number;
-            };
-          }) => {
-            const row = tableRow.original;
-            return <>{row.location ?? t("web-extra-ui-035")}</>;
-          },
-        },
-        {
-          id: "column-3",
-          header: () => <>{t("web-ui-078")}</>,
-          minSize: 140,
-          enableSorting: false,
-          cell: ({
-            row: tableRow,
-          }: {
-            row: {
-              original: (typeof rows)[number];
-              index: number;
-            };
-          }) => {
-            const row = tableRow.original;
-            return (
-              <>
-                <Badge
-                  data-tone={
-                    row.status === "PUBLISHED"
-                      ? "success"
-                      : row.status === "CLOSED"
-                        ? "default"
-                        : "warning"
-                  }
-                  className={"interview-status iv-627"}
-                >
-                  {row.status === "PUBLISHED"
-                    ? t("web-ui-073")
-                    : row.status === "CLOSED"
-                      ? t("web-ui-074")
-                      : t("web-ui-072")}
-                </Badge>
-              </>
-            );
-          },
-        },
-        {
-          id: "column-4",
-          header: () => <>{t("web-ui-079")}</>,
-          minSize: 140,
-          enableSorting: false,
-          cell: ({
-            row: tableRow,
-          }: {
-            row: {
-              original: (typeof rows)[number];
-              index: number;
-            };
-          }) => {
-            const row = tableRow.original;
-            return (
-              <>
-                <HugeiconsIcon
-                  icon={MoreHorizontalIcon}
-                  size={20}
-                ></HugeiconsIcon>
-              </>
-            );
-          },
-        },
-      ]}
+      columns={columns}
+      loading={loading}
+      skeletonRows={8}
+      fillHeight={fillHeight}
+      stickyHeader
+      stripedRows
+      enableSorting
+      enableColumnPinning
+      enableColumnResizing
+      enableColumnReordering
+      enableRowGrouping
+      filterDisplay="popover"
+      toolbarLeading={toolbarLeading}
+      toolbarActions={toolbarActions}
       onRowClick={(row) => {
-        (() => onSelect?.(row))();
+        onSelect?.(row);
       }}
-      pagination="none"
-      total="none"
-      disableView
-      enableRowSelection={false}
-      showRowNumber={false}
       className="interview-data-table"
     />
   );

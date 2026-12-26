@@ -160,6 +160,23 @@ class _ProfileTabState extends State<ProfileTab> {
     }
   }
 
+  Future<void> _updatePrivacySafe(String field, bool value) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      await widget.onUpdatePrivacy(field, value);
+    } catch (_) {
+      if (mounted) {
+        await showUefNoticeDialog(
+          context,
+          title: l10n.t('common-error'),
+          message: l10n.t('profile-privacy-save-error'),
+          actionLabel: l10n.t('common-close'),
+          tone: UefNoticeTone.error,
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -335,31 +352,31 @@ class _ProfileTabState extends State<ProfileTab> {
                 title: l10n.t('profile-show-email'),
                 subtitle: l10n.t('profile-show-email-hint'),
                 value: widget.settings.publicEmail,
-                onChanged: (value) => widget.onUpdatePrivacy('email', value),
+                onChanged: (value) => _updatePrivacySafe('email', value),
               ),
               _privacySwitch(
                 title: l10n.t('profile-show-bio'),
                 subtitle: l10n.t('profile-show-bio-hint'),
                 value: widget.settings.publicBio,
-                onChanged: (value) => widget.onUpdatePrivacy('bio', value),
+                onChanged: (value) => _updatePrivacySafe('bio', value),
               ),
               _privacySwitch(
                 title: l10n.t('profile-show-cv'),
                 subtitle: l10n.t('profile-show-cv-hint'),
                 value: widget.settings.publicCv,
-                onChanged: (value) => widget.onUpdatePrivacy('cv', value),
+                onChanged: (value) => _updatePrivacySafe('cv', value),
               ),
               _privacySwitch(
                 title: l10n.t('profile-accept-messages'),
                 subtitle: l10n.t('profile-accept-messages-hint'),
                 value: widget.settings.allowRecruiterMessages,
-                onChanged: (value) => widget.onUpdatePrivacy('messages', value),
+                onChanged: (value) => _updatePrivacySafe('messages', value),
               ),
               _privacySwitch(
                 title: l10n.t('profile-research-consent'),
                 subtitle: l10n.t('profile-research-consent-hint'),
                 value: widget.settings.researchDataConsent,
-                onChanged: (value) => widget.onUpdatePrivacy('research', value),
+                onChanged: (value) => _updatePrivacySafe('research', value),
               ),
               const Divider(height: 20),
               _privacySwitch(

@@ -5,6 +5,12 @@
   --interview-warning: oklch(0.49 0.12 75);
   --interview-warning-soft: oklch(0.97 0.04 85);
   --interview-danger-soft: oklch(0.97 0.02 25);
+  --status-color-success: oklch(0.52 0.16 145);
+  --status-color-danger: oklch(0.52 0.19 25);
+  --status-color-warning: oklch(0.58 0.16 75);
+  --status-color-info: oklch(0.53 0.16 245);
+  --status-color-neutral: oklch(0.48 0.02 260);
+  --status-color-accent: oklch(0.52 0.18 300);
 }
 .dark,
 [data-theme="dark"] {
@@ -14,6 +20,12 @@
   --interview-warning: oklch(0.82 0.12 85);
   --interview-warning-soft: oklch(0.27 0.04 75);
   --interview-danger-soft: oklch(0.26 0.04 25);
+  --status-color-success: oklch(0.72 0.15 155);
+  --status-color-danger: oklch(0.72 0.16 25);
+  --status-color-warning: oklch(0.78 0.14 80);
+  --status-color-info: oklch(0.72 0.14 245);
+  --status-color-neutral: oklch(0.78 0.02 260);
+  --status-color-accent: oklch(0.75 0.16 300);
 }
 body {
   margin: 0;
@@ -218,7 +230,6 @@ body {
 }
 .interview-notification-list {
   max-height: min(26rem, 65dvh);
-  overflow-y: auto;
 }
 .interview-notification {
   width: 100%;
@@ -253,6 +264,7 @@ body {
   }
   .interview-dialog {
     width: calc(100vw - 1rem);
+    max-width: calc(100vw - 1rem);
     max-height: calc(100dvh - 1rem);
   }
   .interview-kpi-content {
@@ -283,4 +295,127 @@ body {
 .interview-chat textarea {
   max-height: 8rem;
   resize: vertical;
+}
+.interview-inbox-page .iv-652 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+}
+.interview-inbox-page .iv-650 {
+  height: auto;
+  min-height: 4rem;
+  padding: 0.625rem 0.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: normal;
+}
+
+/* Shared toolbar search geometry and raised table badges aligned with web-tenant. */
+.app-search-field {
+  box-sizing: border-box;
+  width: min(100%, 15rem);
+  max-width: 15rem;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  flex: 0 1 auto;
+}
+.interview-table-toolbar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.interview-table-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  gap: 0.75rem;
+}
+.table-badge[data-tone] {
+  --table-badge-tint-top: 6%;
+  --table-badge-tint-bottom: 12%;
+  --pchips-face-top: color-mix(
+    in srgb,
+    var(--table-badge-color, var(--foreground)) var(--table-badge-tint-top),
+    var(--card)
+  );
+  --pchips-face-bottom: color-mix(
+    in srgb,
+    var(--table-badge-color, var(--foreground)) var(--table-badge-tint-bottom),
+    var(--card)
+  );
+  --pchips-lip: color-mix(
+    in srgb,
+    var(--table-badge-color, var(--foreground)) 25%,
+    var(--border)
+  );
+  background: linear-gradient(
+    to bottom,
+    var(--pchips-face-top),
+    var(--pchips-face-bottom)
+  );
+  color: color-mix(
+    in srgb,
+    var(--table-badge-color, var(--foreground)) 85%,
+    var(--foreground)
+  );
+}
+.table-badge[data-tone="success"] {
+  --table-badge-color: var(--status-color-success);
+}
+.table-badge[data-tone="danger"],
+.table-badge[data-tone="error"] {
+  --table-badge-color: var(--status-color-danger);
+}
+.table-badge[data-tone="warning"] {
+  --table-badge-color: var(--status-color-warning);
+}
+.table-badge[data-tone="info"] {
+  --table-badge-color: var(--status-color-info);
+}
+.table-badge[data-tone="accent"] {
+  --table-badge-color: var(--status-color-accent);
+}
+.table-badge[data-tone="neutral"],
+.table-badge[data-tone="default"] {
+  --table-badge-color: var(--status-color-neutral);
+}
+.interview-shell-footer {
+  display: flex;
+  min-height: 2.25rem;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+  padding: 0.5rem 1.5rem;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.interview-shell-footer__brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+.interview-shell-footer__logo {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.interview-shell-footer__name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.interview-shell-footer__sep {
+  opacity: 0.6;
 }
