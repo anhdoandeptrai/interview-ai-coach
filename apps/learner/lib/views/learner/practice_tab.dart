@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:interview_mobile_ui/mobile_ui.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/i18n/app_localizations.dart';
@@ -73,153 +74,214 @@ class _PracticeTabState extends State<PracticeTab> {
         .take(2)
         .toList();
     final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final topPad = MediaQuery.paddingOf(context).top;
+    final canStart = document?.status == 'READY' &&
+        !viewModel.generating &&
+        !viewModel.uploading;
 
-    return SafeArea(
-      bottom: false,
-      child: RefreshIndicator(
-        onRefresh: () async => Future.wait([
-          viewModel.loadHistory(),
-          viewModel.loadDocuments(),
-        ]),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            16,
-            12,
-            16,
-            88 + MediaQuery.viewPaddingOf(context).bottom,
-          ),
-          children: [
-            Text(
-              context.tr('practice-flow-title'),
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
-                    fontSize: 27,
-                    fontWeight: FontWeight.w800,
-                    height: 1.08,
-                  ),
+    return RefreshIndicator(
+      onRefresh: () async => Future.wait([
+        viewModel.loadHistory(),
+        viewModel.loadDocuments(),
+      ]),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.only(
+          bottom: AppUi.bottomContentPadding(context),
+        ),
+        children: [
+          Container(
+            padding: EdgeInsets.fromLTRB(20, topPad + 16, 20, 20),
+            decoration: BoxDecoration(
+              color: scheme.surface,
+              borderRadius:
+                  const BorderRadius.vertical(bottom: Radius.circular(24)),
+              border: Border(
+                bottom: BorderSide(
+                  color: dark
+                      ? scheme.outlineVariant.withValues(alpha: .35)
+                      : const Color(0xFFE6ECF2),
+                ),
+              ),
             ),
-            const SizedBox(height: 6),
-            Text(
-              context.tr('practice-flow-description'),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    height: 1.4,
-                  ),
-            ),
-            const SizedBox(height: 22),
-            _PracticeSectionHeading(
-              title: context.tr('practice-choose-format'),
-              subtitle: context.tr('practice-mode-helper'),
-            ),
-            const SizedBox(height: 10),
-            Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: _PracticeModeOption(
-                    mode: PracticeMode.interview,
-                    icon: Icons.mic_none_rounded,
-                    subtitle: context.tr('practice-mode-interview-short'),
-                    selected: _mode == PracticeMode.interview,
-                    enabled: !viewModel.generating && !viewModel.uploading,
-                    onTap: () => setState(() => _mode = PracticeMode.interview),
-                  ),
+                Text(
+                  context.tr('practice-flow-title'),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontFamily:
+                            'packages/interview_mobile_ui/SpaceGrotesk',
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        height: 1.12,
+                        letterSpacing: -.35,
+                      ),
                 ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: _PracticeModeOption(
-                    mode: PracticeMode.presentation,
-                    icon: Icons.co_present_outlined,
-                    subtitle: context.tr('practice-mode-presentation-short'),
-                    selected: _mode == PracticeMode.presentation,
-                    enabled: !viewModel.generating && !viewModel.uploading,
-                    onTap: () =>
-                        setState(() => _mode = PracticeMode.presentation),
-                  ),
+                const SizedBox(height: 16),
+                Text(
+                  context.tr('practice-choose-format'),
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
+                const SizedBox(height: 10),
+                LayoutBuilder(builder: (context, constraints) {
+                  final stacked = constraints.maxWidth < 310 ||
+                      MediaQuery.textScalerOf(context).scale(14) > 17;
+                  final options = [
+                    _PracticeModeOption(
+                      mode: PracticeMode.interview,
+                      icon: Icons.mic_none_rounded,
+                      selectedIcon: Icons.mic_rounded,
+                      subtitle: context.tr('practice-mode-interview-short'),
+                      selected: _mode == PracticeMode.interview,
+                      enabled: !viewModel.generating && !viewModel.uploading,
+                      onTap: () =>
+                          setState(() => _mode = PracticeMode.interview),
+                    ),
+                    _PracticeModeOption(
+                      mode: PracticeMode.presentation,
+                      icon: Icons.co_present_outlined,
+                      selectedIcon: Icons.co_present_rounded,
+                      subtitle: context.tr('practice-mode-presentation-short'),
+                      selected: _mode == PracticeMode.presentation,
+                      enabled: !viewModel.generating && !viewModel.uploading,
+                      onTap: () =>
+                          setState(() => _mode = PracticeMode.presentation),
+                    ),
+                  ];
+                  return stacked
+                      ? Column(children: [
+                          options[0],
+                          const SizedBox(height: 10),
+                          options[1]
+                        ])
+                      : IntrinsicHeight(
+                          child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(child: options[0]),
+                                const SizedBox(width: 10),
+                                Expanded(child: options[1])
+                              ]));
+                }),
               ],
             ),
-            const SizedBox(height: 14),
-            _PracticeSectionHeading(
-              title: context.tr('practice-source-heading'),
-              subtitle: context.tr('practice-source-helper'),
-            ),
-            const SizedBox(height: 10),
-            _SourceDocumentCard(
-              kind: kind,
-              document: document,
-              loading: viewModel.documentsLoading,
-              uploading: viewModel.uploading,
-              onUpload: () => _showDocumentChoices(kind),
-              onDelete: document == null
-                  ? null
-                  : () => widget.onDeleteDocument(document),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 48,
-              child: Builder(builder: (context) {
-                final selectedDocument = document;
-                final canStart = selectedDocument?.status == 'READY' &&
-                    !viewModel.generating &&
-                    !viewModel.uploading;
-                return FilledButton.icon(
-                  onPressed: canStart
-                      ? () => unawaited(_configurePractice(selectedDocument!))
-                      : null,
-                  icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-                  label: Text(context.tr('practice-start-button')),
-                );
-              }),
-            ),
-            if (viewModel.error != null) ...[
-              const SizedBox(height: 8),
-              _PracticeMessage(
-                icon: Icons.error_outline_rounded,
-                message:
-                    AppLocalizations.of(context).errorMessage(viewModel.error),
-                color: scheme.error,
-              ),
-            ],
-            if (viewModel.generating) ...[
-              const SizedBox(height: 8),
-              _PracticeMessage(
-                icon: Icons.auto_awesome_rounded,
-                message: context.tr('practice-ai-preparing'),
-                color: scheme.primary,
-                loading: true,
-              ),
-            ],
-            if (recentSessions.isNotEmpty) ...[
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.tr('practice-recent-title'),
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  Text(
-                    recentSessions.length.toString(),
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 8),
+                  child: Text(
+                    context.tr('practice-source-heading'),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: scheme.onSurfaceVariant,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
                         ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              for (final session in recentSessions)
-                _RecentSessionTile(
-                  session: session,
-                  onTap: () => widget.onOpenResult(session),
                 ),
-            ],
-          ],
-        ),
+                _PracticeWorkspaceCard(
+                  kind: kind,
+                  document: document,
+                  loading: viewModel.documentsLoading,
+                  uploading: viewModel.uploading,
+                  canStart: canStart,
+                  onUpload: () => _showDocumentChoices(kind),
+                  onDelete: document == null
+                      ? null
+                      : () => widget.onDeleteDocument(document),
+                  onStart: canStart && document != null
+                      ? () => unawaited(_configurePractice(document))
+                      : null,
+                ),
+                if (viewModel.error != null) ...[
+                  const SizedBox(height: 10),
+                  _PracticeMessage(
+                    icon: Icons.error_outline_rounded,
+                    message: AppLocalizations.of(context)
+                        .errorMessage(viewModel.error),
+                    color: scheme.error,
+                  ),
+                ],
+                if (viewModel.generating) ...[
+                  const SizedBox(height: 10),
+                  _PracticeMessage(
+                    icon: Icons.auto_awesome_rounded,
+                    message: context.tr('practice-ai-preparing'),
+                    color: scheme.primary,
+                    loading: true,
+                  ),
+                ],
+                if (recentSessions.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            context.tr('practice-recent-title'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ),
+                        Text(
+                          recentSessions.length.toString(),
+                          style: TextStyle(
+                            fontFamily: AppUi.dataFontFamily,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  AppSurfaceCard(
+                    padding: EdgeInsets.zero,
+                    radius: 16,
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < recentSessions.length; i++) ...[
+                          if (i > 0)
+                            Divider(
+                              height: 1,
+                              indent: 62,
+                              endIndent: 16,
+                              color: dark
+                                  ? scheme.outlineVariant.withValues(alpha: .35)
+                                  : const Color(0xFFEEF2F6),
+                            ),
+                          _RecentSessionRow(
+                            session: recentSessions[i],
+                            onTap: () =>
+                                widget.onOpenResult(recentSessions[i]),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -342,36 +404,6 @@ class _PracticeTabState extends State<PracticeTab> {
   }
 }
 
-class _PracticeSectionHeading extends StatelessWidget {
-  const _PracticeSectionHeading({required this.title, required this.subtitle});
-
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          if (subtitle.isNotEmpty) ...[
-            const SizedBox(height: 3),
-            Text(
-              subtitle,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-          ],
-        ],
-      );
-}
-
 class _DocumentChoiceTile extends StatelessWidget {
   const _DocumentChoiceTile({
     required this.icon,
@@ -388,21 +420,36 @@ class _DocumentChoiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Material(
       color: scheme.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         child: Ink(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: scheme.outlineVariant),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: dark
+                  ? scheme.outlineVariant.withValues(alpha: .4)
+                  : const Color(0xFFE6ECF2),
+            ),
           ),
           child: Row(
             children: [
-              Icon(icon, color: scheme.primary),
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: dark
+                      ? scheme.surfaceContainerHigh
+                      : const Color(0xFFF3F5F9),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: scheme.onSurface, size: 20),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -413,7 +460,7 @@ class _DocumentChoiceTile extends StatelessWidget {
                             .textTheme
                             .titleSmall
                             ?.copyWith(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     Text(subtitle,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: scheme.onSurfaceVariant,
@@ -421,7 +468,8 @@ class _DocumentChoiceTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded),
+              Icon(Icons.chevron_right_rounded,
+                  color: scheme.onSurfaceVariant),
             ],
           ),
         ),
@@ -434,6 +482,7 @@ class _PracticeModeOption extends StatelessWidget {
   const _PracticeModeOption({
     required this.mode,
     required this.icon,
+    required this.selectedIcon,
     required this.subtitle,
     required this.selected,
     required this.enabled,
@@ -442,6 +491,7 @@ class _PracticeModeOption extends StatelessWidget {
 
   final PracticeMode mode;
   final IconData icon;
+  final IconData selectedIcon;
   final String subtitle;
   final bool selected;
   final bool enabled;
@@ -450,78 +500,101 @@ class _PracticeModeOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = selected ? scheme.primary : scheme.outlineVariant;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final surface = selected
-        ? scheme.primaryContainer.withValues(alpha: .3)
-        : scheme.surface;
+        ? (dark
+            ? scheme.primaryContainer.withValues(alpha: .32)
+            : const Color(0xFFF2F6FF))
+        : (dark ? scheme.surfaceContainerLow : const Color(0xFFF7F9FC));
+    final borderColor = selected
+        ? scheme.primary
+        : (dark
+            ? scheme.outlineVariant.withValues(alpha: .35)
+            : const Color(0xFFE6ECF2));
     final title = context.tr(mode == PracticeMode.interview
         ? 'practice-mode-interview-short-title'
         : 'practice-mode-presentation-short-title');
 
-    return Material(
-      color: surface,
-      borderRadius: BorderRadius.circular(17),
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(17),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 82),
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(
-              color: color.withValues(alpha: selected ? .78 : .7),
-              width: selected ? 1.5 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer.withValues(alpha: .72),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, size: 19, color: scheme.primary),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+    return AnimatedContainer(
+      duration: AppMotion.duration(context, 160),
+      curve: Curves.easeOutCubic,
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: borderColor,
+          width: selected ? 1.5 : 1,
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: scheme.onSurface,
-                          ),
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? scheme.primary
+                            : (dark
+                                ? scheme.surfaceContainerHigh
+                                : const Color(0xFFEEF2F7)),
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Icon(
+                        selected ? selectedIcon : icon,
+                        size: 20,
+                        color: selected
+                            ? scheme.onPrimary
+                            : scheme.onSurfaceVariant,
+                      ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                    ),
+                    if (selected)
+                      Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: scheme.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.check_rounded,
+                            size: 13, color: scheme.onPrimary),
+                      ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 3),
-              if (!selected)
-                Icon(
-                  enabled
-                      ? Icons.arrow_forward_rounded
-                      : Icons.hourglass_top_rounded,
-                  size: 18,
-                  color: scheme.primary,
+                const SizedBox(height: 12),
+                Text(
+                  title,
+                  maxLines: 2,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                        color: scheme.onSurface,
+                      ),
                 ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 2,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 12.5,
+                        height: 1.3,
+                      ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -529,29 +602,36 @@ class _PracticeModeOption extends StatelessWidget {
   }
 }
 
-class _SourceDocumentCard extends StatelessWidget {
-  const _SourceDocumentCard({
+class _PracticeWorkspaceCard extends StatelessWidget {
+  const _PracticeWorkspaceCard({
     required this.kind,
     required this.document,
     required this.loading,
     required this.uploading,
+    required this.canStart,
     required this.onUpload,
     required this.onDelete,
+    required this.onStart,
   });
 
   final String kind;
   final DocumentStatus? document;
   final bool loading;
   final bool uploading;
+  final bool canStart;
   final Future<void> Function() onUpload;
   final Future<void> Function()? onDelete;
+  final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final isPresentation = kind == 'PRESENTATION';
     final ready = document?.status == 'READY';
     final failed = document?.status == 'FAILED';
+    final busy = loading || uploading;
+
     final title = isPresentation
         ? context.tr('practice-source-presentation')
         : context.tr('practice-source-cv');
@@ -559,96 +639,143 @@ class _SourceDocumentCard extends StatelessWidget {
         ? context.tr('practice-flow-document-ready')
         : failed
             ? context.tr('practice-flow-document-failed')
-            : loading || uploading
+            : busy
                 ? context.tr('common-processing')
                 : document == null
                     ? context.tr('practice-flow-document-empty')
                     : context.tr('practice-flow-document-processing');
     final stateColor = ready
-        ? scheme.primary
+        ? const Color(0xFF15803D)
         : failed
             ? scheme.error
-            : scheme.onSurfaceVariant;
+            : const Color(0xFFB45309);
+    final hintText = isPresentation
+        ? context.tr('practice-flow-upload-presentation-hint')
+        : context.tr('practice-flow-upload-hint');
 
-    final displayName = document?.filename ??
-        (isPresentation
-            ? context.tr('practice-flow-upload-presentation-hint')
-            : context.tr('practice-flow-upload-hint'));
-    final busy = loading || uploading;
-
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .62)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x080F172A),
-            blurRadius: 16,
-            offset: Offset(0, 5),
-          ),
-        ],
-      ),
+    return AppSurfaceCard(
+      padding: const EdgeInsets.all(16),
+      radius: 18,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer.withValues(alpha: .72),
-                  borderRadius: BorderRadius.circular(14),
+          InkWell(
+            onTap: (document == null && !busy) ? onUpload : null,
+            borderRadius: BorderRadius.circular(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: dark
+                        ? scheme.surfaceContainerHigh
+                        : const Color(0xFFF3F5F9),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    isPresentation
+                        ? Icons.slideshow_outlined
+                        : Icons.description_outlined,
+                    color: dark ? scheme.onSurface : const Color(0xFF1E293B),
+                    size: 22,
+                  ),
                 ),
-                child: Icon(
-                  isPresentation
-                      ? Icons.slideshow_outlined
-                      : Icons.picture_as_pdf_outlined,
-                  color: scheme.primary,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        document?.filename ?? title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
+                      ),
+                      const SizedBox(height: 3),
+                      if (document == null && !busy)
+                        Text(
+                          hintText,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                    fontSize: 12.5,
+                                    height: 1.35,
+                                  ),
+                        )
+                      else
+                        Row(
+                          children: [
+                            if (busy)
+                              SizedBox.square(
+                                dimension: 11,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 1.7,
+                                  color: scheme.primary,
+                                ),
+                              )
+                            else
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: stateColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                busy ? context.tr('common-processing') : state,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: busy
+                                          ? scheme.onSurfaceVariant
+                                          : stateColor,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (document != null || uploading)
-                _DocumentStatusPill(
-                  label: busy ? context.tr('common-processing') : state,
-                  color: busy ? scheme.onSurfaceVariant : stateColor,
-                  loading: busy,
-                ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           if (document == null)
             SizedBox(
               width: double.infinity,
-              height: 44,
-              child: FilledButton.tonalIcon(
+              child: OutlinedButton.icon(
                 onPressed: busy ? null : onUpload,
                 icon: const Icon(Icons.upload_file_rounded, size: 18),
                 label: Text(context.tr('practice-source-choose')),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: scheme.primary,
+                  backgroundColor: dark
+                      ? scheme.primaryContainer.withValues(alpha: .22)
+                      : const Color(0xFFF2F6FF),
+                  side: BorderSide(
+                    color: scheme.primary.withValues(alpha: .25),
+                  ),
+                  minimumSize: const Size.fromHeight(44),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
               ),
             )
           else
@@ -657,12 +784,18 @@ class _SourceDocumentCard extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: busy ? null : onUpload,
-                    icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                    icon: const Icon(Icons.swap_horiz_rounded, size: 17),
                     label: Text(context.tr('practice-flow-change-document')),
                     style: OutlinedButton.styleFrom(
+                      foregroundColor: scheme.onSurface,
+                      side: BorderSide(
+                        color: dark
+                            ? scheme.outlineVariant
+                            : const Color(0xFFE2E8F0),
+                      ),
                       minimumSize: const Size.fromHeight(42),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(13),
+                        borderRadius: BorderRadius.circular(11),
                       ),
                     ),
                   ),
@@ -673,10 +806,10 @@ class _SourceDocumentCard extends StatelessWidget {
                   onPressed: busy ? null : onDelete,
                   style: TextButton.styleFrom(
                     foregroundColor: scheme.error,
-                    minimumSize: const Size(72, 42),
-                    padding: const EdgeInsets.symmetric(horizontal: 11),
+                    minimumSize: const Size(68, 42),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(13),
+                      borderRadius: BorderRadius.circular(11),
                     ),
                   ),
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
@@ -684,58 +817,33 @@ class _SourceDocumentCard extends StatelessWidget {
                 ),
               ],
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DocumentStatusPill extends StatelessWidget {
-  const _DocumentStatusPill({
-    required this.label,
-    required this.color,
-    this.loading = false,
-  });
-
-  final String label;
-  final Color color;
-  final bool loading;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: .09),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (loading)
-            SizedBox.square(
-              dimension: 12,
-              child: CircularProgressIndicator(
-                strokeWidth: 1.7,
-                color: color,
-              ),
-            )
-          else
-            Icon(
-              color == scheme.error
-                  ? Icons.error_outline_rounded
-                  : Icons.check_circle_rounded,
-              size: 13,
-              color: color,
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Divider(
+              height: 1,
+              color: dark
+                  ? scheme.outlineVariant.withValues(alpha: .35)
+                  : const Color(0xFFEEF2F6),
             ),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                ),
+          ),
+          FilledButton(
+            onPressed: onStart,
+            style: FilledButton.styleFrom(
+              elevation: 0,
+              minimumSize: const Size.fromHeight(50),
+              disabledBackgroundColor: dark
+                  ? scheme.surfaceContainerHighest
+                  : const Color(0xFFEEF2F6),
+              disabledForegroundColor: scheme.onSurfaceVariant,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: Text(
+              context.tr('practice-start-button'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),
@@ -784,8 +892,8 @@ class _PracticeMessage extends StatelessWidget {
       );
 }
 
-class _RecentSessionTile extends StatelessWidget {
-  const _RecentSessionTile({required this.session, required this.onTap});
+class _RecentSessionRow extends StatelessWidget {
+  const _RecentSessionRow({required this.session, required this.onTap});
 
   final PracticeSession session;
   final VoidCallback onTap;
@@ -793,63 +901,80 @@ class _RecentSessionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(17),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(17),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: scheme.outlineVariant),
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final isPresentation = session.questionSet.mode == 'PRESENTATION';
+    final score = session.evaluation?.score;
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: dark
+                    ? scheme.surfaceContainerHigh
+                    : const Color(0xFFF3F5F9),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                isPresentation
+                    ? Icons.co_present_outlined
+                    : Icons.mic_none_rounded,
+                size: 19,
+                color: dark ? scheme.onSurface : const Color(0xFF1E293B),
+              ),
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer.withValues(alpha: .72),
-                    borderRadius: BorderRadius.circular(13),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    session.questionSet.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          height: 1.25,
+                        ),
                   ),
-                  child: Icon(Icons.check_rounded,
-                      size: 19, color: scheme.primary),
-                ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        session.questionSet.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
+                  const SizedBox(height: 3),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: context.tr(isPresentation
+                              ? 'practice-session-presentation-completed'
+                              : 'practice-session-interview-completed'),
+                        ),
+                        if (score != null)
+                          TextSpan(
+                            text: '  ·  ${score.round()}/100',
+                            style: TextStyle(
+                              fontFamily: AppUi.dataFontFamily,
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onSurface,
                             ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        context.tr(session.questionSet.mode == 'PRESENTATION'
-                            ? 'practice-session-presentation-completed'
-                            : 'practice-session-interview-completed'),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                      ),
-                    ],
+                          ),
+                      ],
+                    ),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontSize: 12.5,
+                        ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                Icon(Icons.chevron_right_rounded,
-                    color: scheme.onSurfaceVariant, size: 20),
-              ],
+                ],
+              ),
             ),
-          ),
+            const SizedBox(width: 6),
+            Icon(Icons.chevron_right_rounded,
+                color: scheme.onSurfaceVariant.withValues(alpha: .7), size: 19),
+          ],
         ),
       ),
     );

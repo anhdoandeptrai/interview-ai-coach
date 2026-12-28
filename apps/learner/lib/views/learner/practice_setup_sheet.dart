@@ -99,10 +99,8 @@ class _PracticeSetupSheetState extends State<PracticeSetupSheet> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-            child: SizedBox(
-              height: 54 +
-                  (MediaQuery.textScalerOf(context).scale(20) - 20)
-                      .clamp(0, double.infinity),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 54),
               child: FilledButton.icon(
                 onPressed: canCreate
                     ? () => Navigator.of(context).pop(PracticeConfig(
@@ -116,10 +114,12 @@ class _PracticeSetupSheetState extends State<PracticeSetupSheet> {
                         ))
                     : null,
                 icon: const Icon(Icons.arrow_forward_rounded, size: 19),
-                label: Text(context.tr('practice-setup-continue', {
-                  'count': _questionCount,
-                  'minutes': minutes,
-                })),
+                label: Text(
+                    textAlign: TextAlign.center,
+                    context.tr('practice-setup-continue', {
+                      'count': _questionCount,
+                      'minutes': minutes,
+                    })),
               ),
             ),
           ),
@@ -147,69 +147,77 @@ class _PracticeSetupSheetState extends State<PracticeSetupSheet> {
                     letterSpacing: -.4,
                   ),
             ),
-            const SizedBox(height: 5),
-            Text(
-              context.tr('practice-setup-description'),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    height: 1.35,
-                  ),
-            ),
             const SizedBox(height: 20),
             _SettingLabel(title: context.tr('practice-choose-format')),
             const SizedBox(height: 9),
-            Row(
-              children: [
-                Expanded(
-                  child: _PracticeModeCard(
-                    icon: Icons.work_outline_rounded,
-                    title: context.tr(PracticeMode.interview.titleKey()),
-                    subtitle: context.tr('practice-interview-description'),
-                    selected: _mode == PracticeMode.interview,
-                    enabled: interviewEnabled,
-                    onTap: () =>
-                        _saveSettings(() => _mode = PracticeMode.interview),
-                  ),
+            LayoutBuilder(builder: (context, constraints) {
+              final cards = [
+                _PracticeModeCard(
+                  icon: Icons.work_outline_rounded,
+                  title: context.tr(PracticeMode.interview.titleKey()),
+                  subtitle: context.tr('practice-interview-description'),
+                  selected: _mode == PracticeMode.interview,
+                  enabled: interviewEnabled,
+                  onTap: () =>
+                      _saveSettings(() => _mode = PracticeMode.interview),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _PracticeModeCard(
-                    icon: Icons.present_to_all_outlined,
-                    title: context.tr(PracticeMode.presentation.titleKey()),
-                    subtitle: context.tr('practice-presentation-description'),
-                    selected: _mode == PracticeMode.presentation,
-                    enabled: presentationEnabled,
-                    onTap: () =>
-                        _saveSettings(() => _mode = PracticeMode.presentation),
-                  ),
-                ),
-              ],
-            ),
+                _PracticeModeCard(
+                  icon: Icons.present_to_all_outlined,
+                  title: context.tr(PracticeMode.presentation.titleKey()),
+                  subtitle: context.tr('practice-presentation-description'),
+                  selected: _mode == PracticeMode.presentation,
+                  enabled: presentationEnabled,
+                  onTap: () =>
+                      _saveSettings(() => _mode = PracticeMode.presentation),
+                )
+              ];
+              return constraints.maxWidth < 340 ||
+                      MediaQuery.textScalerOf(context).scale(14) > 17
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                          cards[0],
+                          const SizedBox(height: 10),
+                          cards[1]
+                        ])
+                  : IntrinsicHeight(
+                      child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                          Expanded(child: cards[0]),
+                          const SizedBox(width: 10),
+                          Expanded(child: cards[1])
+                        ]));
+            }),
             const SizedBox(height: 16),
             _SelectedDocument(document: document, mode: _mode),
             const SizedBox(height: 19),
             _SettingLabel(title: context.tr('practice-language')),
             const SizedBox(height: 8),
-            SegmentedButton<String>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: 'vi', label: Text('Tiếng Việt')),
-                ButtonSegment(value: 'en', label: Text('English')),
-              ],
-              selected: {_language},
-              onSelectionChanged: (selection) {
-                if (selection.isNotEmpty) {
-                  _saveSettings(() => _language = selection.first);
-                }
-              },
-            ),
+            Wrap(spacing: 10, runSpacing: 8, children: [
+              for (final choice in [('vi', 'Tiếng Việt'), ('en', 'English')])
+                ChoiceChip(
+                    label: Text(choice.$2),
+                    selected: _language == choice.$1,
+                    onSelected: (selected) {
+                      if (selected) {
+                        _saveSettings(() => _language = choice.$1);
+                      }
+                    }),
+            ]),
             const SizedBox(height: 20),
             _SettingLabel(title: context.tr('practice-question-count')),
             const SizedBox(height: 9),
             LayoutBuilder(
               builder: (context, constraints) {
                 const gap = 8.0;
-                final width = (constraints.maxWidth - gap * 3) / 4;
+                final columns =
+                    MediaQuery.textScalerOf(context).scale(14) > 17 ||
+                            constraints.maxWidth < 300
+                        ? 2
+                        : 4;
+                final width =
+                    (constraints.maxWidth - gap * (columns - 1)) / columns;
                 return Wrap(
                   spacing: gap,
                   runSpacing: gap,
@@ -230,7 +238,10 @@ class _PracticeSetupSheetState extends State<PracticeSetupSheet> {
             LayoutBuilder(
               builder: (context, constraints) {
                 const gap = 8.0;
-                final width = (constraints.maxWidth - gap * 2) / 3;
+                final columns =
+                    MediaQuery.textScalerOf(context).scale(14) > 17 ? 2 : 3;
+                final width =
+                    (constraints.maxWidth - gap * (columns - 1)) / columns;
                 return Wrap(
                   spacing: gap,
                   runSpacing: gap,
@@ -392,7 +403,7 @@ class _PracticeModeCard extends StatelessWidget {
       label: '$title. $subtitle',
       child: AnimatedOpacity(
         opacity: enabled ? 1 : .5,
-        duration: const Duration(milliseconds: 150),
+        duration: AppMotion.duration(context, 150),
         child: Material(
           color: selected
               ? scheme.primaryContainer.withValues(alpha: .62)
@@ -402,10 +413,8 @@ class _PracticeModeCard extends StatelessWidget {
             onTap: enabled ? onTap : null,
             borderRadius: BorderRadius.circular(16),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              height: 116 +
-                  (MediaQuery.textScalerOf(context).scale(38) - 38)
-                      .clamp(0, double.infinity),
+              duration: AppMotion.duration(context, 180),
+              constraints: const BoxConstraints(minHeight: 132),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
@@ -438,22 +447,16 @@ class _PracticeModeCard extends StatelessWidget {
                   ]),
                   const SizedBox(height: 8),
                   Text(title,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                             color: foreground,
                             fontWeight: FontWeight.w800,
                           )),
                   const SizedBox(height: 2),
-                  Expanded(
-                    child: Text(subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              height: 1.2,
-                            )),
-                  ),
+                  Text(subtitle,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant, height: 1.4)),
                 ],
               ),
             ),
@@ -496,7 +499,7 @@ class _QuestionCountOption extends StatelessWidget {
         Text(context.tr('practice-questions-short'),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: scheme.onSurfaceVariant,
-                  fontSize: 10,
+                  fontSize: 12,
                 )),
       ]),
     );
@@ -564,7 +567,9 @@ class _SelectionTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
-          child: Container(
+          child: AnimatedContainer(
+            duration: AppMotion.duration(context, 180),
+            curve: Curves.easeOutCubic,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),

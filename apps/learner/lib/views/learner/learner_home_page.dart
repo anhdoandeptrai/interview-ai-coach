@@ -528,20 +528,23 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
   Future<void> _openNotifications() async {
     await _viewModel.loadNotifications();
     if (!mounted) return;
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
-      builder: (_) => Dialog(
-        clipBehavior: Clip.antiAlias,
-        child: SizedBox(
-          width: 560,
-          height: MediaQuery.sizeOf(context).height * .78,
-          child: NotificationsSheet(
-            viewModel: _viewModel,
-            onOpenConversation: _openConversationFromNotification,
-            onOpenJobs: () {
-              if (mounted) setState(() => _selectedTab = 2);
-            },
-          ),
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (_) => FractionallySizedBox(
+        heightFactor: 0.9,
+        child: NotificationsSheet(
+          viewModel: _viewModel,
+          onOpenConversation: _openConversationFromNotification,
+          onOpenJobs: () {
+            if (mounted) setState(() => _selectedTab = 2);
+          },
         ),
       ),
     );
@@ -589,7 +592,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
                   ),
                 )
               : null,
-          body: IndexedStack(
+          body: AppTabStack(
             index: _selectedTab,
             children: [
               HomeDashboardTab(
@@ -669,6 +672,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
             ],
           ),
           bottomNavigationBar: AppNavigationBar(
+            centerIndex: 2,
             selectedIndex: const [2, 0, 1, 3, 4][_selectedTab],
             onDestinationSelected: (index) {
               const routeForDestination = [1, 2, 0, 3, 4];

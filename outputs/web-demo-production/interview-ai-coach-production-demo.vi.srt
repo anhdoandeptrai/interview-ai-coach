@@ -1,0 +1,39 @@
+1
+00:00:01,921 --> 00:00:15,014
+[BƯỚC 1 / 9] Cổng Nhà tuyển dụng (Production): Nhà tuyển dụng Đỗ Hoàng Quân đăng ký tài khoản mới; hệ thống đặt trạng thái chờ nhà trường kích hoạt.
+
+2
+00:00:15,014 --> 00:00:28,176
+[BƯỚC 2 / 9] Cổng Quản trị Đại học (Toàn màn hình): Quản trị viên đăng nhập và theo dõi Tổng quan hoạt động luyện tập phỏng vấn AI trên toàn trường.
+
+3
+00:00:28,176 --> 00:00:49,284
+[BƯỚC 3 / 9] Quản trị viên tra cứu Bảng xếp hạng năng lực sinh viên, giám sát vận hành AI & Dữ liệu nghiên cứu, sau đó kích hoạt tài khoản Nhà tuyển dụng.
+
+4
+00:00:49,284 --> 00:01:14,844
+[BƯỚC 4 / 9] Cổng Nhà tuyển dụng (Toàn màn hình): Recruiter đăng nhập sau khi được phê duyệt và tạo hồ sơ doanh nghiệp NAB Innovation Centre Vietnam.
+
+5
+00:01:14,844 --> 00:01:28,415
+[BƯỚC 5 / 9] ⚡ Đối chiếu Realtime (2 màn hình): Admin xác minh doanh nghiệp bên trái → Cổng Recruiter bên phải tự động nhận trạng thái "Đã xác minh" qua WebSocket.
+
+6
+00:01:28,415 --> 00:01:51,358
+[BƯỚC 6 / 9] Cổng Nhà tuyển dụng (Toàn màn hình): Soạn bản nháp vị trí "Kỹ sư Flutter Senior" cùng bộ kỹ năng bắt buộc, ưu tiên và trọng số chấm điểm CV.
+
+7
+00:01:51,358 --> 00:02:11,102
+[BƯỚC 7 / 9] ⚡ Đối chiếu Realtime (2 màn hình): Recruiter nhấn "Đăng tin" bên phải → Bảng Kiểm duyệt của Admin bên trái tự động hiển thị tin mới "Đang tuyển" tức thời.
+
+8
+00:02:11,102 --> 00:02:28,493
+[BƯỚC 8 / 9] Cổng Nhà tuyển dụng (Toàn màn hình): Đánh giá hồ sơ Nguyễn Minh Anh với độ khớp CV cao, điểm luyện tập AI 93.5, lọc vào danh sách Ưu tiên & Mời phỏng vấn.
+
+9
+00:02:28,493 --> 00:02:43,046
+[BƯỚC 9 / 9] Hộp thư Tuyển dụng (Realtime): Nhà tuyển dụng trao đổi trực tiếp và nhận phản hồi tức thời từ ứng viên qua WebSocket, sau đó xem Tổng quan KPI cập nhật.
+
+10
+00:02:43,046 --> 00:02:48,942
+[HOÀN TẤT] Tổng quan Tuyển dụng trên môi trường Production tự động tổng hợp đầy đủ Tin đang mở, Ứng viên, Hồ sơ ưu tiên và Hội thoại mới nhất.

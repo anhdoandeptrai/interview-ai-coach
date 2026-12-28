@@ -212,8 +212,8 @@ class _PracticeDeviceCheckPageState extends State<PracticeDeviceCheckPage> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-            child: SizedBox(
-              height: 52,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
               child: FilledButton.icon(
                 onPressed: _checking ? null : _continue,
                 icon: const Icon(Icons.arrow_forward_rounded),

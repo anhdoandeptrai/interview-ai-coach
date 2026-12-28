@@ -230,10 +230,13 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
-            _ResultHero(
-              ready: ready,
-              failed: failed,
-              score: evaluation?.score,
+            AppReveal(
+              key: ValueKey('result-hero-${evaluation?.status}'),
+              child: _ResultHero(
+                ready: ready,
+                failed: failed,
+                score: evaluation?.score,
+              ),
             ),
             if (!ready) ...[
               const SizedBox(height: 10),
@@ -258,7 +261,9 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
             ],
             if (ready) ...[
               const SizedBox(height: 10),
-              _CoachingCard(insight: widget.viewModel.coachingInsight),
+              AppReveal(
+                  child:
+                      _CoachingCard(insight: widget.viewModel.coachingInsight)),
             ],
             if (widget.viewModel.error != null) ...[
               const SizedBox(height: 8),
@@ -272,8 +277,8 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
             ],
             const SizedBox(height: 14),
             if (widget.onStartAnotherPractice != null) ...[
-              SizedBox(
-                height: 52,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 52),
                 child: FilledButton.icon(
                   onPressed: _startAnotherPractice,
                   icon: const Icon(Icons.refresh_rounded),
@@ -282,8 +287,8 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
               ),
               const SizedBox(height: 7),
             ],
-            SizedBox(
-              height: 48,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
               child: OutlinedButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(context.tr('practice-result-back-to-practice')),
@@ -699,129 +704,75 @@ class _ResultHero extends StatelessWidget {
         : ready
             ? const [Color(0xFF1E40AF), Color(0xFF2563EB)]
             : const [Color(0xFF334155), Color(0xFF475569)];
-    final progress =
-        score == null ? null : score!.clamp(0, 100).toDouble() / 100;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: gradient,
-        ),
-        boxShadow: const [
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: gradient),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x181E40AF),
-            blurRadius: 15,
-            offset: Offset(0, 5),
-          ),
+              color: gradient.first.withValues(alpha: .15),
+              blurRadius: 18,
+              offset: const Offset(0, 6))
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
+      padding: const EdgeInsets.all(20),
+      child: LayoutBuilder(builder: (context, constraints) {
+        final stacked = constraints.maxWidth < 290 ||
+            MediaQuery.textScalerOf(context).scale(14) > 18;
+        final heading = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .14),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          failed
-                              ? Icons.error_outline_rounded
-                              : ready
-                                  ? Icons.verified_rounded
-                                  : Icons.hourglass_top_rounded,
-                          size: 15,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          context.tr(failed
-                              ? 'practice-result-failed'
-                              : ready
-                                  ? 'practice-result-ready'
-                                  : 'practice-result-processing'),
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
-                              ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    context.tr('practice-result-title'),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                        ),
-                  ),
-                ],
-              ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .14),
+                  borderRadius: BorderRadius.circular(16)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(
+                    failed
+                        ? Icons.error_outline_rounded
+                        : ready
+                            ? Icons.verified_rounded
+                            : Icons.hourglass_top_rounded,
+                    size: 15,
+                    color: Colors.white),
+                const SizedBox(width: 6),
+                Flexible(
+                    child: Text(
+                        context.tr(failed
+                            ? 'practice-result-failed'
+                            : ready
+                                ? 'practice-result-ready'
+                                : 'practice-result-processing'),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: Colors.white, fontWeight: FontWeight.w800))),
+              ]),
             ),
-            const SizedBox(width: 16),
-            SizedBox(
-              width: 84,
-              height: 84,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    value: progress,
-                    strokeWidth: 7,
-                    backgroundColor: Colors.white.withValues(alpha: .24),
-                    color: Colors.white,
-                    strokeCap: StrokeCap.round,
-                  ),
-                  if (score != null)
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '$score',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineMedium
-                              ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800),
-                        ),
-                        Text(
-                          '/100',
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
-                              ?.copyWith(color: Colors.white70),
-                        ),
-                      ],
-                    )
-                  else
-                    Icon(
-                      failed
-                          ? Icons.error_outline_rounded
-                          : Icons.hourglass_top_rounded,
-                      color: Colors.white,
-                      size: 28,
-                    ),
-                ],
-              ),
-            ),
+            const SizedBox(height: 12),
+            Text(context.tr('practice-result-title'),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: Colors.white, fontWeight: FontWeight.w800)),
           ],
-        ),
-      ),
+        );
+        final ring = failed
+            ? const Icon(Icons.error_outline_rounded,
+                size: 48, color: Colors.white)
+            : AppScoreRing(score: ready ? score : null);
+        return stacked
+            ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                heading,
+                const SizedBox(height: 22),
+                Center(child: ring),
+              ])
+            : Row(children: [
+                Expanded(child: heading),
+                const SizedBox(width: 20),
+                ring
+              ]);
+      }),
     );
   }
 }

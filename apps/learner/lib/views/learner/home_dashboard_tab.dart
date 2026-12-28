@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:interview_mobile_ui/mobile_ui.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/i18n/app_localizations.dart';
@@ -33,9 +34,7 @@ class HomeDashboardTab extends StatelessWidget {
         .toList();
     final isVietnamese =
         Localizations.localeOf(context).languageCode.toLowerCase() == 'vi';
-    final name = parts.isEmpty
-        ? ''
-        : (isVietnamese ? parts.last : parts.first);
+    final name = parts.isEmpty ? '' : (isVietnamese ? parts.last : parts.first);
     final current = viewModel.practiceSession;
     final resumable = current?.status == 'IN_PROGRESS' &&
         current?.questionSet.questions.isNotEmpty == true;
@@ -58,8 +57,6 @@ class HomeDashboardTab extends StatelessWidget {
     }).toSet();
     final jobs = viewModel.visibleOpportunities;
     final leaders = viewModel.publicLeaderboard.take(3).toList();
-    final scheme = Theme.of(context).colorScheme;
-
     return SafeArea(
       bottom: false,
       child: RefreshIndicator(
@@ -75,28 +72,10 @@ class HomeDashboardTab extends StatelessWidget {
             16,
             16,
             16,
-            88 + MediaQuery.viewPaddingOf(context).bottom,
+            AppUi.bottomContentPadding(context),
           ),
           children: [
-            Text(context.tr('home-greeting', {'name': name}),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      height: 1.12,
-                    )),
-            const SizedBox(height: 4),
-            Text(
-                context
-                    .tr(resumable ? 'home-resume-hint' : 'home-greeting-hint'),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontSize: 14,
-                    )),
-            const SizedBox(height: 18),
-            _hero(context, resumable),
+            _hero(context, resumable, name),
             const SizedBox(height: 22),
             _weekly(context, days, activeDates, weekSessions.length),
             const SizedBox(height: 18),
@@ -109,88 +88,114 @@ class HomeDashboardTab extends StatelessWidget {
     );
   }
 
-  Widget _hero(BuildContext context, bool resumable) => Container(
-        height: 216,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF1E40AF), Color(0xFF2563EB)],
-          ),
-          boxShadow: const [
-            BoxShadow(
-                color: Color(0x1A1E40AF), blurRadius: 20, offset: Offset(0, 9))
-          ],
-        ),
-        child: Stack(children: [
-          Positioned(
-            right: -17,
-            top: 15,
-            bottom: 52,
-            width: 170,
-            child: Image.asset('assets/brand/coach-hero.png',
-                fit: BoxFit.cover,
-                alignment: Alignment.centerRight,
-                excludeFromSemantics: true),
-          ),
-          Positioned(
-            left: 18,
-            top: 20,
-            right: 118,
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                  context.tr(resumable
-                      ? 'home-resume-title'
-                      : 'home-practice-interview-title'),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: Colors.white,
-                        fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
-                        fontSize: 22,
-                        height: 1.12,
-                        fontWeight: FontWeight.w800,
-                      )),
-              const SizedBox(height: 9),
-              Text(
-                  context.tr(resumable
-                      ? 'home-resume-description'
-                      : 'home-practice-description'),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: .92),
-                        fontSize: 12.5,
-                        height: 1.35,
-                      )),
-            ]),
-          ),
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 16,
-            child: FilledButton.icon(
-              onPressed: resumable ? onResume : onInterview,
-              icon: Icon(
-                  resumable ? Icons.play_arrow_rounded : Icons.mic_rounded,
-                  size: 21),
-              label: Text(context.tr(
-                  resumable ? 'home-resume-action' : 'home-interview-action')),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF1E40AF),
-                minimumSize: const Size.fromHeight(50),
-                textStyle:
-                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+  Widget _hero(BuildContext context, bool resumable, String name) =>
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final showIllustration = constraints.maxWidth >= 340 &&
+              MediaQuery.textScalerOf(context).scale(14) <= 17;
+          return Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF1E40AF), Color(0xFF2563EB)],
               ),
+              boxShadow: const [
+                BoxShadow(
+                    color: Color(0x1A1E40AF),
+                    blurRadius: 20,
+                    offset: Offset(0, 9))
+              ],
             ),
-          ),
-        ]),
+            child: Stack(children: [
+              if (showIllustration)
+                Positioned(
+                  right: -17,
+                  top: 64,
+                  bottom: 60,
+                  width: 170,
+                  child: Image.asset('assets/brand/coach-hero.png',
+                      fit: BoxFit.cover,
+                      alignment: Alignment.centerRight,
+                      excludeFromSemantics: true),
+                ),
+              Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      context.tr('home-greeting', {'name': name}),
+                      style:
+                          Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                color: Colors.white,
+                                fontSize: 25,
+                                fontWeight: FontWeight.w800,
+                                height: 1.15,
+                              ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Divider(
+                        height: 1,
+                        color: Colors.white.withValues(alpha: .2),
+                      ),
+                    ),
+                    Padding(
+                      padding:
+                          EdgeInsets.only(right: showIllustration ? 108 : 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                              context.tr(resumable
+                                  ? 'home-resume-title'
+                                  : 'home-practice-interview-title'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 22,
+                                      height: 1.18,
+                                      fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    FilledButton.icon(
+                      onPressed: resumable ? onResume : onInterview,
+                      icon: Icon(
+                          resumable
+                              ? Icons.play_arrow_rounded
+                              : Icons.mic_rounded,
+                          size: 21),
+                      label: Text(
+                          context.tr(resumable
+                              ? 'home-resume-action'
+                              : 'home-interview-action'),
+                          textAlign: TextAlign.center),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: const Color(0xFF1E40AF),
+                        minimumSize: const Size.fromHeight(50),
+                        textStyle: Theme.of(context)
+                            .textTheme
+                            .labelLarge
+                            ?.copyWith(
+                                fontSize: 14, fontWeight: FontWeight.w800),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ]),
+          );
+        },
       );
 
   Widget _weekly(BuildContext context, List<DateTime> days,
@@ -207,14 +212,17 @@ class HomeDashboardTab extends StatelessWidget {
                 color: scheme.primary, size: 22),
             const SizedBox(width: 9),
             Expanded(child: _heading(context, context.tr('home-week-title'))),
-            Text(
-                viewModel.historyLoading
-                    ? '…'
-                    : context.tr('home-sessions', {'count': count}),
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w800,
-                    )),
+            AppAnimatedValue(
+              value: viewModel.historyLoading ? 'loading' : count,
+              child: Text(
+                  viewModel.historyLoading
+                      ? '…'
+                      : context.tr('home-sessions', {'count': count}),
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w800,
+                      )),
+            ),
           ]),
           const SizedBox(height: 13),
           Row(children: [
@@ -223,29 +231,38 @@ class HomeDashboardTab extends StatelessWidget {
               Expanded(
                   child: AspectRatio(
                 aspectRatio: 1,
-                child: Container(
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: activeDates.contains(DateTime(days[index].year,
-                            days[index].month, days[index].day))
-                        ? scheme.primary
-                        : scheme.surfaceContainerLow,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                        color: DateUtils.isSameDay(days[index], DateTime.now())
-                            ? scheme.primary
-                            : scheme.outlineVariant),
-                  ),
-                  child: Text(labels[index],
-                      style: TextStyle(
+                child: AppReveal(
+                    key: ValueKey(
+                        'week-${days[index]}-${activeDates.contains(DateUtils.dateOnly(days[index]))}-${viewModel.historyLoading}'),
+                    delayMilliseconds: index * 22,
+                    child: AnimatedContainer(
+                      duration: AppMotion.duration(context, 220),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
                         color: activeDates.contains(DateTime(days[index].year,
                                 days[index].month, days[index].day))
-                            ? Colors.white
-                            : scheme.onSurfaceVariant,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      )),
-                ),
+                            ? scheme.primary
+                            : scheme.surfaceContainerLow,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color:
+                                DateUtils.isSameDay(days[index], DateTime.now())
+                                    ? scheme.primary
+                                    : scheme.outlineVariant),
+                      ),
+                      child: Text(labels[index],
+                          style: TextStyle(
+                            color: activeDates.contains(DateTime(
+                                    days[index].year,
+                                    days[index].month,
+                                    days[index].day))
+                                ? Colors.white
+                                : scheme.onSurfaceVariant,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          )),
+                    )),
               )),
             ],
           ]),
@@ -372,55 +389,62 @@ class HomeDashboardTab extends StatelessWidget {
             )
           else
             for (final entry in entries)
-              InkWell(
-                onTap: () => onLearner(entry),
-                borderRadius: BorderRadius.circular(10),
-                child: SizedBox(
-                    height: 49,
-                    child: Row(children: [
-                      SizedBox(
-                          width: 30,
-                          child: Icon(Icons.workspace_premium_rounded,
-                              color: switch (entry.rank) {
-                                1 => const Color(0xFFDA9B16),
-                                2 => const Color(0xFF8190A3),
-                                3 => const Color(0xFFAA7145),
-                                _ => scheme.onSurfaceVariant,
-                              },
-                              size: 22)),
-                      CircleAvatar(
-                          radius: 17,
-                          backgroundColor: scheme.primaryContainer,
-                          child: Text(
-                              entry.displayName.trim().isEmpty
-                                  ? '?'
-                                  : entry.displayName.trim()[0].toUpperCase(),
-                              style: TextStyle(
-                                  color: scheme.primary,
-                                  fontWeight: FontWeight.w800))),
-                      const SizedBox(width: 10),
-                      Expanded(
-                          child: Text(entry.displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13))),
-                      Text(
-                          context.tr('home-points',
-                              {'value': entry.averageScore.round()}),
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelMedium
-                              ?.copyWith(
-                                  color: scheme.primary,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 12)),
-                    ])),
-              ),
+              AppReveal(
+                  key: ValueKey('home-leader-${entry.id}'),
+                  delayMilliseconds: (entry.rank - 1).clamp(0, 4) * 35,
+                  child: InkWell(
+                    onTap: () => onLearner(entry),
+                    borderRadius: BorderRadius.circular(10),
+                    child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 49),
+                        child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Row(children: [
+                              SizedBox(
+                                  width: 30,
+                                  child: Icon(Icons.workspace_premium_rounded,
+                                      color: switch (entry.rank) {
+                                        1 => const Color(0xFFDA9B16),
+                                        2 => const Color(0xFF8190A3),
+                                        3 => const Color(0xFFAA7145),
+                                        _ => scheme.onSurfaceVariant,
+                                      },
+                                      size: 22)),
+                              CircleAvatar(
+                                  radius: 17,
+                                  backgroundColor: scheme.primaryContainer,
+                                  child: Text(
+                                      entry.displayName.trim().isEmpty
+                                          ? '?'
+                                          : entry.displayName
+                                              .trim()[0]
+                                              .toUpperCase(),
+                                      style: TextStyle(
+                                          color: scheme.primary,
+                                          fontWeight: FontWeight.w800))),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                  child: Text(entry.displayName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 13))),
+                              Text(
+                                  context.tr('home-points',
+                                      {'value': entry.averageScore.round()}),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelMedium
+                                      ?.copyWith(
+                                          color: scheme.primary,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 12)),
+                            ]))),
+                  )),
         ]));
   }
 

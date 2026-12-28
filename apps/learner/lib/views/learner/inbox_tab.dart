@@ -42,10 +42,9 @@ class _InboxTabState extends State<InboxTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
             child: AppTopBar(
               title: context.tr('nav-inbox'),
-              subtitle: context.tr('inbox-dock-hint'),
             ),
           ),
           Padding(
@@ -57,7 +56,7 @@ class _InboxTabState extends State<InboxTab> {
                 hintText: context.tr('inbox-search-placeholder'),
                 prefixIcon: const Icon(Icons.search_rounded),
                 filled: true,
-                fillColor: const Color(0xFFF0F2F5),
+                fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
@@ -92,11 +91,10 @@ class _InboxTabState extends State<InboxTab> {
               child: viewModel.conversationsLoading
                   ? ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      children: const [
-                        SizedBox(
-                          height: 220,
-                          child: Center(child: CircularProgressIndicator()),
-                        ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        AppLoadingList(
+                            label: context.tr('common-loading-content'))
                       ],
                     )
                   : _conversationList(context, viewModel),
@@ -126,7 +124,8 @@ class _InboxTabState extends State<InboxTab> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(14, 28, 14, 28),
         children: [
-          AppEmptyState(
+          AppReveal(
+              child: AppEmptyState(
             icon: viewModel.conversations.isEmpty
                 ? Icons.forum_outlined
                 : Icons.search_off_rounded,
@@ -136,7 +135,7 @@ class _InboxTabState extends State<InboxTab> {
             message: context.tr(viewModel.conversations.isEmpty
                 ? 'inbox-empty-message'
                 : 'inbox-search-empty-message'),
-          ),
+          )),
         ],
       );
     }
@@ -146,34 +145,37 @@ class _InboxTabState extends State<InboxTab> {
         14,
         4,
         14,
-        88 + MediaQuery.viewPaddingOf(context).bottom,
+        AppUi.bottomContentPadding(context),
       ),
       itemCount: conversations.length,
       separatorBuilder: (_, __) => const SizedBox(height: 2),
       itemBuilder: (context, index) {
         final conversation = conversations[index];
-        return _ConversationListTile(
-          conversation: conversation,
-          sessionUserId: viewModel.sessionUserId,
-          onTap: () {
-            if (widget.onOpenConversation != null) {
-              widget.onOpenConversation!(conversation);
-              return;
-            }
-            showDialog<void>(
-              context: context,
-              builder: (_) => Dialog(
-                clipBehavior: Clip.antiAlias,
-                child: SizedBox(
-                  width: 560,
-                  height: MediaQuery.sizeOf(context).height * .82,
-                  child: _ConversationSheet(
-                      viewModel: viewModel, conversation: conversation),
-                ),
-              ),
-            );
-          },
-        );
+        return AppReveal(
+            key: ValueKey('conversation-${conversation.id}'),
+            delayMilliseconds: index.clamp(0, 3) * 30,
+            child: _ConversationListTile(
+              conversation: conversation,
+              sessionUserId: viewModel.sessionUserId,
+              onTap: () {
+                if (widget.onOpenConversation != null) {
+                  widget.onOpenConversation!(conversation);
+                  return;
+                }
+                showDialog<void>(
+                  context: context,
+                  builder: (_) => Dialog(
+                    clipBehavior: Clip.antiAlias,
+                    child: SizedBox(
+                      width: 560,
+                      height: MediaQuery.sizeOf(context).height * .82,
+                      child: _ConversationSheet(
+                          viewModel: viewModel, conversation: conversation),
+                    ),
+                  ),
+                );
+              },
+            ));
       },
     );
   }
@@ -222,22 +224,29 @@ class _ConversationListTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-        child: Container(
+        child: AnimatedContainer(
+          duration: AppMotion.duration(context, 220),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
           decoration: BoxDecoration(
-            color: unread ? const Color(0xFFEAF2FF) : Colors.transparent,
+            color: unread
+                ? scheme.primaryContainer.withValues(alpha: .4)
+                : scheme.surface,
+            border: Border.all(
+                color: unread
+                    ? scheme.primary.withValues(alpha: .25)
+                    : scheme.outlineVariant),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
             children: [
               CircleAvatar(
                 radius: 23,
-                backgroundColor: const Color(0xFFE4E6EB),
+                backgroundColor: scheme.primaryContainer,
                 child: Icon(
                   conversation.type == 'APPLICATION'
                       ? Icons.business_rounded
                       : Icons.person_rounded,
-                  color: const Color(0xFF606770),
+                  color: scheme.primary,
                   size: 24,
                 ),
               ),
@@ -319,13 +328,13 @@ class ConversationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(
           titleSpacing: 0,
           toolbarHeight: 68,
           elevation: 0,
           scrolledUnderElevation: 0,
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           surfaceTintColor: Colors.transparent,
           foregroundColor: const Color(0xFF1C1E21),
           bottom: const PreferredSize(
@@ -439,7 +448,7 @@ class _ConversationBodyState extends State<_ConversationBody> {
             });
           }
           return ColoredBox(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             child: SafeArea(
               top: false,
               child: Column(
@@ -568,7 +577,9 @@ class _ConversationBodyState extends State<_ConversationBody> {
             constraints: BoxConstraints(maxWidth: maxWidth),
             padding: EdgeInsets.all(attachments.isEmpty ? 11 : 5),
             decoration: BoxDecoration(
-              color: isMine ? const Color(0xFF0866FF) : const Color(0xFFF0F2F5),
+              color: isMine
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.surfaceContainerLow,
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(!isMine && samePrevious ? 7 : 19),
                 topRight: Radius.circular(isMine && samePrevious ? 7 : 19),
@@ -683,7 +694,7 @@ class _ConversationBodyState extends State<_ConversationBody> {
   }
 
   Widget _composer(BuildContext context) => Container(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         padding: const EdgeInsets.fromLTRB(7, 9, 9, 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -742,7 +753,7 @@ class _ConversationBodyState extends State<_ConversationBody> {
                 IconButton(
                   tooltip: context.tr('inbox-attach-image'),
                   onPressed: _sending || _pickingImages ? null : _pickImages,
-                  color: const Color(0xFF0866FF),
+                  color: Theme.of(context).colorScheme.primary,
                   icon: const Icon(Icons.add_photo_alternate_outlined),
                 ),
                 Expanded(
@@ -755,7 +766,8 @@ class _ConversationBodyState extends State<_ConversationBody> {
                     decoration: InputDecoration(
                       hintText: context.tr('inbox-write-message'),
                       filled: true,
-                      fillColor: const Color(0xFFF0F2F5),
+                      fillColor:
+                          Theme.of(context).colorScheme.surfaceContainerLow,
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 11),
                       border: OutlineInputBorder(
@@ -779,8 +791,8 @@ class _ConversationBodyState extends State<_ConversationBody> {
                 ),
                 const SizedBox(width: 7),
                 SizedBox(
-                  width: 44,
-                  height: 44,
+                  width: 48,
+                  height: 48,
                   child: FilledButton(
                     onPressed: _sending ||
                             (_controller.text.trim().isEmpty &&
@@ -873,8 +885,8 @@ class _ConversationBodyState extends State<_ConversationBody> {
       _scrollToLatest();
     } catch (_) {
       if (mounted) {
-        await _showMessage(context.tr(
-            images.isNotEmpty ? 'inbox-send-image-error' : 'common-error'));
+        await _showMessage(context
+            .tr(images.isNotEmpty ? 'inbox-send-image-error' : 'common-error'));
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -891,11 +903,13 @@ class _ConversationBodyState extends State<_ConversationBody> {
 
   void _scrollToLatest() {
     if (!_scrollController.hasClients) return;
-    _scrollController.animateTo(
-      _scrollController.position.maxScrollExtent,
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOut,
-    );
+    final duration = AppMotion.duration(context, 220);
+    if (duration == Duration.zero) {
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+    } else {
+      _scrollController.animateTo(_scrollController.position.maxScrollExtent,
+          duration: duration, curve: Curves.easeOutCubic);
+    }
   }
 
   void _openImage(BuildContext context, String url) {

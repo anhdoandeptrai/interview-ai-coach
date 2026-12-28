@@ -2,13 +2,125 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import 'app_motion.dart';
+
 abstract final class AppUi {
+  static double bottomContentPadding(BuildContext context) =>
+      100 +
+      ((MediaQuery.textScalerOf(context).scale(14) / 14 - 1).clamp(0.0, 1.0) *
+          32) +
+      MediaQuery.viewPaddingOf(context).bottom;
+
   static const pagePadding = EdgeInsets.fromLTRB(16, 16, 16, 24);
-  static const cardRadius = 18.0;
+  static const cardRadius = 20.0;
   static const controlRadius = 12.0;
   static const sectionGap = SizedBox(height: 14);
   static const dataFontFamily = 'packages/interview_mobile_ui/JetBrainsMono';
   static const brandRed = Color(0xFFC4161C);
+
+  static const heroGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF1E3A8A), Color(0xFF2563EB)],
+  );
+}
+
+abstract final class AppShadows {
+  static List<BoxShadow> softCard(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return dark
+        ? const [
+            BoxShadow(
+              color: Color(0x26000000),
+              blurRadius: 12,
+              offset: Offset(0, 4),
+            ),
+          ]
+        : const [
+            BoxShadow(
+              color: Color(0x060F172A),
+              blurRadius: 10,
+              offset: Offset(0, 2),
+            ),
+          ];
+  }
+
+  static List<BoxShadow> primaryGlow(Color color) => [
+        BoxShadow(
+          color: color.withValues(alpha: .26),
+          blurRadius: 16,
+          offset: const Offset(0, 6),
+        ),
+      ];
+
+  static List<BoxShadow> floatingBar(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return dark
+        ? const [
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 20,
+              offset: Offset(0, 8),
+            ),
+          ]
+        : const [
+            BoxShadow(
+              color: Color(0x0F0F172A),
+              blurRadius: 20,
+              offset: Offset(0, 8),
+            ),
+          ];
+  }
+}
+
+class AppSurfaceCard extends StatelessWidget {
+  const AppSurfaceCard({
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.radius = 16.0,
+    this.color,
+    this.borderColor,
+    this.onTap,
+    super.key,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+  final Color? color;
+  final Color? borderColor;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final effectiveColor = color ?? scheme.surface;
+    final effectiveBorder = borderColor ??
+        (dark
+            ? scheme.outlineVariant.withValues(alpha: .36)
+            : const Color(0xFFE8EDF3));
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: effectiveColor,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: effectiveBorder),
+        boxShadow: AppShadows.softCard(context),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(radius),
+        clipBehavior: Clip.antiAlias,
+        child: onTap == null
+            ? Padding(padding: padding, child: child)
+            : InkWell(
+                borderRadius: BorderRadius.circular(radius),
+                onTap: onTap,
+                child: Padding(padding: padding, child: child),
+              ),
+      ),
+    );
+  }
 }
 
 enum UefNoticeTone { info, success, warning, error }
@@ -19,16 +131,17 @@ Future<void> showUefNoticeDialog(
   required String message,
   required String actionLabel,
   UefNoticeTone tone = UefNoticeTone.info,
-}) => showDialog<void>(
-  context: context,
-  barrierColor: const Color(0x990B1220),
-  builder: (_) => UefNoticeDialog(
-    title: title,
-    message: message,
-    actionLabel: actionLabel,
-    tone: tone,
-  ),
-);
+}) =>
+    showDialog<void>(
+      context: context,
+      barrierColor: const Color(0x990B1220),
+      builder: (_) => UefNoticeDialog(
+        title: title,
+        message: message,
+        actionLabel: actionLabel,
+        tone: tone,
+      ),
+    );
 
 class UefNoticeDialog extends StatelessWidget {
   const UefNoticeDialog({
@@ -49,25 +162,25 @@ class UefNoticeDialog extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final (icon, accent, tint) = switch (tone) {
       UefNoticeTone.info => (
-        Icons.info_outline_rounded,
-        scheme.primary,
-        scheme.primaryContainer,
-      ),
+          Icons.info_outline_rounded,
+          scheme.primary,
+          scheme.primaryContainer,
+        ),
       UefNoticeTone.success => (
-        Icons.check_circle_outline_rounded,
-        const Color(0xFF13795B),
-        const Color(0xFFE3F5EE),
-      ),
+          Icons.check_circle_outline_rounded,
+          const Color(0xFF13795B),
+          const Color(0xFFE3F5EE),
+        ),
       UefNoticeTone.warning => (
-        Icons.warning_amber_rounded,
-        const Color(0xFF9A6700),
-        const Color(0xFFFFF3D2),
-      ),
+          Icons.warning_amber_rounded,
+          const Color(0xFF9A6700),
+          const Color(0xFFFFF3D2),
+        ),
       UefNoticeTone.error => (
-        Icons.error_outline_rounded,
-        const Color(0xFFC4161C),
-        const Color(0xFFFCE8E8),
-      ),
+          Icons.error_outline_rounded,
+          const Color(0xFFC4161C),
+          const Color(0xFFFCE8E8),
+        ),
     };
 
     return Dialog(
@@ -102,14 +215,18 @@ class UefNoticeDialog extends StatelessWidget {
                           Text(
                             title,
                             textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleMedium
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             message,
                             textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyMedium
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
                                 ?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                   height: 1.4,
@@ -165,34 +282,34 @@ class AppTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w900,
-                letterSpacing: -.4,
-              ),
-            ),
-            if (subtitle != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                subtitle!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -.4,
+                      ),
                 ),
-              ),
-            ],
-          ],
-        ),
-      ),
-      if (action != null) action!,
-    ],
-  );
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle!,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (action != null) action!,
+        ],
+      );
 }
 
 class AppModeCard extends StatelessWidget {
@@ -235,9 +352,9 @@ class AppModeCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: ink,
-                  fontWeight: FontWeight.w900,
-                ),
+                      color: ink,
+                      fontWeight: FontWeight.w900,
+                    ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -245,9 +362,9 @@ class AppModeCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: ink.withValues(alpha: .76),
-                  height: 1.25,
-                ),
+                      color: ink.withValues(alpha: .76),
+                      height: 1.25,
+                    ),
               ),
               const SizedBox(height: 10),
               Align(
@@ -314,9 +431,9 @@ class AppLiveSignalPill extends StatelessWidget {
           Text(
             value,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
-            ),
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
           ),
           const SizedBox(width: 5),
           Container(
@@ -369,9 +486,10 @@ class AppChoicePill extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: selected ? scheme.onPrimaryContainer : scheme.onSurface,
-              fontWeight: FontWeight.w800,
-            ),
+                  color:
+                      selected ? scheme.onPrimaryContainer : scheme.onSurface,
+                  fontWeight: FontWeight.w800,
+                ),
           ),
         ),
       ),
@@ -448,22 +566,27 @@ class AppHeader extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(
-                      'UEF Coach',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSurface,
+                    Flexible(
+                      child: Text(
+                        'UEF Coach',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontFamily:
+                                  'packages/interview_mobile_ui/SpaceGrotesk',
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onSurface,
+                            ),
                       ),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       'AI',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppUi.brandRed,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
+                            color: AppUi.brandRed,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
                     ),
                   ],
                 ),
@@ -472,10 +595,10 @@ class AppHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontSize: 11,
-                    height: 1.2,
-                  ),
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 11,
+                        height: 1.2,
+                      ),
                 ),
               ],
             ),
@@ -512,9 +635,9 @@ class AppHeader extends StatelessWidget {
                   child: Text(
                     initials,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
                   ),
                 ),
               ),
@@ -543,68 +666,202 @@ class AppNavigationBar extends StatelessWidget {
     required this.selectedIndex,
     required this.onDestinationSelected,
     required this.destinations,
+    this.centerIndex,
     super.key,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
   final List<AppNavigationDestination> destinations;
+  final int? centerIndex;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final textScale =
+        (MediaQuery.textScalerOf(context).scale(11) / 11).clamp(1.0, 2.0);
+    final barHeight = 70.0 + (textScale - 1) * 32;
+    final center = centerIndex;
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      child: Container(
-        height: 62,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(32),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1A0F172A),
-              blurRadius: 22,
-              offset: Offset(0, 7),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(32),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              padding: const EdgeInsets.all(5),
-              color: scheme.surface.withValues(alpha: .5),
-              foregroundDecoration: BoxDecoration(
-                border: Border.all(
-                  color: scheme.surface.withValues(alpha: .56),
-                  width: 1,
+      minimum: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+      child: SizedBox(
+        height: barHeight + (center == null ? 0 : 20),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              top: center == null ? 0 : 20,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(32),
+                  boxShadow: AppShadows.floatingBar(context),
                 ),
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: Row(
-                  children: [
-                    for (var index = 0; index < destinations.length; index++)
-                      Expanded(
-                        child: _NavigationItem(
-                          destination: destinations[index],
-                          selected: selectedIndex == index,
-                          onTap: () => onDestinationSelected(index),
-                          color: scheme.primary,
-                          inactiveColor: scheme.onSurfaceVariant,
-                          selectedBackground: scheme.primaryContainer,
+                child: ClipPath(
+                  clipper: _NavigationGlassClipper(notched: center != null),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color:
+                            scheme.surface.withValues(alpha: dark ? .28 : .32),
+                        borderRadius: BorderRadius.circular(32),
+                        border: Border.all(
+                          color: dark
+                              ? scheme.outlineVariant.withValues(alpha: .35)
+                              : Colors.white.withValues(alpha: .68),
+                          width: 1.1,
                         ),
                       ),
-                  ],
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: Row(children: [
+                            for (var index = 0;
+                                index < destinations.length;
+                                index++)
+                              Expanded(
+                                child: index == center
+                                    ? const SizedBox.expand()
+                                    : _NavigationItem(
+                                        destination: destinations[index],
+                                        selected: selectedIndex == index,
+                                        onTap: () =>
+                                            onDestinationSelected(index),
+                                        color: scheme.primary,
+                                        inactiveColor: scheme.onSurfaceVariant,
+                                        selectedBackground:
+                                            scheme.primaryContainer,
+                                      ),
+                              ),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+            if (center != null)
+              Align(
+                alignment: Alignment.topCenter,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onDestinationSelected(center),
+                  child: SizedBox(
+                    width: 76,
+                    child: Column(children: [
+                      Semantics(
+                        selected: selectedIndex == center,
+                        button: true,
+                        label: destinations[center].label,
+                        child: SizedBox.square(
+                          dimension: 56,
+                          child: ClipOval(
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: selectedIndex == center
+                                        ? scheme.surface
+                                        : (dark
+                                            ? scheme.outlineVariant
+                                                .withValues(alpha: .38)
+                                            : Colors.white
+                                                .withValues(alpha: .72)),
+                                    width: 1.6,
+                                  ),
+                                  boxShadow: selectedIndex == center
+                                      ? AppShadows.primaryGlow(scheme.primary)
+                                      : [
+                                          BoxShadow(
+                                            color: const Color(0xFF0F172A)
+                                                .withValues(
+                                                    alpha: dark ? .24 : .08),
+                                            blurRadius: 12,
+                                            offset: const Offset(0, 4),
+                                          ),
+                                        ],
+                                ),
+                                child: Material(
+                                  color: selectedIndex == center
+                                      ? scheme.primary
+                                      : scheme.surface
+                                          .withValues(alpha: dark ? .36 : .40),
+                                  shape: const CircleBorder(),
+                                  child: InkWell(
+                                    customBorder: const CircleBorder(),
+                                    onTap: () => onDestinationSelected(center),
+                                    child: IconTheme(
+                                      data: IconThemeData(
+                                        size: 25,
+                                        color: selectedIndex == center
+                                            ? scheme.onPrimary
+                                            : scheme.onSurfaceVariant,
+                                      ),
+                                      child: selectedIndex == center
+                                          ? destinations[center].selectedIcon
+                                          : destinations[center].icon,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      ExcludeSemantics(
+                        child: Text(
+                          destinations[center].label,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    fontSize: 10.5,
+                                    height: 1.1,
+                                    color: selectedIndex == center
+                                        ? scheme.primary
+                                        : scheme.onSurfaceVariant,
+                                    fontWeight: selectedIndex == center
+                                        ? FontWeight.w800
+                                        : FontWeight.w500,
+                                  ),
+                        ),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _NavigationGlassClipper extends CustomClipper<Path> {
+  const _NavigationGlassClipper({required this.notched});
+  final bool notched;
+
+  @override
+  Path getClip(Size size) {
+    final pill = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+          Offset.zero & size, const Radius.circular(32)));
+    if (!notched) return pill;
+    final notch = Path()
+      ..addOval(Rect.fromCircle(center: Offset(size.width / 2, 8), radius: 31));
+    return Path.combine(PathOperation.difference, pill, notch);
+  }
+
+  @override
+  bool shouldReclip(_NavigationGlassClipper oldClipper) =>
+      notched != oldClipper.notched;
 }
 
 class _NavigationItem extends StatelessWidget {
@@ -635,11 +892,11 @@ class _NavigationItem extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(24),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: AppMotion.duration(context, 180),
           curve: Curves.easeOut,
           decoration: BoxDecoration(
             color: selected
-                ? selectedBackground.withValues(alpha: .82)
+                ? selectedBackground.withValues(alpha: .65)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(24),
           ),
@@ -653,16 +910,17 @@ class _NavigationItem extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 160),
+                duration: AppMotion.duration(context, 160),
                 style: Theme.of(context).textTheme.labelSmall!.copyWith(
-                  color: itemColor,
-                  fontSize: 9.5,
-                  height: 1.1,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                ),
+                      color: itemColor,
+                      fontSize: 10.5,
+                      height: 1.1,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                    ),
                 child: Text(
                   destination.label,
-                  maxLines: 1,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -690,34 +948,34 @@ class AppSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            if (subtitle != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                subtitle!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
-              ),
-            ],
-          ],
-        ),
-      ),
-      if (actionLabel != null && onAction != null)
-        TextButton(onPressed: onAction, child: Text(actionLabel!)),
-    ],
-  );
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle!,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (actionLabel != null && onAction != null)
+            TextButton(onPressed: onAction, child: Text(actionLabel!)),
+        ],
+      );
 }
 
 class AppFlowSteps extends StatelessWidget {
@@ -798,17 +1056,16 @@ class AppStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Chip(
-    avatar: icon == null ? null : Icon(icon, size: 16, color: color),
-    label: Text(label),
-    side: BorderSide.none,
-    backgroundColor:
-        color?.withValues(alpha: 0.12) ??
-        Theme.of(context).colorScheme.surfaceContainerHighest,
-    labelStyle: TextStyle(
-      color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
-      fontWeight: FontWeight.w700,
-    ),
-  );
+        avatar: icon == null ? null : Icon(icon, size: 16, color: color),
+        label: Text(label),
+        side: BorderSide.none,
+        backgroundColor: color?.withValues(alpha: 0.12) ??
+            Theme.of(context).colorScheme.surfaceContainerHighest,
+        labelStyle: TextStyle(
+          color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
+        ),
+      );
 }
 
 class AppSignalTile extends StatelessWidget {
@@ -876,40 +1133,43 @@ class AppMetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card.outlined(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          if (icon != null) ...[
-            Icon(icon, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(width: 12),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                if (caption != null)
-                  Text(caption!, style: Theme.of(context).textTheme.bodySmall),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 12),
               ],
-            ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      value,
+                      style:
+                          Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w900,
+                              ),
+                    ),
+                    if (caption != null)
+                      Text(caption!,
+                          style: Theme.of(context).textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 class AppEmptyState extends StatelessWidget {
@@ -958,8 +1218,8 @@ class AppEmptyState extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 12),
@@ -988,22 +1248,22 @@ class AppErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card.outlined(
-    child: ListTile(
-      leading: Icon(
-        Icons.error_outline,
-        color: Theme.of(context).colorScheme.error,
-      ),
-      title: Text(title),
-      subtitle: Text(message),
-      trailing: onRetry == null
-          ? null
-          : IconButton(
-              onPressed: onRetry,
-              tooltip: retryLabel,
-              icon: const Icon(Icons.refresh),
-            ),
-    ),
-  );
+        child: ListTile(
+          leading: Icon(
+            Icons.error_outline,
+            color: Theme.of(context).colorScheme.error,
+          ),
+          title: Text(title),
+          subtitle: Text(message),
+          trailing: onRetry == null
+              ? null
+              : IconButton(
+                  onPressed: onRetry,
+                  tooltip: retryLabel,
+                  icon: const Icon(Icons.refresh),
+                ),
+        ),
+      );
 }
 
 class AppScoreBadge extends StatelessWidget {
@@ -1014,10 +1274,10 @@ class AppScoreBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppStatusChip(
-    label: score == null ? '$label —' : '$label ${score!.round()}',
-    icon: Icons.insights_outlined,
-    color: Theme.of(context).colorScheme.primary,
-  );
+        label: score == null ? '$label —' : '$label ${score!.round()}',
+        icon: Icons.insights_outlined,
+        color: Theme.of(context).colorScheme.primary,
+      );
 }
 
 class AppProgressCard extends StatelessWidget {
@@ -1036,52 +1296,55 @@ class AppProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card.filled(
-    color: Theme.of(context).colorScheme.primaryContainer,
-    child: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
                   ),
+                  Text(
+                    value,
+                    style: Theme.of(
+                      context,
+                    )
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w900),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: progress.clamp(0, 1),
+                  minHeight: 8,
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.surface.withValues(alpha: 0.55),
                 ),
               ),
-              Text(
-                value,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-              ),
+              if (subtitle != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  subtitle!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      ),
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: progress.clamp(0, 1),
-              minHeight: 8,
-              backgroundColor: Theme.of(
-                context,
-              ).colorScheme.surface.withValues(alpha: 0.55),
-            ),
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              subtitle!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
-              ),
-            ),
-          ],
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }

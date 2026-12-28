@@ -105,6 +105,8 @@ void main() {
     await tester.tap(find.text('Start practice'));
     await tester.pumpAndSettle();
     expect(find.text('Practice setup'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Number of questions'), 240,
+        scrollable: find.byType(Scrollable).last);
     expect(find.text('Number of questions'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Session length'),
@@ -240,14 +242,19 @@ void main() {
     await tester.tap(find.text('Personal information'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Updated Learner');
+    await tester.ensureVisible(find.text('Save profile'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save profile'));
     await tester.pumpAndSettle();
     expect(savedName, 'Updated Learner');
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
 
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     final privacySection = find.byKey(const ValueKey('profile-privacy'));
-    await tester.ensureVisible(privacySection);
+    await tester.scrollUntilVisible(privacySection, 240,
+        scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(privacySection);
     await tester.pumpAndSettle();

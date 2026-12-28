@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:interview_mobile_ui/mobile_ui.dart';
 
-import 'core/api/api_client.dart'; 
+import 'core/api/api_client.dart';
 import 'core/i18n/app_localizations.dart';
 import 'core/notifications/push_notification_service.dart';
 import 'core/storage/token_store.dart';

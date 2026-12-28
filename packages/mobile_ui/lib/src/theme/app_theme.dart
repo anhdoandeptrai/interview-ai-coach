@@ -37,8 +37,9 @@ abstract final class AppTheme {
     final baseText =
         (dark ? Typography.whiteMountainView : Typography.blackMountainView)
             .apply(
-      fontFamily: 'Manrope',
-      package: 'interview_mobile_ui',
+      // Keep one fully qualified family. An inherited `package` would prefix
+      // copyWith(fontFamily: ...) a second time in headings and screen titles.
+      fontFamily: 'packages/interview_mobile_ui/Manrope',
       bodyColor: scheme.onSurface,
       displayColor: scheme.onSurface,
     );
@@ -79,7 +80,7 @@ abstract final class AppTheme {
       fontFamily: 'packages/interview_mobile_ui/Manrope',
       colorScheme: scheme,
       textTheme: textTheme,
-      scaffoldBackgroundColor: Color(dark ? 0xFF0B1220 : 0xFFF8FAFC),
+      scaffoldBackgroundColor: Color(dark ? 0xFF0B1220 : 0xFFF2F4F8),
       visualDensity: VisualDensity.standard,
       iconTheme: IconThemeData(color: scheme.onSurfaceVariant, size: 22),
       textSelectionTheme: TextSelectionThemeData(
@@ -93,7 +94,7 @@ abstract final class AppTheme {
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: TextStyle(
+        titleTextStyle: textTheme.titleLarge?.copyWith(
           color: scheme.onSurface,
           fontSize: 20,
           fontWeight: FontWeight.w800,
@@ -129,27 +130,27 @@ abstract final class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor:
             dark ? const Color(0xFF26364F) : const Color(0xFF0F172A),
-        contentTextStyle: const TextStyle(color: Colors.white),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       cardTheme: CardThemeData(
         margin: EdgeInsets.zero,
-        elevation: 1,
+        elevation: 0,
         color: scheme.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .78)),
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .6)),
         ),
       ),
       listTileTheme: ListTileThemeData(
         minVerticalPadding: 10,
         iconColor: scheme.primary,
-        titleTextStyle: TextStyle(
+        titleTextStyle: textTheme.titleSmall?.copyWith(
           color: scheme.onSurface,
           fontSize: 15,
           fontWeight: FontWeight.w700,
         ),
-        subtitleTextStyle: TextStyle(
+        subtitleTextStyle: textTheme.bodySmall?.copyWith(
           color: scheme.onSurfaceVariant,
           fontSize: 13,
           height: 1.35,
@@ -191,7 +192,7 @@ abstract final class AppTheme {
           horizontal: 16,
           vertical: 15,
         ),
-        floatingLabelStyle: TextStyle(
+        floatingLabelStyle: textTheme.bodyMedium?.copyWith(
           color: scheme.primary,
           fontWeight: FontWeight.w700,
         ),
@@ -214,8 +215,9 @@ abstract final class AppTheme {
             size: 21,
           ),
         ),
-        labelTextStyle: const WidgetStatePropertyAll(
-          TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.05),
+        labelTextStyle: WidgetStatePropertyAll(
+          textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w700, fontSize: 11, height: 1.1),
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(
@@ -226,7 +228,8 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(50),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800),
+          textStyle:
+              textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
           elevation: 0,
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -237,7 +240,8 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(48),
           side: BorderSide(color: scheme.outlineVariant),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle:
+              textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(12)),
           ),
@@ -246,7 +250,8 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(48, 48),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle:
+              textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -256,7 +261,7 @@ abstract final class AppTheme {
         backgroundColor: scheme.surfaceContainerHighest,
         selectedColor: scheme.primaryContainer,
         secondarySelectedColor: scheme.primaryContainer,
-        labelStyle: TextStyle(
+        labelStyle: textTheme.labelLarge?.copyWith(
           color: scheme.onSurface,
           fontSize: 13,
           fontWeight: FontWeight.w700,

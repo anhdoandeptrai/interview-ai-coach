@@ -9,6 +9,14 @@ class AppLocalizations {
   final Map<String, String> entries;
 
   static const _englishFallback = <String, String>{
+    'common-loading-content': 'Loading content…',
+    'notifications-unread-count': '{count} unread notifications',
+    'notifications-empty-hint':
+        'Practice and recruitment updates will appear here.',
+    'auth-intro-title': 'Welcome back',
+    'auth-intro-register-title': 'Get ready for your next opportunity',
+    'auth-intro-hint':
+        'Practice your interview skills and take your next step with confidence.',
     'common-refresh': 'Refresh now',
     'common-auto-refresh': 'Auto refresh',
     'common-seconds': 'seconds',
@@ -67,6 +75,30 @@ class AppLocalizations {
     'notifications-filter-unread': 'Unread',
     'notifications-filter-jobs': 'Jobs',
     'notifications-filter-practice': 'Practice',
+    'profile-page-title': 'Profile & settings',
+    'profile-page-hint': 'Manage your profile, CVs and privacy preferences.',
+    'profile-not-provided': 'Not added yet',
+    'profile-learner-label': 'Learner account',
+    'profile-career-group': 'Career profile',
+    'profile-preferences-group': 'App preferences',
+    'profile-data-group': 'Privacy & data',
+    'profile-personal-hint': 'Your name, contact details and introduction',
+    'profile-public-settings-hint':
+        'What recruiters can see and who can message you',
+    'profile-ai-data-title': 'AI & research data',
+    'profile-ai-data-hint': 'Choose how your data is used for AI and research',
+    'profile-ai-data-description':
+        'Each permission is independent. Allowing AI does not automatically allow research use.',
+    'profile-edit-hint':
+        'Recruiters only see the information you choose to share.',
+    'profile-unsaved-hint': 'You have unsaved changes.',
+    'profile-cv-library': '{count} uploaded CVs',
+    'profile-add-another-cv': 'Upload another CV',
+    'profile-upload-error': 'Could not upload your CV. Please try again.',
+    'profile-delete-cv-error': 'Could not delete this CV. Please try again.',
+    'profile-sign-out-confirm':
+        'Sign out of this account? You can sign in again to continue practicing.',
+    'profile-sign-out-error': 'Could not sign out. Please try again.',
     'profile-personal-info': 'Personal information',
     'profile-display-name': 'Display name',
     'profile-phone-number': 'Phone number',
