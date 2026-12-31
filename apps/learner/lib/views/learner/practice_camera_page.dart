@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:interview_mobile_ui/mobile_ui.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
@@ -427,20 +428,11 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
     if (_finishing || _leaving || !mounted) return;
     final leave = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text(context.tr('live-camera-exit-title')),
-        content: Text(context.tr('live-camera-exit-message')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(context.tr('common-cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(context.tr('live-camera-exit-action')),
-          ),
-        ],
+      builder: (context) => UefConfirmDialog(
+        title: context.tr('live-camera-exit-title'),
+        message: context.tr('live-camera-exit-message'),
+        cancelLabel: context.tr('common-cancel'),
+        confirmLabel: context.tr('live-camera-exit-action'),
       ),
     );
     if (leave != true || !mounted) return;

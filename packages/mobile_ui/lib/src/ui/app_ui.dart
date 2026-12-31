@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'app_motion.dart';
@@ -187,6 +188,7 @@ class UefNoticeDialog extends StatelessWidget {
     required this.message,
     required this.actionLabel,
     this.tone = UefNoticeTone.info,
+    this.selectable = false,
     super.key,
   });
 
@@ -194,121 +196,110 @@ class UefNoticeDialog extends StatelessWidget {
   final String message;
   final String actionLabel;
   final UefNoticeTone tone;
+  final bool selectable;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final (icon, accent, tint) = switch (tone) {
-      UefNoticeTone.info => (
-          Icons.info_outline_rounded,
-          scheme.primary,
-          scheme.primaryContainer,
-        ),
-      UefNoticeTone.success => (
-          Icons.check_circle_outline_rounded,
-          const Color(0xFF13795B),
-          const Color(0xFFE3F5EE),
-        ),
-      UefNoticeTone.warning => (
-          Icons.warning_amber_rounded,
-          const Color(0xFF9A6700),
-          const Color(0xFFFFF3D2),
-        ),
-      UefNoticeTone.error => (
-          Icons.error_outline_rounded,
-          const Color(0xFFC4161C),
-          const Color(0xFFFCE8E8),
-        ),
-    };
+  Widget build(BuildContext context) => _UefAlertDialog(
+        title: title,
+        content: selectable
+            ? SelectableText(message, textAlign: TextAlign.center)
+            : Text(message, textAlign: TextAlign.center),
+        actions: [
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            textStyle: TextStyle(
+              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+            ),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(actionLabel),
+          ),
+        ],
+      );
+}
 
-    return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: Material(
-            color: scheme.surface,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: tint,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(icon, color: accent, size: 25),
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            message,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                  height: 1.4,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Divider(height: 1, color: scheme.outlineVariant),
-                Semantics(
-                  button: true,
-                  child: SizedBox(
-                    width: double.infinity,
-                    // Allow translated labels and system text scaling to wrap.
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size.fromHeight(52),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 16,
-                        ),
-                        foregroundColor: accent,
-                        shape: const RoundedRectangleBorder(),
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(
-                        actionLabel,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+/// Compact confirmation shared by learner alerts. The caller retains its
+/// existing showDialog route, dismissal behavior and nullable bool result.
+class UefConfirmDialog extends StatelessWidget {
+  const UefConfirmDialog({
+    required this.title,
+    required this.message,
+    required this.cancelLabel,
+    required this.confirmLabel,
+    this.destructive = false,
+    super.key,
+  });
+
+  final String title;
+  final String message;
+  final String cancelLabel;
+  final String confirmLabel;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) => _UefAlertDialog(
+        title: title,
+        content: Text(message, textAlign: TextAlign.center),
+        actions: [
+          CupertinoDialogAction(
+            textStyle: TextStyle(
+              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+            ),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(cancelLabel),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: destructive,
+            isDefaultAction: true,
+            textStyle: TextStyle(
+              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(confirmLabel),
+          ),
+        ],
+      );
+}
+
+/// Cupertino supplies scrolling, action separators and an accessible stacked
+/// action layout when labels or the system text size need more space.
+class _UefAlertDialog extends StatelessWidget {
+  const _UefAlertDialog({
+    required this.title,
+    required this.content,
+    required this.actions,
+  });
+
+  final String title;
+  final Widget content;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => CupertinoTheme(
+        data: CupertinoThemeData(
+          brightness: Theme.of(context).brightness,
+          primaryColor: CupertinoColors.activeBlue,
+        ),
+        child: CupertinoAlertDialog(
+          title: Text(title,
+              style: TextStyle(
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+              )),
+          content: Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 4),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                fontSize: 16,
+                height: 1.35,
+              ),
+              child: content,
             ),
           ),
+          actions: actions,
         ),
-      ),
-    );
-  }
+      );
 }
 
 class AppTopBar extends StatelessWidget {

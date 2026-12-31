@@ -210,26 +210,14 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
           context: context,
-          builder: (dialogContext) => AlertDialog(
-            scrollable: true,
-            title: Text(l10n.t('document-delete-title')),
-            content: Text(l10n.t('document-delete-confirm', {
+          builder: (dialogContext) => UefConfirmDialog(
+            title: l10n.t('document-delete-title'),
+            message: l10n.t('document-delete-confirm', {
               'filename': document.filename,
-            })),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: Text(l10n.t('common-cancel')),
-              ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Theme.of(dialogContext).colorScheme.error,
-                  foregroundColor: Theme.of(dialogContext).colorScheme.onError,
-                ),
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: Text(l10n.t('common-delete')),
-              ),
-            ],
+            }),
+            cancelLabel: l10n.t('common-cancel'),
+            confirmLabel: l10n.t('common-delete'),
+            destructive: true,
           ),
         ) ??
         false;

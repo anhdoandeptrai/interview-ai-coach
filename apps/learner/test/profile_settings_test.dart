@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -267,18 +268,44 @@ void main() {
       'sign out can be cancelled and only invokes its callback after confirmation',
       (tester) async {
     var signOuts = 0;
-    await tester.pumpWidget(_app(_tab(onSignOut: () async => signOuts++)));
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final captureKey = GlobalKey();
+    if (const bool.fromEnvironment('CAPTURE_UI')) {
+      await (FontLoader('MaterialIcons')
+            ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
+          .load();
+    }
+    await tester.pumpWidget(RepaintBoundary(
+      key: captureKey,
+      child: _app(_tab(onSignOut: () async => signOuts++)),
+    ));
     final action = find.byKey(const ValueKey('profile-sign-out'));
     await _tap(tester, action);
     await tester.pumpAndSettle();
+    if (const bool.fromEnvironment('CAPTURE_UI')) {
+      final boundary = captureKey.currentContext!.findRenderObject()
+          as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        final directory = Directory('../../outputs/ui-review');
+        await directory.create(recursive: true);
+        await File('${directory.path}/sign-out-dialog.png')
+            .writeAsBytes(bytes!.buffer.asUint8List());
+        image.dispose();
+      });
+    }
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(signOuts, 0);
     await _tap(tester, action);
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.widgetWithText(FilledButton, 'Sign out')));
+        of: find.byType(UefConfirmDialog),
+        matching: find.widgetWithText(CupertinoDialogAction, 'Sign out')));
     await tester.pumpAndSettle();
     expect(signOuts, 1);
   });

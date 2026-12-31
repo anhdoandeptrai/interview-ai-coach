@@ -60,16 +60,11 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
         final isVi = Localizations.localeOf(context).languageCode == 'vi';
         await showDialog<void>(
           context: context,
-          builder: (context) => AlertDialog(
-            scrollable: true,
-            title: Text(_localizedTitle(notification, isVi)),
-            content: SelectableText(notification.body),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(context.tr('common-close')),
-              )
-            ],
+          builder: (context) => UefNoticeDialog(
+            title: _localizedTitle(notification, isVi),
+            message: notification.body,
+            actionLabel: context.tr('common-close'),
+            selectable: true,
           ),
         );
       }

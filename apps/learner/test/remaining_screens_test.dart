@@ -150,12 +150,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Full feedback'));
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(UefNoticeDialog), findsOneWidget);
       expect(find.widgetWithText(SelectableText, body), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(find.text(_t(locale, 'common-close')));
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(UefNoticeDialog), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
       model.dispose();
       api.dispose();

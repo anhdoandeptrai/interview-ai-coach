@@ -182,22 +182,15 @@ class _ProfileTabState extends State<ProfileTab> {
         final textConsent = field == 'gemini-text';
         final accepted = await showDialog<bool>(
             context: context,
-            builder: (dialogContext) => AlertDialog(
-                  scrollable: true,
-                  title: Text(l10n.t(textConsent
+            builder: (dialogContext) => UefConfirmDialog(
+                  title: l10n.t(textConsent
                       ? 'profile-ai-text-confirm-title'
-                      : 'profile-ai-face-confirm-title')),
-                  content: Text(l10n.t(textConsent
+                      : 'profile-ai-face-confirm-title'),
+                  message: l10n.t(textConsent
                       ? 'profile-ai-text-confirm-description'
-                      : 'profile-ai-face-confirm-description')),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(dialogContext, false),
-                        child: Text(l10n.t('common-later'))),
-                    FilledButton(
-                        onPressed: () => Navigator.pop(dialogContext, true),
-                        child: Text(l10n.t('common-agree'))),
-                  ],
+                      : 'profile-ai-face-confirm-description'),
+                  cancelLabel: l10n.t('common-later'),
+                  confirmLabel: l10n.t('common-agree'),
                 ));
         if (accepted != true || !mounted) return;
         _updateState(() => _confirmingPrivacy = false);
@@ -264,22 +257,12 @@ class _ProfileTabState extends State<ProfileTab> {
     try {
       final accepted = await showDialog<bool>(
           context: context,
-          builder: (dialogContext) => AlertDialog(
-                scrollable: true,
-                title: Text(context.tr('auth-sign-out')),
-                content: Text(context.tr('profile-sign-out-confirm')),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(dialogContext, false),
-                      child: Text(context.tr('common-cancel'))),
-                  FilledButton(
-                      onPressed: () => Navigator.pop(dialogContext, true),
-                      style: FilledButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.error,
-                          foregroundColor:
-                              Theme.of(context).colorScheme.onError),
-                      child: Text(context.tr('auth-sign-out'))),
-                ],
+          builder: (dialogContext) => UefConfirmDialog(
+                title: context.tr('auth-sign-out'),
+                message: context.tr('profile-sign-out-confirm'),
+                cancelLabel: context.tr('common-cancel'),
+                confirmLabel: context.tr('auth-sign-out'),
+                destructive: true,
               ));
       if (accepted == true && mounted) await widget.onSignOut();
     } catch (_) {
