@@ -9,6 +9,7 @@ import 'package:interview_learner/core/api/api_client.dart';
 import 'package:interview_learner/core/i18n/app_localizations.dart';
 import 'package:interview_learner/viewmodels/learner_view_model.dart';
 import 'package:interview_learner/views/learner/home_dashboard_tab.dart';
+import 'package:interview_learner/views/learner/inbox_tab.dart';
 import 'package:interview_learner/views/learner/learner_home_page.dart';
 import 'package:interview_learner/views/learner/opportunities_tab.dart';
 import 'package:interview_learner/views/learner/practice_tab.dart';
@@ -57,7 +58,9 @@ void main() {
 
     await tester.tap(navigationItem('Inbox'));
     await tester.pumpAndSettle();
-    expect(find.text('Messages with candidates'), findsOneWidget);
+    expect(find.byType(InboxTab), findsOneWidget);
+    expect(
+        find.widgetWithIcon(TextField, Icons.search_rounded), findsOneWidget);
 
     await tester.tap(navigationItem('Profile'));
     await tester.pumpAndSettle();

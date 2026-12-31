@@ -72,9 +72,9 @@ class _PracticeSetupSheetState extends State<PracticeSetupSheet> {
             widget.document.kind == 'PRESENTATION';
 
     return Scaffold(
-      backgroundColor: scheme.surfaceContainerLow,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: scheme.surfaceContainerLow,
+        backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
           tooltip: context.tr('common-close'),
@@ -87,13 +87,6 @@ class _PracticeSetupSheetState extends State<PracticeSetupSheet> {
         decoration: BoxDecoration(
           color: scheme.surface,
           border: Border(top: BorderSide(color: scheme.outlineVariant)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .04),
-              blurRadius: 12,
-              offset: const Offset(0, -4),
-            ),
-          ],
         ),
         child: SafeArea(
           top: false,
@@ -290,7 +283,7 @@ class _PracticeSetupSheetState extends State<PracticeSetupSheet> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: scheme.primaryContainer.withValues(alpha: .42),
+                color: const Color(0xFFF3F5F9),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
@@ -349,10 +342,10 @@ class _SelectedDocument extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: scheme.primaryContainer.withValues(alpha: .6),
+            color: const Color(0xFFF3F5F9),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(Icons.picture_as_pdf_outlined, color: scheme.primary),
+          child: Icon(Icons.picture_as_pdf_outlined, color: scheme.onSurface),
         ),
         title: Text(
           document?.filename ?? label,
@@ -405,9 +398,7 @@ class _PracticeModeCard extends StatelessWidget {
         opacity: enabled ? 1 : .5,
         duration: AppMotion.duration(context, 150),
         child: Material(
-          color: selected
-              ? scheme.primaryContainer.withValues(alpha: .62)
-              : scheme.surface,
+          color: selected ? const Color(0xFFF2F6FF) : const Color(0xFFF7F9FC),
           borderRadius: BorderRadius.circular(16),
           child: InkWell(
             onTap: enabled ? onTap : null,
@@ -431,9 +422,8 @@ class _PracticeModeCard extends StatelessWidget {
                       width: 34,
                       height: 34,
                       decoration: BoxDecoration(
-                        color: selected
-                            ? scheme.primary
-                            : scheme.surfaceContainerHigh,
+                        color:
+                            selected ? scheme.primary : const Color(0xFFF3F5F9),
                         borderRadius: BorderRadius.circular(11),
                       ),
                       child: Icon(icon,
@@ -560,9 +550,7 @@ class _SelectionTile extends StatelessWidget {
       width: width,
       height: height,
       child: Material(
-        color: selected
-            ? scheme.primaryContainer.withValues(alpha: .7)
-            : scheme.surface,
+        color: selected ? const Color(0xFFF2F6FF) : scheme.surface,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,

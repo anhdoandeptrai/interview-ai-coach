@@ -54,6 +54,8 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
   late final StreamSubscription<Map<String, dynamic>> _pushOpenedSubscription;
   bool _startingPractice = false;
   bool _openingPracticeRoom = false;
+  OverlayEntry? _topNotificationEntry;
+  Timer? _topNotificationTimer;
 
   @override
   void initState() {
@@ -68,75 +70,21 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
       (message) {
         unawaited(_viewModel.loadNotifications());
         if (!mounted) return;
+        final type = message.data['type']?.toString();
+        final conversationId = message.data['conversationId']?.toString();
+        // Do not interrupt when the learner is already viewing this conversation.
+        if (type == 'MESSAGE' &&
+            _viewModel.isViewingConversation(conversationId)) {
+          return;
+        }
         final title = message.title?.trim() ?? '';
         final body = message.body?.trim() ?? '';
         if (title.isEmpty && body.isEmpty) return;
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  Image.asset(
-                    'assets/brand/uef-noti-logo.png',
-                    width: 28,
-                    height: 28,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: 'UEF ',
-                                style: TextStyle(
-                                  color: Color(0xFFE31837),
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 12,
-                                ),
-                              ),
-                              TextSpan(
-                                text: 'Coach',
-                                style: TextStyle(
-                                  color: Color(0xFF0068B7),
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (title.isNotEmpty)
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        if (body.isNotEmpty)
-                          Text(
-                            body,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              behavior: SnackBarBehavior.floating,
-              action: SnackBarAction(
-                label: AppLocalizations.of(context).t('common-view'),
-                onPressed: () => unawaited(_handlePushOpen(message.data)),
-              ),
-            ),
-          );
+        _showTopNotificationBanner(
+          title: title,
+          body: body,
+          data: message.data,
+        );
       },
     );
     _pushOpenedSubscription = pushNotifications.onOpenedMessage.listen(
@@ -583,7 +531,7 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
                   elevation: 0,
                   scrolledUnderElevation: 0,
                   surfaceTintColor: Colors.transparent,
-                  backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
                   title: AppHeader(
                     initials: _initials(_profile.displayName),
                     onOpenNotifications: _openNotifications,
@@ -715,8 +663,152 @@ class _LearnerHomePageState extends State<LearnerHomePage> {
         .toUpperCase();
   }
 
+  void _dismissTopNotificationBanner() {
+    _topNotificationTimer?.cancel();
+    _topNotificationTimer = null;
+    _topNotificationEntry?.remove();
+    _topNotificationEntry = null;
+  }
+
+  void _showTopNotificationBanner({
+    required String title,
+    required String body,
+    required Map<String, dynamic> data,
+  }) {
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlay == null) return;
+    _dismissTopNotificationBanner();
+    final actionLabel = AppLocalizations.of(context).t('common-view');
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (overlayContext) {
+        final topPad = MediaQuery.paddingOf(overlayContext).top;
+        final scheme = Theme.of(overlayContext).colorScheme;
+        return Positioned(
+          top: topPad + 10,
+          left: 14,
+          right: 14,
+          child: Dismissible(
+            key: ValueKey('top-noti-${DateTime.now().microsecondsSinceEpoch}'),
+            direction: DismissDirection.up,
+            onDismissed: (_) => _dismissTopNotificationBanner(),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () {
+                  _dismissTopNotificationBanner();
+                  unawaited(_handlePushOpen(data));
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: scheme.outlineVariant.withValues(alpha: 0.65),
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x240F172A),
+                        blurRadius: 20,
+                        offset: Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        'assets/brand/uef-noti-logo.png',
+                        width: 32,
+                        height: 32,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: 'UEF ',
+                                    style: TextStyle(
+                                      color: Color(0xFFE31837),
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: 'Coach',
+                                    style: TextStyle(
+                                      color: Color(0xFF0068B7),
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (title.isNotEmpty)
+                              Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                            if (body.isNotEmpty)
+                              Text(
+                                body,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        actionLabel,
+                        style: TextStyle(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    _topNotificationEntry = entry;
+    overlay.insert(entry);
+    _topNotificationTimer = Timer(
+      const Duration(seconds: 4),
+      _dismissTopNotificationBanner,
+    );
+  }
+
   @override
   void dispose() {
+    _dismissTopNotificationBanner();
     _lifecycleListener.dispose();
     unawaited(_pushForegroundSubscription.cancel());
     unawaited(_pushOpenedSubscription.cancel());

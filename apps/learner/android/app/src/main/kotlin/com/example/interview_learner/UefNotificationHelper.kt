@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
@@ -35,14 +36,23 @@ object UefNotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT
         }
 
+        val isNightMode = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val titleColor = if (isNightMode) 0xFFF9FAFB.toInt() else 0xFF111827.toInt()
+        val bodyColor = if (isNightMode) 0xFFD1D5DB.toInt() else 0xFF374151.toInt()
+
         val collapsedViews = RemoteViews(context.packageName, R.layout.notification_uef_custom).apply {
             setTextViewText(R.id.noti_title, title)
             setTextViewText(R.id.noti_body, body)
+            setTextColor(R.id.noti_title, titleColor)
+            setTextColor(R.id.noti_body, bodyColor)
         }
         val expandedViews = RemoteViews(context.packageName, R.layout.notification_uef_expanded).apply {
             setImageViewResource(R.id.noti_brand_logo, R.drawable.uef_noti_logo)
             setTextViewText(R.id.noti_title, title)
             setTextViewText(R.id.noti_body, body)
+            setTextColor(R.id.noti_title, titleColor)
+            setTextColor(R.id.noti_body, bodyColor)
         }
 
         val attachedBitmap = if (

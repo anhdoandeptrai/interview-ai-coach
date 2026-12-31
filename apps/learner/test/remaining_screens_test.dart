@@ -17,6 +17,7 @@ import 'package:interview_learner/views/learner/inbox_tab.dart';
 import 'package:interview_learner/views/learner/notifications_sheet.dart';
 import 'package:interview_learner/views/learner/opportunities_tab.dart';
 import 'package:interview_learner/views/learner/practice_setup_sheet.dart';
+import 'package:interview_learner/views/learner/practice_device_check_page.dart';
 import 'package:interview_mobile_ui/mobile_ui.dart';
 
 void main() {
@@ -128,6 +129,82 @@ void main() {
       api.dispose();
     });
 
+    testWidgets('notification previews open full content in $locale',
+        (tester) async {
+      _phone(tester);
+      final api = _api();
+      final body =
+          List.filled(12, 'Detailed feedback remains readable.').join(' ');
+      final model = _model(api)
+        ..notifications = [
+          AppNotification(
+              id: 'detail',
+              type: 'PRACTICE_READY',
+              title: 'Full feedback',
+              body: body,
+              readAt: DateTime.now(),
+              createdAt: DateTime.now())
+        ];
+      await tester.pumpWidget(
+          _app(NotificationsSheet(viewModel: model), locale: locale));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Full feedback'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.widgetWithText(SelectableText, body), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text(_t(locale, 'common-close')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      model.dispose();
+      api.dispose();
+    });
+
+    testWidgets(
+        'notification dates remain grouped for unordered feeds in $locale',
+        (tester) async {
+      _phone(tester);
+      final api = _api();
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final yesterday = today.subtract(const Duration(days: 1));
+      final model = _model(api)
+        ..notifications = [
+          for (final (id, date) in [
+            ('old', yesterday),
+            ('new', today),
+            ('old2', yesterday)
+          ])
+            AppNotification(
+                id: id,
+                type: 'PRACTICE_READY',
+                title: id,
+                body: id,
+                readAt: now,
+                createdAt: date),
+        ];
+      await tester.pumpWidget(
+          _app(NotificationsSheet(viewModel: model), locale: locale));
+      await tester.pumpAndSettle();
+      final notificationList = find.byType(Scrollable).last;
+      await tester.scrollUntilVisible(find.text('old2').first, 100,
+          scrollable: notificationList);
+      await tester.pumpAndSettle();
+      expect(
+          find.descendant(
+              of: find.byWidgetPredicate((widget) =>
+                  widget is Semantics && widget.properties.header == true),
+              matching: find.text(locale == 'vi' ? 'Hôm qua' : 'Yesterday')),
+          findsOneWidget);
+      expect(model.notifications.first.id, 'old',
+          reason: 'Presentation must not mutate feed state');
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      model.dispose();
+      api.dispose();
+    });
+
     testWidgets('conversation content and composer fit large text in $locale',
         (tester) async {
       _phone(tester);
@@ -175,6 +252,43 @@ void main() {
       api.dispose();
     });
 
+    testWidgets('device fallback remains usable at 200% text in $locale',
+        (tester) async {
+      _phone(tester);
+      const channel = MethodChannel('plugins.flutter.io/camera');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel,
+              (call) async => call.method == 'availableCameras' ? [] : null);
+      addTearDown(() => TestDefaultBinaryMessengerBinding
+          .instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null));
+      PracticeDeviceCheckResult? result;
+      await tester.pumpWidget(_app(
+          Builder(
+              builder: (context) => TextButton(
+                  onPressed: () async => result = await Navigator.of(context)
+                      .push<PracticeDeviceCheckResult>(MaterialPageRoute(
+                          builder: (_) => const PracticeDeviceCheckPage())),
+                  child: const Text('Open device check'))),
+          locale: locale));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open device check'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final microphone =
+          find.text(_t(locale, 'practice-device-test-microphone'));
+      await tester.scrollUntilVisible(microphone, 180,
+          scrollable: find.byType(Scrollable).last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final next = find.text(_t(locale, 'practice-device-text-only'));
+      expect(next, findsOneWidget);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(result, PracticeDeviceCheckResult.ready);
+      expect(find.text('Open device check'), findsOneWidget);
+    });
+
     testWidgets(
         'practice settings return the selected configuration in $locale',
         (tester) async {
@@ -199,11 +313,14 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(find.text('8'), 200,
           scrollable: find.byType(Scrollable).last);
+      await Scrollable.ensureVisible(tester.element(find.text('8')),
+          alignment: .35);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('8'));
       await tester.pumpAndSettle();
       final continueButton = find.descendant(
           of: find.byType(PracticeSetupSheet),
-          matching: find.byType(FilledButton));
+          matching: find.byWidgetPredicate((widget) => widget is FilledButton));
       expect(tester.widget<FilledButton>(continueButton).onPressed, isNotNull);
       expect(tester.takeException(), isNull);
       await tester.tap(continueButton);
@@ -223,6 +340,12 @@ void main() {
       await tester
           .pumpWidget(_app(LoginPage(viewModel: model), locale: locale));
       await tester.pumpAndSettle();
+      expect(find.text(_t(locale, 'auth-password-minimum')), findsNothing);
+      await tester.ensureVisible(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      expect(find.text(_t(locale, 'auth-password-minimum')), findsOneWidget);
       await tester.enterText(
           find.byType(TextFormField).first, 'learner@example.test');
       await tester.pumpAndSettle();

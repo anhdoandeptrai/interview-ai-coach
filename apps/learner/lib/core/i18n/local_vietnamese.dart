@@ -2,6 +2,8 @@
 /// remain readable even when the remote translation catalog is unavailable or
 /// only contains a partial set of keys.
 const localVietnameseCatalog = <String, String>{
+  'practice-result-overview-tab': 'Tổng quan',
+  'practice-result-details-tab': 'Chi tiết',
   'common-refresh': 'Làm mới',
   'common-auto-refresh': 'Tự làm mới',
   'common-seconds': 'giây',

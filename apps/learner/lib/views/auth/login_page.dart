@@ -168,8 +168,6 @@ class _LoginPageState extends State<LoginPage> {
                                       labelText: context.tr('auth-password'),
                                       prefixIcon:
                                           const Icon(Icons.lock_outline),
-                                      helperText:
-                                          context.tr('auth-password-minimum'),
                                       suffixIcon: IconButton(
                                         tooltip:
                                             context.tr('auth-show-password'),
@@ -280,7 +278,7 @@ class _AuthModeSwitch extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: const Color(0xFFE9EDFF),
+          color: const Color(0xFFF3F5F9),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(children: [
@@ -317,7 +315,7 @@ class _AuthModeOption extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Expanded(
       child: Material(
-        color: selected ? scheme.surface : Colors.transparent,
+        color: selected ? scheme.onSurface : Colors.transparent,
         borderRadius: BorderRadius.circular(11),
         child: InkWell(
           onTap: onTap,
@@ -329,7 +327,7 @@ class _AuthModeOption extends StatelessWidget {
               children: [
                 Icon(icon,
                     size: 15,
-                    color: selected ? scheme.primary : scheme.onSurfaceVariant),
+                    color: selected ? scheme.surface : scheme.onSurfaceVariant),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(label,
@@ -337,7 +335,7 @@ class _AuthModeOption extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             color: selected
-                                ? scheme.primary
+                                ? scheme.surface
                                 : scheme.onSurfaceVariant,
                             fontWeight: FontWeight.w800,
                           )),

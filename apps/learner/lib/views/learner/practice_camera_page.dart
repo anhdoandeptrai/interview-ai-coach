@@ -481,198 +481,370 @@ class _PracticeCameraPageState extends State<PracticeCameraPage>
             systemNavigationBarColor: Colors.black,
             systemNavigationBarIconBrightness: Brightness.light,
           ),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              _buildCameraPreview(camera, cameraReady: cameraReady),
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 48,
-                        child: Row(children: [
-                          IconButton(
-                            tooltip: context.tr('common-close'),
-                            onPressed:
-                                _finishing || _leaving ? null : _confirmExit,
-                            icon: const Icon(Icons.close_rounded,
-                                color: Colors.white),
-                          ),
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                    context.tr(presentation
-                                        ? 'practice-presentation-mode'
-                                        : 'practice-interview-mode'),
+          child: MediaQuery.sizeOf(context).width < 360 ||
+                  MediaQuery.textScalerOf(context).scale(14) > 17 ||
+                  MediaQuery.sizeOf(context).height < 600
+              ? _buildAccessibleRoom(camera, cameraReady: cameraReady)
+              : Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _buildCameraPreview(camera, cameraReady: cameraReady),
+                    SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+                        child: Column(
+                          children: [
+                            SizedBox(
+                              height: 48,
+                              child: Row(children: [
+                                IconButton(
+                                  tooltip: context.tr('common-close'),
+                                  onPressed: _finishing || _leaving
+                                      ? null
+                                      : _confirmExit,
+                                  icon: const Icon(Icons.close_rounded,
+                                      color: Colors.white),
+                                ),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                          context.tr(presentation
+                                              ? 'practice-presentation-mode'
+                                              : 'practice-interview-mode'),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleSmall
+                                              ?.copyWith(
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.w800)),
+                                      Text(
+                                          context.tr(
+                                              'live-camera-question-progress', {
+                                            'current': _questionIndex + 1,
+                                            'total': questionCount,
+                                          }),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall
+                                              ?.copyWith(
+                                                  color: Colors.white70)),
+                                    ],
+                                  ),
+                                ),
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: .6),
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 6),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          width: 7,
+                                          height: 7,
+                                          decoration: const BoxDecoration(
+                                            color: Color(0xFF65D49B),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          context.tr(cameraReady
+                                              ? 'live-camera-live'
+                                              : 'live-camera-camera-pending'),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(Icons.timer_outlined,
+                                    size: 17, color: Colors.white),
+                                const SizedBox(width: 4),
+                                Text(_formatTime(_remainingSeconds),
                                     style: Theme.of(context)
                                         .textTheme
-                                        .titleSmall
+                                        .labelLarge
                                         ?.copyWith(
                                             color: Colors.white,
                                             fontWeight: FontWeight.w800)),
-                                Text(
-                                    context
-                                        .tr('live-camera-question-progress', {
-                                      'current': _questionIndex + 1,
-                                      'total': questionCount,
-                                    }),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelSmall
-                                        ?.copyWith(color: Colors.white70)),
-                              ],
+                                IconButton(
+                                  tooltip: context.tr('live-camera-finish'),
+                                  onPressed: _finishing || _saving || _leaving
+                                      ? null
+                                      : _finish,
+                                  icon: const Icon(Icons.check_rounded,
+                                      color: Colors.white),
+                                ),
+                              ]),
                             ),
-                          ),
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: .6),
+                            ClipRRect(
                               borderRadius: BorderRadius.circular(99),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 6),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 7,
-                                    height: 7,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFF65D49B),
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    context.tr(cameraReady
-                                        ? 'live-camera-live'
-                                        : 'live-camera-camera-pending'),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
+                              child: LinearProgressIndicator(
+                                value: progress,
+                                minHeight: 4,
+                                color: Colors.white,
+                                backgroundColor: Colors.white38,
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(Icons.timer_outlined,
-                              size: 17, color: Colors.white),
-                          const SizedBox(width: 4),
-                          Text(_formatTime(_remainingSeconds),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelLarge
-                                  ?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w800)),
-                          IconButton(
-                            tooltip: context.tr('live-camera-finish'),
-                            onPressed: _finishing || _saving || _leaving
-                                ? null
-                                : _finish,
-                            icon: const Icon(Icons.check_rounded,
-                                color: Colors.white),
-                          ),
-                        ]),
-                      ),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 4,
-                          color: Colors.white,
-                          backgroundColor: Colors.white38,
-                        ),
-                      ),
-                      const Spacer(),
-                      Row(children: [
-                        Expanded(
-                          child: FilledButton.icon(
-                            onPressed: !_speechReady ||
-                                    _saving ||
-                                    _remainingSeconds == 0
-                                ? null
-                                : () => _isListening
-                                    ? _stopListening()
-                                    : _startListening(),
-                            icon: Icon(
-                                _isListening
-                                    ? Icons.stop_rounded
-                                    : Icons.mic_rounded,
-                                size: 20),
-                            label: Text(
-                                context.tr(_isListening
-                                    ? 'live-camera-stop-speaking'
-                                    : 'live-camera-tap-to-speak'),
-                                maxLines: 1,
-                                style: const TextStyle(
-                                    fontSize: 11, fontWeight: FontWeight.w800)),
-                            style: FilledButton.styleFrom(
-                              backgroundColor:
-                                  _isListening ? scheme.error : scheme.primary,
-                              foregroundColor: Colors.white,
-                              disabledBackgroundColor:
-                                  scheme.primary.withValues(alpha: .72),
-                              disabledForegroundColor: Colors.white70,
-                              minimumSize: const Size.fromHeight(58),
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 5),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                            child: FilledButton.icon(
-                          onPressed: _saving || _finishing || _leaving
-                              ? null
-                              : isLastQuestion
-                                  ? _finish
-                                  : _submitAnswer,
-                          icon: _saving || _finishing
-                              ? const SizedBox.square(
-                                  dimension: 18,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2))
-                              : Icon(
-                                  isLastQuestion
-                                      ? Icons.check_rounded
-                                      : Icons.arrow_forward_rounded,
-                                  size: 19,
+                            const Spacer(),
+                            Row(children: [
+                              Expanded(
+                                child: FilledButton.icon(
+                                  onPressed: !_speechReady ||
+                                          _saving ||
+                                          _remainingSeconds == 0
+                                      ? null
+                                      : () => _isListening
+                                          ? _stopListening()
+                                          : _startListening(),
+                                  icon: Icon(
+                                      _isListening
+                                          ? Icons.stop_rounded
+                                          : Icons.mic_rounded,
+                                      size: 20),
+                                  label: Text(
+                                      context.tr(_isListening
+                                          ? 'live-camera-stop-speaking'
+                                          : 'live-camera-tap-to-speak'),
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800)),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: _isListening
+                                        ? scheme.error
+                                        : scheme.primary,
+                                    foregroundColor: Colors.white,
+                                    disabledBackgroundColor:
+                                        scheme.primary.withValues(alpha: .72),
+                                    disabledForegroundColor: Colors.white70,
+                                    minimumSize: const Size.fromHeight(58),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 5),
+                                  ),
                                 ),
-                          label: Text(
-                              context.tr(isLastQuestion
-                                  ? 'live-camera-finish'
-                                  : 'live-camera-submit-answer'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: scheme.primary,
-                            foregroundColor: Colors.white,
-                            disabledBackgroundColor:
-                                scheme.primary.withValues(alpha: .72),
-                            disabledForegroundColor: Colors.white70,
-                            minimumSize: const Size.fromHeight(58),
-                            padding: const EdgeInsets.symmetric(horizontal: 5),
-                          ),
-                        )),
-                      ]),
-                    ],
-                  ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                  child: FilledButton.icon(
+                                onPressed: _saving || _finishing || _leaving
+                                    ? null
+                                    : isLastQuestion
+                                        ? _finish
+                                        : _submitAnswer,
+                                icon: _saving || _finishing
+                                    ? const SizedBox.square(
+                                        dimension: 18,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2))
+                                    : Icon(
+                                        isLastQuestion
+                                            ? Icons.check_rounded
+                                            : Icons.arrow_forward_rounded,
+                                        size: 19,
+                                      ),
+                                label: Text(
+                                    context.tr(isLastQuestion
+                                        ? 'live-camera-finish'
+                                        : 'live-camera-submit-answer'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: scheme.primary,
+                                  foregroundColor: Colors.white,
+                                  disabledBackgroundColor:
+                                      scheme.primary.withValues(alpha: .72),
+                                  disabledForegroundColor: Colors.white70,
+                                  minimumSize: const Size.fromHeight(58),
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 5),
+                                ),
+                              )),
+                            ]),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
         ),
       ),
     );
+  }
+
+  // A scrolling camera layout keeps long questions and controls separate
+  // when overlays would collide on small screens or at larger text sizes.
+  Widget _buildAccessibleRoom(CameraController? camera,
+      {required bool cameraReady}) {
+    final scheme = Theme.of(context).colorScheme;
+    final questionCount = _questions.length;
+    final isLastQuestion = _questionIndex == questionCount - 1;
+    const whiteText = TextStyle(color: Colors.white, height: 1.4);
+    return SafeArea(
+        child: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          IconButton(
+              tooltip: context.tr('common-close'),
+              onPressed: _finishing || _leaving ? null : _confirmExit,
+              icon: const Icon(Icons.close_rounded, color: Colors.white)),
+          Expanded(
+              child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                      context.tr(
+                          widget.session.questionSet.mode == 'PRESENTATION'
+                              ? 'practice-presentation-mode'
+                              : 'practice-interview-mode'),
+                      style: whiteText.copyWith(fontWeight: FontWeight.w800)))),
+        ]),
+        Wrap(spacing: 12, runSpacing: 8, children: [
+          Text(
+              context.tr('live-camera-question-progress',
+                  {'current': _questionIndex + 1, 'total': questionCount}),
+              style: whiteText),
+          Text(_formatTime(_remainingSeconds), style: whiteText),
+          Text(
+              context.tr(cameraReady
+                  ? 'live-camera-live'
+                  : 'live-camera-camera-pending'),
+              style: whiteText.copyWith(color: Colors.white70)),
+        ]),
+        const SizedBox(height: 12),
+        LinearProgressIndicator(
+            value: (_questionIndex + 1) / questionCount,
+            color: Colors.white,
+            backgroundColor: Colors.white24),
+        const SizedBox(height: 16),
+        ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: cameraReady && camera != null
+                    ? CameraPreview(camera)
+                    : const ColoredBox(
+                        color: Color(0xFF1E293B),
+                        child: Center(
+                            child: Icon(Icons.videocam_off_outlined,
+                                color: Colors.white70, size: 36))))),
+        const SizedBox(height: 12),
+        _buildFocusIndicator(),
+        const SizedBox(height: 16),
+        Text(_question.category.toUpperCase(),
+            style: whiteText.copyWith(color: Colors.white70)),
+        const SizedBox(height: 6),
+        SelectableText(_question.prompt,
+            style: whiteText.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 16),
+        if (_error != null) ...[
+          Text(AppLocalizations.of(context).errorMessage(_error),
+              style: whiteText.copyWith(color: scheme.errorContainer)),
+          if (!cameraReady)
+            TextButton.icon(
+                onPressed: _prepareRoom,
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text(context.tr('practice-device-retry'))),
+          const SizedBox(height: 12),
+        ],
+        ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _transcriptController,
+            builder: (context, value, _) => Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                      color: const Color(0xFF1E293B),
+                      borderRadius: BorderRadius.circular(12)),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(context.tr('live-camera-transcript-title'),
+                            style: whiteText.copyWith(
+                                fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 8),
+                        Text(
+                            value.text.trim().isEmpty
+                                ? context.tr('live-camera-transcript-tap-mic')
+                                : value.text.trim(),
+                            style: whiteText),
+                        const SizedBox(height: 12),
+                        Wrap(spacing: 12, runSpacing: 6, children: [
+                          Text(
+                              context.tr('live-camera-filler-count', {
+                                'count': _coaching?.speechMetrics.transcript
+                                            .trim()
+                                            .isNotEmpty ==
+                                        true
+                                    ? _coaching!.speechMetrics.fillerCount
+                                    : '—'
+                              }),
+                              style: whiteText.copyWith(color: Colors.white70)),
+                          Text(
+                              context.tr('live-camera-speech-rate', {
+                                'rate': _coaching?.speechMetrics.speakingRateWpm
+                                        ?.round() ??
+                                    '—'
+                              }),
+                              style: whiteText.copyWith(color: Colors.white70)),
+                        ]),
+                      ]),
+                )),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+            onPressed: !_speechReady || _saving || _remainingSeconds == 0
+                ? null
+                : () => _isListening ? _stopListening() : _startListening(),
+            icon: Icon(_isListening ? Icons.stop_rounded : Icons.mic_rounded),
+            label: Text(
+                context.tr(_isListening
+                    ? 'live-camera-stop-speaking'
+                    : 'live-camera-tap-to-speak'),
+                textAlign: TextAlign.center),
+            style: FilledButton.styleFrom(
+                backgroundColor: _isListening ? scheme.error : scheme.primary)),
+        const SizedBox(height: 10),
+        FilledButton.icon(
+            onPressed: _saving || _finishing || _leaving
+                ? null
+                : isLastQuestion
+                    ? _finish
+                    : _submitAnswer,
+            icon: _saving || _finishing
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : Icon(isLastQuestion
+                    ? Icons.check_rounded
+                    : Icons.arrow_forward_rounded),
+            label: Text(
+                context.tr(isLastQuestion
+                    ? 'live-camera-finish'
+                    : 'live-camera-submit-answer'),
+                textAlign: TextAlign.center)),
+        if (!isLastQuestion) ...[
+          const SizedBox(height: 10),
+          OutlinedButton(
+              onPressed: _saving || _finishing || _leaving ? null : _finish,
+              style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white54)),
+              child: Text(context.tr('live-camera-finish'),
+                  textAlign: TextAlign.center)),
+        ],
+      ],
+    ));
   }
 
   String _formatTime(int seconds) =>

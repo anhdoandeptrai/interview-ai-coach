@@ -806,8 +806,7 @@ class _PublicLearnerProfileDialogState
                     if (profile.cv == null)
                       Text(context.tr('profile-no-public-cv'))
                     else
-                      Text(profile.cv!.filename,
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(profile.cv!.filename),
                   ],
                 ),
               );

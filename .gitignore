@@ -36,3 +36,6 @@ design-system/**/pages/*.local.md
 # Local browser verification artifacts
 .playwright-cli/
 output/playwright/
+
+# Generated reports, demos, screenshots and application builds
+/outputs/

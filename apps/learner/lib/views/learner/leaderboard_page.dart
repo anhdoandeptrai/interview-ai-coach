@@ -45,12 +45,23 @@ class LeaderboardPage extends StatelessWidget {
                 return ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                   itemCount: entries.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 7),
+                  separatorBuilder: (_, __) => const ColoredBox(
+                      color: Colors.white,
+                      child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16),
+                          child: Divider(height: 1, color: Color(0xFFE6ECF2)))),
                   itemBuilder: (context, index) => AppReveal(
                       key: ValueKey('leader-${entries[index].id}'),
                       delayMilliseconds: index.clamp(0, 4) * 35,
                       child: _LeaderboardTile(
                         entry: entries[index],
+                        radius: BorderRadius.vertical(
+                            top: index == 0
+                                ? const Radius.circular(16)
+                                : Radius.zero,
+                            bottom: index == entries.length - 1
+                                ? const Radius.circular(16)
+                                : Radius.zero),
                         onTap: () => showDialog<void>(
                           context: context,
                           builder: (_) => PublicLearnerProfileDialog(
@@ -68,7 +79,9 @@ class LeaderboardPage extends StatelessWidget {
 }
 
 class _LeaderboardTile extends StatelessWidget {
-  const _LeaderboardTile({required this.entry, required this.onTap});
+  const _LeaderboardTile(
+      {required this.entry, required this.onTap, required this.radius});
+  final BorderRadius radius;
   final PublicLeaderboardEntry entry;
   final VoidCallback onTap;
 
@@ -77,15 +90,14 @@ class _LeaderboardTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: scheme.surface,
-      borderRadius: BorderRadius.circular(15),
+      borderRadius: radius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: radius,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: scheme.outlineVariant),
+            borderRadius: radius,
           ),
           child: LayoutBuilder(builder: (context, constraints) {
             final compact = constraints.maxWidth < 310 ||
@@ -103,11 +115,13 @@ class _LeaderboardTile extends StatelessWidget {
                   value: entry.rank,
                   child: Text('#${entry.rank}',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: scheme.primary, fontWeight: FontWeight.w800))),
+                          color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w800))),
               const SizedBox(width: 10),
               CircleAvatar(
                   radius: 18,
-                  backgroundColor: scheme.primaryContainer,
+                  backgroundColor: const Color(0xFFF3F5F9),
+                  foregroundColor: scheme.onSurface,
                   child: Text(entry.displayName.trim().isEmpty
                       ? '?'
                       : entry.displayName.trim()[0].toUpperCase())),

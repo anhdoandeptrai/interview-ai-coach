@@ -190,9 +190,11 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
                   ),
                 ],
                 bottom: TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
                   tabs: [
-                    const Tab(text: 'Tổng quan'),
-                    const Tab(text: 'Chi tiết'),
+                    Tab(text: context.tr('practice-result-overview-tab')),
+                    Tab(text: context.tr('practice-result-details-tab')),
                     Tab(text: context.tr('practice-result-coach-tab')),
                   ],
                 ),
@@ -664,14 +666,15 @@ class _CoachWelcome extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.auto_awesome_rounded,
-                      size: 17, color: scheme.primary),
+                  Icon(Icons.chat_bubble_outline_rounded,
+                      size: 17, color: scheme.onSurfaceVariant),
                   const SizedBox(width: 7),
-                  Text(context.tr('practice-result-coach-title'),
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelLarge
-                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  Expanded(
+                      child: Text(context.tr('practice-result-coach-title'),
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelLarge
+                              ?.copyWith(fontWeight: FontWeight.w800))),
                 ],
               ),
               const SizedBox(height: 8),
@@ -699,24 +702,14 @@ class _ResultHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gradient = failed
-        ? const [Color(0xFF991B1B), Color(0xFFDC2626)]
-        : ready
-            ? const [Color(0xFF1E40AF), Color(0xFF2563EB)]
-            : const [Color(0xFF334155), Color(0xFF475569)];
+    final scheme = Theme.of(context).colorScheme;
+    final statusColor = failed ? scheme.error : scheme.primary;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: gradient),
-        boxShadow: [
-          BoxShadow(
-              color: gradient.first.withValues(alpha: .15),
-              blurRadius: 18,
-              offset: const Offset(0, 6))
-        ],
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        border:
+            const Border.fromBorderSide(BorderSide(color: Color(0xFFE8EDF3))),
       ),
       padding: const EdgeInsets.all(20),
       child: LayoutBuilder(builder: (context, constraints) {
@@ -728,8 +721,8 @@ class _ResultHero extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(16)),
+                  color: statusColor.withValues(alpha: .07),
+                  borderRadius: BorderRadius.circular(6)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(
                     failed
@@ -738,7 +731,7 @@ class _ResultHero extends StatelessWidget {
                             ? Icons.verified_rounded
                             : Icons.hourglass_top_rounded,
                     size: 15,
-                    color: Colors.white),
+                    color: statusColor),
                 const SizedBox(width: 6),
                 Flexible(
                     child: Text(
@@ -748,19 +741,22 @@ class _ResultHero extends StatelessWidget {
                                 ? 'practice-result-ready'
                                 : 'practice-result-processing'),
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: Colors.white, fontWeight: FontWeight.w800))),
+                            color: statusColor, fontWeight: FontWeight.w800))),
               ]),
             ),
             const SizedBox(height: 12),
             Text(context.tr('practice-result-title'),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Colors.white, fontWeight: FontWeight.w800)),
+                    color: scheme.onSurface, fontWeight: FontWeight.w800)),
           ],
         );
         final ring = failed
-            ? const Icon(Icons.error_outline_rounded,
-                size: 48, color: Colors.white)
-            : AppScoreRing(score: ready ? score : null);
+            ? Icon(Icons.error_outline_rounded, size: 48, color: statusColor)
+            : AppScoreRing(
+                score: ready ? score : null,
+                color: scheme.primary,
+                trackColor: scheme.surfaceContainerLow,
+                labelColor: scheme.onSurfaceVariant);
         return stacked
             ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 heading,
@@ -1048,13 +1044,9 @@ class _AnswerReviewTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExpansionTile(
         initiallyExpanded: index == 0,
-        leading: CircleAvatar(
-          radius: 15,
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          child: Text('${index + 1}',
-              style: TextStyle(
-                  color: color, fontSize: 12, fontWeight: FontWeight.w800)),
-        ),
+        leading: Text('${index + 1}.',
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant)),
         title: Text(
           question.prompt,
           maxLines: 2,

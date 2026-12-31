@@ -164,6 +164,32 @@ void main() {
   });
 
   group('PracticeCameraPage completion navigation', () {
+    testWidgets(
+        'small room with 200% text keeps question and completion usable',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final callbacks = <String>[];
+      await _showCameraRoom(tester, callbacks,
+          summaries: [], completeResults: [true], textScale: 2);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Tell me about a project.'), findsOneWidget);
+      // Locate the real completion action by label, including icon-button subclasses.
+      final completion = find.ancestor(
+          of: find.text('finish practice'),
+          matching: find.byWidgetPredicate((w) => w is FilledButton));
+      await tester.scrollUntilVisible(completion, 250,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(completion);
+      await tester.pumpAndSettle();
+      expect(callbacks, ['answer', 'summary', 'complete']);
+      expect(find.text('home'), findsOneWidget);
+    });
+
     testWidgets('saves answer and summary, then returns exactly one route',
         (tester) async {
       final callbacks = <String>[];
@@ -308,10 +334,15 @@ Future<void> _showCameraRoom(
   required List<Map<String, dynamic>> summaries,
   required List<bool> completeResults,
   bool hasSavedSummary = false,
+  double textScale = 1,
 }) async {
   var completionAttempt = 0;
   await tester.pumpWidget(
     MaterialApp(
+      builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!),
       localizationsDelegates: const [_TestLocalizationsDelegate()],
       home: Builder(
         builder: (homeContext) => Scaffold(

@@ -105,7 +105,6 @@ class AppSurfaceCard extends StatelessWidget {
         color: effectiveColor,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: effectiveBorder),
-        boxShadow: AppShadows.softCard(context),
       ),
       child: Material(
         color: Colors.transparent,
@@ -121,6 +120,45 @@ class AppSurfaceCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A quiet category icon; status indicators keep their own semantic colors.
+class AppCategoryIcon extends StatelessWidget {
+  const AppCategoryIcon({required this.icon, super.key});
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: const Color(0xFFF3F5F9),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(icon, size: 19, color: const Color(0xFF1E293B)),
+      );
+}
+
+/// Full-width sheet used above mineral-canvas page content.
+class AppHeaderSheet extends StatelessWidget {
+  const AppHeaderSheet(
+      {required this.child, this.includeTopInset = false, super.key});
+  final Widget child;
+  final bool includeTopInset;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: EdgeInsets.fromLTRB(
+            20,
+            16 + (includeTopInset ? MediaQuery.paddingOf(context).top : 0),
+            20,
+            20),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          border: const Border(bottom: BorderSide(color: Color(0xFFE6ECF2))),
+        ),
+        child: child,
+      );
 }
 
 enum UefNoticeTone { info, success, warning, error }
@@ -1190,21 +1228,12 @@ class AppEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Card.outlined(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Icon(icon, size: 32, color: scheme.primary),
-            ),
+            AppCategoryIcon(icon: icon),
             const SizedBox(height: 16),
             Text(
               title,

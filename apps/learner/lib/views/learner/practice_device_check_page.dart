@@ -229,7 +229,7 @@ class _PracticeDeviceCheckPageState extends State<PracticeDeviceCheckPage> {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
-          child: Column(
+          child: ListView(
             children: [
               AppFlowSteps(
                 labels: [
@@ -240,7 +240,8 @@ class _PracticeDeviceCheckPageState extends State<PracticeDeviceCheckPage> {
                 currentStep: 2,
               ),
               const SizedBox(height: 8),
-              Expanded(
+              AspectRatio(
+                aspectRatio: 4 / 3,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
                   child: SizedBox.expand(
@@ -344,8 +345,8 @@ class _PracticeDeviceCheckPageState extends State<PracticeDeviceCheckPage> {
                         ?.copyWith(color: scheme.error),
                   ),
                 ),
-              SizedBox(
-                height: 42,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
                 child: OutlinedButton.icon(
                   onPressed: _microphoneChecking ? null : _checkMicrophone,
                   icon: Icon(
@@ -432,14 +433,15 @@ class _StatusPill extends StatelessWidget {
                   color: ready ? const Color(0xFF8AE0B3) : Colors.white,
                 ),
               const SizedBox(width: 6),
-              Text(
+              Flexible(
+                  child: Text(
                 label,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
-              ),
+              )),
             ],
           ),
         ),

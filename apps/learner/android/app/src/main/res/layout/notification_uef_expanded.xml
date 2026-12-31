@@ -23,7 +23,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:textColor="#111827"
+                android:textColor="@color/uef_notification_title"
                 android:textSize="14.5sp"
                 android:textStyle="bold" />
 
@@ -35,7 +35,7 @@
                 android:ellipsize="end"
                 android:lineSpacingExtra="2dp"
                 android:maxLines="8"
-                android:textColor="#374151"
+                android:textColor="@color/uef_notification_body"
                 android:textSize="13.5sp" />
         </LinearLayout>
 

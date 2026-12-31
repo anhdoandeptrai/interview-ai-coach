@@ -121,6 +121,14 @@ class LearnerViewModel extends ChangeNotifier {
       _api.currentSession?.accessToken ?? _session.accessToken;
   String get sessionUserId => _session.user['id'] as String? ?? '';
 
+  /// True when the learner is actively viewing [conversationId] in foreground.
+  bool isViewingConversation(String? conversationId) =>
+      conversationId != null &&
+      conversationId.isNotEmpty &&
+      _viewingConversation &&
+      activeConversationId == conversationId &&
+      !_appPaused;
+
   Future<void> initialize() async {
     _connectRealtime();
     await Future.wait([

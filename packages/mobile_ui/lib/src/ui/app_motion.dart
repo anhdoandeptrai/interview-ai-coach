@@ -125,9 +125,17 @@ class AppAnimatedValue extends StatelessWidget {
 }
 
 class AppScoreRing extends StatelessWidget {
-  const AppScoreRing({required this.score, super.key});
+  const AppScoreRing(
+      {required this.score,
+      this.color = Colors.white,
+      this.trackColor,
+      this.labelColor = Colors.white70,
+      super.key});
 
   final int? score;
+  final Color color;
+  final Color? trackColor;
+  final Color labelColor;
 
   @override
   Widget build(BuildContext context) {
@@ -150,8 +158,8 @@ class AppScoreRing extends StatelessWidget {
               CircularProgressIndicator(
                 value: target == null ? null : value / 100,
                 strokeWidth: 7,
-                backgroundColor: Colors.white.withValues(alpha: .24),
-                color: Colors.white,
+                backgroundColor: trackColor ?? color.withValues(alpha: .24),
+                color: color,
                 strokeCap: StrokeCap.round,
               ),
               if (target != null)
@@ -165,14 +173,13 @@ class AppScoreRing extends StatelessWidget {
                             .textTheme
                             .headlineMedium
                             ?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800),
+                                color: color, fontWeight: FontWeight.w800),
                       ),
                       Text('/100',
                           style: Theme.of(context)
                               .textTheme
                               .labelSmall
-                              ?.copyWith(color: Colors.white70)),
+                              ?.copyWith(color: labelColor)),
                     ],
                   ),
                 ),

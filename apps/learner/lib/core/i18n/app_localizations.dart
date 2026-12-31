@@ -9,6 +9,8 @@ class AppLocalizations {
   final Map<String, String> entries;
 
   static const _englishFallback = <String, String>{
+    'practice-result-overview-tab': 'Overview',
+    'practice-result-details-tab': 'Details',
     'common-loading-content': 'Loading content…',
     'notifications-unread-count': '{count} unread notifications',
     'notifications-empty-hint':

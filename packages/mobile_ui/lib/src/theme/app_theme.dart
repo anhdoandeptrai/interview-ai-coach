@@ -258,7 +258,7 @@ abstract final class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: scheme.surfaceContainerHighest,
+        backgroundColor: scheme.surfaceContainerLow,
         selectedColor: scheme.primaryContainer,
         secondarySelectedColor: scheme.primaryContainer,
         labelStyle: textTheme.labelLarge?.copyWith(
@@ -266,8 +266,8 @@ abstract final class AppTheme {
           fontSize: 13,
           fontWeight: FontWeight.w700,
         ),
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .7)),
-        shape: const StadiumBorder(),
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         showCheckmark: false,
       ),

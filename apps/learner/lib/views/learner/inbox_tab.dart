@@ -36,27 +36,23 @@ class _InboxTabState extends State<InboxTab> {
   @override
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
-    return SafeArea(
-      bottom: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-            child: AppTopBar(
-              title: context.tr('nav-inbox'),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-            child: TextField(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppHeaderSheet(
+          includeTopInset: true,
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            AppTopBar(title: context.tr('nav-inbox')),
+            const SizedBox(height: 14),
+            TextField(
               controller: _searchController,
               onChanged: (value) => setState(() => _query = value.trim()),
               decoration: InputDecoration(
                 hintText: context.tr('inbox-search-placeholder'),
-                prefixIcon: const Icon(Icons.search_rounded),
+                prefixIcon: const Icon(Icons.search_rounded, size: 20),
                 filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+                fillColor: const Color(0xFFF3F5F9),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
@@ -68,40 +64,37 @@ class _InboxTabState extends State<InboxTab> {
                         icon: const Icon(Icons.close_rounded),
                       ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide.none,
-                ),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide.none,
-                ),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 1.3,
-                  ),
-                ),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                        color: Theme.of(context).colorScheme.primary,
+                        width: 1.3)),
               ),
             ),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: viewModel.loadConversations,
+            child: viewModel.conversationsLoading
+                ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    children: [
+                      AppLoadingList(
+                          label: context.tr('common-loading-content'))
+                    ],
+                  )
+                : _conversationList(context, viewModel),
           ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: viewModel.loadConversations,
-              child: viewModel.conversationsLoading
-                  ? ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      children: [
-                        AppLoadingList(
-                            label: context.tr('common-loading-content'))
-                      ],
-                    )
-                  : _conversationList(context, viewModel),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -148,7 +141,8 @@ class _InboxTabState extends State<InboxTab> {
         AppUi.bottomContentPadding(context),
       ),
       itemCount: conversations.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 2),
+      separatorBuilder: (_, __) =>
+          const Divider(height: 1, color: Color(0xFFE6ECF2)),
       itemBuilder: (context, index) {
         final conversation = conversations[index];
         return AppReveal(
@@ -220,33 +214,27 @@ class _ConversationListTile extends StatelessWidget {
     final unread = preview != null && !mine && preview.readAt == null;
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         child: AnimatedContainer(
           duration: AppMotion.duration(context, 220),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
           decoration: BoxDecoration(
-            color: unread
-                ? scheme.primaryContainer.withValues(alpha: .4)
-                : scheme.surface,
-            border: Border.all(
-                color: unread
-                    ? scheme.primary.withValues(alpha: .25)
-                    : scheme.outlineVariant),
-            borderRadius: BorderRadius.circular(14),
+            color: unread ? const Color(0xFFF4F7FD) : scheme.surface,
+            borderRadius: BorderRadius.zero,
           ),
           child: Row(
             children: [
               CircleAvatar(
                 radius: 23,
-                backgroundColor: scheme.primaryContainer,
+                backgroundColor: const Color(0xFFF3F5F9),
                 child: Icon(
                   conversation.type == 'APPLICATION'
                       ? Icons.business_rounded
                       : Icons.person_rounded,
-                  color: scheme.primary,
+                  color: scheme.onSurface,
                   size: 24,
                 ),
               ),
@@ -336,7 +324,7 @@ class ConversationPage extends StatelessWidget {
           scrolledUnderElevation: 0,
           backgroundColor: Theme.of(context).colorScheme.surface,
           surfaceTintColor: Colors.transparent,
-          foregroundColor: const Color(0xFF1C1E21),
+          foregroundColor: const Color(0xFF0F172A),
           bottom: const PreferredSize(
             preferredSize: Size.fromHeight(1),
             child: Divider(height: 1, thickness: 1, color: Color(0xFFE4E6EB)),
@@ -345,7 +333,7 @@ class ConversationPage extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 20,
-                backgroundColor: const Color(0xFFE4E6EB),
+                backgroundColor: const Color(0xFFF3F5F9),
                 child: Icon(Icons.business_rounded,
                     size: 20, color: Theme.of(context).colorScheme.primary),
               ),
@@ -497,7 +485,7 @@ class _ConversationBodyState extends State<_ConversationBody> {
           children: [
             CircleAvatar(
               radius: 21,
-              backgroundColor: const Color(0xFFE4E6EB),
+              backgroundColor: const Color(0xFFF3F5F9),
               child: Icon(Icons.business_rounded,
                   size: 18, color: Theme.of(context).colorScheme.primary),
             ),
@@ -562,7 +550,7 @@ class _ConversationBodyState extends State<_ConversationBody> {
             if (!sameNext)
               CircleAvatar(
                 radius: 14,
-                backgroundColor: const Color(0xFFE4E6EB),
+                backgroundColor: const Color(0xFFF3F5F9),
                 child: Text(initial,
                     style: const TextStyle(
                         fontSize: 11,
@@ -638,7 +626,7 @@ class _ConversationBodyState extends State<_ConversationBody> {
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: isMine
                                   ? Colors.white
-                                  : const Color(0xFF1C1E21),
+                                  : const Color(0xFF0F172A),
                               height: 1.3,
                             ),
                       ),
@@ -655,7 +643,7 @@ class _ConversationBodyState extends State<_ConversationBody> {
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                               color: isMine
                                   ? Colors.white.withValues(alpha: .76)
-                                  : const Color(0xFF65676B),
+                                  : const Color(0xFF475569),
                               fontSize: 10,
                             ),
                       ),

@@ -70,13 +70,13 @@ class HomeDashboardTab extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
             16,
-            16,
+            12,
             16,
             AppUi.bottomContentPadding(context),
           ),
           children: [
             _hero(context, resumable, name),
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
             _weekly(context, days, activeDates, weekSessions.length),
             const SizedBox(height: 18),
             _jobs(context, jobs.isEmpty ? null : jobs.first),
@@ -88,115 +88,104 @@ class HomeDashboardTab extends StatelessWidget {
     );
   }
 
-  Widget _hero(BuildContext context, bool resumable, String name) =>
-      LayoutBuilder(
-        builder: (context, constraints) {
-          final showIllustration = constraints.maxWidth >= 340 &&
-              MediaQuery.textScalerOf(context).scale(14) <= 17;
-          return Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF1E40AF), Color(0xFF2563EB)],
-              ),
-              boxShadow: const [
-                BoxShadow(
-                    color: Color(0x1A1E40AF),
-                    blurRadius: 20,
-                    offset: Offset(0, 9))
+  Widget _hero(BuildContext context, bool resumable, String name) {
+    return Container(
+      height: 176,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1E40AF), Color(0xFF2563EB)],
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A1E40AF),
+            blurRadius: 20,
+            offset: Offset(0, 9),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -12,
+            top: 8,
+            bottom: 50,
+            width: 148,
+            child: Image.asset(
+              'assets/brand/coach-hero.png',
+              fit: BoxFit.cover,
+              alignment: Alignment.centerRight,
+              excludeFromSemantics: true,
+            ),
+          ),
+          Positioned(
+            left: 18,
+            top: 18,
+            right: 120,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  resumable
+                      ? context.tr('home-resume-title')
+                      : context.tr('home-greeting', {'name': name}),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: Colors.white,
+                        fontFamily: 'packages/interview_mobile_ui/SpaceGrotesk',
+                        fontSize: 22,
+                        height: 1.15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  context.tr(resumable
+                      ? 'home-resume-description'
+                      : 'home-practice-description'),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Colors.white.withValues(alpha: .92),
+                        fontSize: 12.5,
+                        height: 1.35,
+                      ),
+                ),
               ],
             ),
-            child: Stack(children: [
-              if (showIllustration)
-                Positioned(
-                  right: -17,
-                  top: 64,
-                  bottom: 60,
-                  width: 170,
-                  child: Image.asset('assets/brand/coach-hero.png',
-                      fit: BoxFit.cover,
-                      alignment: Alignment.centerRight,
-                      excludeFromSemantics: true),
-                ),
-              Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      context.tr('home-greeting', {'name': name}),
-                      style:
-                          Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                color: Colors.white,
-                                fontSize: 25,
-                                fontWeight: FontWeight.w800,
-                                height: 1.15,
-                              ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Divider(
-                        height: 1,
-                        color: Colors.white.withValues(alpha: .2),
-                      ),
-                    ),
-                    Padding(
-                      padding:
-                          EdgeInsets.only(right: showIllustration ? 108 : 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                              context.tr(resumable
-                                  ? 'home-resume-title'
-                                  : 'home-practice-interview-title'),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.copyWith(
-                                      color: Colors.white,
-                                      fontSize: 22,
-                                      height: 1.18,
-                                      fontWeight: FontWeight.w800)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    FilledButton.icon(
-                      onPressed: resumable ? onResume : onInterview,
-                      icon: Icon(
-                          resumable
-                              ? Icons.play_arrow_rounded
-                              : Icons.mic_rounded,
-                          size: 21),
-                      label: Text(
-                          context.tr(resumable
-                              ? 'home-resume-action'
-                              : 'home-interview-action'),
-                          textAlign: TextAlign.center),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF1E40AF),
-                        minimumSize: const Size.fromHeight(50),
-                        textStyle: Theme.of(context)
-                            .textTheme
-                            .labelLarge
-                            ?.copyWith(
-                                fontSize: 14, fontWeight: FontWeight.w800),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
-                      ),
-                    ),
-                  ],
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 14,
+            child: FilledButton.icon(
+              onPressed: resumable ? onResume : onInterview,
+              icon: Icon(
+                resumable ? Icons.play_arrow_rounded : Icons.mic_rounded,
+                size: 20,
+              ),
+              label: Text(context.tr(
+                  resumable ? 'home-resume-action' : 'home-interview-action')),
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xFF1E40AF),
+                minimumSize: const Size.fromHeight(46),
+                textStyle:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
-            ]),
-          );
-        },
-      );
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _weekly(BuildContext context, List<DateTime> days,
       Set<DateTime> activeDates, int count) {
@@ -208,8 +197,7 @@ class HomeDashboardTab extends StatelessWidget {
         context,
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(Icons.calendar_month_outlined,
-                color: scheme.primary, size: 22),
+            const AppCategoryIcon(icon: Icons.calendar_month_outlined),
             const SizedBox(width: 9),
             Expanded(child: _heading(context, context.tr('home-week-title'))),
             AppAnimatedValue(
@@ -293,7 +281,7 @@ class HomeDashboardTab extends StatelessWidget {
           else if (job == null)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.work_outline_rounded, color: scheme.primary),
+              leading: const AppCategoryIcon(icon: Icons.work_outline_rounded),
               title: Text(context.tr('home-no-new-roles')),
               subtitle: Text(context.tr('home-jobs-hint')),
               trailing: const Icon(Icons.chevron_right_rounded),
@@ -311,7 +299,7 @@ class HomeDashboardTab extends StatelessWidget {
                     height: 48,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: scheme.primaryContainer.withValues(alpha: .5),
+                      color: const Color(0xFFF3F5F9),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: job.organizationName.toUpperCase().contains('UEF')
@@ -383,7 +371,7 @@ class HomeDashboardTab extends StatelessWidget {
           else if (entries.isEmpty)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.emoji_events_outlined, color: scheme.primary),
+              leading: const AppCategoryIcon(icon: Icons.emoji_events_outlined),
               title: Text(context.tr('home-ranking-warming-up')),
               subtitle: Text(context.tr('home-ranking-hint')),
             )
@@ -403,12 +391,7 @@ class HomeDashboardTab extends StatelessWidget {
                               SizedBox(
                                   width: 30,
                                   child: Icon(Icons.workspace_premium_rounded,
-                                      color: switch (entry.rank) {
-                                        1 => const Color(0xFFDA9B16),
-                                        2 => const Color(0xFF8190A3),
-                                        3 => const Color(0xFFAA7145),
-                                        _ => scheme.onSurfaceVariant,
-                                      },
+                                      color: scheme.onSurfaceVariant,
                                       size: 22)),
                               CircleAvatar(
                                   radius: 17,
@@ -463,7 +446,7 @@ class HomeDashboardTab extends StatelessWidget {
         color: Theme.of(context).colorScheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          side: const BorderSide(color: Color(0xFFE8EDF3)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Padding(padding: const EdgeInsets.all(16), child: child),

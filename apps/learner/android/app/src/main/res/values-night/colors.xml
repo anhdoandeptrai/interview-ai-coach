@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="uef_notification_title">#F9FAFB</color>
+    <color name="uef_notification_body">#D1D5DB</color>
+</resources>

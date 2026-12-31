@@ -113,6 +113,35 @@ void main() {
     });
   }
 
+  for (final locale in ['vi', 'en']) {
+    testWidgets('result tabs remain reachable at 200% text in $locale',
+        (tester) async {
+      _viewport(tester, 320);
+      final api = _api();
+      final model = LearnerViewModel(api: api, session: _session())
+        ..practiceChatLoading = false;
+      await tester.pumpWidget(_app(api,
+          PracticeResultPage(viewModel: model, session: _practice('SUCCEEDED')),
+          scale: 2, locale: locale));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      final l10n = AppLocalizations(Locale(locale), const {});
+      final tabBar = find.byType(TabBar);
+      final coach = find.descendant(
+          of: tabBar, matching: find.text(l10n.t('practice-result-coach-tab')));
+      await tester.drag(tabBar, const Offset(-500, 0));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(coach);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.t('practice-result-coach-empty')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      model.dispose();
+      api.dispose();
+    });
+  }
+
   testWidgets('queued result reveals the score when evaluation completes',
       (tester) async {
     final api = _api();
@@ -257,9 +286,11 @@ PracticeSession _practice(String status) => PracticeSession(
               : null),
     );
 
-Widget _app(ApiClient api, Widget child, {double scale = 1}) => MaterialApp(
+Widget _app(ApiClient api, Widget child,
+        {double scale = 1, String locale = 'vi'}) =>
+    MaterialApp(
       theme: AppTheme.light(),
-      locale: const Locale('vi'),
+      locale: Locale(locale),
       supportedLocales: const [Locale('vi'), Locale('en')],
       localizationsDelegates: [
         AppLocalizationsDelegate(api),

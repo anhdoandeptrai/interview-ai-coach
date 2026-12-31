@@ -54,6 +54,24 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
           widget.onOpenJobs != null) {
         Navigator.of(context).pop();
         widget.onOpenJobs!();
+      } else {
+        // Feed rows are previews. Keep every existing payload readable even
+        // when this notification type has no in-app destination.
+        final isVi = Localizations.localeOf(context).languageCode == 'vi';
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            scrollable: true,
+            title: Text(_localizedTitle(notification, isVi)),
+            content: SelectableText(notification.body),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(context.tr('common-close')),
+              )
+            ],
+          ),
+        );
       }
     } finally {
       _opening.remove(notification.id);
@@ -103,7 +121,8 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
             ),
           ];
           final entries = _buildGroupedEntries(visible, isVi);
-          final selectedChipBg = dark ? scheme.primary : const Color(0xFF0F172A);
+          final selectedChipBg =
+              dark ? scheme.primary : const Color(0xFF0F172A);
           final selectedChipFg = dark ? scheme.onPrimary : Colors.white;
 
           return SafeArea(
@@ -210,8 +229,8 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                   Padding(
                                     padding: const EdgeInsets.only(right: 8),
                                     child: ChoiceChip(
-                                      key: ValueKey(
-                                          'notifications-filter-$key'),
+                                      key:
+                                          ValueKey('notifications-filter-$key'),
                                       showCheckmark: false,
                                       label: Text('$label $count'),
                                       selected: _filter == key,
@@ -257,8 +276,8 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                     sliver: model.notificationsLoading || visible.isEmpty
                         ? SliverToBoxAdapter(
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                  16, 18, 16, 18),
+                              padding:
+                                  const EdgeInsets.fromLTRB(16, 18, 16, 18),
                               child: model.notificationsLoading
                                   ? AppLoadingList(
                                       label:
@@ -287,17 +306,19 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                 return Padding(
                                   padding: EdgeInsets.fromLTRB(
                                       20, index == 0 ? 12 : 18, 20, 6),
-                                  child: Text(
-                                    entry.header!,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelMedium
-                                        ?.copyWith(
-                                          color: scheme.onSurfaceVariant,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                  ),
+                                  child: Semantics(
+                                      header: true,
+                                      child: Text(
+                                        entry.header!,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelMedium
+                                            ?.copyWith(
+                                              color: scheme.onSurfaceVariant,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      )),
                                 );
                               }
                               final notification = entry.notification!;
@@ -476,7 +497,11 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
     final yesterday = today.subtract(const Duration(days: 1));
     final entries = <_NotificationListEntry>[];
     String? lastGroup;
-    for (final item in items) {
+    // Sort a copy for presentation; do not depend on API ordering or mutate
+    // the view model's feed when changing filters.
+    final sorted = [...items]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    for (final item in sorted) {
       final date = DateUtils.dateOnly(item.createdAt.toLocal());
       final group = date == today
           ? (isVi ? 'Hôm nay' : 'Today')
